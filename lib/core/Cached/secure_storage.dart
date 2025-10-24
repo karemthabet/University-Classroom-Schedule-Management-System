@@ -3,7 +3,8 @@
 import 'dart:convert';
 import 'dart:developer' as developer;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:whatsapp/core/helper/app_logger.dart';
+
+import '../helper/app_logger.dart';
 
 /// ===================================================
 /// SecureStorageService

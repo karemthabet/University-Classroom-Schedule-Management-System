@@ -1,7 +1,11 @@
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
+<<<<<<< HEAD
 import 'package:whatsapp/core/services/api_service.dart';
 import 'package:whatsapp/core/services/dio_consumer.dart';
+=======
+
+>>>>>>> login/AddNewAdmin
 
 /// ✅ Global GetIt instance
 final getIt = GetIt.instance;
@@ -14,8 +18,12 @@ final getIt = GetIt.instance;
 void setupServiceLocator() {
   // --- Core services ---
   getIt.registerLazySingleton<Dio>(() => Dio());
+<<<<<<< HEAD
   getIt.registerLazySingleton<ApiService>(() => DioConsumer(dio: getIt<Dio>()));
  
+=======
+
+>>>>>>> login/AddNewAdmin
 
   // --- Here you can register any other services ---
   // Example:
@@ -25,7 +33,10 @@ void setupServiceLocator() {
 }
 
 /// Example:
+<<<<<<< HEAD
 ///   final api = sl<ApiService>();
+=======
+>>>>>>> login/AddNewAdmin
 T sl<T extends Object>() => getIt<T>();
 
 /* ===============================

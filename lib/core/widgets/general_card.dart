@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+<<<<<<< HEAD
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+=======
+>>>>>>> login/AddNewAdmin
 
 /// 🧱 GeneralCard — ويدجت عامة لعرض الكروت بشكل مرن وقابل لإعادة الاستخدام
 /// تقدر تستخدمها لأي نوع من العناصر: منتج، رسالة، إعداد... إلخ
@@ -42,18 +45,31 @@ class GeneralCard extends StatelessWidget {
       height: height,
       alignment: alignment,
       margin: margin ?? EdgeInsets.zero,
+<<<<<<< HEAD
       padding: padding ?? EdgeInsets.all(12.r),
       decoration: BoxDecoration(
         color: gradient == null ? (color ?? Theme.of(context).cardColor) : null,
         gradient: gradient,
         borderRadius: BorderRadius.circular(borderRadius.r),
+=======
+      padding: padding ?? EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: gradient == null ? (color ?? Theme.of(context).cardColor) : null,
+        gradient: gradient,
+        borderRadius: BorderRadius.circular(borderRadius),
+>>>>>>> login/AddNewAdmin
         border: border,
         boxShadow: boxShadow ??
             [
               BoxShadow(
                 color: Colors.black12,
+<<<<<<< HEAD
                 blurRadius: 4.r,
                 spreadRadius: 1.r,
+=======
+                blurRadius: 4,
+                spreadRadius: 1,
+>>>>>>> login/AddNewAdmin
                 offset: const Offset(0, 2),
               ),
             ],
@@ -66,7 +82,11 @@ class GeneralCard extends StatelessWidget {
     return enableRippleEffect
         ? InkWell(
             onTap: onTap,
+<<<<<<< HEAD
             borderRadius: BorderRadius.circular(borderRadius.r),
+=======
+            borderRadius: BorderRadius.circular(borderRadius),
+>>>>>>> login/AddNewAdmin
             child: card,
           )
         : GestureDetector(onTap: onTap, child: card);

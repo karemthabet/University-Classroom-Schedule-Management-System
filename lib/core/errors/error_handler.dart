@@ -1,7 +1,9 @@
+
+
 import 'package:dio/dio.dart';
-import 'package:whatsapp/core/errors/custom_exception.dart';
-import 'package:whatsapp/core/errors/server_failure.dart';
-import 'package:whatsapp/core/helper/app_logger.dart';
+import 'package:university_hall_system/core/errors/custom_exception.dart';
+import 'package:university_hall_system/core/errors/server_failure.dart';
+import 'package:university_hall_system/core/helper/app_logger.dart';
 
 class ErrorHandler {
   static ServerFailure handle(Object error, [StackTrace? stackTrace]) {

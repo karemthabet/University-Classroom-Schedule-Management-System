@@ -10,6 +10,8 @@ class AppLogger {
       colors: true,
       printEmojis: true,
     ),
+  
+    
   );
 
   static bool _enabled = true;

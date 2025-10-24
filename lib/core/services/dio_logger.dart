@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:dio/dio.dart';
-import 'package:whatsapp/core/helper/app_logger.dart' show AppLogger;
+import 'package:university_hall_system/core/helper/app_logger.dart';
 
 /// 🔍 DioLogger: مسؤول عن طباعة تفاصيل الطلبات (Request/Response/Error)
 /// بشكل منسق وجميل داخل الـ console.

@@ -1,5 +1,10 @@
 
+<<<<<<< HEAD
 import 'package:whatsapp/core/validators/app_regx.dart';
+=======
+
+import 'package:university_hall_system/core/validators/app_regx.dart';
+>>>>>>> login/AddNewAdmin
 
 /// 🔹 يحتوي على كل ال Form Validators الجاهزة للـ TextFormField
 abstract class AppValidators {

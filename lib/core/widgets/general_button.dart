@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+<<<<<<< HEAD
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
+=======
+>>>>>>> login/AddNewAdmin
 
 /// 🔘 GeneralButton — زر عام مرن وقابل لإعادة الاستخدام
 class GeneralButton extends StatelessWidget {
@@ -37,7 +40,11 @@ class GeneralButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: isFullWidth ? double.infinity : null,
+<<<<<<< HEAD
       height: height.h,
+=======
+      height: height,
+>>>>>>> login/AddNewAdmin
       child: TextButton(
         style: TextButton.styleFrom(
           backgroundColor:
@@ -45,25 +52,41 @@ class GeneralButton extends StatelessWidget {
                   ? backgroundColor.withOpacity(0.4)
                   : backgroundColor,
           shape: RoundedRectangleBorder(
+<<<<<<< HEAD
             borderRadius: BorderRadius.circular(borderRadius.r),
+=======
+            borderRadius: BorderRadius.circular(borderRadius),
+>>>>>>> login/AddNewAdmin
             side:
                 borderColor != null
                     ? BorderSide(color: borderColor!, width: 1.2)
                     : BorderSide.none,
           ),
           padding:
+<<<<<<< HEAD
               padding ?? EdgeInsets.symmetric(vertical: 12.h, horizontal: 16.w),
+=======
+              padding ?? EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+>>>>>>> login/AddNewAdmin
         ),
         onPressed: onPressed,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
+<<<<<<< HEAD
             if (icon != null) ...[icon!, SizedBox(width: 8.w)],
             Text(
               text,
               style: AppTextStyles.bodyMedium(context).copyWith(
                 fontSize: fontSize.sp,
+=======
+            if (icon != null) ...[icon!, SizedBox(width: 8)],
+            Text(
+              text,
+              style: TextStyle(
+                fontSize: fontSize,
+>>>>>>> login/AddNewAdmin
                 color: textColor,
                 fontWeight: fontWeight,
               ),
@@ -119,7 +142,11 @@ class AppButtons {
       text: text,
       backgroundColor: backgroundColor,
       textColor: textColor,
+<<<<<<< HEAD
       icon: Icon(icon, color: textColor, size: fontSize.sp + 2),
+=======
+      icon: Icon(icon, color: textColor, size: fontSize + 2),
+>>>>>>> login/AddNewAdmin
       onPressed: onPressed,
       borderRadius: borderRadius,
       fontSize: fontSize,

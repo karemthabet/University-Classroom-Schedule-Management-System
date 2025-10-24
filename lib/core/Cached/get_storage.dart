@@ -25,7 +25,7 @@ class GetStoragePrefs {
 
   /// Read data by key. Returns `null` if not found.
   /// Example:
-  ///   final name = GetStoragePrefs.read<String>('username');
+  ///   final name = GetStoragePrefs.read('username');
   ///   print(name); // Karem
   static T? read<T>(String key) => _box.read<T>(key);
 

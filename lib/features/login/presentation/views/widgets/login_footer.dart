@@ -87,29 +87,33 @@ class LoginFooter extends StatelessWidget {
                                   final url = Uri.parse(
                                     'https://o6u.edu.eg/Faculties.aspx?FactId=1',
                                   );
-                                  if (await canLaunchUrl(url))
+                                  if (await canLaunchUrl(url)) {
                                     await launchUrl(url);
+                                  }
                                 }),
                                 _footerLink('Faculty of Medicine', () async {
                                   final url = Uri.parse(
                                     'https://o6u.edu.eg/Faculties.aspx?FactId=2',
                                   );
-                                  if (await canLaunchUrl(url))
+                                  if (await canLaunchUrl(url)) {
                                     await launchUrl(url);
+                                  }
                                 }),
                                 _footerLink('Faculty of Pharmacy', () async {
                                   final url = Uri.parse(
                                     'https://o6u.edu.eg/Faculties.aspx?FactId=10',
                                   );
-                                  if (await canLaunchUrl(url))
+                                  if (await canLaunchUrl(url)) {
                                     await launchUrl(url);
+                                  }
                                 }),
                                 _footerLink('Faculty of Dentistry', () async {
                                   final url = Uri.parse(
                                     'https://o6u.edu.eg/Faculties.aspx?FactId=11',
                                   );
-                                  if (await canLaunchUrl(url))
+                                  if (await canLaunchUrl(url)) {
                                     await launchUrl(url);
+                                  }
                                 }),
                                 _footerLink(
                                   'Faculty of Applied Health',
@@ -117,8 +121,9 @@ class LoginFooter extends StatelessWidget {
                                     final url = Uri.parse(
                                       'https://o6u.edu.eg/Faculties.aspx?FactId=12',
                                     );
-                                    if (await canLaunchUrl(url))
+                                    if (await canLaunchUrl(url)) {
                                       await launchUrl(url);
+                                    }
                                   },
                                 ),
                               ],
@@ -137,8 +142,9 @@ class LoginFooter extends StatelessWidget {
                                     final url = Uri.parse(
                                       'https://o6u.edu.eg/Faculties.aspx?FactId=18',
                                     );
-                                    if (await canLaunchUrl(url))
+                                    if (await canLaunchUrl(url)) {
                                       await launchUrl(url);
+                                    }
                                   },
                                 ),
                                 _footerLink(
@@ -147,30 +153,34 @@ class LoginFooter extends StatelessWidget {
                                     final url = Uri.parse(
                                       'https://o6u.edu.eg/Faculties.aspx?FactId=13',
                                     );
-                                    if (await canLaunchUrl(url))
+                                    if (await canLaunchUrl(url)) {
                                       await launchUrl(url);
+                                    }
                                   },
                                 ),
                                 _footerLink('Faculty of Information', () async {
                                   final url = Uri.parse(
                                     'https://o6u.edu.eg/Faculties.aspx?FactId=14',
                                   );
-                                  if (await canLaunchUrl(url))
+                                  if (await canLaunchUrl(url)) {
                                     await launchUrl(url);
+                                  }
                                 }),
                                 _footerLink('Faculty of Applied Arts', () async {
                                   final url = Uri.parse(
                                     'https://o6u.edu.eg/Faculties.aspx?FactId=15',
                                   );
-                                  if (await canLaunchUrl(url))
+                                  if (await canLaunchUrl(url)) {
                                     await launchUrl(url);
+                                  }
                                 }),
                                 _footerLink('Faculty of Media & Mass', () async {
                                   final url = Uri.parse(
                                     'https://o6u.edu.eg/Faculties.aspx?FactId=16',
                                   );
-                                  if (await canLaunchUrl(url))
+                                  if (await canLaunchUrl(url)) {
                                     await launchUrl(url);
+                                  }
                                 }),
                               ],
                             ),
@@ -185,36 +195,41 @@ class LoginFooter extends StatelessWidget {
                                   final url = Uri.parse(
                                     'https://o6u.edu.eg/Faculties.aspx?FactId=41',
                                   );
-                                  if (await canLaunchUrl(url))
+                                  if (await canLaunchUrl(url)) {
                                     await launchUrl(url);
+                                  }
                                 }),
                                 _footerLink('Faculty of Tourism', () async {
                                   final url = Uri.parse(
                                     'https://o6u.edu.eg/Faculties.aspx?FactId=21',
                                   );
-                                  if (await canLaunchUrl(url))
+                                  if (await canLaunchUrl(url)) {
                                     await launchUrl(url);
+                                  }
                                 }),
                                 _footerLink('Faculty of Economics', () async {
                                   final url = Uri.parse(
                                     'https://o6u.edu.eg/Faculties.aspx?FactId=17',
                                   );
-                                  if (await canLaunchUrl(url))
+                                  if (await canLaunchUrl(url)) {
                                     await launchUrl(url);
+                                  }
                                 }),
                                 _footerLink('Faculty of Education', () async {
                                   final url = Uri.parse(
                                     'https://o6u.edu.eg/Faculties.aspx?FactId=19',
                                   );
-                                  if (await canLaunchUrl(url))
+                                  if (await canLaunchUrl(url)) {
                                     await launchUrl(url);
+                                  }
                                 }),
                                 _footerLink('University', () async {
                                   final url = Uri.parse(
                                     'https://o6u.edu.eg/Faculties.aspx?FactId=40',
                                   );
-                                  if (await canLaunchUrl(url))
+                                  if (await canLaunchUrl(url)) {
                                     await launchUrl(url);
+                                  }
                                 }),
                               ],
                             ),

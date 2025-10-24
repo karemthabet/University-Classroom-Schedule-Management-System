@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:university_hall_system/routers/routes.dart';
+import 'package:university_hall_system/core/utils/routers/routes.dart';
 
 class Sidebar extends StatefulWidget {
   final int currentIndex;

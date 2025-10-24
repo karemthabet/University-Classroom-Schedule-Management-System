@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:university_hall_system/routers/routers.dart';
-import 'package:university_hall_system/routers/routes.dart';
-
+import 'package:university_hall_system/core/utils/colors/routers/routers.dart';
+import 'package:university_hall_system/core/utils/routers/routes.dart';
 
 void main() {
   runApp(const MyApp());

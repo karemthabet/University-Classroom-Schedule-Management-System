@@ -38,6 +38,17 @@ dependencies:
   font_awesome_flutter: ^10.9.1 
   url_launcher: ^6.2.1
   google_fonts: ^6.1.0
+  flutter_secure_storage: ^9.2.4
+  get_storage: ^2.1.1
+  dio: ^5.9.0
+  intl: ^0.20.2
+  pretty_logger: ^1.0.0
+  dartz: ^0.10.1
+  get_it: ^8.2.0
+  skeletonizer: ^2.1.0+1
+  cached_network_image: ^3.4.1
+  loggy: ^2.0.3
+  logger: ^2.6.2
 
 dev_dependencies:
   flutter_test:

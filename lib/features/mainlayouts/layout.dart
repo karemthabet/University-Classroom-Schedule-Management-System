@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:university_hall_system/features/facultyadmin/presentation/views/widgets/faculty_admin_body.dart';
 import 'package:university_hall_system/features/home/presentation/views/widgets/home_view_body.dart';
 import 'package:university_hall_system/features/login/presentation/views/widgets/login_header.dart';
-import 'package:university_hall_system/widgets/sidebar.dart';
+import 'package:university_hall_system/core/widgets/sidebar.dart';
 
 
 class Layout extends StatefulWidget {

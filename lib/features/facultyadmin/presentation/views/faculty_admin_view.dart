@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:university_hall_system/widgets/header.dart';
-import 'package:university_hall_system/widgets/sidebar.dart';
 import 'package:university_hall_system/features/facultyadmin/presentation/views/widgets/faculty_admin_body.dart';
+import 'package:university_hall_system/features/login/presentation/views/widgets/login_header.dart';
+import 'package:university_hall_system/widgets/sidebar.dart';
+
 
 class FacultyAdminView extends StatefulWidget {
   const FacultyAdminView({super.key});

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:university_hall_system/features/login/presentation/views/widgets/login_header.dart';
 import 'package:university_hall_system/features/login/presentation/views/widgets/login_footer.dart';
+import 'package:university_hall_system/features/login/presentation/views/widgets/login_header.dart';
 import 'package:university_hall_system/routers/routes.dart';
+
 
 class LoginViewBody extends StatefulWidget {
   const LoginViewBody({super.key});
@@ -33,7 +34,9 @@ class _LoginViewBodyState extends State<LoginViewBody> {
           SingleChildScrollView(
             child: Column(
               children: [
-                const Header(),
+                 Header(
+                  onMenuTap: () {}
+                ),
                 const SizedBox(height: 60),
                 Center(
                   child: Container(

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class Header extends StatelessWidget {
-  const Header({super.key});
+  const Header({super.key, required Null Function() onMenuTap});
 
   @override
   Widget build(BuildContext context) {

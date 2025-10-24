@@ -13,14 +13,14 @@ class NoResulstWidget extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const FaIcon(
+           FaIcon(
             FontAwesomeIcons.usersSlash,
             size: 125,
-            color: Color.fromARGB(255, 128, 150, 167),
+            color: const Color.fromARGB(255, 128, 150, 167),
           ),
           const SizedBox(height: 40),
           Text(
-            "No Result Found\nadd admin and try again",
+            'No Result Found\nadd admin and try again',
             textAlign: TextAlign.center,
             style: baseTextStyle.copyWith(
               fontSize: 30,

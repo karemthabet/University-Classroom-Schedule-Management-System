@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:university_hall_system/widgets/header.dart';
-import 'package:university_hall_system/widgets/sidebar.dart';
-import 'package:university_hall_system/features/addadmin/presentation/views/widgets/add_admin_body.dart';
+import 'package:university_hall_system/features/addadmin/presentation/views/widgets/add_admin_body.dart' show AddAdminBody;
+import 'package:university_hall_system/features/login/presentation/views/widgets/login_header.dart';
 import 'package:university_hall_system/routers/routes.dart';
+import 'package:university_hall_system/widgets/sidebar.dart';
+
 
 class AddAdminView extends StatefulWidget {
   final Function(Map<String, dynamic>)? onAdminAdded;
@@ -14,7 +15,7 @@ class AddAdminView extends StatefulWidget {
 }
 
 class _AddAdminViewState extends State<AddAdminView> {
-  int _currentIndex = 3;
+  final int _currentIndex = 3;
 
   void _onItemSelected(int index) {
     if (index == 3) {

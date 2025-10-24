@@ -255,7 +255,7 @@ class LoginFooter extends StatelessWidget {
                         if (await canLaunchUrl(url)) await launchUrl(url);
                       },
                       icon: const FaIcon(
-                        FontAwesomeIcons.google,
+                        FontAwesomeIcons.instagram,
                         color: Colors.white,
                       ),
                     ),

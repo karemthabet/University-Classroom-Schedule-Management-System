@@ -9,13 +9,13 @@ class CustomCard extends StatelessWidget {
   final VoidCallback onTap;
 
   const CustomCard({
-    Key? key,
+    super.key,
     required this.title,
     required this.description,
     required this.icon,
     required this.iconColor,
     required this.onTap,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

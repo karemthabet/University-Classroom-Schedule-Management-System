@@ -14,7 +14,7 @@ class AddAdminButton extends StatelessWidget {
       onPressed: onPressed,
       icon: const Icon(Icons.add, color: Colors.white),
       label: Text(
-        "Add New Admin",
+        'Add New Admin',
         style: baseTextStyle.copyWith(
           color: const Color(0xFFF5F6F7),
           fontWeight: FontWeight.w500,

@@ -7,10 +7,10 @@ class Sidebar extends StatefulWidget {
   final Function(int) onItemSelected;
 
   const Sidebar({
-    Key? key,
+    super.key,
     required this.currentIndex,
     required this.onItemSelected,
-  }) : super(key: key);
+  });
 
   @override
   State<Sidebar> createState() => _SidebarState();
@@ -105,7 +105,7 @@ class _SidebarState extends State<Sidebar> {
           const SizedBox(height: 20),
 
           Expanded(
-            child: Container(
+            child: SizedBox(
               width: 160,
               child: ListView.builder(
                 padding: EdgeInsets.zero,

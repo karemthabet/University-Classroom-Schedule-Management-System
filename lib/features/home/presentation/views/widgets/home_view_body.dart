@@ -68,7 +68,7 @@ class _HomeViewBodyState extends State<HomeViewBody> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              "جامعة 6 أكتوبر",
+                              'جامعة 6 أكتوبر',
                               style: GoogleFonts.cairo(
                                 fontSize: 20,
                                 fontWeight: FontWeight.w600,
@@ -78,7 +78,7 @@ class _HomeViewBodyState extends State<HomeViewBody> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              "OCTOBER 6 UNIVERSITY",
+                              'OCTOBER 6 UNIVERSITY',
                               style: GoogleFonts.poppins(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
@@ -101,7 +101,7 @@ class _HomeViewBodyState extends State<HomeViewBody> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          "University Hall Management System",
+                          'University Hall Management System',
                           style: GoogleFonts.poppins(
                             fontSize: 28,
                             fontWeight: FontWeight.w700,
@@ -113,7 +113,7 @@ class _HomeViewBodyState extends State<HomeViewBody> {
                         SizedBox(
                           width: 600,
                           child: Text(
-                            "Welcome to the university administration portal. Manage faculties, halls and requests efficiently.",
+                            'Welcome to the university administration portal. Manage faculties, halls and requests efficiently.',
                             style: GoogleFonts.poppins(
                               fontSize: 16,
                               fontWeight: FontWeight.w400,
@@ -140,7 +140,7 @@ class _HomeViewBodyState extends State<HomeViewBody> {
                   Padding(
                     padding: const EdgeInsets.only(left: 8, bottom: 24),
                     child: Text(
-                      "Quick Access",
+                      'Quick Access',
                       style: GoogleFonts.poppins(
                         fontWeight: FontWeight.w600,
                         fontSize: 24,
@@ -155,8 +155,8 @@ class _HomeViewBodyState extends State<HomeViewBody> {
                     child: Row(
                       children: [
                         CustomCard(
-                          title: "All Faculties",
-                          description: "View all faculties and their halls",
+                          title: 'All Faculties',
+                          description: 'View all faculties and their halls',
                           icon: Icons.account_balance,
                           iconColor: const Color(0xFF155DFC),
                           onTap: () {
@@ -165,8 +165,8 @@ class _HomeViewBodyState extends State<HomeViewBody> {
                         ),
 
                         CustomCard(
-                          title: "All Halls",
-                          description: "Manage university halls",
+                          title: 'All Halls',
+                          description: 'Manage university halls',
                           icon: Icons.meeting_room,
                           iconColor: const Color(0xFF50C878),
                           onTap: () {
@@ -175,8 +175,8 @@ class _HomeViewBodyState extends State<HomeViewBody> {
                         ),
 
                         CustomCard(
-                          title: "Faculty Admins",
-                          description: "Manage faculty admin accounts",
+                          title: 'Faculty Admins',
+                          description: 'Manage faculty admin accounts',
                           icon: Icons.admin_panel_settings,
                           iconColor: const Color(0xFFB370D4),
                           onTap: () {
@@ -185,8 +185,8 @@ class _HomeViewBodyState extends State<HomeViewBody> {
                         ),
 
                         CustomCard(
-                          title: "Requests",
-                          description: "View and manage requests",
+                          title: 'Requests',
+                          description: 'View and manage requests',
                           icon: Icons.list_alt,
                           iconColor: const Color(0xFFFF9F66),
                           onTap: () {

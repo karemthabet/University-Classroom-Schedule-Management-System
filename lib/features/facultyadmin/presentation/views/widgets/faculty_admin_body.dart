@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:university_hall_system/features/addadmin/presentation/views/add_admin_view.dart';
 import 'package:university_hall_system/features/facultyadmin/presentation/views/widgets/add_admin_button.dart';
 import 'package:university_hall_system/features/facultyadmin/presentation/views/widgets/edit_admin_dialog.dart';
-import 'package:university_hall_system/features/facultyadmin/presentation/views/widgets/no_results_widget.dart';
 import 'package:university_hall_system/features/facultyadmin/presentation/views/widgets/faculty_admin_card.dart';
-import 'package:university_hall_system/features/addadmin/presentation/views/add_admin_view.dart';
+import 'package:university_hall_system/features/facultyadmin/presentation/views/widgets/no_results_widget.dart';
+
 
 class FacultyAdminBody extends StatefulWidget {
   const FacultyAdminBody({super.key});
@@ -14,13 +15,13 @@ class FacultyAdminBody extends StatefulWidget {
 }
 
 class _FacultyAdminBodyState extends State<FacultyAdminBody> {
-  List<Map<String, dynamic>> _facultyAdmins = [];
+  final List<Map<String, dynamic>> _facultyAdmins = [];
 
   void _addFacultyAdmin() async {
     final newAdmin = await Navigator.push(
       context,
       PageRouteBuilder(
-        pageBuilder: (context, animation, secondaryAnimation) => AddAdminView(),
+        pageBuilder: (context, animation, secondaryAnimation) => const AddAdminView(),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           return child;
         },
@@ -97,7 +98,7 @@ class _FacultyAdminBodyState extends State<FacultyAdminBody> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "Faculty Admin Accounts",
+                    'Faculty Admin Accounts',
                     style: baseTextStyle.copyWith(
                       fontSize: 24,
                       fontWeight: FontWeight.w500,
@@ -106,7 +107,7 @@ class _FacultyAdminBodyState extends State<FacultyAdminBody> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    "Create and manage faculty administrator accounts",
+                    'Create and manage faculty administrator accounts',
                     style: baseTextStyle.copyWith(
                       fontSize: 16,
                       fontWeight: FontWeight.w500,

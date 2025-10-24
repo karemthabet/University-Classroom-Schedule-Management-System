@@ -34,7 +34,7 @@ class _LoginViewBodyState extends State<LoginViewBody> {
           SingleChildScrollView(
             child: Column(
               children: [
-                 Header(
+                 LoginHeader(
                   onMenuTap: () {}
                 ),
                 const SizedBox(height: 60),
@@ -61,7 +61,7 @@ class _LoginViewBodyState extends State<LoginViewBody> {
                       children: [
                         const SizedBox(height: 8),
                         Text(
-                          'Welcome to October 6 University\nLogin to continue!',
+                          'Welcome to October 6 University\nLogin to continue',
                           textAlign: TextAlign.center,
                           style: baseTextStyle.copyWith(
                             fontWeight: FontWeight.w800,

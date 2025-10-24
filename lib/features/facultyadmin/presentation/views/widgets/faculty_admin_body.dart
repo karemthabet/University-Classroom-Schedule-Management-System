@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:university_hall_system/features/addadmin/presentation/views/add_admin_view.dart';
+import 'package:university_hall_system/features/facultyadmin/presentation/views/add_admin_view.dart';
 import 'package:university_hall_system/features/facultyadmin/presentation/views/widgets/add_admin_button.dart';
 import 'package:university_hall_system/features/facultyadmin/presentation/views/widgets/edit_admin_dialog.dart';
 import 'package:university_hall_system/features/facultyadmin/presentation/views/widgets/faculty_admin_card.dart';
 import 'package:university_hall_system/features/facultyadmin/presentation/views/widgets/no_results_widget.dart';
 
 
-class FacultyAdminBody extends StatefulWidget {
-  const FacultyAdminBody({super.key});
+class FacultyAdminViewBody extends StatefulWidget {
+  const FacultyAdminViewBody({super.key});
 
   @override
-  State<FacultyAdminBody> createState() => _FacultyAdminBodyState();
+  State<FacultyAdminViewBody> createState() => _FacultyAdminViewBodyState();
 }
 
-class _FacultyAdminBodyState extends State<FacultyAdminBody> {
+class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
   final List<Map<String, dynamic>> _facultyAdmins = [];
 
   void _addFacultyAdmin() async {
@@ -148,4 +148,5 @@ class _FacultyAdminBodyState extends State<FacultyAdminBody> {
       ),
     );
   }
+
 }

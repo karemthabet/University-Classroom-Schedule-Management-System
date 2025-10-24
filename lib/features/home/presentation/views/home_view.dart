@@ -7,6 +7,6 @@ class HomeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return HomeViewBody(onQuickAccessTap: (int) {});
+    return HomeViewBody(onQuickAccessTap: (index) {});
   }
 }

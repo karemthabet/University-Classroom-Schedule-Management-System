@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:university_hall_system/core/utils/routers/routes.dart';
-import 'package:university_hall_system/features/addadmin/presentation/views/add_admin_view.dart';
+import 'package:university_hall_system/features/facultyadmin/presentation/views/add_admin_view.dart';
 import 'package:university_hall_system/features/login/presentation/views/login_view.dart';
 import 'package:university_hall_system/features/mainlayouts/layout.dart';
 

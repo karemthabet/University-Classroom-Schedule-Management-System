@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:university_hall_system/core/utils/routers/routes.dart';
-import 'package:university_hall_system/features/addadmin/presentation/views/widgets/add_admin_body.dart' show AddAdminBody;
+import 'package:university_hall_system/features/facultyadmin/presentation/views/widgets/add_admin_body.dart' show AddAdminViewBody;
 import 'package:university_hall_system/features/login/presentation/views/widgets/login_header.dart';
 import 'package:university_hall_system/core/widgets/sidebar.dart';
 
@@ -40,10 +40,10 @@ class _AddAdminViewState extends State<AddAdminView> {
           Expanded(
             child: Column(
               children: [
-                Header(onMenuTap: () {}),
+                LoginHeader(onMenuTap: () {}),
 
                 Expanded(
-                  child: AddAdminBody(onAdminAdded: widget.onAdminAdded),
+                  child: AddAdminViewBody(onAdminAdded: widget.onAdminAdded),
                 ),
               ],
             ),

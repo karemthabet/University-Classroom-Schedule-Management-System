@@ -47,7 +47,6 @@ dependencies:
   get_it: ^8.2.0
   skeletonizer: ^2.1.0+1
   cached_network_image: ^3.4.1
-  loggy: ^2.0.3
   logger: ^2.6.2
 
 dev_dependencies:

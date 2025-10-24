@@ -37,7 +37,7 @@ class _LayoutState extends State<Layout> {
           _currentBody = const Center(child: Text('All Halls Page '));
           break;
         case 3:
-          _currentBody = const FacultyAdminBody();
+          _currentBody = const FacultyAdminViewBody();
           break;
         case 4:
           _currentBody = const Center(child: Text('Requests Page '));
@@ -66,7 +66,7 @@ class _LayoutState extends State<Layout> {
           Expanded(
             child: Column(
               children: [
-                Header(onMenuTap: () {}),
+                LoginHeader(onMenuTap: () {}),
                 Expanded(child: _currentBody),
               ],
             ),

@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:university_hall_system/features/facultyadmin/presentation/views/widgets/build_image_section.dart';
+import 'package:university_hall_system/features/facultyadmin/presentation/views/widgets/build_text_field.dart';
 
-class AddAdminBody extends StatefulWidget {
+class AddAdminViewBody extends StatefulWidget {
   final Function(Map<String, dynamic>)? onAdminAdded;
 
-  const AddAdminBody({super.key, this.onAdminAdded});
+  const AddAdminViewBody({super.key, this.onAdminAdded});
 
   @override
-  State<AddAdminBody> createState() => _AddAdminBodyState();
+  State<AddAdminViewBody> createState() => _AddAdminViewBodyState();
 }
 
-class _AddAdminBodyState extends State<AddAdminBody> {
+class _AddAdminViewBodyState extends State<AddAdminViewBody> {
   final _formKey = GlobalKey<FormState>();
   final _fullNameController = TextEditingController();
   final _userNameController = TextEditingController();
@@ -69,7 +71,7 @@ class _AddAdminBodyState extends State<AddAdminBody> {
 
               const SizedBox(width: 48),
 
-              Expanded(flex: 1, child: _buildImageSection()),
+              Expanded(flex: 1, child: buildImageSection()),
             ],
           ),
         ],
@@ -147,7 +149,7 @@ class _AddAdminBodyState extends State<AddAdminBody> {
           key: _formKey,
           child: Column(
             children: [
-              _buildTextField(
+              buildTextField(
                 label: 'Full Name',
                 hintText: 'Enter full name',
                 controller: _fullNameController,
@@ -162,7 +164,7 @@ class _AddAdminBodyState extends State<AddAdminBody> {
               const SizedBox(height: 24),
 
               // User
-              _buildTextField(
+              buildTextField(
                 label: 'User Name',
                 hintText: 'Enter user name',
                 controller: _userNameController,
@@ -206,52 +208,6 @@ class _AddAdminBodyState extends State<AddAdminBody> {
                 ),
               ),
             ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildTextField({
-    required String label,
-    required String hintText,
-    required TextEditingController controller,
-    required String? Function(String?) validator,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: GoogleFonts.poppins(
-            fontSize: 20,
-            fontWeight: FontWeight.w500,
-            color: const Color(0xFF061023),
-          ),
-        ),
-        const SizedBox(height: 8),
-        TextFormField(
-          controller: controller,
-          validator: validator,
-          decoration: InputDecoration(
-            hintText: hintText,
-            hintStyle: GoogleFonts.poppins(
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
-              color: const Color(0xFF7E7E7E),
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: Color(0xFFCECECE)),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: Color(0xFFCECECE)),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: Color(0xFF12527F)),
-            ),
           ),
         ),
       ],
@@ -350,18 +306,19 @@ class _AddAdminBodyState extends State<AddAdminBody> {
                 color: const Color(0xFF7E7E7E),
               ),
             ),
-            items: _faculties.map((String faculty) {
-              return DropdownMenuItem<String>(
-                value: faculty,
-                child: Text(
-                  faculty,
-                  style: GoogleFonts.poppins(
-                    fontSize: 16,
-                    color: const Color(0xFF171616),
-                  ),
-                ),
-              );
-            }).toList(),
+            items:
+                _faculties.map((String faculty) {
+                  return DropdownMenuItem<String>(
+                    value: faculty,
+                    child: Text(
+                      faculty,
+                      style: GoogleFonts.poppins(
+                        fontSize: 16,
+                        color: const Color(0xFF171616),
+                      ),
+                    ),
+                  );
+                }).toList(),
             onChanged: (String? newValue) {
               setState(() {
                 _selectedFaculty = newValue;
@@ -382,19 +339,7 @@ class _AddAdminBodyState extends State<AddAdminBody> {
     );
   }
 
-  Widget _buildImageSection() {
-    return Container(
-      height: 553,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        image: const DecorationImage(
-          image: AssetImage('assets/images/background.jpg'),
-          fit: BoxFit.cover,
-        ),
-      ),
-    );
-  }
-
+ 
   @override
   void dispose() {
     _fullNameController.dispose();

@@ -29,8 +29,8 @@ class _FacultyAdminViewState extends State<FacultyAdminView> {
           Expanded(
             child: Column(
               children: [
-                Header(onMenuTap: () {}),
-                const Expanded(child: FacultyAdminBody()),
+                LoginHeader(onMenuTap: () {}),
+                const Expanded(child: FacultyAdminViewBody()),
               ],
             ),
           ),

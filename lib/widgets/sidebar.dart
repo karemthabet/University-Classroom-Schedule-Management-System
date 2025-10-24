@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:university_hall_system/routers/routes.dart';
 
 class Sidebar extends StatefulWidget {
   final int currentIndex;
@@ -17,17 +18,43 @@ class Sidebar extends StatefulWidget {
 
 class _SidebarState extends State<Sidebar> {
   final List<SidebarItem> _items = [
-    SidebarItem(icon: Icons.home, title: 'Home', index: 0),
-    SidebarItem(icon: Icons.school, title: 'All Faculties', index: 1),
-    SidebarItem(icon: Icons.apartment, title: 'All Halls', index: 2),
+    SidebarItem(icon: Icons.home, title: 'Home', route: Routes.home, index: 0),
+    SidebarItem(
+      icon: Icons.school,
+      title: 'All Faculties',
+      route: '/faculties',
+      index: 1,
+    ),
+    SidebarItem(
+      icon: Icons.apartment,
+      title: 'All Halls',
+      route: '/halls',
+      index: 2,
+    ),
     SidebarItem(
       icon: Icons.admin_panel_settings,
       title: 'Faculty Admins',
+      route: Routes.facultyadmin,
       index: 3,
     ),
-    SidebarItem(icon: Icons.request_page, title: 'Requests', index: 4),
-    SidebarItem(icon: Icons.dashboard, title: 'Dashboard', index: 5),
-    SidebarItem(icon: Icons.person, title: 'Profile', index: 6),
+    SidebarItem(
+      icon: Icons.request_page,
+      title: 'Requests',
+      route: '/requests',
+      index: 4,
+    ),
+    SidebarItem(
+      icon: Icons.dashboard,
+      title: 'Dashboard',
+      route: '/dashboard',
+      index: 5,
+    ),
+    SidebarItem(
+      icon: Icons.person,
+      title: 'Profile',
+      route: '/profile',
+      index: 6,
+    ),
   ];
 
   @override
@@ -46,7 +73,6 @@ class _SidebarState extends State<Sidebar> {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // Logo
                 Image.asset(
                   'assets/images/logo.png',
                   height: 50,
@@ -54,34 +80,23 @@ class _SidebarState extends State<Sidebar> {
                   fit: BoxFit.contain,
                 ),
                 const SizedBox(height: 8),
-
-                Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'جامعة 6 أكتوبر',
-                      style: GoogleFonts.cairo(
-                        fontWeight: FontWeight.w500,
-                        fontSize: 14,
-                        height: 1.0,
-                        color: const Color(0xFFF5F6F7),
-                      ),
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                    ),
-
-                    Text(
-                      'OCTOBER 6 UNIVERSITY',
-                      style: GoogleFonts.poppins(
-                        fontWeight: FontWeight.w500,
-                        fontSize: 10,
-                        height: 1.0,
-                        color: const Color(0xFFF5F6F7),
-                      ),
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                    ),
-                  ],
+                Text(
+                  'جامعة 6 أكتوبر',
+                  style: GoogleFonts.cairo(
+                    fontWeight: FontWeight.w500,
+                    fontSize: 14,
+                    color: const Color(0xFFF5F6F7),
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                Text(
+                  'OCTOBER 6 UNIVERSITY',
+                  style: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w500,
+                    fontSize: 10,
+                    color: const Color(0xFFF5F6F7),
+                  ),
+                  textAlign: TextAlign.center,
                 ),
               ],
             ),
@@ -103,13 +118,14 @@ class _SidebarState extends State<Sidebar> {
             ),
           ),
 
-          // Logout
           Container(
             width: 160,
             height: 40,
             margin: const EdgeInsets.only(bottom: 30),
             child: TextButton(
-              onPressed: () {},
+              onPressed: () {
+                Navigator.pushNamed(context, Routes.login);
+              },
               style: TextButton.styleFrom(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
                 shape: RoundedRectangleBorder(
@@ -119,14 +135,13 @@ class _SidebarState extends State<Sidebar> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.logout, color: Color(0xFFCCD6E0), size: 18),
+                  const Icon(Icons.logout, color: Color(0xFFCCD6E0), size: 18),
                   const SizedBox(width: 6),
                   Text(
                     'Log out',
                     style: GoogleFonts.rethinkSans(
                       fontWeight: FontWeight.w500,
                       fontSize: 12,
-                      height: 1.4,
                       color: const Color(0xFFCCD6E0),
                     ),
                   ),
@@ -159,7 +174,9 @@ class _SidebarState extends State<Sidebar> {
             : null,
       ),
       child: TextButton(
-        onPressed: () => widget.onItemSelected(item.index),
+        onPressed: () {
+          widget.onItemSelected(item.index);
+        },
         style: TextButton.styleFrom(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -180,7 +197,6 @@ class _SidebarState extends State<Sidebar> {
                 style: GoogleFonts.poppins(
                   fontWeight: FontWeight.w500,
                   fontSize: 14,
-                  height: 1.0,
                   color: isSelected
                       ? const Color(0xFFF5F6F7)
                       : const Color(0xFFCCD6E0),
@@ -198,7 +214,13 @@ class _SidebarState extends State<Sidebar> {
 class SidebarItem {
   final IconData icon;
   final String title;
+  final String route;
   final int index;
 
-  SidebarItem({required this.icon, required this.title, required this.index});
+  SidebarItem({
+    required this.icon,
+    required this.title,
+    required this.route,
+    required this.index,
+  });
 }

@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:university_hall_system/features/login/presentation/views/login_view.dart';
-import 'package:university_hall_system/features/home/presentation/views/home_view.dart';
+import 'package:university_hall_system/mainlayouts/layout.dart';
+import 'package:university_hall_system/features/addadmin/presentation/views/add_admin_view.dart';
 import 'package:university_hall_system/routers/routes.dart';
 
-class Router {
+class Routers {
   static Route<dynamic> generateRoute(RouteSettings settings) {
     switch (settings.name) {
       case Routes.login:
         return MaterialPageRoute(builder: (_) => const LoginView());
       case Routes.home:
-        return MaterialPageRoute(builder: (_) => const HomeView());
-
+      case Routes.facultyadmin:
+        return MaterialPageRoute(builder: (_) => const Layout());
+      case Routes.addadmin:
+        return MaterialPageRoute(builder: (_) => const AddAdminView());
       default:
         return MaterialPageRoute(
           builder: (_) =>

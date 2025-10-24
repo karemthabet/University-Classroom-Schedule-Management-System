@@ -1,20 +1,22 @@
-import 'package:flutter/material.dart' hide Router;
+import 'package:flutter/material.dart';
 import 'package:university_hall_system/routers/routers.dart';
 import 'package:university_hall_system/routers/routes.dart';
 
 void main() {
-  runApp(const UniversityHallSystemApp());
+  runApp(const MyApp());
 }
 
-class UniversityHallSystemApp extends StatelessWidget {
-  const UniversityHallSystemApp({super.key});
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      onGenerateRoute: Router.generateRoute,
+      title: 'University Hall System',
+      theme: ThemeData(primarySwatch: Colors.blue),
       initialRoute: Routes.login,
+      onGenerateRoute: Routers.generateRoute,
+      debugShowCheckedModeBanner: false,
     );
   }
 }

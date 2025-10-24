@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class Header extends StatelessWidget {
-  final VoidCallback onMenuTap;
+  final VoidCallback? onMenuTap;
 
-  const Header({Key? key, required this.onMenuTap}) : super(key: key);
+  const Header({Key? key, this.onMenuTap}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {

@@ -325,7 +325,6 @@ class LoginFooter extends StatelessWidget {
   }
 }
 
-// ===== دالة الروابط =====
 Widget _footerLink(String text, Future<void> Function() onTap) {
   return InkWell(
     onTap: onTap,

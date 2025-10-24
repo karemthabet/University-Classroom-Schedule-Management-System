@@ -1,0 +1,40 @@
+import 'package:flutter/material.dart';
+import 'package:university_hall_system/widgets/header.dart';
+import 'package:university_hall_system/widgets/sidebar.dart';
+import 'package:university_hall_system/features/facultyadmin/presentation/views/widgets/faculty_admin_body.dart';
+
+class FacultyAdminView extends StatefulWidget {
+  const FacultyAdminView({super.key});
+
+  @override
+  State<FacultyAdminView> createState() => _FacultyAdminViewState();
+}
+
+class _FacultyAdminViewState extends State<FacultyAdminView> {
+  int _selectedIndex = 3;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Row(
+        children: [
+          Sidebar(
+            currentIndex: _selectedIndex,
+            onItemSelected: (index) {
+              setState(() => _selectedIndex = index);
+            },
+          ),
+
+          Expanded(
+            child: Column(
+              children: [
+                Header(onMenuTap: () {}),
+                const Expanded(child: FacultyAdminBody()),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

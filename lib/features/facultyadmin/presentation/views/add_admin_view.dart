@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:university_hall_system/core/utils/routers/routes.dart';
-import 'package:university_hall_system/features/facultyadmin/presentation/views/widgets/add_admin_body.dart' show AddAdminViewBody;
-import 'package:university_hall_system/features/login/presentation/views/widgets/login_header.dart';
-import 'package:university_hall_system/core/widgets/sidebar.dart';
+import 'package:whatsapp/core/widgets/sidebar.dart';
+import 'package:whatsapp/features/facultyadmin/presentation/views/widgets/add_admin_body.dart';
+import 'package:whatsapp/features/login/presentation/views/widgets/login_header.dart';
+
+import '../../../../core/utils/routers/routes_name.dart';
+
 
 
 class AddAdminView extends StatefulWidget {

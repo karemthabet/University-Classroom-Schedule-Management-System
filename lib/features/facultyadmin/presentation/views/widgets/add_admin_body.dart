@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:university_hall_system/features/facultyadmin/presentation/views/widgets/build_image_section.dart';
-import 'package:university_hall_system/features/facultyadmin/presentation/views/widgets/build_text_field.dart';
+import 'package:whatsapp/features/facultyadmin/presentation/views/widgets/build_text_field.dart';
+
+import 'build_image_section.dart';
 
 class AddAdminViewBody extends StatefulWidget {
   final Function(Map<String, dynamic>)? onAdminAdded;

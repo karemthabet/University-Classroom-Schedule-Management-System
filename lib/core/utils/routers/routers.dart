@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:university_hall_system/core/utils/routers/routes.dart';
-import 'package:university_hall_system/features/facultyadmin/presentation/views/add_admin_view.dart';
-import 'package:university_hall_system/features/login/presentation/views/login_view.dart';
-import 'package:university_hall_system/features/mainlayouts/layout.dart';
+import 'package:whatsapp/core/utils/routers/routes_name.dart';
+import 'package:whatsapp/features/facultyadmin/presentation/views/add_admin_view.dart';
+import 'package:whatsapp/features/login/presentation/views/login_view.dart';
+import 'package:whatsapp/features/mainlayouts/layout.dart';
+
 
 
 class Routers {

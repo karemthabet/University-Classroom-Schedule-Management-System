@@ -3,10 +3,6 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
-<<<<<<< HEAD
-  connectivity_plus
-=======
->>>>>>> login/AddNewAdmin
   flutter_secure_storage_windows
   url_launcher_windows
 )

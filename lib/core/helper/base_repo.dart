@@ -1,8 +1,8 @@
 
 
 import 'package:dartz/dartz.dart';
-import 'package:university_hall_system/core/errors/error_handler.dart';
-import 'package:university_hall_system/core/errors/server_failure.dart';
+import 'package:whatsapp/core/errors/error_handler.dart';
+import 'package:whatsapp/core/errors/server_failure.dart';
 
 abstract class BaseRepo {
   Future<Either<ServerFailure, T>> safeCall<T>(Future<T> Function() action) async {

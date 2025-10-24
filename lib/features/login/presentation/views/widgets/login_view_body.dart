@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:university_hall_system/core/utils/routers/routes.dart';
-import 'package:university_hall_system/features/login/presentation/views/widgets/login_footer.dart';
-import 'package:university_hall_system/features/login/presentation/views/widgets/login_header.dart';
+
+import '../../../../../core/utils/routers/routes_name.dart';
+import 'login_footer.dart';
+import 'login_header.dart';
+
 
 
 class LoginViewBody extends StatefulWidget {

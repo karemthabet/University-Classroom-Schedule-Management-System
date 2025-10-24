@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:university_hall_system/features/login/presentation/views/widgets/build_footer_section.dart';
-import 'package:university_hall_system/features/login/presentation/views/widgets/build_social_row.dart';
+
+import 'build_footer_section.dart';
+import 'build_social_row.dart';
 
 class LoginFooter extends StatelessWidget {
   const LoginFooter({super.key});

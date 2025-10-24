@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:university_hall_system/features/home/presentation/views/widgets/custom_card.dart';
+
+import 'custom_card.dart';
 
 class HomeViewBody extends StatefulWidget {
   final Function(int) onQuickAccessTap;

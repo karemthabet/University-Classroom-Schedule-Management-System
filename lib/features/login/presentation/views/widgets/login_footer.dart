@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:whatsapp/core/utils/constants/app_constants.dart';
 
 import 'build_footer_section.dart';
 import 'build_social_row.dart';
@@ -44,7 +45,7 @@ class LoginFooter extends StatelessWidget {
                   links: [
                     {
                       'title': 'Faculty of Engineering',
-                      'url': 'https://o6u.edu.eg/Faculties.aspx?FactId=1',
+                      'url': AppConstants.engFacultyUrl,
                     },
                     {
                       'title': 'Faculty of Medicine',

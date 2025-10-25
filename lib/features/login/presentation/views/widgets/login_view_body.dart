@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:whatsapp/core/utils/assets/app_assets.dart';
 
 import '../../../../../core/utils/routers/routes_name.dart';
 import 'login_footer.dart';
@@ -26,7 +27,7 @@ class _LoginViewBodyState extends State<LoginViewBody> {
         children: [
           SizedBox.expand(
             child: Image.asset(
-              'assets/images/background.jpg',
+              AppAssets.backgroundImage,
               fit: BoxFit.cover,
             ),
           ),

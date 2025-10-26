@@ -1,47 +1,49 @@
 import 'package:flutter/material.dart';
 import 'package:whatsapp/features/college_halls/presentation/widgets/custom_hall_details_card.dart';
+import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
 
 class HallsGridView extends StatelessWidget {
-  const HallsGridView({super.key});
+  const HallsGridView({super.key, this.onHallPressed});
+  final void Function(HallInfo hallInfo)? onHallPressed;
 
   @override
   Widget build(BuildContext context) {
     final halls = [
-      {
-        'number': 'A101',
-        'capacity': '50',
-        'type': 'Lecture',
-        'faculty': 'Engineering',
-        'location': 'Building 2, Floor 1',
-      },
-      {
-        'number': 'B202',
-        'capacity': '30',
-        'type': 'Lab',
-        'faculty': 'Computer Science',
-        'location': 'Building 3, Floor 2',
-      },
-      {
-        'number': 'C303',
-        'capacity': '80',
-        'type': 'Seminar',
-        'faculty': 'Medicine',
-        'location': 'Building 1, Floor 3',
-      },
-      {
-        'number': 'D404',
-        'capacity': '40',
-        'type': 'Lecture',
-        'faculty': 'Law',
-        'location': 'Building 5, Floor 4',
-      },
-      {
-        'number': 'E505',
-        'capacity': '60',
-        'type': 'Lab',
-        'faculty': 'Science',
-        'location': 'Building 4, Floor 5',
-      },
+      HallInfo(
+        hallNumber: 'A101',
+        capacity: '50',
+        type: 'Lecture',
+        faculty: 'Engineering',
+        location: 'Building 2, Floor 1',
+      ),
+      HallInfo(
+        hallNumber: 'B202',
+        capacity: '30',
+        type: 'Lab',
+        faculty: 'Computer Science',
+        location: 'Building 3, Floor 2',
+      ),
+      HallInfo(
+        hallNumber: 'C303',
+        capacity: '80',
+        type: 'Seminar',
+        faculty: 'Medicine',
+        location: 'Building 1, Floor 3',
+      ),
+      HallInfo(
+        hallNumber: 'D404',
+        capacity: '40',
+        type: 'Lecture',
+        faculty: 'Law',
+        location: 'Building 5, Floor 4',
+      ),
+      HallInfo(
+        hallNumber: 'E505',
+        capacity: '60',
+        type: 'Lab',
+        faculty: 'Science',
+        location: 'Building 4, Floor 5',
+      ),
     ];
 
     return GridView.builder(
@@ -55,13 +57,11 @@ class HallsGridView extends StatelessWidget {
         childAspectRatio: 1.2,
       ),
       itemBuilder: (context, index) {
-        final hall = halls[index];
         return CustomHallDetailsCard(
-          hallNumber: hall['number']!,
-          capacity: hall['capacity']!,
-          type: hall['type']!,
-          faculty: hall['faculty']!,
-          location: hall['location']!,
+          hallInfo: halls[index],
+          onPressed: () {
+            if (onHallPressed != null) onHallPressed!(halls[index]);
+          },
         );
       },
     );

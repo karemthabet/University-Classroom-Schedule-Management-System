@@ -6,11 +6,16 @@ import 'package:whatsapp/core/widgets/custom_text_form_field.dart';
 import 'package:whatsapp/core/widgets/general_button.dart';
 import 'package:whatsapp/features/college_halls/presentation/widgets/custom_filters_card.dart';
 import 'package:whatsapp/features/college_halls/presentation/widgets/halls_grid_view.dart';
+import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
 
 class CollegeHallsView extends StatelessWidget {
-  const CollegeHallsView({super.key, required this.facultyName});
+  const CollegeHallsView({
+    super.key,
+    required this.facultyName,
+    required this.onView,
+  });
   final String facultyName;
-
+  final Function(HallInfo hallInfo) onView;
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
@@ -78,7 +83,11 @@ class CollegeHallsView extends StatelessWidget {
             24.ph,
             Text('All Halls', style: AppTextStyles.displayMedium(context)),
             12.ph,
-            HallsGridView(),
+            HallsGridView(
+              onHallPressed: (hallInfo) {
+                onView(hallInfo);
+              },
+            ),
           ],
         ),
       ),

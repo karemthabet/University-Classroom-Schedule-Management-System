@@ -3,21 +3,17 @@ import 'package:flutter_svg/svg.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 import 'package:whatsapp/core/widgets/general_button.dart';
+import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
 
 class CustomHallDetailsCard extends StatelessWidget {
   const CustomHallDetailsCard({
     super.key,
-    required this.hallNumber,
-    required this.capacity,
-    required this.type,
-    required this.faculty,
-    required this.location,
+
+    this.onPressed,
+    required this.hallInfo,
   });
-  final String hallNumber;
-  final String capacity;
-  final String type;
-  final String faculty;
-  final String location;
+  final HallInfo hallInfo;
+  final VoidCallback? onPressed;
   @override
   Widget build(BuildContext context) {
     final labelStyle = AppTextStyles.titleMedium(
@@ -71,7 +67,7 @@ class CustomHallDetailsCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Hall $hallNumber',
+            'Hall ${hallInfo.hallNumber}',
             style: AppTextStyles.titleLarge(
               context,
             ).copyWith(fontWeight: FontWeight.bold, color: Colors.black),
@@ -81,13 +77,25 @@ class CustomHallDetailsCard extends StatelessWidget {
             padding: const EdgeInsets.all(8.0),
             child: Column(
               children: [
-                infoRow('assets/icons/users.svg', 'Capacity', capacity),
+                infoRow(
+                  'assets/icons/users.svg',
+                  'Capacity',
+                  hallInfo.capacity,
+                ),
                 16.ph,
-                infoRow('assets/icons/type.svg', 'Type', type),
+                infoRow('assets/icons/type.svg', 'Type', hallInfo.type),
                 16.ph,
-                infoRow('assets/icons/faculty.svg', 'Faculty', faculty),
+                infoRow(
+                  'assets/icons/faculty.svg',
+                  'Faculty',
+                  hallInfo.faculty,
+                ),
                 16.ph,
-                infoRow('assets/icons/location.svg', 'Location', location),
+                infoRow(
+                  'assets/icons/location.svg',
+                  'Location',
+                  hallInfo.location,
+                ),
               ],
             ),
           ),
@@ -97,7 +105,7 @@ class CustomHallDetailsCard extends StatelessWidget {
               text: 'View',
               width: 170,
               isFullWidth: false,
-              onPressed: () {},
+              onPressed: onPressed,
             ),
           ),
         ],

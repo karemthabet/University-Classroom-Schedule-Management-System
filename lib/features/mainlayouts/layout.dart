@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:whatsapp/core/widgets/sidebar.dart';
+import 'package:whatsapp/features/all_faculties/presentation/views/all_faculties_view.dart';
+import 'package:whatsapp/features/all_halls/presentation/views/all_halls_views.dart';
+import 'package:whatsapp/features/college_halls/presentation/views/college_halls_view.dart';
 import 'package:whatsapp/features/facultyadmin/presentation/views/widgets/faculty_admin_body.dart';
 
 import '../home/presentation/views/widgets/home_view_body.dart';
 import '../login/presentation/views/widgets/login_header.dart';
-
-
 
 class Layout extends StatefulWidget {
   const Layout({super.key});
@@ -33,10 +34,16 @@ class _LayoutState extends State<Layout> {
           _currentBody = HomeViewBody(onQuickAccessTap: _onQuickAccessTap);
           break;
         case 1:
-          _currentBody = const Center(child: Text('All Faculties Page '));
+          _currentBody = AllFacultiesView(
+            onViewFaculty: (facultyName) {
+              setState(() {
+                _currentBody = CollegeHallsView(facultyName: facultyName);
+              });
+            },
+          );
           break;
         case 2:
-          _currentBody = const Center(child: Text('All Halls Page '));
+          _currentBody = const AllHallsViews();
           break;
         case 3:
           _currentBody = const FacultyAdminViewBody();

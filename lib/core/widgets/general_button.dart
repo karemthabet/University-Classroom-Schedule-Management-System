@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:whatsapp/core/utils/colors/app_colors.dart';
 
 /// 🔘 GeneralButton — زر عام مرن وقابل لإعادة الاستخدام
 class GeneralButton extends StatelessWidget {
   final String text;
   final VoidCallback? onPressed;
-  final Color backgroundColor;
-  final Color textColor;
+  final Color? backgroundColor;
+  final Color? textColor;
   final Color? borderColor;
   final double height;
   final double borderRadius;
@@ -14,12 +15,12 @@ class GeneralButton extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
   final bool isFullWidth;
   final Widget? icon; // لعرض أيقونة بجانب النص
-
+  final double? width;
   const GeneralButton({
     super.key,
     required this.text,
-    required this.backgroundColor,
-    required this.textColor,
+    this.backgroundColor,
+    this.textColor,
     this.onPressed,
     this.borderColor,
     this.height = 50,
@@ -29,28 +30,26 @@ class GeneralButton extends StatelessWidget {
     this.padding,
     this.isFullWidth = true,
     this.icon,
+    this.width,
   });
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: isFullWidth ? double.infinity : null,
+      width: isFullWidth ? double.infinity : width,
       height: height,
       child: TextButton(
         style: TextButton.styleFrom(
-          backgroundColor:
-              onPressed == null
-                  ? backgroundColor.withOpacity(0.4)
-                  : backgroundColor,
+          backgroundColor: backgroundColor ?? AppColors.primaryBlue,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(borderRadius),
-            side:
-                borderColor != null
-                    ? BorderSide(color: borderColor!, width: 1.2)
-                    : BorderSide.none,
+            side: borderColor != null
+                ? BorderSide(color: borderColor!, width: 1.2)
+                : BorderSide.none,
           ),
           padding:
-              padding ?? const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+              padding ??
+              const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
         ),
         onPressed: onPressed,
         child: Row(
@@ -62,7 +61,7 @@ class GeneralButton extends StatelessWidget {
               text,
               style: TextStyle(
                 fontSize: fontSize,
-                color: textColor,
+                color: textColor ?? AppColors.white,
                 fontWeight: fontWeight,
               ),
             ),

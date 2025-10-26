@@ -4,8 +4,6 @@ import 'package:whatsapp/features/facultyadmin/presentation/views/add_admin_view
 import 'package:whatsapp/features/login/presentation/views/login_view.dart';
 import 'package:whatsapp/features/mainlayouts/layout.dart';
 
-
-
 class Routers {
   static Route<dynamic> generateRoute(RouteSettings settings) {
     switch (settings.name) {

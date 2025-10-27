@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/core/utils/assets/app_assets.dart';
-
-import '../../../../../core/utils/routers/routes_name.dart';
-import 'login_footer.dart';
-import 'login_header.dart';
-
-
+import 'package:whatsapp/core/utils/routers/routes_name.dart';
+import 'package:whatsapp/features/login/presentation/views/widgets/login_footer.dart';
+import 'package:whatsapp/features/login/presentation/views/widgets/login_header.dart';
 
 class LoginViewBody extends StatefulWidget {
   const LoginViewBody({super.key});
@@ -26,10 +23,7 @@ class _LoginViewBodyState extends State<LoginViewBody> {
       body: Stack(
         children: [
           SizedBox.expand(
-            child: Image.asset(
-              AppAssets.backgroundImage,
-              fit: BoxFit.cover,
-            ),
+            child: Image.asset(AppAssets.backgroundImage, fit: BoxFit.cover),
           ),
 
           Container(color: Colors.black.withOpacity(0.25)),
@@ -37,9 +31,7 @@ class _LoginViewBodyState extends State<LoginViewBody> {
           SingleChildScrollView(
             child: Column(
               children: [
-                 LoginHeader(
-                  onMenuTap: () {}
-                ),
+                LoginHeader(onMenuTap: () {}),
                 const SizedBox(height: 60),
                 Center(
                   child: Container(

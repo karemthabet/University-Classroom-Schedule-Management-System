@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../utils/routers/routes_name.dart';
+import 'package:whatsapp/core/utils/routers/routes_name.dart';
 
 class Sidebar extends StatefulWidget {
   final int currentIndex;
@@ -49,12 +49,6 @@ class _SidebarState extends State<Sidebar> {
       title: 'Dashboard',
       route: '/dashboard',
       index: 5,
-    ),
-    SidebarItem(
-      icon: Icons.person,
-      title: 'Profile',
-      route: '/profile',
-      index: 6,
     ),
   ];
 

@@ -3,9 +3,7 @@ import 'package:whatsapp/core/widgets/sidebar.dart';
 import 'package:whatsapp/features/facultyadmin/presentation/views/widgets/faculty_admin_body.dart';
 
 import '../home/presentation/views/widgets/home_view_body.dart';
-import '../login/presentation/views/widgets/login_header.dart';
-
-
+import 'package:whatsapp/core/widgets/header.dart';
 
 class Layout extends StatefulWidget {
   const Layout({super.key});
@@ -68,7 +66,7 @@ class _LayoutState extends State<Layout> {
           Expanded(
             child: Column(
               children: [
-                LoginHeader(onMenuTap: () {}),
+                Header(onMenuTap: () {}),
                 Expanded(child: _currentBody),
               ],
             ),

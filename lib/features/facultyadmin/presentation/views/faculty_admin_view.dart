@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:whatsapp/features/facultyadmin/presentation/views/widgets/faculty_admin_body.dart';
 import 'package:whatsapp/features/login/presentation/views/widgets/login_header.dart';
 
-import '../../../../core/widgets/sidebar.dart';
-
+import 'package:whatsapp/core/widgets/sidebar.dart';
 
 class FacultyAdminView extends StatefulWidget {
   const FacultyAdminView({super.key});

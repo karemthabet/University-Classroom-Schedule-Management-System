@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-
-import '../add_admin_view.dart';
-import 'add_admin_button.dart';
-import 'edit_admin_dialog.dart';
-import 'faculty_admin_card.dart';
-import 'no_results_widget.dart';
-
+import 'package:whatsapp/features/facultyadmin/presentation/views/add_admin_view.dart';
+import 'package:whatsapp/features/facultyadmin/presentation/views/widgets/add_admin_button.dart';
+import 'package:whatsapp/features/facultyadmin/presentation/views/widgets/edit_admin_dialog.dart';
+import 'package:whatsapp/features/facultyadmin/presentation/views/widgets/faculty_admin_card.dart';
+import 'package:whatsapp/features/facultyadmin/presentation/views/widgets/no_results_widget.dart';
 
 class FacultyAdminViewBody extends StatefulWidget {
   const FacultyAdminViewBody({super.key});
@@ -23,7 +21,8 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
     final newAdmin = await Navigator.push(
       context,
       PageRouteBuilder(
-        pageBuilder: (context, animation, secondaryAnimation) => const AddAdminView(),
+        pageBuilder: (context, animation, secondaryAnimation) =>
+            const AddAdminView(),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           return child;
         },
@@ -150,5 +149,4 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
       ),
     );
   }
-
 }

@@ -24,7 +24,6 @@ class EditAdminDialog extends StatefulWidget {
 }
 
 class _EditAdminDialogState extends State<EditAdminDialog> {
-  late TextEditingController _nameController;
   late TextEditingController _usernameController;
   late String _selectedFaculty;
   late bool _isActive;
@@ -50,7 +49,6 @@ class _EditAdminDialogState extends State<EditAdminDialog> {
   @override
   void initState() {
     super.initState();
-    _nameController = TextEditingController(text: widget.currentName);
     _usernameController = TextEditingController(text: widget.currentUsername);
     _selectedFaculty = widget.currentFaculty;
     _isActive = widget.currentStatus;
@@ -114,25 +112,11 @@ class _EditAdminDialogState extends State<EditAdminDialog> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _buildTextField(
-                          label: 'Full Name',
-                          controller: _nameController,
-                          hintText: 'Enter full name',
-                        ),
-                      ),
-                      const SizedBox(width: 32),
-
-                      Expanded(
-                        child: _buildTextField(
-                          label: 'User Name',
-                          controller: _usernameController,
-                          hintText: 'Enter user name',
-                        ),
-                      ),
-                    ],
+                  // Username field only
+                  _buildTextField(
+                    label: 'User Name',
+                    controller: _usernameController,
+                    hintText: 'Enter user name',
                   ),
 
                   const SizedBox(height: 24),
@@ -188,7 +172,7 @@ class _EditAdminDialogState extends State<EditAdminDialog> {
                     child: ElevatedButton(
                       onPressed: () {
                         widget.onSave(
-                          _nameController.text,
+                          _usernameController.text, // Use username as name
                           _usernameController.text,
                           _selectedFaculty,
                           _isActive,
@@ -416,7 +400,6 @@ class _EditAdminDialogState extends State<EditAdminDialog> {
 
   @override
   void dispose() {
-    _nameController.dispose();
     _usernameController.dispose();
     super.dispose();
   }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'delete_admin_dialog.dart';
+import 'package:whatsapp/features/facultyadmin/presentation/views/widgets/delete_admin_dialog.dart';
 
 class FacultyAdminCard extends StatelessWidget {
   final String name;
@@ -125,12 +125,7 @@ class FacultyAdminCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildInfoColumn(
-                icon: Icons.person_outline,
-                title: 'Username',
-                value: username,
-              ),
-
+              // Removed the username column completely
               _buildInfoColumn(
                 icon: Icons.school_outlined,
                 title: 'University',

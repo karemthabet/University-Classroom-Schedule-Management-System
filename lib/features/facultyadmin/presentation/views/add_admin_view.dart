@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:whatsapp/core/widgets/sidebar.dart';
 import 'package:whatsapp/features/facultyadmin/presentation/views/widgets/add_admin_body.dart';
-import 'package:whatsapp/features/login/presentation/views/widgets/login_header.dart';
+import 'package:whatsapp/core/widgets/header.dart';
 
-import '../../../../core/utils/routers/routes_name.dart';
-
-
+import 'package:whatsapp/core/utils/routers/routes_name.dart';
 
 class AddAdminView extends StatefulWidget {
   final Function(Map<String, dynamic>)? onAdminAdded;
@@ -42,7 +40,7 @@ class _AddAdminViewState extends State<AddAdminView> {
           Expanded(
             child: Column(
               children: [
-                LoginHeader(onMenuTap: () {}),
+                Header(onMenuTap: () {}),
 
                 Expanded(
                   child: AddAdminViewBody(onAdminAdded: widget.onAdminAdded),

@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:whatsapp/core/utils/constants/app_constants.dart';
-
-import 'build_footer_section.dart';
-import 'build_social_row.dart';
+import 'package:whatsapp/features/login/presentation/views/widgets/build_footer_section.dart';
+import 'package:whatsapp/features/login/presentation/views/widgets/build_social_row.dart';
 
 class LoginFooter extends StatelessWidget {
   const LoginFooter({super.key});
@@ -38,7 +37,7 @@ class LoginFooter extends StatelessWidget {
                     },
                   ],
                 ),
-               
+
                 const SizedBox(width: 63),
                 buildFooterSection(
                   title: 'FACULTIES',
@@ -91,7 +90,7 @@ class LoginFooter extends StatelessWidget {
                     },
                   ],
                 ),
-                 const SizedBox(width: 40),
+                const SizedBox(width: 40),
                 buildFooterSection(
                   title: '',
                   links: [

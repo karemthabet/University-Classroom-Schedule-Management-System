@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/features/facultyadmin/presentation/views/widgets/build_text_field.dart';
 
-import 'build_image_section.dart';
+import 'package:whatsapp/features/facultyadmin/presentation/views/widgets/build_image_section.dart';
 
 class AddAdminViewBody extends StatefulWidget {
   final Function(Map<String, dynamic>)? onAdminAdded;
@@ -15,7 +15,6 @@ class AddAdminViewBody extends StatefulWidget {
 
 class _AddAdminViewBodyState extends State<AddAdminViewBody> {
   final _formKey = GlobalKey<FormState>();
-  final _fullNameController = TextEditingController();
   final _userNameController = TextEditingController();
   final _passwordController = TextEditingController();
 
@@ -42,7 +41,7 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
   void _createAdmin() {
     if (_formKey.currentState!.validate() && _selectedFaculty != null) {
       final newAdmin = {
-        'name': _fullNameController.text,
+        'name': _userNameController.text, // Use username as name
         'username': _userNameController.text,
         'university': _selectedFaculty!,
         'isActive': true,
@@ -150,18 +149,6 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
           key: _formKey,
           child: Column(
             children: [
-              buildTextField(
-                label: 'Full Name',
-                hintText: 'Enter full name',
-                controller: _fullNameController,
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter full name';
-                  }
-                  return null;
-                },
-              ),
-
               const SizedBox(height: 24),
 
               // User
@@ -307,19 +294,18 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
                 color: const Color(0xFF7E7E7E),
               ),
             ),
-            items:
-                _faculties.map((String faculty) {
-                  return DropdownMenuItem<String>(
-                    value: faculty,
-                    child: Text(
-                      faculty,
-                      style: GoogleFonts.poppins(
-                        fontSize: 16,
-                        color: const Color(0xFF171616),
-                      ),
-                    ),
-                  );
-                }).toList(),
+            items: _faculties.map((String faculty) {
+              return DropdownMenuItem<String>(
+                value: faculty,
+                child: Text(
+                  faculty,
+                  style: GoogleFonts.poppins(
+                    fontSize: 16,
+                    color: const Color(0xFF171616),
+                  ),
+                ),
+              );
+            }).toList(),
             onChanged: (String? newValue) {
               setState(() {
                 _selectedFaculty = newValue;
@@ -340,10 +326,8 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
     );
   }
 
- 
   @override
   void dispose() {
-    _fullNameController.dispose();
     _userNameController.dispose();
     _passwordController.dispose();
     super.dispose();

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:whatsapp/core/utils/routers/routers.dart';
 
-import 'core/utils/routers/routes_name.dart';
+import 'package:whatsapp/core/utils/routers/routes_name.dart';
 
 void main() {
   runApp(const MyApp());

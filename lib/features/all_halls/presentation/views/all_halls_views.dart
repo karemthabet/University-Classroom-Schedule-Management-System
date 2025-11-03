@@ -4,7 +4,8 @@ import 'package:whatsapp/core/utils/colors/app_colors.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 import 'package:whatsapp/core/widgets/custom_text_form_field.dart';
 import 'package:whatsapp/core/widgets/general_button.dart';
-import 'package:whatsapp/features/college_halls/presentation/widgets/custom_filters_card.dart';
+import 'package:whatsapp/core/widgets/custom_filters_card.dart';
+import 'package:whatsapp/features/college_halls/presentation/widgets/add_hall_dialog.dart';
 import 'package:whatsapp/features/college_halls/presentation/widgets/halls_grid_view.dart';
 import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
 
@@ -38,9 +39,18 @@ class AllHallsViews extends StatelessWidget {
                         color: AppColors.greyDark,
                       ),
                     ),
-                    trailing: const GeneralButton(
+                    trailing: GeneralButton(
+                      onPressed: () {
+                        showDialog(
+                          context: Navigator.of(
+                            context,
+                            rootNavigator: true,
+                          ).context,
+                          builder: (context) => const AddHallDialog(),
+                        );
+                      },
                       text: 'Add New Hall',
-                      icon: Icon(Icons.add, color: AppColors.white),
+                      icon: const Icon(Icons.add, color: AppColors.white),
                       isFullWidth: false,
                       width: 160,
                     ),
@@ -57,7 +67,41 @@ class AllHallsViews extends StatelessWidget {
               ),
             ),
             24.ph,
-            CustomFiltersCard(),
+            const CustomFiltersCard(
+              showFaculties: true,
+              capacities: [
+                'All Capacity',
+                'Small (Less than 100)',
+                'Medium (100-150)',
+                'Large (More than 150)',
+              ],
+              types: ['All Types', 'Lecture Hall', 'Lab', 'Drawing Hall'],
+              states: ['All State', 'Empty', 'Occupied', 'Shared'],
+              days: [
+                'All Days',
+                'Sunday',
+                'Monday',
+                'Tuesday',
+                'Wednesday',
+                'Thursday',
+              ],
+              periods: [
+                'All Time',
+                '8:45 AM',
+                '10:30 AM',
+                '12:30 PM',
+                '2:20 PM',
+              ],
+              faculties: [
+                'Faculty of Engineering',
+                'Faculty of Medicine',
+                'Faculty of Pharmacy',
+                'Faculty of Dentistry',
+                'Faculty of Information',
+                'Faculty of Nursing',
+              ],
+            ),
+
             24.ph,
             Text('All Halls', style: AppTextStyles.displayMedium(context)),
 

@@ -103,7 +103,7 @@ class AppDropdownField<T> extends StatelessWidget {
       dropdownStyleData: DropdownStyleData(
         maxHeight: maxHeight ?? 200,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(4),
           color: Colors.white,
         ),
       ),

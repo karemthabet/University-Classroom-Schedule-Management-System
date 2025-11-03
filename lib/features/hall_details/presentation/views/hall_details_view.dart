@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
@@ -5,6 +6,8 @@ import 'package:whatsapp/core/utils/colors/app_colors.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
 import 'package:whatsapp/features/hall_details/presentation/widgets/custom_hall_table.dart';
+import 'package:whatsapp/features/hall_details/presentation/widgets/delete_hall_popup.dart';
+import 'package:whatsapp/features/hall_details/presentation/widgets/edit_hall_popup.dart';
 
 class HallDetailsView extends StatelessWidget {
   const HallDetailsView({super.key, required this.hallInfo});
@@ -81,8 +84,71 @@ class HallDetailsView extends StatelessWidget {
                   'Hall ${hallInfo.hallNumber}',
                   style: AppTextStyles.displayMedium(context),
                 ),
+
+                Row(
+                  children: [
+                    CupertinoButton(
+                      onPressed: () {
+                        showDialog(
+                          context: context,
+                          builder: (_) => EditHallPopup(
+                            hallNameController: TextEditingController(),
+                            locationController: TextEditingController(),
+                            selectedCapacity: null,
+                            selectedFaculty: null,
+                            selectedType: null,
+                            onTypeChanged: (v) {},
+                            onFacultyChanged: (v) {},
+                            onCapacityChanged: (v) {},
+                            onSave: () => print("Saved"),
+                          ),
+                        );
+                      },
+                      child: Container(
+                        height: 40,
+                        width: 40,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppColors.greyDark),
+                        ),
+                        child: Center(
+                          child: SvgPicture.asset(
+                            'assets/icons/pencil-square.svg',
+                            height: 24,
+                          ),
+                        ),
+                      ),
+                    ),
+                    CupertinoButton(
+                      onPressed: () {
+                        showDialog(
+                          context: context,
+                          builder: (_) => DeleteHallPopup(
+                            hallName: "Hall 1101",
+                            onDelete: () => print("Hall deleted"),
+                          ),
+                        );
+                      },
+                      child: Container(
+                        height: 40,
+                        width: 40,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppColors.greyDark),
+                        ),
+                        child: Center(
+                          child: SvgPicture.asset(
+                            'assets/icons/trash.svg',
+                            height: 24,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
+
             43.ph,
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24.0),

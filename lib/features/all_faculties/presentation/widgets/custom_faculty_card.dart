@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/utils/colors/app_colors.dart';
@@ -22,9 +23,9 @@ class CustomFacultyCard extends StatelessWidget {
     return Card(
       color: AppColors.white,
       elevation: 3,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.r)),
       child: Padding(
-        padding: const EdgeInsets.all(20.0),
+        padding: EdgeInsets.all(20.h),
         child: Column(
           children: [
             Row(
@@ -32,12 +33,12 @@ class CustomFacultyCard extends StatelessWidget {
                 Container(
                   decoration: BoxDecoration(
                     color: AppColors.white,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(10.r),
                   ),
-                  padding: const EdgeInsets.all(12),
+                  padding: EdgeInsets.all(12.h),
                   child: SvgPicture.asset('assets/icons/college.svg'),
                 ),
-                16.pw,
+                16.w.pw,
                 Expanded(
                   child: Text(
                     name,
@@ -51,7 +52,7 @@ class CustomFacultyCard extends StatelessWidget {
               ],
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 32),
+              padding: EdgeInsets.symmetric(horizontal: 40.w, vertical: 32.h),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -68,8 +69,9 @@ class CustomFacultyCard extends StatelessWidget {
                 ],
               ),
             ),
-            20.ph,
+            20.h.ph,
             GeneralButton(
+              height: 56,
               text: 'View',
               width: 170,
               isFullWidth: false,

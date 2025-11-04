@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/utils/colors/app_colors.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 import 'package:whatsapp/core/widgets/app_drop_down_field.dart';
@@ -28,15 +30,13 @@ class _AddHallDialogState extends State<AddHallDialog> {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
       backgroundColor: Colors.white,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+      insetPadding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          maxWidth: 600, // 👈 هنا بتحددي أقصى عرض للدايلوج
-        ),
+        constraints: BoxConstraints(maxWidth: 600.w),
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: EdgeInsets.all(24.h),
           child: Form(
             key: _formKey,
             child: SingleChildScrollView(
@@ -59,7 +59,7 @@ class _AddHallDialogState extends State<AddHallDialog> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  32.h.ph,
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -72,7 +72,7 @@ class _AddHallDialogState extends State<AddHallDialog> {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 16),
+                      32.w.pw,
                       Expanded(
                         child: buildLabeledField(
                           label: 'Capacity',
@@ -95,7 +95,7 @@ class _AddHallDialogState extends State<AddHallDialog> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  24.h.ph,
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -119,7 +119,7 @@ class _AddHallDialogState extends State<AddHallDialog> {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 16),
+                      32.w.pw,
                       Expanded(
                         child: buildLabeledField(
                           label: 'Faculty',
@@ -142,32 +142,45 @@ class _AddHallDialogState extends State<AddHallDialog> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
-                  buildLabeledField(
-                    label: 'Location',
-                    child: CustomTextFormField(
-                      controller: locationController,
-                      hintText: 'Location name',
-                    ),
-                  ),
-                  const SizedBox(height: 20),
+                  24.h.ph,
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: buildLabeledField(
+                          label: 'Location',
+                          child: CustomTextFormField(
+                            controller: locationController,
+                            hintText: 'Location name',
+                          ),
+                        ),
+                      ),
+                      32.w.pw,
+                      const Expanded(child: SizedBox()),
+                    ],
+                  ),
+                  32.h.ph,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       SizedBox(
-                        width: 120,
+                        width: 170.w,
                         child: GeneralButton(
+                          height: 56,
+                          borderRadius: 8,
                           text: 'Cancel',
                           backgroundColor: Colors.white,
-                          textColor: AppColors.greyDark,
-                          borderColor: AppColors.greyDark,
+                          textColor: AppColors.outlineInputBorder,
+                          borderColor: AppColors.outlineInputBorder,
                           onPressed: () => Navigator.pop(context),
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      32.w.pw,
                       SizedBox(
-                        width: 140,
+                        width: 170.w,
                         child: AppButtons.withIcon(
+                          height: 56,
+                          borderRadius: 8,
                           text: 'Add Hall',
                           icon: Icons.add,
                           onPressed: () {
@@ -195,11 +208,11 @@ class _AddHallDialogState extends State<AddHallDialog> {
       children: [
         Text(
           label,
-          style: AppTextStyles.bodySmall(
+          style: AppTextStyles.titleLarge(
             context,
           ).copyWith(fontWeight: FontWeight.w500, color: Colors.black87),
         ),
-        const SizedBox(height: 6),
+        8.h.ph,
         child,
       ],
     );

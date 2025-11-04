@@ -1,5 +1,6 @@
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:whatsapp/core/utils/colors/app_colors.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 
@@ -59,11 +60,11 @@ class AppDropdownField<T> extends StatelessWidget {
         isDense: true,
         contentPadding:
             contentPadding ??
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
         focusedBorder:
             focusedBorder ??
             OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(10.r),
               borderSide: const BorderSide(
                 color: Color(0xffD8DADC),
                 width: 1.3,
@@ -72,19 +73,19 @@ class AppDropdownField<T> extends StatelessWidget {
         enabledBorder:
             enabledBorder ??
             OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(10.r),
               borderSide: const BorderSide(color: Color(0xffD8DADC), width: 1),
             ),
         errorBorder:
             errorBorder ??
             OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(10.r),
               borderSide: BorderSide(color: colorScheme.error, width: 1),
             ),
         focusedErrorBorder:
             errorBorder ??
             OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(10.r),
               borderSide: BorderSide(color: colorScheme.error, width: 1),
             ),
         hintText: hintText,
@@ -103,13 +104,13 @@ class AppDropdownField<T> extends StatelessWidget {
       dropdownStyleData: DropdownStyleData(
         maxHeight: maxHeight ?? 200,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(4.r),
           color: Colors.white,
         ),
       ),
       menuItemStyleData: MenuItemStyleData(
-        height: itemHeight ?? 40,
-        padding: const EdgeInsets.symmetric(horizontal: 15),
+        height: itemHeight ?? 40.h,
+        padding: EdgeInsets.symmetric(horizontal: 15.w),
       ),
     );
   }

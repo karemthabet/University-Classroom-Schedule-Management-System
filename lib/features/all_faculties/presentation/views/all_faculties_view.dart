@@ -1,7 +1,8 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
-import 'package:whatsapp/features/all_faculties/presentation/custom_faculty_card.dart';
+import 'package:whatsapp/features/all_faculties/presentation/widgets/custom_faculty_card.dart';
 
 class AllFacultiesView extends StatelessWidget {
   final Function(String facultyName) onViewFaculty;
@@ -21,12 +22,12 @@ class AllFacultiesView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(24.0),
+      padding: EdgeInsets.all(24.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(left: 24.0),
+            padding: EdgeInsets.only(left: 24.w),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -42,14 +43,14 @@ class AllFacultiesView extends StatelessWidget {
               ],
             ),
           ),
-          56.ph,
+          56.h.ph,
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) {
                 return GridView.count(
                   crossAxisCount: constraints.maxWidth > 800 ? 3 : 1,
-                  crossAxisSpacing: 20,
-                  mainAxisSpacing: 20,
+                  crossAxisSpacing: 20.w,
+                  mainAxisSpacing: 20.h,
                   childAspectRatio: 1.46,
                   children: faculties.map((faculty) {
                     return CustomFacultyCard(

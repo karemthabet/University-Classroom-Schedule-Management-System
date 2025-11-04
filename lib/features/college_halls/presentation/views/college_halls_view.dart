@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/utils/colors/app_colors.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
@@ -21,13 +22,13 @@ class CollegeHallsView extends StatelessWidget {
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       child: Padding(
-        padding: const EdgeInsets.all(24.0),
+        padding: EdgeInsets.all(24.h),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24.0),
+              padding: EdgeInsets.symmetric(horizontal: 24.w),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -52,7 +53,7 @@ class CollegeHallsView extends StatelessWidget {
                       ],
                     ),
                   ),
-                  43.ph,
+                  43.h.ph,
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -71,9 +72,9 @@ class CollegeHallsView extends StatelessWidget {
                           );
                         },
                         text: 'Add New Hall',
-                        icon: Icon(Icons.add, color: AppColors.white),
+                        icon: const Icon(Icons.add, color: AppColors.white),
                         isFullWidth: false,
-                        width: 160,
+                        width: 160.w,
                       ),
                     ],
                   ),

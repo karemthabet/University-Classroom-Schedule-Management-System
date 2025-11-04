@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:whatsapp/core/utils/routers/routers.dart';
 
 import 'core/utils/routers/routes_name.dart';
@@ -12,12 +13,19 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'University Hall System',
-      theme: ThemeData(primarySwatch: Colors.blue),
-      initialRoute: Routes.login,
-      onGenerateRoute: Routers.generateRoute,
-      debugShowCheckedModeBanner: false,
+    return ScreenUtilInit(
+      designSize: const Size(1440, 1024),
+      minTextAdapt: true,
+      splitScreenMode: true,
+      builder: (_, child) {
+        return MaterialApp(
+          title: 'University Hall System',
+          theme: ThemeData(primarySwatch: Colors.blue),
+          initialRoute: Routes.login,
+          onGenerateRoute: Routers.generateRoute,
+          debugShowCheckedModeBanner: false,
+        );
+      },
     );
   }
 }

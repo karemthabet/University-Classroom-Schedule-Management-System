@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/utils/colors/app_colors.dart';
@@ -28,16 +29,16 @@ class HallDetailsView extends StatelessWidget {
         children: [
           SvgPicture.asset(
             iconPath,
-            width: 18,
-            height: 18,
+            width: 18.w,
+            height: 18.h,
             colorFilter: const ColorFilter.mode(
               Colors.black54,
               BlendMode.srcIn,
             ),
           ),
-          8.pw,
+          8.w.pw,
           Text('$label: ', style: labelStyle),
-          4.pw,
+          4.w.pw,
           Expanded(
             child: Text(
               value,
@@ -51,7 +52,7 @@ class HallDetailsView extends StatelessWidget {
 
     return SingleChildScrollView(
       child: Padding(
-        padding: const EdgeInsets.all(48.0),
+        padding: EdgeInsets.all(48.h),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -105,16 +106,18 @@ class HallDetailsView extends StatelessWidget {
                         );
                       },
                       child: Container(
-                        height: 40,
-                        width: 40,
+                        height: 40.h,
+                        width: 40.h,
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppColors.greyDark),
+                          borderRadius: BorderRadius.circular(12.r),
+                          border: Border.all(
+                            color: AppColors.outlineInputBorder,
+                          ),
                         ),
                         child: Center(
                           child: SvgPicture.asset(
                             'assets/icons/pencil-square.svg',
-                            height: 24,
+                            height: 24.h,
                           ),
                         ),
                       ),
@@ -124,22 +127,22 @@ class HallDetailsView extends StatelessWidget {
                         showDialog(
                           context: context,
                           builder: (_) => DeleteHallPopup(
-                            hallName: "Hall 1101",
+                            hallName: 'Hall 1101',
                             onDelete: () => print("Hall deleted"),
                           ),
                         );
                       },
                       child: Container(
-                        height: 40,
-                        width: 40,
+                        height: 40.h,
+                        width: 40.h,
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(12.r),
                           border: Border.all(color: AppColors.greyDark),
                         ),
                         child: Center(
                           child: SvgPicture.asset(
                             'assets/icons/trash.svg',
-                            height: 24,
+                            height: 24.h,
                           ),
                         ),
                       ),
@@ -148,10 +151,9 @@ class HallDetailsView extends StatelessWidget {
                 ),
               ],
             ),
-
-            43.ph,
+            43.h.ph,
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24.0),
+              padding: EdgeInsets.symmetric(horizontal: 24.h),
               child: Column(
                 children: [
                   Row(
@@ -164,7 +166,7 @@ class HallDetailsView extends StatelessWidget {
                           hallInfo.capacity,
                         ),
                       ),
-                      16.pw,
+                      16.w.pw,
                       Expanded(
                         child: infoRow(
                           'assets/icons/type.svg',
@@ -172,7 +174,7 @@ class HallDetailsView extends StatelessWidget {
                           hallInfo.type,
                         ),
                       ),
-                      16.pw,
+                      16.w.pw,
                       Expanded(
                         child: infoRow(
                           'assets/icons/faculty.svg',
@@ -180,7 +182,7 @@ class HallDetailsView extends StatelessWidget {
                           hallInfo.faculty,
                         ),
                       ),
-                      16.pw,
+                      16.w.pw,
                       Expanded(
                         child: infoRow(
                           'assets/icons/location.svg',
@@ -190,7 +192,7 @@ class HallDetailsView extends StatelessWidget {
                       ),
                     ],
                   ),
-                  52.ph,
+                  52.h.ph,
                   CustomHallTable(),
                 ],
               ),

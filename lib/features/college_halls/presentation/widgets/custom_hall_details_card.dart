@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
@@ -8,12 +9,13 @@ import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
 class CustomHallDetailsCard extends StatelessWidget {
   const CustomHallDetailsCard({
     super.key,
-
     this.onPressed,
     required this.hallInfo,
   });
+
   final HallInfo hallInfo;
   final VoidCallback? onPressed;
+
   @override
   Widget build(BuildContext context) {
     final labelStyle = AppTextStyles.titleMedium(
@@ -29,16 +31,16 @@ class CustomHallDetailsCard extends StatelessWidget {
         children: [
           SvgPicture.asset(
             iconPath,
-            width: 18,
-            height: 18,
+            width: 18.w,
+            height: 18.h,
             colorFilter: const ColorFilter.mode(
               Colors.black54,
               BlendMode.srcIn,
             ),
           ),
-          8.pw,
+          8.w.pw,
           Text('$label: ', style: labelStyle),
-          4.pw,
+          4.w.pw,
           Expanded(
             child: Text(
               value,
@@ -51,10 +53,10 @@ class CustomHallDetailsCard extends StatelessWidget {
     }
 
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: EdgeInsets.all(24.h),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(12.r),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: .05),
@@ -74,7 +76,7 @@ class CustomHallDetailsCard extends StatelessWidget {
           ),
           16.ph,
           Padding(
-            padding: const EdgeInsets.all(8.0),
+            padding: EdgeInsets.all(8.h),
             child: Column(
               children: [
                 infoRow(
@@ -82,15 +84,15 @@ class CustomHallDetailsCard extends StatelessWidget {
                   'Capacity',
                   hallInfo.capacity,
                 ),
-                16.ph,
+                16.h.ph,
                 infoRow('assets/icons/type.svg', 'Type', hallInfo.type),
-                16.ph,
+                16.h.ph,
                 infoRow(
                   'assets/icons/faculty.svg',
                   'Faculty',
                   hallInfo.faculty,
                 ),
-                16.ph,
+                16.h.ph,
                 infoRow(
                   'assets/icons/location.svg',
                   'Location',
@@ -99,11 +101,11 @@ class CustomHallDetailsCard extends StatelessWidget {
               ],
             ),
           ),
-          18.ph,
+          18.h.ph,
           Center(
             child: GeneralButton(
               text: 'View',
-              width: 170,
+              width: 170.w,
               isFullWidth: false,
               onPressed: onPressed,
             ),

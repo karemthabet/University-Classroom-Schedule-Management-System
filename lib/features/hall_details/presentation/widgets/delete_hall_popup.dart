@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/widgets/general_button.dart';
 
 class DeleteHallPopup extends StatelessWidget {
@@ -14,22 +16,25 @@ class DeleteHallPopup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      insetPadding: EdgeInsets.symmetric(horizontal: 20.w),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
       backgroundColor: Colors.white,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 500),
+        constraints: BoxConstraints(maxWidth: 500.w),
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(24.h),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
+                  Text(
                     'Delete Hall',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   GestureDetector(
                     onTap: () => Navigator.pop(context),
@@ -37,14 +42,14 @@ class DeleteHallPopup extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 20),
+              20.h.ph,
               Text(
                 'Are you sure you want to delete $hallName ? This action cannot be undone.',
-                style: const TextStyle(fontSize: 13, color: Colors.black87),
+                style: TextStyle(fontSize: 13.sp, color: Colors.black87),
               ),
-              const SizedBox(height: 30),
+              30.h.ph,
               Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Expanded(
                     child: GeneralButton(
@@ -54,7 +59,7 @@ class DeleteHallPopup extends StatelessWidget {
                       onPressed: () => Navigator.pop(context),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  32.w.pw,
                   Expanded(
                     child: GeneralButton(
                       text: 'Delete Account',

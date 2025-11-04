@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
@@ -32,10 +33,10 @@ class CustomFiltersCard extends StatelessWidget {
     ).copyWith(fontWeight: FontWeight.w600, color: Colors.black87);
 
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: EdgeInsets.all(24.h),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(12.r),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: .05),
@@ -49,11 +50,11 @@ class CustomFiltersCard extends StatelessWidget {
           Row(
             children: [
               SvgPicture.asset('assets/icons/Subtract.svg'),
-              12.pw,
+              12.w.pw,
               Text('Filters', style: labelStyle),
             ],
           ),
-          16.ph,
+          16.h.ph,
           Row(
             children: [
               const Spacer(flex: 1),
@@ -95,8 +96,7 @@ class CustomFiltersCard extends StatelessWidget {
               const Spacer(flex: 1),
             ],
           ),
-          16.ph,
-
+          16.h.ph,
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -146,12 +146,12 @@ class CustomFiltersCard extends StatelessWidget {
       context,
     ).copyWith(fontWeight: FontWeight.w600, color: Colors.black87);
     return SizedBox(
-      width: 260,
+      width: 260.w,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label, style: labelStyle),
-          const SizedBox(height: 6),
+          6.h.ph,
           AppDropdownField<String>(
             value: null,
             hintText: hint,

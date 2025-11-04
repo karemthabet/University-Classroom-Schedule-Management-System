@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/utils/colors/app_colors.dart';
 
 /// 🔘 GeneralButton — زر عام مرن وقابل لإعادة الاستخدام
@@ -37,7 +39,7 @@ class GeneralButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: isFullWidth ? double.infinity : width,
-      height: height,
+      height: height.h,
       child: TextButton(
         style: TextButton.styleFrom(
           backgroundColor: backgroundColor ?? AppColors.primaryBlue,
@@ -48,19 +50,18 @@ class GeneralButton extends StatelessWidget {
                 : BorderSide.none,
           ),
           padding:
-              padding ??
-              const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+              padding ?? EdgeInsets.symmetric(vertical: 12.h, horizontal: 16.w),
         ),
         onPressed: onPressed,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (icon != null) ...[icon!, const SizedBox(width: 8)],
+            if (icon != null) ...[icon!, 8.w.pw],
             Text(
               text,
               style: TextStyle(
-                fontSize: fontSize,
+                fontSize: fontSize.sp,
                 color: textColor ?? AppColors.white,
                 fontWeight: fontWeight,
               ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:whatsapp/features/college_halls/presentation/widgets/custom_hall_details_card.dart';
 import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
 
@@ -50,10 +51,10 @@ class HallsGridView extends StatelessWidget {
       itemCount: halls.length,
       physics: const NeverScrollableScrollPhysics(),
       shrinkWrap: true,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 3,
-        crossAxisSpacing: 16,
-        mainAxisSpacing: 16,
+        crossAxisSpacing: 16.w,
+        mainAxisSpacing: 16.h,
         childAspectRatio: 1.2,
       ),
       itemBuilder: (context, index) {

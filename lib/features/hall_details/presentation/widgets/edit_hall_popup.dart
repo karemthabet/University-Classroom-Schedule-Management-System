@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/utils/colors/app_colors.dart';
 import 'package:whatsapp/core/widgets/app_drop_down_field.dart';
 import 'package:whatsapp/core/widgets/general_button.dart';
@@ -31,26 +33,25 @@ class EditHallPopup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      insetPadding: EdgeInsets.symmetric(horizontal: 20.w),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
       backgroundColor: Colors.white,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 600),
+        constraints: BoxConstraints(maxWidth: 600.w),
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(24.h),
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Header
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      "Edit Hall",
+                    Text(
+                      'Edit Hall',
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: 16.sp,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -60,23 +61,22 @@ class EditHallPopup extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 20),
-
+                20.h.ph,
                 Row(
                   children: [
                     Expanded(
                       child: CustomTextFormField(
                         controller: hallNameController,
-                        hintText: "Enter name",
+                        hintText: 'Enter name',
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    12.w.pw,
                     Expanded(
                       child: AppDropdownField<String>(
                         backgroundColor: AppColors.white,
-                        hintText: "All Capacity",
+                        hintText: 'All Capacity',
                         value: selectedCapacity,
-                        items: ["50", "100", "200"]
+                        items: ['50', '100', '200']
                             .map(
                               (cap) => DropdownMenuItem(
                                 value: cap,
@@ -89,17 +89,15 @@ class EditHallPopup extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
-
-                // Fields Row 2
+                16.h.ph,
                 Row(
                   children: [
                     Expanded(
                       child: AppDropdownField<String>(
                         backgroundColor: AppColors.white,
-                        hintText: "All types",
+                        hintText: 'All types',
                         value: selectedType,
-                        items: ["Lecture", "Lab", "Seminar"]
+                        items: ['Lecture', 'Lab', 'Seminar']
                             .map(
                               (t) => DropdownMenuItem(value: t, child: Text(t)),
                             )
@@ -111,9 +109,9 @@ class EditHallPopup extends StatelessWidget {
                     Expanded(
                       child: AppDropdownField<String>(
                         backgroundColor: AppColors.white,
-                        hintText: "Search for faculty",
+                        hintText: 'Search for faculty',
                         value: selectedFaculty,
-                        items: ["Science", "Engineering", "Medicine"]
+                        items: ['Science', 'Engineering', 'Medicine']
                             .map(
                               (f) => DropdownMenuItem(value: f, child: Text(f)),
                             )
@@ -123,27 +121,27 @@ class EditHallPopup extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                16.h.ph,
                 CustomTextFormField(
                   controller: locationController,
-                  hintText: "Location name",
+                  hintText: 'Location name',
                 ),
-                const SizedBox(height: 24),
+                24.h.ph,
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     Expanded(
                       child: GeneralButton(
-                        text: "Cancel",
+                        text: 'Cancel',
                         backgroundColor: const Color(0xffF3F3F3),
                         textColor: Colors.black,
                         onPressed: () => Navigator.pop(context),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    12.w.pw,
                     Expanded(
                       child: GeneralButton(
-                        text: "Save Changes",
+                        text: 'Save Changes',
                         backgroundColor: AppColors.primaryBlue,
                         onPressed: () {
                           Navigator.pop(context);

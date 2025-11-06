@@ -39,7 +39,7 @@ class GeneralButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: isFullWidth ? double.infinity : width,
-      height: height.h,
+      height: height,
       child: TextButton(
         style: TextButton.styleFrom(
           backgroundColor: backgroundColor ?? AppColors.primaryBlue,

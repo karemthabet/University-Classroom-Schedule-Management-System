@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:whatsapp/features/facultyadmin/presentation/views/widgets/build_text_field.dart';
+import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/build_text_field.dart';
 
 import 'build_image_section.dart';
 
@@ -307,19 +307,18 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
                 color: const Color(0xFF7E7E7E),
               ),
             ),
-            items:
-                _faculties.map((String faculty) {
-                  return DropdownMenuItem<String>(
-                    value: faculty,
-                    child: Text(
-                      faculty,
-                      style: GoogleFonts.poppins(
-                        fontSize: 16,
-                        color: const Color(0xFF171616),
-                      ),
-                    ),
-                  );
-                }).toList(),
+            items: _faculties.map((String faculty) {
+              return DropdownMenuItem<String>(
+                value: faculty,
+                child: Text(
+                  faculty,
+                  style: GoogleFonts.poppins(
+                    fontSize: 16,
+                    color: const Color(0xFF171616),
+                  ),
+                ),
+              );
+            }).toList(),
             onChanged: (String? newValue) {
               setState(() {
                 _selectedFaculty = newValue;
@@ -340,7 +339,6 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
     );
   }
 
- 
   @override
   void dispose() {
     _fullNameController.dispose();

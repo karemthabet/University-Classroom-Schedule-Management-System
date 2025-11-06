@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:whatsapp/core/widgets/sidebar.dart';
 import 'package:whatsapp/features/all_faculties/presentation/views/all_faculties_view.dart';
 import 'package:whatsapp/features/all_halls/presentation/views/all_halls_views.dart';
-import 'package:whatsapp/features/facultyadmin/presentation/views/widgets/faculty_admin_body.dart';
+import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/faculty_admin_body.dart';
 import 'package:whatsapp/features/hall_details/presentation/views/hall_details_view.dart';
 import '../college_halls/presentation/views/college_halls_view.dart';
 import '../home/presentation/views/widgets/home_view_body.dart';

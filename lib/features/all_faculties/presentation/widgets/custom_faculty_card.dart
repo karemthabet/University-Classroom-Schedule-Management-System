@@ -71,9 +71,9 @@ class CustomFacultyCard extends StatelessWidget {
             ),
             20.h.ph,
             GeneralButton(
-              height: 56,
+              height: 56.h,
               text: 'View',
-              width: 170,
+              width: 170.w,
               isFullWidth: false,
               onPressed: onView,
             ),

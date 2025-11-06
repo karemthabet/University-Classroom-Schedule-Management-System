@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/utils/colors/app_colors.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
@@ -16,12 +17,12 @@ class AllHallsViews extends StatelessWidget {
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       child: Padding(
-        padding: const EdgeInsets.all(24.0),
+        padding: EdgeInsets.all(24.h),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24.0),
+              padding: EdgeInsets.symmetric(horizontal: 24.w),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -52,7 +53,7 @@ class AllHallsViews extends StatelessWidget {
                       text: 'Add New Hall',
                       icon: const Icon(Icons.add, color: AppColors.white),
                       isFullWidth: false,
-                      width: 160,
+                      width: 170.w,
                     ),
                   ),
                   42.ph,
@@ -66,7 +67,7 @@ class AllHallsViews extends StatelessWidget {
                 ],
               ),
             ),
-            24.ph,
+            24.h.ph,
             const CustomFiltersCard(
               showFaculties: true,
               capacities: [
@@ -102,10 +103,9 @@ class AllHallsViews extends StatelessWidget {
               ],
             ),
 
-            24.ph,
+            24.h.ph,
             Text('All Halls', style: AppTextStyles.displayMedium(context)),
-
-            24.ph,
+            24.h.ph,
             HallsGridView(
               onHallPressed: (hallInfo) {
                 onViewHall(hallInfo);

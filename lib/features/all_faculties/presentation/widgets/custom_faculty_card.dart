@@ -53,8 +53,10 @@ class CustomFacultyCard extends StatelessWidget {
             ),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 40.w, vertical: 32.h),
+
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                spacing: 16.w,
+                //mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
                     'Total Halls:',
@@ -69,7 +71,7 @@ class CustomFacultyCard extends StatelessWidget {
                 ],
               ),
             ),
-            20.h.ph,
+            10.h.ph,
             GeneralButton(
               height: 56.h,
               text: 'View',

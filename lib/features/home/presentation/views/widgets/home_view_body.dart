@@ -154,7 +154,7 @@ class _HomeViewBodyState extends State<HomeViewBody> {
                   ),
 
                   SizedBox(
-                    height: 200.h,
+                    height: 300.h,
                     child: Row(
                       children: [
                         CustomCard(

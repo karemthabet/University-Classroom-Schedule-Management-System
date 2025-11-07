@@ -101,7 +101,7 @@ class HallDetailsView extends StatelessWidget {
                             onTypeChanged: (v) {},
                             onFacultyChanged: (v) {},
                             onCapacityChanged: (v) {},
-                            onSave: () => print("Saved"),
+                            onSave: () => print('Saved'),
                           ),
                         );
                       },
@@ -128,7 +128,7 @@ class HallDetailsView extends StatelessWidget {
                           context: context,
                           builder: (_) => DeleteHallPopup(
                             hallName: 'Hall 1101',
-                            onDelete: () => print("Hall deleted"),
+                            onDelete: () => print('Hall deleted'),
                           ),
                         );
                       },

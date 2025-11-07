@@ -330,9 +330,9 @@ class _EditAdminDialogState extends State<EditAdminDialog> {
           ),
           child: DropdownButtonFormField<String>(
             value: _selectedFaculty,
-            decoration: InputDecoration(
+            decoration: const InputDecoration(
               border: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+              contentPadding: EdgeInsets.symmetric(horizontal: 16),
             ),
             items: _faculties.map((String faculty) {
               return DropdownMenuItem<String>(

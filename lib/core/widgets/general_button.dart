@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:whatsapp/core/helper/extensions.dart';
+import 'package:whatsapp/core/utils/colors/app_colors.dart';
 
 /// 🔘 GeneralButton — زر عام مرن وقابل لإعادة الاستخدام
 class GeneralButton extends StatelessWidget {
   final String text;
   final VoidCallback? onPressed;
-  final Color backgroundColor;
-  final Color textColor;
+  final Color? backgroundColor;
+  final Color? textColor;
   final Color? borderColor;
   final double height;
   final double borderRadius;
@@ -14,12 +17,12 @@ class GeneralButton extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
   final bool isFullWidth;
   final Widget? icon; // لعرض أيقونة بجانب النص
-
+  final double? width;
   const GeneralButton({
     super.key,
     required this.text,
-    required this.backgroundColor,
-    required this.textColor,
+    this.backgroundColor,
+    this.textColor,
     this.onPressed,
     this.borderColor,
     this.height = 50,
@@ -29,40 +32,37 @@ class GeneralButton extends StatelessWidget {
     this.padding,
     this.isFullWidth = true,
     this.icon,
+    this.width,
   });
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: isFullWidth ? double.infinity : null,
+      width: isFullWidth ? double.infinity : width,
       height: height,
       child: TextButton(
         style: TextButton.styleFrom(
-          backgroundColor:
-              onPressed == null
-                  ? backgroundColor.withOpacity(0.4)
-                  : backgroundColor,
+          backgroundColor: backgroundColor ?? AppColors.primaryBlue,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(borderRadius),
-            side:
-                borderColor != null
-                    ? BorderSide(color: borderColor!, width: 1.2)
-                    : BorderSide.none,
+            side: borderColor != null
+                ? BorderSide(color: borderColor!, width: 1.2)
+                : BorderSide.none,
           ),
           padding:
-              padding ?? const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+              padding ?? EdgeInsets.symmetric(vertical: 12.h, horizontal: 16.w),
         ),
         onPressed: onPressed,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (icon != null) ...[icon!, const SizedBox(width: 8)],
+            if (icon != null) ...[icon!, 8.w.pw],
             Text(
               text,
               style: TextStyle(
-                fontSize: fontSize,
-                color: textColor,
+                fontSize: fontSize.sp,
+                color: textColor ?? AppColors.white,
                 fontWeight: fontWeight,
               ),
             ),

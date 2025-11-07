@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:whatsapp/core/utils/routers/routes_name.dart';
-import 'package:whatsapp/features/facultyadmin/presentation/views/add_admin_view.dart';
+import 'package:whatsapp/features/faculty_admin/presentation/views/add_admin_view.dart';
 import 'package:whatsapp/features/login/presentation/views/login_view.dart';
-import 'package:whatsapp/features/mainlayouts/layout.dart';
-
-
+import 'package:whatsapp/features/main_layouts/layout.dart';
 
 class Routers {
   static Route<dynamic> generateRoute(RouteSettings settings) {

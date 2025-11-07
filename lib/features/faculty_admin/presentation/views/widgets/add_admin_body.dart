@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:whatsapp/features/facultyadmin/presentation/views/widgets/build_text_field.dart';
+import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/build_text_field.dart';
 
 import 'package:whatsapp/features/facultyadmin/presentation/views/widgets/build_image_section.dart';
 

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:whatsapp/core/helper/extensions.dart';
 
 import 'package:whatsapp/core/utils/routers/routes_name.dart';
 
@@ -55,31 +57,31 @@ class _SidebarState extends State<Sidebar> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 180,
+      width: 180.w,
       height: MediaQuery.of(context).size.height,
       color: const Color(0xFF28658F),
       child: Column(
         children: [
           Container(
-            width: 140,
-            height: 100,
-            margin: const EdgeInsets.only(top: 30),
+            width: 140.w,
+            height: 110.h,
+            margin: EdgeInsets.only(top: 48.h),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Image.asset(
                   'assets/images/logo.png',
-                  height: 50,
-                  width: 50,
+                  height: 50.h,
+                  width: 50.h,
                   fit: BoxFit.contain,
                 ),
-                const SizedBox(height: 8),
+                8.h.ph,
                 Text(
                   'جامعة 6 أكتوبر',
                   style: GoogleFonts.cairo(
                     fontWeight: FontWeight.w500,
-                    fontSize: 14,
+                    fontSize: 14.sp,
                     color: const Color(0xFFF5F6F7),
                   ),
                   textAlign: TextAlign.center,
@@ -88,7 +90,7 @@ class _SidebarState extends State<Sidebar> {
                   'OCTOBER 6 UNIVERSITY',
                   style: GoogleFonts.poppins(
                     fontWeight: FontWeight.w500,
-                    fontSize: 10,
+                    fontSize: 10.sp,
                     color: const Color(0xFFF5F6F7),
                   ),
                   textAlign: TextAlign.center,
@@ -96,12 +98,10 @@ class _SidebarState extends State<Sidebar> {
               ],
             ),
           ),
-
-          const SizedBox(height: 20),
-
+          80.h.ph,
           Expanded(
             child: SizedBox(
-              width: 160,
+              width: 160.w,
               child: ListView.builder(
                 padding: EdgeInsets.zero,
                 itemCount: _items.length,
@@ -114,29 +114,33 @@ class _SidebarState extends State<Sidebar> {
           ),
 
           Container(
-            width: 160,
-            height: 40,
-            margin: const EdgeInsets.only(bottom: 30),
+            width: 160.w,
+            height: 40.h,
+            margin: EdgeInsets.only(bottom: 30.h),
             child: TextButton(
               onPressed: () {
                 Navigator.pushNamed(context, Routes.login);
               },
               style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+                padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 8.h),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(8.r),
                 ),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.logout, color: Color(0xFFCCD6E0), size: 18),
-                  const SizedBox(width: 6),
+                  Icon(
+                    Icons.logout,
+                    color: const Color(0xFFCCD6E0),
+                    size: 18.sp,
+                  ),
+                  6.w.pw,
                   Text(
                     'Log out',
                     style: GoogleFonts.rethinkSans(
                       fontWeight: FontWeight.w500,
-                      fontSize: 12,
+                      fontSize: 12.sp,
                       color: const Color(0xFFCCD6E0),
                     ),
                   ),
@@ -152,16 +156,16 @@ class _SidebarState extends State<Sidebar> {
   Widget _buildSidebarItem(SidebarItem item) {
     final isSelected = widget.currentIndex == item.index;
     return Container(
-      width: 160,
-      height: 48,
-      margin: const EdgeInsets.only(bottom: 6),
+      width: 160.w,
+      height: 48.h,
+      margin: EdgeInsets.only(bottom: 24.h),
       decoration: BoxDecoration(
         color: isSelected ? const Color(0xFF12527F) : Colors.transparent,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(8.r),
         boxShadow: isSelected
             ? [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.25),
+                  color: Colors.black.withValues(alpha: .25),
                   blurRadius: 3,
                   offset: const Offset(0, 2),
                 ),
@@ -173,8 +177,10 @@ class _SidebarState extends State<Sidebar> {
           widget.onItemSelected(item.index);
         },
         style: TextButton.styleFrom(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8.r),
+          ),
         ),
         child: Row(
           children: [
@@ -183,15 +189,15 @@ class _SidebarState extends State<Sidebar> {
               color: isSelected
                   ? const Color(0xFFF5F6F7)
                   : const Color(0xFFCCD6E0),
-              size: 22,
+              size: 22.sp,
             ),
-            const SizedBox(width: 8),
+            8.w.pw,
             Expanded(
               child: Text(
                 item.title,
                 style: GoogleFonts.poppins(
                   fontWeight: FontWeight.w500,
-                  fontSize: 14,
+                  fontSize: 14.sp,
                   color: isSelected
                       ? const Color(0xFFF5F6F7)
                       : const Color(0xFFCCD6E0),

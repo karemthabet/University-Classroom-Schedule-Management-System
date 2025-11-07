@@ -3,7 +3,6 @@ import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/facul
 import 'package:whatsapp/features/login/presentation/views/widgets/login_header.dart';
 
 import 'package:whatsapp/core/widgets/sidebar.dart';
-import '../../../../core/widgets/sidebar.dart';
 
 class FacultyAdminView extends StatefulWidget {
   const FacultyAdminView({super.key});

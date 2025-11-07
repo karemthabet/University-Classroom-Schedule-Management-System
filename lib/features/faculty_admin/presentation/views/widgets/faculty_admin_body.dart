@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:whatsapp/features/faculty_admin/presentation/views/add_admin_view.dart';
+import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/add_admin_button.dart';
+import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/edit_admin_dialog.dart';
+import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/faculty_admin_card.dart';
+import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/no_results_widget.dart';
 
-import 'package:whatsapp/features/facultyadmin/presentation/views/add_admin_view.dart';
-import 'package:whatsapp/features/facultyadmin/presentation/views/widgets/add_admin_button.dart';
-import 'package:whatsapp/features/facultyadmin/presentation/views/widgets/edit_admin_dialog.dart';
-import 'package:whatsapp/features/facultyadmin/presentation/views/widgets/faculty_admin_card.dart';
-import 'package:whatsapp/features/facultyadmin/presentation/views/widgets/no_results_widget.dart';
+
 
 class FacultyAdminViewBody extends StatefulWidget {
   const FacultyAdminViewBody({super.key});

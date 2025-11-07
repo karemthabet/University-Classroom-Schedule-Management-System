@@ -7,7 +7,6 @@ import 'package:whatsapp/features/hall_details/presentation/views/hall_details_v
 import '../college_halls/presentation/views/college_halls_view.dart';
 import '../home/presentation/views/widgets/home_view_body.dart';
 import 'package:whatsapp/core/widgets/header.dart';
-import '../login/presentation/views/widgets/login_header.dart';
 
 class Layout extends StatefulWidget {
   const Layout({super.key});

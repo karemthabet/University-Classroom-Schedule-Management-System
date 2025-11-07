@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'package:whatsapp/core/utils/routers/routes_name.dart';
+import '../utils/routers/routes_name.dart';
 
 class Sidebar extends StatefulWidget {
   final int currentIndex;
   final Function(int) onItemSelected;
+  final int requestCount; // Add request count parameter
 
   const Sidebar({
     super.key,
     required this.currentIndex,
     required this.onItemSelected,
+    this.requestCount = 0, // Default to 0
   });
 
   @override
@@ -151,6 +153,9 @@ class _SidebarState extends State<Sidebar> {
 
   Widget _buildSidebarItem(SidebarItem item) {
     final isSelected = widget.currentIndex == item.index;
+    // Check if this is the Requests item and has pending requests
+    final hasNotifications = item.index == 4 && widget.requestCount > 0;
+
     return Container(
       width: 160,
       height: 48,
@@ -168,39 +173,71 @@ class _SidebarState extends State<Sidebar> {
               ]
             : null,
       ),
-      child: TextButton(
-        onPressed: () {
-          widget.onItemSelected(item.index);
-        },
-        style: TextButton.styleFrom(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              item.icon,
-              color: isSelected
-                  ? const Color(0xFFF5F6F7)
-                  : const Color(0xFFCCD6E0),
-              size: 22,
+      child: Stack(
+        children: [
+          TextButton(
+            onPressed: () {
+              widget.onItemSelected(item.index);
+            },
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                item.title,
-                style: GoogleFonts.poppins(
-                  fontWeight: FontWeight.w500,
-                  fontSize: 14,
+            child: Row(
+              children: [
+                Icon(
+                  item.icon,
                   color: isSelected
                       ? const Color(0xFFF5F6F7)
                       : const Color(0xFFCCD6E0),
+                  size: 22,
                 ),
-                overflow: TextOverflow.ellipsis,
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    item.title,
+                    style: GoogleFonts.poppins(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 14,
+                      color: isSelected
+                          ? const Color(0xFFF5F6F7)
+                          : const Color(0xFFCCD6E0),
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Notification badge - only for Requests item (index 4)
+          if (hasNotifications)
+            Positioned(
+              right: 6,
+              top: 6,
+              child: Container(
+                padding: const EdgeInsets.all(4),
+                decoration: const BoxDecoration(
+                  color: Colors.red,
+                  shape: BoxShape.circle,
+                ),
+                constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                child: Text(
+                  widget.requestCount > 99
+                      ? '99+'
+                      : widget.requestCount.toString(),
+                  style: GoogleFonts.poppins(
+                    color: Colors.white,
+                    fontSize: 8,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
               ),
             ),
-          ],
-        ),
+        ],
       ),
     );
   }

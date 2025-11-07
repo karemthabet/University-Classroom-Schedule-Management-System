@@ -3,4 +3,5 @@ class Routes {
   static const home = '/home';
   static const facultyadmin = '/facultyadmin';
   static const addadmin = '/addadmin';
+  static const requests = '/requests';
 }

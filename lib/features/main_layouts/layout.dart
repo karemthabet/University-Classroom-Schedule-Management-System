@@ -7,6 +7,7 @@ import 'package:whatsapp/features/hall_details/presentation/views/hall_details_v
 import '../college_halls/presentation/views/college_halls_view.dart';
 import '../home/presentation/views/widgets/home_view_body.dart';
 import 'package:whatsapp/core/widgets/header.dart';
+import 'package:whatsapp/features/requests/presentation/views/widgets/requests_view_body.dart';
 
 class Layout extends StatefulWidget {
   const Layout({super.key});
@@ -18,6 +19,7 @@ class Layout extends StatefulWidget {
 class _LayoutState extends State<Layout> {
   int _currentIndex = 0;
   late Widget _currentBody;
+  int _requestCount = 5; // This should come from your data/state management
 
   @override
   void initState() {
@@ -60,7 +62,10 @@ class _LayoutState extends State<Layout> {
           _currentBody = const FacultyAdminViewBody();
           break;
         case 4:
-          _currentBody = const Center(child: Text('Requests Page '));
+          _currentBody = const RequestsViewBody();
+          break;
+        case 5:
+          _currentBody = const Center(child: Text('Dashboard Page '));
           break;
         default:
           _currentBody = HomeViewBody(onQuickAccessTap: _onQuickAccessTap);
@@ -82,7 +87,11 @@ class _LayoutState extends State<Layout> {
       backgroundColor: const Color(0xFFF5F6F7),
       body: Row(
         children: [
-          Sidebar(currentIndex: _currentIndex, onItemSelected: _onItemSelected),
+          Sidebar(
+            currentIndex: _currentIndex,
+            onItemSelected: _onItemSelected,
+            requestCount: _requestCount, // Pass the request count here
+          ),
           Expanded(
             child: Column(
               children: [

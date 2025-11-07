@@ -11,6 +11,7 @@ class Routers {
         return MaterialPageRoute(builder: (_) => const LoginView());
       case Routes.home:
       case Routes.facultyadmin:
+      case Routes.requests: // Add this case
         return MaterialPageRoute(builder: (_) => const Layout());
       case Routes.addadmin:
         return MaterialPageRoute(builder: (_) => const AddAdminView());

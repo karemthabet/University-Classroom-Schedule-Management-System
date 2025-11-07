@@ -2,17 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
-
-import 'package:whatsapp/core/utils/routers/routes_name.dart';
+import '../utils/routers/routes_name.dart';
 
 class Sidebar extends StatefulWidget {
   final int currentIndex;
   final Function(int) onItemSelected;
+  final int requestCount; // Add request count parameter
 
   const Sidebar({
     super.key,
     required this.currentIndex,
     required this.onItemSelected,
+    this.requestCount = 0, // Default to 0
   });
 
   @override
@@ -113,6 +114,7 @@ class _SidebarState extends State<Sidebar> {
             ),
           ),
 
+          // Log out Button
           Container(
             width: 160.w,
             height: 40.h,
@@ -153,8 +155,12 @@ class _SidebarState extends State<Sidebar> {
     );
   }
 
+  // Sidebar item widget
   Widget _buildSidebarItem(SidebarItem item) {
     final isSelected = widget.currentIndex == item.index;
+    // Check if this is the Requests item and has pending requests
+    final hasNotifications = item.index == 4 && widget.requestCount > 0;
+
     return Container(
       width: 160.w,
       height: 48.h,
@@ -165,7 +171,7 @@ class _SidebarState extends State<Sidebar> {
         boxShadow: isSelected
             ? [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: .25),
+                  color: Colors.black.withOpacity(0.25),
                   blurRadius: 3,
                   offset: const Offset(0, 2),
                 ),
@@ -205,6 +211,31 @@ class _SidebarState extends State<Sidebar> {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
+            // Notification badge - only for Requests item (index 4)
+            if (hasNotifications)
+              Positioned(
+                right: 6,
+                top: 6,
+                child: Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: const BoxDecoration(
+                    color: Colors.red,
+                    shape: BoxShape.circle,
+                  ),
+                  constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                  child: Text(
+                    widget.requestCount > 99
+                        ? '99+'
+                        : widget.requestCount.toString(),
+                    style: GoogleFonts.poppins(
+                      color: Colors.white,
+                      fontSize: 8,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
           ],
         ),
       ),

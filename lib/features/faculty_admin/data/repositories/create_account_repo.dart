@@ -1,0 +1,9 @@
+import 'package:dartz/dartz.dart';
+import 'package:whatsapp/core/errors/server_failure.dart';
+import 'package:whatsapp/features/faculty_admin/data/models/create_account_request_model.dart';
+
+abstract class CreateAccountRepo {
+  Future<Either<ServerFailure, void>> createAccount({
+    required  CreateAccountRequestModel createAccount,
+  });
+}

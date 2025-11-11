@@ -63,10 +63,8 @@ class DioConsumer implements ApiService {
     bool withToken,
   ) async {
     final finalHeaders = <String, String>{
-      'Api-Request-Signature': 'mobile-app-request',
       'Content-Type': 'application/json',
       'Accept': 'application/json',
-      'Connection': 'keep-alive',
     };
 
     if (headers != null) {

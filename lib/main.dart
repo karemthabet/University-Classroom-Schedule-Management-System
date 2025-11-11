@@ -1,10 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:whatsapp/core/Cached/secure_storage.dart';
+import 'package:whatsapp/core/services/setup_service_locator.dart';
 import 'package:whatsapp/core/utils/routers/routers.dart';
 
 import 'package:whatsapp/core/utils/routers/routes_name.dart';
 
-void main() {
+//admin
+//Admin@123
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await SecureStorageService.instance.init();
+  setupServiceLocator();
+
   runApp(const MyApp());
 }
 

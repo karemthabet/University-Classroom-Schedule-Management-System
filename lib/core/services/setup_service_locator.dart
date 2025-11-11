@@ -1,5 +1,13 @@
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
+import 'package:whatsapp/core/services/api_service.dart';
+import 'package:whatsapp/core/services/dio_consumer.dart';
+import 'package:whatsapp/features/faculty_admin/data/repositories/create_account_repo.dart';
+import 'package:whatsapp/features/faculty_admin/data/repositories/create_account_repo_impl.dart';
+import 'package:whatsapp/features/faculty_admin/presentation/cubit/create_cubit.dart';
+import 'package:whatsapp/features/login/data/repositories/login_repo.dart';
+import 'package:whatsapp/features/login/data/repositories/login_repo_impl.dart';
+import 'package:whatsapp/features/login/presentation/cubit/login_cubit.dart';
 
 /// ✅ Global GetIt instance
 final getIt = GetIt.instance;
@@ -12,12 +20,14 @@ final getIt = GetIt.instance;
 void setupServiceLocator() {
   // --- Core services ---
   getIt.registerLazySingleton<Dio>(() => Dio());
+  getIt.registerLazySingleton<ApiService>(() => DioConsumer(dio: getIt<Dio>()));
 
-  // --- Here you can register any other services ---
-  // Example:
-  // getIt.registerLazySingleton<LocalStorage>(() => LocalStorage());
-  // getIt.registerLazySingleton<UserRepo>(() => UserRepoImpl(api: getIt<ApiService>()));
-  // getIt.registerFactory(() => UserCubit(getIt<UserRepo>()));
+  // --- login services ---
+  getIt.registerLazySingleton<LoginRepo>(
+    () => LoginRepoImpl(apiService: getIt<ApiService>()),
+  );
+  getIt.registerFactory(() => LoginCubit(getIt<LoginRepo>()));
+  getIt.registerFactory(() => CreateCubit(getIt<CreateAccountRepo>()));
 }
 
 /// Example:

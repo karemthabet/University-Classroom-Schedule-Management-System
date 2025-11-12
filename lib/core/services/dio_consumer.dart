@@ -1,17 +1,16 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:whatsapp/core/Cached/secure_storage.dart';
 import 'package:whatsapp/core/errors/custom_exception.dart';
 import 'package:whatsapp/core/helper/app_logger.dart';
 import 'package:whatsapp/core/services/dio_logger.dart';
 import 'package:whatsapp/core/utils/constants/api_constants.dart';
-
 
 import '../errors/server_failure.dart';
 import 'api_service.dart';
 
 class DioConsumer implements ApiService {
   final Dio dio;
-  final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
 
   int _retryCount = 0;
   final int _maxRetryCount = 3;
@@ -71,13 +70,6 @@ class DioConsumer implements ApiService {
       headers.forEach((key, value) {
         finalHeaders[key] = value.toString();
       });
-    }
-
-    if (withToken) {
-      final token = await _secureStorage.read(key: 'access_token');
-      if (token != null && token.isNotEmpty) {
-        finalHeaders['Authorization'] = 'Bearer $token';
-      }
     }
 
     return finalHeaders;

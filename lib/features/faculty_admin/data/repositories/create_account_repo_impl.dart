@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart';
+import 'package:whatsapp/core/Cached/secure_storage.dart';
 import 'package:whatsapp/core/errors/custom_exception.dart';
 import 'package:whatsapp/core/errors/server_failure.dart';
 import 'package:whatsapp/core/helper/base_repo.dart';
@@ -17,8 +18,10 @@ class CreateAccountRepoImpl extends BaseRepo implements CreateAccountRepo {
     required CreateAccountRequestModel createAccount,
   }) {
     return safeCall(() async {
+      final token = await SecureStorageService.getAccessToken();
       final result = await apiService.post(
         ApiEndpoints.createAccount,
+        headers: {'Authorization': 'Bearer $token'},
         data: createAccount.toJson(),
       );
 

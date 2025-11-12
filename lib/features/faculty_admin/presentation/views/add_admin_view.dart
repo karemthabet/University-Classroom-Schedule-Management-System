@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:whatsapp/core/widgets/sidebar.dart';
 import 'package:whatsapp/core/widgets/header.dart';
-
 import 'package:whatsapp/core/utils/routers/routes_name.dart';
 import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/add_admin_body.dart';
 
@@ -37,14 +36,16 @@ class _AddAdminViewState extends State<AddAdminView> {
       body: Row(
         children: [
           Sidebar(currentIndex: _currentIndex, onItemSelected: _onItemSelected),
-
+    
           Expanded(
             child: Column(
               children: [
                 Header(onMenuTap: () {}),
-
+    
                 Expanded(
-                  child: AddAdminViewBody(onAdminAdded: widget.onAdminAdded),
+                  child: AddAdminViewBody(
+                    onAdminAdded: widget.onAdminAdded,
+                  ),
                 ),
               ],
             ),

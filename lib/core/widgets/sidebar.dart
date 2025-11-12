@@ -216,28 +216,35 @@ class _SidebarState extends State<Sidebar> {
             ),
             // Notification badge - only for Requests item (index 4)
             if (hasNotifications)
-              Positioned(
-                right: 6,
-                top: 6,
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: const BoxDecoration(
-                    color: Colors.red,
-                    shape: BoxShape.circle,
-                  ),
-                  constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
-                  child: Text(
-                    widget.requestCount > 99
-                        ? '99+'
-                        : widget.requestCount.toString(),
-                    style: GoogleFonts.poppins(
-                      color: Colors.white,
-                      fontSize: 8,
-                      fontWeight: FontWeight.bold,
+              Stack(
+                children: [
+                  // Empty container to maintain space in the row
+                  const SizedBox(width: 16, height: 16),
+                  // Positioned badge
+                  Positioned(
+                    right: 0,
+                    top: 0,
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: const BoxDecoration(
+                        color: Colors.red,
+                        shape: BoxShape.circle,
+                      ),
+                      constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                      child: Text(
+                        widget.requestCount > 99
+                            ? '99+'
+                            : widget.requestCount.toString(),
+                        style: GoogleFonts.poppins(
+                          color: Colors.white,
+                          fontSize: 8,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
                     ),
-                    textAlign: TextAlign.center,
                   ),
-                ),
+                ],
               ),
           ],
         ),

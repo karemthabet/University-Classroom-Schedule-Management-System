@@ -4,8 +4,8 @@
 # This file should be version controlled and should not be manually edited.
 
 version:
-  revision: "b6a63afb6e99b425366981484ec28699f82819cf"
-  channel: "main"
+  revision: "34aa5a9c7fb8362d25e2ea308615641819ad94fc"
+  channel: "[user-branch]"
 
 project_type: app
 
@@ -13,26 +13,11 @@ project_type: app
 migration:
   platforms:
     - platform: root
-      create_revision: b6a63afb6e99b425366981484ec28699f82819cf
-      base_revision: b6a63afb6e99b425366981484ec28699f82819cf
-    - platform: android
-      create_revision: b6a63afb6e99b425366981484ec28699f82819cf
-      base_revision: b6a63afb6e99b425366981484ec28699f82819cf
-    - platform: ios
-      create_revision: b6a63afb6e99b425366981484ec28699f82819cf
-      base_revision: b6a63afb6e99b425366981484ec28699f82819cf
-    - platform: linux
-      create_revision: b6a63afb6e99b425366981484ec28699f82819cf
-      base_revision: b6a63afb6e99b425366981484ec28699f82819cf
-    - platform: macos
-      create_revision: b6a63afb6e99b425366981484ec28699f82819cf
-      base_revision: b6a63afb6e99b425366981484ec28699f82819cf
+      create_revision: 34aa5a9c7fb8362d25e2ea308615641819ad94fc
+      base_revision: 34aa5a9c7fb8362d25e2ea308615641819ad94fc
     - platform: web
-      create_revision: b6a63afb6e99b425366981484ec28699f82819cf
-      base_revision: b6a63afb6e99b425366981484ec28699f82819cf
-    - platform: windows
-      create_revision: b6a63afb6e99b425366981484ec28699f82819cf
-      base_revision: b6a63afb6e99b425366981484ec28699f82819cf
+      create_revision: 34aa5a9c7fb8362d25e2ea308615641819ad94fc
+      base_revision: 34aa5a9c7fb8362d25e2ea308615641819ad94fc
 
   # User provided section
 

@@ -9,17 +9,17 @@ import '../home/presentation/views/widgets/home_view_body.dart';
 import 'package:whatsapp/core/widgets/header.dart';
 import 'package:whatsapp/features/requests/presentation/views/widgets/requests_view_body.dart';
 
-class Layout extends StatefulWidget {
-  const Layout({super.key});
+class MainLayoutUniversityAdmin extends StatefulWidget {
+  const MainLayoutUniversityAdmin({super.key});
 
   @override
-  State<Layout> createState() => _LayoutState();
+  State<MainLayoutUniversityAdmin> createState() => _MainLayoutUniversityAdminState();
 }
 
-class _LayoutState extends State<Layout> {
+class _MainLayoutUniversityAdminState extends State<MainLayoutUniversityAdmin> {
   int _currentIndex = 0;
   late Widget _currentBody;
-  int _requestCount = 5; // This should come from your data/state management
+  final int _requestCount = 5; // This should come from your data/state management
 
   @override
   void initState() {

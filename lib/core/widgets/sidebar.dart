@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:whatsapp/core/Cached/secure_storage.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import '../utils/routers/routes_name.dart';
 
@@ -38,7 +39,7 @@ class _SidebarState extends State<Sidebar> {
     SidebarItem(
       icon: Icons.admin_panel_settings,
       title: 'Faculty Admins',
-      route: Routes.facultyadmin,
+      route: Routes.universityAdmin,
       index: 3,
     ),
     SidebarItem(
@@ -132,10 +133,12 @@ class _SidebarState extends State<Sidebar> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    Icons.logout,
-                    color: const Color(0xFFCCD6E0),
-                    size: 18.sp,
+                  IconButton(
+                    onPressed: () {
+                      SecureStorageService.deleteAccessToken();
+                      Navigator.pushReplacementNamed(context, Routes.login);
+                    },
+                    icon: const Icon(Icons.logout),
                   ),
                   6.w.pw,
                   Text(

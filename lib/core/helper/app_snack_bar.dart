@@ -1,134 +1,178 @@
 import 'package:flutter/material.dart';
 
-/// SnackBarType
+/// SnackBarType لتحديد نوع الرسالة
 enum SnackBarType { success, error, warning, info }
 
-/// AppSnackBar
-/// ويدجت جاهزة لعرض رسائل SnackBar بشكل منسق وسهل
-/// تستخدم في أي مكان في الأبلكيشن
+/// AppSnackBar مخصصة للويب – تظهر في الأعلى بشكل احترافي
 class AppSnackBar {
-  /// الدالة الأساسية لعرض SnackBar
-  static Future<void> show(
+  static void show(
     BuildContext context,
-    String text, {
-    SnackBarType type = SnackBarType.success,
-    Duration duration = const Duration(seconds: 2),
+    String message, {
+    SnackBarType type = SnackBarType.info,
+    Duration duration = const Duration(seconds: 3),
   }) {
-    Color color;
+    // تحديد اللون والرمز حسب نوع الرسالة
+    Color bgColor;
     IconData icon;
 
     switch (type) {
+      case SnackBarType.success:
+        bgColor = Colors.green.shade600;
+        icon = Icons.check_circle_outline;
+        break;
       case SnackBarType.error:
-        color = Colors.redAccent;
+        bgColor = Colors.red.shade600;
         icon = Icons.error_outline;
         break;
       case SnackBarType.warning:
-        color = Colors.orange;
+        bgColor = Colors.orange.shade700;
         icon = Icons.warning_amber_rounded;
         break;
       case SnackBarType.info:
-        color = Colors.blueAccent;
+        bgColor = Colors.blueAccent.shade700;
         icon = Icons.info_outline;
-        break;
-      case SnackBarType.success:
-        color = Colors.green;
-        icon = Icons.check_circle_outline;
         break;
     }
 
-    // إلغاء أي SnackBar ظاهر حاليًا
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    final overlay = Overlay.of(context);
 
-    // عرض SnackBar جديد
-    return ScaffoldMessenger.of(context)
-        .showSnackBar(
-          SnackBar(
+    // بناء الودجت المنبثق
+    final overlayEntry = OverlayEntry(
+      builder: (context) => Positioned(
+        top: 20,
+        left: 0,
+        right: 0,
+        child: Center(
+          child: AnimatedSlideSnack(
+            color: bgColor,
+            icon: icon,
+            message: message,
             duration: duration,
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            behavior: SnackBarBehavior.floating,
-            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            content: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Colors.black26,
-                    blurRadius: 6,
-                    offset: Offset(0, 3),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  Icon(icon, color: Colors.white),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      text,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w500,
-                          ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
           ),
-        )
-        .closed;
+        ),
+      ),
+    );
+
+    overlay.insert(overlayEntry);
+
+    Future.delayed(duration + const Duration(milliseconds: 300), () {
+      overlayEntry.remove();
+    });
   }
 
+  /// اختصارات
+  static void success(BuildContext context, String msg) =>
+      show(context, msg, type: SnackBarType.success);
 
-  static Future<void> success(
-    BuildContext context,
-    String message, {
-    Duration duration = const Duration(seconds: 2),
-  }) =>
-      show(context, message, type: SnackBarType.success, duration: duration);
+  static void error(BuildContext context, String msg) =>
+      show(context, msg, type: SnackBarType.error);
 
-  static Future<void> error(
-    BuildContext context,
-    String message, {
-    Duration duration = const Duration(seconds: 2),
-  }) =>
-      show(context, message, type: SnackBarType.error, duration: duration);
+  static void warning(BuildContext context, String msg) =>
+      show(context, msg, type: SnackBarType.warning);
 
-  static Future<void> warning(
-    BuildContext context,
-    String message, {
-    Duration duration = const Duration(seconds: 2),
-  }) =>
-      show(context, message, type: SnackBarType.warning, duration: duration);
-
-  static Future<void> info(
-    BuildContext context,
-    String message, {
-    Duration duration = const Duration(seconds: 2),
-  }) =>
-      show(context, message, type: SnackBarType.info, duration: duration);
+  static void info(BuildContext context, String msg) =>
+      show(context, msg, type: SnackBarType.info);
 }
 
-/* ================================
-   📌 Usage Examples
-   ================================
+/// ويدجت داخلية لعمل أنيميشن احترافية
+class AnimatedSlideSnack extends StatefulWidget {
+  final Color color;
+  final IconData icon;
+  final String message;
+  final Duration duration;
 
+  const AnimatedSlideSnack({
+    super.key,
+    required this.color,
+    required this.icon,
+    required this.message,
+    required this.duration,
+  });
 
-// رسالة نجاح
-AppSnackBar.success(context, "تمت العملية بنجاح");
+  @override
+  State<AnimatedSlideSnack> createState() => _AnimatedSlideSnackState();
+}
 
-// رسالة خطأ
-AppSnackBar.error(context, "حدث خطأ في الاتصال بالسيرفر");
+class _AnimatedSlideSnackState extends State<AnimatedSlideSnack>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<Offset> _offsetAnimation;
+  late Animation<double> _fadeAnimation;
 
-// رسالة تحذير
-AppSnackBar.warning(context, "الإنترنت ضعيف");
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 350),
+    );
 
-// رسالة معلومات
-AppSnackBar.info(context, "يوجد تحديث جديد متاح");
+    _offsetAnimation = Tween<Offset>(
+      begin: const Offset(0, -1),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
 
-// باستخدام show مباشرة وتحديد النوع
-AppSnackBar.show(context, "Custom SnackBar", type: SnackBarType.info);
-*/
+    _fadeAnimation = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeIn,
+    );
+
+    _controller.forward();
+
+    Future.delayed(widget.duration, () {
+      if (mounted) _controller.reverse();
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SlideTransition(
+      position: _offsetAnimation,
+      child: FadeTransition(
+        opacity: _fadeAnimation,
+        child: Material(
+          color: Colors.transparent,
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            decoration: BoxDecoration(
+              color: widget.color,
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: const [
+                BoxShadow(
+                  color: Colors.black26,
+                  blurRadius: 10,
+                  offset: Offset(0, 3),
+                ),
+              ],
+            ),
+            constraints: const BoxConstraints(maxWidth: 400),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(widget.icon, color: Colors.white, size: 24),
+                const SizedBox(width: 12),
+                Flexible(
+                  child: Text(
+                    widget.message,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w500,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

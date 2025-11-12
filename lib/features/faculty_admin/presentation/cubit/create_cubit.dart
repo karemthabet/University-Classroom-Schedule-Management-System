@@ -9,20 +9,15 @@ class CreateCubit extends Cubit<CreateStates> {
   CreateCubit(this.createAccountRepo) : super(CreateInitial());
 
   Future<void> createAccount({required CreateAccountRequestModel createAccount}) async {
-    // Emit loading state (to show spinner on UI)
     emit(CreateLoading());
 
-    // Call the repository function
     final result = await createAccountRepo.createAccount(createAccount: createAccount);
 
-    // Handle the result (Either<Failure, void>)
     result.fold(
       (failure) {
-        // If error → emit failure state with message
         emit(CreateFailure(failure: failure));
       },
       (_) {
-        // If success → emit success state
         emit(CreateSuccess());
       },
     );

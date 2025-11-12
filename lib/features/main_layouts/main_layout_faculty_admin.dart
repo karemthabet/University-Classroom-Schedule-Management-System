@@ -9,14 +9,14 @@ import 'package:whatsapp/features/create_schedule/presentation/views/schedules_v
 import 'package:whatsapp/features/request_hall/presentation/views/request_hall_view.dart';
 import 'package:whatsapp/features/request_hall/presentation/views/request_status_view.dart';
 
-class FacultyAdminLayout extends StatefulWidget {
-  const FacultyAdminLayout({super.key});
+class MainLayoutFacultyAdmin extends StatefulWidget {
+  const MainLayoutFacultyAdmin({super.key});
 
   @override
-  State<FacultyAdminLayout> createState() => _FacultyAdminLayoutState();
+  State<MainLayoutFacultyAdmin> createState() => _MainLayoutFacultyAdminState();
 }
 
-class _FacultyAdminLayoutState extends State<FacultyAdminLayout> {
+class _MainLayoutFacultyAdminState extends State<MainLayoutFacultyAdmin> {
   int _currentIndex = 0;
   late Widget _currentBody;
   Map<String, dynamic>? _selectedHall;

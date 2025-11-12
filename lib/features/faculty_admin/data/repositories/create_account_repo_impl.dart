@@ -22,13 +22,25 @@ class CreateAccountRepoImpl extends BaseRepo implements CreateAccountRepo {
         data: createAccount.toJson(),
       );
 
-      if (result is Map<String, dynamic> &&
-          result.containsKey('message') &&
-          result['data'] == null) {
-        throw CustomException(
-          message: result['message'],
-          statusCode: result['Status'] ?? 400,
-        );
+      if (result is Map<String, dynamic>) {
+        final hasError =
+            result.containsKey('error') || result.containsKey('message');
+        final isDataMissing =
+            !result.containsKey('data') || result['data'] == null;
+
+        if (hasError && isDataMissing) {
+          final errorMessage =
+              result['error'] ??
+              result['message'] ??
+              (result['errors'] != null
+                  ? result['errors'].toString()
+                  : 'Unknown server error');
+
+          throw CustomException(
+            message: errorMessage,
+            statusCode: result['status'] ?? 400,
+          );
+        }
       }
 
       return;

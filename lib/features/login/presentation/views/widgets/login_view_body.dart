@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/core/Cached/get_storage.dart';
+import 'package:whatsapp/core/helper/app_notification.dart';
 import 'package:whatsapp/core/helper/app_snack_bar.dart';
 import 'package:whatsapp/core/utils/assets/app_assets.dart';
 import 'package:whatsapp/core/utils/colors/app_colors.dart';
@@ -158,36 +159,31 @@ class _LoginViewBodyState extends State<LoginViewBody> {
                             BlocConsumer<LoginCubit, LoginStates>(
                               listener: (context, state) {
                                 if (state is LoginFailure) {
-                                  AppSnackBar.error(
+                                  GeneralNotification.error(
                                     context,
                                     state.failure.errMessage,
                                   );
                                 } else if (state is LoginSuccess) {
-                                  AppSnackBar.success(
-                                    context,
-                                    'Login Successfully',
-                                  ).then((_) {
-                                    if (context.mounted) {
-                                      final role = GetStoragePrefs.read(
-                                        AppConstants.role,
+                                  if (context.mounted) {
+                                    final role = GetStoragePrefs.read(
+                                      AppConstants.role,
+                                    );
+                                    if (role == 'UniversityAdmin') {
+                                      Navigator.pushReplacementNamed(
+                                        context,
+                                        Routes.mainLayoutUniversityAdmin,
                                       );
-                                      if (role == 'UniversityAdmin') {
-                                        Navigator.pushReplacementNamed(
-                                          context,
-                                          Routes.facultyadmin,
-                                        );
-                                      } else {
-                                        Navigator.pushReplacementNamed(
-                                          context,
-                                          Routes.requests,
-                                        );
-                                      }
+                                    } else {
+                                       Navigator.pushReplacementNamed(
+                                        context,
+                                        Routes.mainLayoutFacultyAdmin,
+                                      );
                                     }
-                                  });
+                                  }
                                 }
                               },
                               builder: (context, state) {
-                                if (state is LoginLoading  ) {
+                                if (state is LoginLoading) {
                                   return const Center(
                                     child: GeneralLoading(
                                       color: Color(0xFF174F77),

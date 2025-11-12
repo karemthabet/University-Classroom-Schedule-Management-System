@@ -1,17 +1,17 @@
 class ApiBase {
-  static const String user = 'http://systememps.runasp.net/api/';
+  static const String baseURL = 'https://hallsmanagmentsystem.runasp.net/';
 }
 
 class ApiPaths {
   // Auth
-  static const String login = 'Identity/Login';
-  static const String createAccount = 'Identity/CreateUser';
+  static const String login = 'api/Identity/Login';
+  static const String createAccount = 'api/Identity/CreateUser';
 }
 
 class ApiEndpoints {
   // Auth
-  static String get login => '${ApiBase.user}${ApiPaths.login}';
-  static String get createAccount => '${ApiBase.user}${ApiPaths.createAccount}';
+  static String get login => '${ApiBase.baseURL}${ApiPaths.login}';
+  static String get createAccount => '${ApiBase.baseURL}${ApiPaths.createAccount}';
 }
 
 class ApiCodes {

@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:whatsapp/core/Cached/get_storage.dart';
 import 'package:whatsapp/core/Cached/secure_storage.dart';
 import 'package:whatsapp/core/services/setup_service_locator.dart';
+import 'package:whatsapp/core/utils/constants/app_constants.dart';
 import 'package:whatsapp/core/utils/routers/routers.dart';
 
 import 'package:whatsapp/core/utils/routers/routes_name.dart';
+import 'package:whatsapp/features/faculty_admin/data/repositories/create_account_repo.dart';
+import 'package:whatsapp/features/faculty_admin/presentation/cubit/create_cubit.dart';
 
 //admin
 //Admin@123
@@ -13,7 +18,16 @@ void main() async {
   await SecureStorageService.instance.init();
   setupServiceLocator();
 
-  runApp(const MyApp());
+  runApp(
+    MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) => CreateCubit(getIt<CreateAccountRepo>()),
+        ),
+      ],
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -29,7 +43,13 @@ class MyApp extends StatelessWidget {
         return MaterialApp(
           title: 'University Hall System',
           theme: ThemeData(primarySwatch: Colors.blue),
-          initialRoute: Routes.login,
+          initialRoute:
+              // ignore: unnecessary_null_comparison
+              SecureStorageService.getAccessToken() != null
+                  ? GetStoragePrefs.read(AppConstants.role) == 'UniversityAdmin'
+                      ? Routes.mainLayoutUniversityAdmin
+                      : Routes.mainLayoutFacultyAdmin
+                  : Routes.login,
           onGenerateRoute: Routers.generateRoute,
           debugShowCheckedModeBanner: false,
         );

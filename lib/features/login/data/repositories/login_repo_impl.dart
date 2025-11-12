@@ -1,5 +1,4 @@
 import 'dart:convert';
-
 import 'package:dartz/dartz.dart';
 import 'package:whatsapp/core/Cached/get_storage.dart';
 import 'package:whatsapp/core/Cached/secure_storage.dart';
@@ -30,24 +29,32 @@ class LoginRepoImpl extends BaseRepo implements LoginRepo {
         data: loginRequest.toJson(),
       );
 
-      if (result is Map<String, dynamic> &&
-          result.containsKey('message') &&
-          result['data'] == null) {
-        throw CustomException(
-          message: result['message'],
-          statusCode: result['Status'] ?? 400,
-        );
+      // ✅ معالجة أي خطأ قادم من السيرفر قبل تحويل البيانات
+      if (result is Map<String, dynamic>) {
+        final hasError = result.containsKey('error') || result.containsKey('message');
+        final isDataMissing = !result.containsKey('data') || result['data'] == null;
+
+        if (hasError && isDataMissing) {
+          final errorMessage = result['error'] ??
+              result['message'] ??
+              (result['errors'] != null
+                  ? result['errors'].toString()
+                  : 'Unknown server error');
+
+          throw CustomException(
+            message: errorMessage,
+            statusCode: result['status'] ?? 400,
+          );
+        }
       }
 
+      // ✅ تحويل الرد إلى Model صالح
       final responseData = loginResponseModelFromJson(json.encode(result));
 
       final token = responseData.token;
       final role = responseData.role;
       final userName = responseData.profile?.userName;
       final facultyName = responseData.profile?.facultyName;
-      await GetStoragePrefs.write(AppConstants.role, role);
-      await GetStoragePrefs.write(AppConstants.userName, userName);
-      await GetStoragePrefs.write(AppConstants.facultyName, facultyName);
 
       if (token == null || token.isEmpty) {
         throw CustomException(
@@ -56,7 +63,11 @@ class LoginRepoImpl extends BaseRepo implements LoginRepo {
         );
       }
 
+      // ✅ تخزين البيانات محليًا
       await SecureStorageService.saveAccessToken(token);
+      await GetStoragePrefs.write(AppConstants.role, role);
+      await GetStoragePrefs.write(AppConstants.userName, userName);
+      await GetStoragePrefs.write(AppConstants.facultyName, facultyName);
 
       AppLogger.success(
         '✅ Login successful: token="$token" role="$role" userName="$userName" facultyName="$facultyName"',

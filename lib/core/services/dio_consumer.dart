@@ -18,7 +18,7 @@ class DioConsumer implements ApiService {
 
   DioConsumer({required this.dio}) {
     dio.options
-      ..baseUrl = ApiBase.user
+      ..baseUrl = ApiBase.baseURL
       ..followRedirects = false
       ..connectTimeout = const Duration(seconds: 15)
       ..receiveTimeout = const Duration(seconds: 15)

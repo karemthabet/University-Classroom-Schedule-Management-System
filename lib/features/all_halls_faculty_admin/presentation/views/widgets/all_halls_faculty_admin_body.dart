@@ -131,7 +131,7 @@ class _AllHallsBodyState extends State<AllHallsBody> {
   }
 
   Widget _buildFiltersSection(BuildContext context) {
-    return CustomFiltersCard(
+    return const CustomFiltersCard(
       faculties: ['Engineering', 'Medicine', 'Business', 'Arts'],
       capacities: ['50', '100', '150', '200', '250'],
       types: ['Lecture Hall', 'Lab', 'Conference Room', 'Auditorium'],

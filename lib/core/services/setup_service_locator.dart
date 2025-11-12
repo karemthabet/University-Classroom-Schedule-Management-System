@@ -3,7 +3,6 @@ import 'package:get_it/get_it.dart';
 import 'package:whatsapp/core/services/api_service.dart';
 import 'package:whatsapp/core/services/dio_consumer.dart';
 import 'package:whatsapp/features/faculty_admin/data/repositories/create_account_repo.dart';
-import 'package:whatsapp/features/faculty_admin/data/repositories/create_account_repo_impl.dart';
 import 'package:whatsapp/features/faculty_admin/presentation/cubit/create_cubit.dart';
 import 'package:whatsapp/features/login/data/repositories/login_repo.dart';
 import 'package:whatsapp/features/login/data/repositories/login_repo_impl.dart';

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:whatsapp/core/Cached/secure_storage.dart';
+import 'package:whatsapp/core/utils/routers/routes_name.dart';
 
 class FacultySidebar extends StatefulWidget {
   final int currentIndex;
@@ -105,7 +107,13 @@ class _FacultySidebarState extends State<FacultySidebar> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.logout, color: Color(0xFFCCD6E0), size: 18),
+                  IconButton(
+                    onPressed: () {
+                      SecureStorageService.deleteAccessToken();
+                      Navigator.pushReplacementNamed(context, Routes.login);
+                    },
+                    icon: const Icon(Icons.logout),
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     'Log out',
@@ -134,15 +142,16 @@ class _FacultySidebarState extends State<FacultySidebar> {
       decoration: BoxDecoration(
         color: isSelected ? const Color(0xFF12527F) : Colors.transparent,
         borderRadius: BorderRadius.circular(8),
-        boxShadow: isSelected
-            ? [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.25),
-                  blurRadius: 3,
-                  offset: const Offset(0, 2),
-                ),
-              ]
-            : null,
+        boxShadow:
+            isSelected
+                ? [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.25),
+                    blurRadius: 3,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
+                : null,
       ),
       child: TextButton(
         onPressed: () {
@@ -156,9 +165,10 @@ class _FacultySidebarState extends State<FacultySidebar> {
           children: [
             Icon(
               item.icon,
-              color: isSelected
-                  ? const Color(0xFFF5F6F7)
-                  : const Color(0xFFCCD6E0),
+              color:
+                  isSelected
+                      ? const Color(0xFFF5F6F7)
+                      : const Color(0xFFCCD6E0),
               size: 22,
             ),
             const SizedBox(width: 8),
@@ -168,9 +178,10 @@ class _FacultySidebarState extends State<FacultySidebar> {
                 style: GoogleFonts.poppins(
                   fontWeight: FontWeight.w500,
                   fontSize: 14,
-                  color: isSelected
-                      ? const Color(0xFFF5F6F7)
-                      : const Color(0xFFCCD6E0),
+                  color:
+                      isSelected
+                          ? const Color(0xFFF5F6F7)
+                          : const Color(0xFFCCD6E0),
                 ),
                 overflow: TextOverflow.ellipsis,
               ),

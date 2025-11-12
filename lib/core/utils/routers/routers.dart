@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:whatsapp/core/utils/routers/routes_name.dart';
+import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/faculty_admin_body.dart';
 import 'package:whatsapp/features/login/presentation/views/login_view.dart';
 import 'package:whatsapp/features/main_layouts/main_layout_faculty_admin.dart';
 import 'package:whatsapp/features/main_layouts/main_layout_university_admin.dart';
@@ -13,6 +14,8 @@ class Routers {
         return MaterialPageRoute(builder: (_) => const MainLayoutUniversityAdmin());
       case Routes.mainLayoutFacultyAdmin:
         return MaterialPageRoute(builder: (_) => const MainLayoutFacultyAdmin());
+      case Routes.facultyAdminViewBody:
+        return MaterialPageRoute(builder: (_) => const FacultyAdminViewBody());
   
       
       default:

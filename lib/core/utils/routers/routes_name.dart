@@ -7,5 +7,6 @@ class Routes {
   static const facultyAdminAllHalls = '/faculty-admin-all-halls'; 
   static const allHallsFacultyAdminView = '/faculty-admin-all-halls-view';
   static const mainLayoutFacultyAdmin = '/mainLayoutFacultyAdmin';  
-  static const mainLayoutUniversityAdmin = '/mainLayoutUniversityAdmin';  
+  static const mainLayoutUniversityAdmin = '/mainLayoutUniversityAdmin'; 
+  static const facultyAdminViewBody = '/facultyAdminViewBody'; 
 }

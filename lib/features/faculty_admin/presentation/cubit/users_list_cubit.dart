@@ -28,95 +28,72 @@ class UsersListCubit extends Cubit<UsersListState> {
     }
   }
 
-  Future<void> updateUser({
+  Future<bool> updateUser({
     required String userId,
     required UpdateUserRequestModel updateUser,
   }) async {
-    emit(UsersListLoading());
-
     try {
       final result = await createAccountRepo.updateUser(
         userId: userId,
         updateUser: updateUser,
       );
 
-      result.fold(
+      return result.fold(
         (failure) {
           emit(UsersListError(failure.errMessage));
+          return false;
         },
         (_) {
-          // Reload users after successful update
-          getUsers();
+          // Immediately reload users after successful update
+          refreshUsers();
+          return true;
         },
       );
     } catch (e) {
       emit(UsersListError('Failed to update user: ${e.toString()}'));
+      return false;
     }
   }
 
-  Future<void> deleteUser(String userId) async {
-    // Keep current state and show loading in UI
-    final currentState = state;
-
+  Future<bool> deleteUser(String userId) async {
     try {
       final result = await createAccountRepo.deleteUser(userId: userId);
 
-      result.fold(
+      return result.fold(
         (failure) {
           emit(UsersListError(failure.errMessage));
-          // Restore previous state after showing error
-          Future.delayed(const Duration(seconds: 2), () {
-            if (currentState is UsersListLoaded) {
-              emit(currentState);
-            }
-          });
+          return false;
         },
         (_) {
-          // Reload users after successful delete
-          getUsers();
+          // Immediately reload users after successful delete
+          refreshUsers();
+          return true;
         },
       );
     } catch (e) {
       emit(UsersListError('Failed to delete user: ${e.toString()}'));
-      // Restore previous state after showing error
-      Future.delayed(const Duration(seconds: 2), () {
-        if (currentState is UsersListLoaded) {
-          emit(currentState);
-        }
-      });
+      return false;
     }
   }
 
-  Future<void> lockAccount(String userId) async {
-    // Keep current state and show loading in UI
-    final currentState = state;
-
+  Future<bool> lockAccount(String userId) async {
     try {
       final result = await createAccountRepo.lockAccount(userId: userId);
 
-      result.fold(
+      return result.fold(
         (failure) {
           emit(UsersListError(failure.errMessage));
-          // Restore previous state after showing error
-          Future.delayed(const Duration(seconds: 2), () {
-            if (currentState is UsersListLoaded) {
-              emit(currentState);
-            }
-          });
+          return false;
         },
         (_) {
-          // Reload users after successful lock
-          getUsers();
+          // Immediately reload users after successful lock
+          refreshUsers();
+          return true;
         },
       );
     } catch (e) {
       emit(UsersListError('Failed to lock account: ${e.toString()}'));
-      // Restore previous state after showing error
-      Future.delayed(const Duration(seconds: 2), () {
-        if (currentState is UsersListLoaded) {
-          emit(currentState);
-        }
-      });
+      return false;
     }
   }
 

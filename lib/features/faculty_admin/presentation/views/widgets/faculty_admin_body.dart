@@ -34,6 +34,8 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
     'Faculty of Tourism and Hotels': 14,
   };
 
+  bool _isProcessing = false;
+
   @override
   void initState() {
     super.initState();
@@ -43,294 +45,656 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
   }
 
   void _addFacultyAdmin() async {
-    await Navigator.push(
+    final result = await Navigator.push(
       context,
       PageRouteBuilder(
         pageBuilder: (context, animation, secondaryAnimation) =>
             const AddAdminView(),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          return child;
+          return FadeTransition(opacity: animation, child: child);
         },
-        transitionDuration: Duration.zero,
+        transitionDuration: const Duration(milliseconds: 200),
       ),
     );
 
-    if (mounted) {
+    // Refresh only if admin was added
+    if (mounted && result == true) {
       context.read<UsersListCubit>().refreshUsers();
     }
   }
 
-  void _showEditDialog(BuildContext context, UserModel user) {
+  Future<void> _showEditDialog(BuildContext context, UserModel user) async {
+    final formKey = GlobalKey<FormState>();
     final nameController = TextEditingController(text: user.userName);
     final passwordController = TextEditingController();
     String? selectedFacultyName = user.facultyName;
+    bool obscurePassword = true;
 
-    showDialog(
+    final result = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(
-          'Edit Admin',
-          style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
-        ),
-        content: SingleChildScrollView(
-          child: SizedBox(
-            width: 400,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'User Name',
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                  ),
+      barrierDismissible: false,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF12527F).withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
                 ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: nameController,
-                  decoration: InputDecoration(
-                    hintText: 'Enter user name',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
+                child: const Icon(
+                  Icons.edit,
+                  color: Color(0xFF12527F),
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                'Edit Admin',
+                style: GoogleFonts.poppins(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 20,
+                ),
+              ),
+            ],
+          ),
+          content: Form(
+            key: formKey,
+            child: SingleChildScrollView(
+              child: SizedBox(
+                width: 450,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildDialogTextField(
+                      label: 'User Name',
+                      controller: nameController,
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return 'User name is required';
+                        }
+                        if (value.trim().length < 3) {
+                          return 'User name must be at least 3 characters';
+                        }
+                        return null;
+                      },
                     ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'Password',
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: passwordController,
-                  obscureText: true,
-                  decoration: InputDecoration(
-                    hintText: 'Enter new password',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'Faculty',
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                DropdownButtonFormField<String>(
-                  value: selectedFacultyName,
-                  items: _faculties.keys.map((faculty) {
-                    return DropdownMenuItem<String>(
-                      value: faculty,
-                      child: Text(
-                        faculty,
-                        style: GoogleFonts.poppins(fontSize: 14),
+                    const SizedBox(height: 20),
+                    Text(
+                      'Password',
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFF061023),
                       ),
-                    );
-                  }).toList(),
-                  onChanged: (value) {
-                    selectedFacultyName = value;
-                  },
-                  decoration: InputDecoration(
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
                     ),
-                  ),
+                    const SizedBox(height: 8),
+                    TextFormField(
+                      controller: passwordController,
+                      obscureText: obscurePassword,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Password is required';
+                        }
+                        if (value.length < 8) {
+                          return 'Password must be at least 8 characters';
+                        }
+                        if (!RegExp(r'[A-Z]').hasMatch(value)) {
+                          return 'Must contain uppercase letter';
+                        }
+                        if (!RegExp(r'[a-z]').hasMatch(value)) {
+                          return 'Must contain lowercase letter';
+                        }
+                        if (!RegExp(r'[0-9]').hasMatch(value)) {
+                          return 'Must contain number';
+                        }
+                        return null;
+                      },
+                      decoration: InputDecoration(
+                        hintText: 'Enter new password',
+                        hintStyle: GoogleFonts.poppins(
+                          color: const Color(0xFF7E7E7E),
+                          fontSize: 14,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(color: Color(0xFFCECECE)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(color: Color(0xFFCECECE)),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(
+                            color: Color(0xFF12527F),
+                            width: 2,
+                          ),
+                        ),
+                        errorBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(color: Colors.red),
+                        ),
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            obscurePassword
+                                ? Icons.visibility_off
+                                : Icons.visibility,
+                            color: const Color(0xFF7E7E7E),
+                          ),
+                          onPressed: () {
+                            setDialogState(() {
+                              obscurePassword = !obscurePassword;
+                            });
+                          },
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    Text(
+                      'Faculty',
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFF061023),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    DropdownButtonFormField<String>(
+                      value: selectedFacultyName,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please select a faculty';
+                        }
+                        return null;
+                      },
+                      items: _faculties.keys.map((faculty) {
+                        return DropdownMenuItem<String>(
+                          value: faculty,
+                          child: Text(
+                            faculty,
+                            style: GoogleFonts.poppins(fontSize: 14),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        );
+                      }).toList(),
+                      onChanged: (value) {
+                        setDialogState(() {
+                          selectedFacultyName = value;
+                        });
+                      },
+                      decoration: InputDecoration(
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(color: Color(0xFFCECECE)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(color: Color(0xFFCECECE)),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(
+                            color: Color(0xFF12527F),
+                            width: 2,
+                          ),
+                        ),
+                      ),
+                      isExpanded: true,
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(
+                'Cancel',
+                style: GoogleFonts.poppins(
+                  color: Colors.grey[600],
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                if (!formKey.currentState!.validate()) {
+                  return;
+                }
+
+                Navigator.of(dialogContext).pop(true);
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF12527F),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 12,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              child: Text(
+                'Save Changes',
+                style: GoogleFonts.poppins(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(
-              'Cancel',
-              style: GoogleFonts.poppins(color: Colors.grey),
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              if (nameController.text.trim().isEmpty) {
-                _showSnackBar('Please enter user name', isError: true);
-                return;
-              }
-              if (passwordController.text.isEmpty) {
-                _showSnackBar('Please enter password', isError: true);
-                return;
-              }
-              if (selectedFacultyName == null) {
-                _showSnackBar('Please select a faculty', isError: true);
-                return;
-              }
-
-              final updateRequest = UpdateUserRequestModel(
-                userName: nameController.text.trim(),
-                password: passwordController.text,
-                facultyId: _faculties[selectedFacultyName]!,
-              );
-
-              context.read<UsersListCubit>().updateUser(
-                    userId: user.userId,
-                    updateUser: updateRequest,
-                  );
-
-              Navigator.of(dialogContext).pop();
-              _showSnackBar('Admin updated successfully');
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF12527F),
-            ),
-            child: Text(
-              'Save',
-              style: GoogleFonts.poppins(color: Colors.white),
-            ),
-          ),
-        ],
       ),
     );
+
+    if (result == true && mounted) {
+      setState(() => _isProcessing = true);
+
+      final updateRequest = UpdateUserRequestModel(
+        userName: nameController.text.trim(),
+        password: passwordController.text,
+        facultyId: _faculties[selectedFacultyName]!,
+      );
+
+      final success = await context.read<UsersListCubit>().updateUser(
+            userId: user.userId,
+            updateUser: updateRequest,
+          );
+
+      if (mounted) {
+        setState(() => _isProcessing = false);
+        _showSnackBar(
+          success
+              ? 'Admin updated successfully'
+              : 'Failed to update admin',
+          isError: !success,
+        );
+      }
+    }
   }
 
-  void _showDeleteConfirmation(BuildContext context, UserModel user) {
-    showDialog(
+  Future<void> _showDeleteConfirmation(
+      BuildContext context, UserModel user) async {
+    final result = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(
-          'Delete Admin',
-          style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
         ),
-        content: Text(
-          'Are you sure you want to delete ${user.userName}?',
-          style: GoogleFonts.poppins(),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.red.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(
+                Icons.delete_outline,
+                color: Colors.red,
+                size: 24,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              'Delete Admin',
+              style: GoogleFonts.poppins(
+                fontWeight: FontWeight.w600,
+                fontSize: 20,
+              ),
+            ),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Are you sure you want to delete this admin?',
+              style: GoogleFonts.poppins(fontSize: 15),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.grey[100],
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'User: ${user.userName}',
+                    style: GoogleFonts.poppins(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Faculty: ${user.facultyName}',
+                    style: GoogleFonts.poppins(
+                      fontSize: 13,
+                      color: Colors.grey[700],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'This action cannot be undone.',
+              style: GoogleFonts.poppins(
+                fontSize: 13,
+                color: Colors.red,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
+            onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(
               'Cancel',
-              style: GoogleFonts.poppins(color: Colors.grey),
+              style: GoogleFonts.poppins(
+                color: Colors.grey[600],
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
           ElevatedButton(
-            onPressed: () {
-              context.read<UsersListCubit>().deleteUser(user.userId);
-              Navigator.of(dialogContext).pop();
-              _showSnackBar('Admin deleted successfully');
-            },
+            onPressed: () => Navigator.of(dialogContext).pop(true),
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.red,
+              padding: const EdgeInsets.symmetric(
+                horizontal: 24,
+                vertical: 12,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
             child: Text(
               'Delete',
-              style: GoogleFonts.poppins(color: Colors.white),
+              style: GoogleFonts.poppins(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
       ),
     );
+
+    if (result == true && mounted) {
+      setState(() => _isProcessing = true);
+
+      final success =
+          await context.read<UsersListCubit>().deleteUser(user.userId);
+
+      if (mounted) {
+        setState(() => _isProcessing = false);
+        _showSnackBar(
+          success
+              ? 'Admin deleted successfully'
+              : 'Failed to delete admin',
+          isError: !success,
+        );
+      }
+    }
   }
 
-  void _showLockConfirmation(BuildContext context, UserModel user) {
-    showDialog(
+  Future<void> _showLockConfirmation(
+      BuildContext context, UserModel user) async {
+    final result = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(
-          user.isActive ? 'Lock Account' : 'Unlock Account',
-          style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: (user.isActive ? Colors.orange : Colors.green)
+                    .withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(
+                user.isActive ? Icons.lock_outline : Icons.lock_open_outlined,
+                color: user.isActive ? Colors.orange : Colors.green,
+                size: 24,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              user.isActive ? 'Lock Account' : 'Unlock Account',
+              style: GoogleFonts.poppins(
+                fontWeight: FontWeight.w600,
+                fontSize: 20,
+              ),
+            ),
+          ],
         ),
         content: Text(
           user.isActive
-              ? 'Are you sure you want to lock ${user.userName}\'s account?'
-              : 'Are you sure you want to unlock ${user.userName}\'s account?',
-          style: GoogleFonts.poppins(),
+              ? 'Are you sure you want to lock ${user.userName}\'s account? They will not be able to access the system.'
+              : 'Are you sure you want to unlock ${user.userName}\'s account? They will regain access to the system.',
+          style: GoogleFonts.poppins(fontSize: 15),
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
+            onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(
               'Cancel',
-              style: GoogleFonts.poppins(color: Colors.grey),
+              style: GoogleFonts.poppins(
+                color: Colors.grey[600],
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
           ElevatedButton(
-            onPressed: () {
-              context.read<UsersListCubit>().lockAccount(user.userId);
-              Navigator.of(dialogContext).pop();
-              _showSnackBar(
-                user.isActive
-                    ? 'Account locked successfully'
-                    : 'Account unlocked successfully',
-              );
-            },
+            onPressed: () => Navigator.of(dialogContext).pop(true),
             style: ElevatedButton.styleFrom(
-              backgroundColor:
-                  user.isActive ? Colors.orange : Colors.green,
+              backgroundColor: user.isActive ? Colors.orange : Colors.green,
+              padding: const EdgeInsets.symmetric(
+                horizontal: 24,
+                vertical: 12,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
             child: Text(
               user.isActive ? 'Lock' : 'Unlock',
-              style: GoogleFonts.poppins(color: Colors.white),
+              style: GoogleFonts.poppins(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
       ),
+    );
+
+    if (result == true && mounted) {
+      setState(() => _isProcessing = true);
+
+      final success =
+          await context.read<UsersListCubit>().lockAccount(user.userId);
+
+      if (mounted) {
+        setState(() => _isProcessing = false);
+        _showSnackBar(
+          success
+              ? user.isActive
+                  ? 'Account locked successfully'
+                  : 'Account unlocked successfully'
+              : 'Operation failed',
+          isError: !success,
+        );
+      }
+    }
+  }
+
+  Widget _buildDialogTextField({
+    required String label,
+    required TextEditingController controller,
+    required String? Function(String?) validator,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: GoogleFonts.poppins(
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+            color: const Color(0xFF061023),
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextFormField(
+          controller: controller,
+          validator: validator,
+          decoration: InputDecoration(
+            hintText: 'Enter $label',
+            hintStyle: GoogleFonts.poppins(
+              color: const Color(0xFF7E7E7E),
+              fontSize: 14,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: Color(0xFFCECECE)),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: Color(0xFFCECECE)),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(
+                color: Color(0xFF12527F),
+                width: 2,
+              ),
+            ),
+            errorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: Colors.red),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
   void _showSnackBar(String message, {bool isError = false}) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
+        content: Row(
+          children: [
+            Icon(
+              isError ? Icons.error_outline : Icons.check_circle_outline,
+              color: Colors.white,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                message,
+                style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
+              ),
+            ),
+          ],
+        ),
         backgroundColor: isError ? Colors.red : Colors.green,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+        ),
+        duration: const Duration(seconds: 3),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final baseTextStyle = GoogleFonts.poppins();
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 40),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildHeader(baseTextStyle),
-          const SizedBox(height: 40),
-          Expanded(
-            child: BlocConsumer<UsersListCubit, UsersListState>(
-              listener: (context, state) {
-                if (state is UsersListError) {
-                  _showSnackBar(state.message, isError: true);
-                }
-              },
-              builder: (context, state) {
-                if (state is UsersListLoading) {
-                  return _buildLoadingState();
-                } else if (state is UsersListError) {
-                  return _buildErrorState(state.message);
-                } else if (state is UsersListLoaded) {
-                  if (state.isEmpty) {
+    return Stack(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 40),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildHeader(),
+              const SizedBox(height: 40),
+              Expanded(
+                child: BlocConsumer<UsersListCubit, UsersListState>(
+                  listener: (context, state) {
+                    if (state is UsersListError) {
+                      _showSnackBar(state.message, isError: true);
+                    }
+                  },
+                  builder: (context, state) {
+                    if (state is UsersListLoading) {
+                      return _buildLoadingState();
+                    } else if (state is UsersListError) {
+                      return _buildErrorState(state.message);
+                    } else if (state is UsersListLoaded) {
+                      if (state.isEmpty) {
+                        return const NoResulstWidget();
+                      }
+                      return _buildAdminsList(state.users);
+                    }
                     return const NoResulstWidget();
-                  }
-                  return _buildAdminsList(state.users);
-                }
-                return const NoResulstWidget();
-              },
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (_isProcessing)
+          Container(
+            color: Colors.black.withOpacity(0.3),
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const CircularProgressIndicator(
+                      color: Color(0xFF12527F),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Processing...',
+                      style: GoogleFonts.poppins(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
-        ],
-      ),
+      ],
     );
   }
 
-  Widget _buildHeader(TextStyle baseTextStyle) {
+  Widget _buildHeader() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -339,18 +703,18 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
           children: [
             Text(
               'Faculty Admin Accounts',
-              style: baseTextStyle.copyWith(
-                fontSize: 24,
-                fontWeight: FontWeight.w500,
+              style: GoogleFonts.poppins(
+                fontSize: 28,
+                fontWeight: FontWeight.w600,
                 color: const Color(0xFF061023),
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             Text(
               'Create and manage faculty administrator accounts',
-              style: baseTextStyle.copyWith(
+              style: GoogleFonts.poppins(
                 fontSize: 16,
-                fontWeight: FontWeight.w500,
+                fontWeight: FontWeight.w400,
                 color: const Color(0xFF7E7E7E),
               ),
             ),
@@ -368,13 +732,15 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
         children: [
           const CircularProgressIndicator(
             color: Color(0xFF12527F),
+            strokeWidth: 3,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
           Text(
             'Loading admins...',
             style: GoogleFonts.poppins(
               fontSize: 16,
               color: Colors.grey[600],
+              fontWeight: FontWeight.w500,
             ),
           ),
         ],
@@ -387,30 +753,40 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(
-            Icons.error_outline,
-            size: 64,
-            color: Colors.red,
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.red.withOpacity(0.1),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.error_outline,
+              size: 64,
+              color: Colors.red,
+            ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 24),
           Text(
             'Error Loading Admins',
             style: GoogleFonts.poppins(
-              fontSize: 18,
+              fontSize: 20,
               fontWeight: FontWeight.w600,
               color: Colors.red,
             ),
           ),
-          const SizedBox(height: 8),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: GoogleFonts.poppins(
-              fontSize: 14,
-              color: Colors.grey[600],
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 40),
+            child: Text(
+              message,
+              textAlign: TextAlign.center,
+              style: GoogleFonts.poppins(
+                fontSize: 14,
+                color: Colors.grey[600],
+              ),
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 32),
           ElevatedButton.icon(
             onPressed: () {
               context.read<UsersListCubit>().getUsers();
@@ -421,8 +797,11 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
               backgroundColor: const Color(0xFF12527F),
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(
-                horizontal: 24,
-                vertical: 12,
+                horizontal: 32,
+                vertical: 16,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
               ),
             ),
           ),
@@ -435,22 +814,37 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-          child: Text(
-            '${users.length} ${users.length == 1 ? 'Admin' : 'Admins'}',
-            style: GoogleFonts.poppins(
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
-              color: Colors.grey[600],
-            ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          decoration: BoxDecoration(
+            color: const Color(0xFF12527F).withOpacity(0.05),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.people_outline,
+                color: Color(0xFF12527F),
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '${users.length} ${users.length == 1 ? 'Admin' : 'Admins'}',
+                style: GoogleFonts.poppins(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF12527F),
+                ),
+              ),
+            ],
           ),
         ),
+        const SizedBox(height: 20),
         Expanded(
           child: ListView.separated(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
+            padding: const EdgeInsets.only(bottom: 20),
             itemCount: users.length,
-            separatorBuilder: (context, index) => const SizedBox(height: 16),
+            separatorBuilder: (context, index) => const SizedBox(height: 12),
             itemBuilder: (context, index) {
               final user = users[index];
               return _buildUserCard(user);
@@ -470,24 +864,39 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
         border: Border.all(color: Colors.grey[200]!),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
-            spreadRadius: 1,
-            blurRadius: 4,
+            color: Colors.grey.withOpacity(0.08),
+            spreadRadius: 0,
+            blurRadius: 8,
             offset: const Offset(0, 2),
           ),
         ],
       ),
       child: Row(
         children: [
-          CircleAvatar(
-            backgroundColor: Colors.blue[100],
-            radius: 24,
-            child: Text(
-              user.userName.isNotEmpty ? user.userName[0].toUpperCase() : '?',
-              style: GoogleFonts.poppins(
-                color: Colors.blue[700],
-                fontWeight: FontWeight.w600,
-                fontSize: 18,
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  const Color(0xFF12527F),
+                  const Color(0xFF12527F).withOpacity(0.7),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Center(
+              child: Text(
+                user.userName.isNotEmpty
+                    ? user.userName[0].toUpperCase()
+                    : '?',
+                style: GoogleFonts.poppins(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 24,
+                ),
               ),
             ),
           ),
@@ -499,27 +908,39 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
                 Text(
                   user.userName,
                   style: GoogleFonts.poppins(
-                    fontSize: 16,
+                    fontSize: 17,
                     fontWeight: FontWeight.w600,
                     color: const Color(0xFF061023),
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  user.facultyName,
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    color: Colors.grey[600],
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                Row(
+                  children: [
+                    Icon(
+                      Icons.school_outlined,
+                      size: 16,
+                      color: Colors.grey[600],
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        user.facultyName,
+                        style: GoogleFonts.poppins(
+                          fontSize: 14,
+                          color: Colors.grey[600],
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
           const SizedBox(width: 16),
           _buildStatusBadge(user.isActive),
-          const SizedBox(width: 16),
+          const SizedBox(width: 12),
           _buildActionButtons(user),
         ],
       ),
@@ -528,18 +949,39 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
 
   Widget _buildStatusBadge(bool isActive) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
-        color: isActive ? Colors.green[50] : Colors.red[50],
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Text(
-        isActive ? 'Active' : 'Locked',
-        style: GoogleFonts.poppins(
-          fontSize: 12,
-          color: isActive ? Colors.green[700] : Colors.red[700],
-          fontWeight: FontWeight.w600,
+        color: isActive
+            ? Colors.green.withOpacity(0.1)
+            : Colors.red.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: isActive
+              ? Colors.green.withOpacity(0.3)
+              : Colors.red.withOpacity(0.3),
         ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(
+              color: isActive ? Colors.green : Colors.red,
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            isActive ? 'Active' : 'Locked',
+            style: GoogleFonts.poppins(
+              fontSize: 13,
+              color: isActive ? Colors.green[700] : Colors.red[700],
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -548,27 +990,53 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        IconButton(
-          onPressed: () => _showEditDialog(context, user),
-          icon: const Icon(Icons.edit_outlined),
+        _buildActionButton(
+          icon: Icons.edit_outlined,
           color: const Color(0xFF12527F),
           tooltip: 'Edit',
+          onPressed: () => _showEditDialog(context, user),
         ),
-        IconButton(
-          onPressed: () => _showLockConfirmation(context, user),
-          icon: Icon(
-            user.isActive ? Icons.lock_outline : Icons.lock_open_outlined,
-          ),
+        const SizedBox(width: 4),
+        _buildActionButton(
+          icon: user.isActive ? Icons.lock_outline : Icons.lock_open_outlined,
           color: user.isActive ? Colors.orange : Colors.green,
           tooltip: user.isActive ? 'Lock Account' : 'Unlock Account',
+          onPressed: () => _showLockConfirmation(context, user),
         ),
-        IconButton(
-          onPressed: () => _showDeleteConfirmation(context, user),
-          icon: const Icon(Icons.delete_outline),
+        const SizedBox(width: 4),
+        _buildActionButton(
+          icon: Icons.delete_outline,
           color: Colors.red,
           tooltip: 'Delete',
+          onPressed: () => _showDeleteConfirmation(context, user),
         ),
       ],
     );
   }
-}
+
+  Widget _buildActionButton({
+    required IconData icon,
+    required Color color,
+    required String tooltip,
+    required VoidCallback onPressed,
+  }) {
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: color.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(
+            icon,
+            size: 20,
+            color: color,
+          ),
+        ),
+      ),
+    );
+  }}

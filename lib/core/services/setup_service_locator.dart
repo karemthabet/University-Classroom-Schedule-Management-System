@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 import 'package:whatsapp/core/services/api_service.dart';
 import 'package:whatsapp/core/services/dio_consumer.dart';
 import 'package:whatsapp/features/all_faculties/data/repositories/all_faculties_repo.dart';
+import 'package:whatsapp/features/all_faculties/data/repositories/all_faculties_repo_impl.dart';
 import 'package:whatsapp/features/all_faculties/presentation/manager/cubit/all_faculties_cubit.dart';
 import 'package:whatsapp/features/faculty_admin/data/repositories/faculty_admins_repo.dart';
 import 'package:whatsapp/features/faculty_admin/data/repositories/faculty_admins_repo_impl.dart';
@@ -28,6 +29,10 @@ void setupServiceLocator() {
   // --- login services ---
   getIt.registerLazySingleton<LoginRepo>(
     () => LoginRepoImpl(apiService: getIt<ApiService>()),
+  );
+
+  getIt.registerLazySingleton<AllFacultiesRepo>(
+    () => AllFacultiesRepoImpl(apiService: getIt<ApiService>()),
   );
 
   getIt.registerLazySingleton<FacultyAdminsRepo>(

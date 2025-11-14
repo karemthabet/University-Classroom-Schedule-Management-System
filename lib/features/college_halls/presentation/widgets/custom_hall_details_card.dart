@@ -3,7 +3,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
-import 'package:whatsapp/core/widgets/general_button.dart';
 import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
 
 class CustomHallDetailsCard extends StatelessWidget {

@@ -29,45 +29,52 @@ class LoginRepoImpl extends BaseRepo implements LoginRepo {
         data: loginRequest.toJson(),
       );
 
+      // فحص أخطاء الباك بشكل صحيح
       if (result is Map<String, dynamic>) {
-        final hasError = result.containsKey('error') || result.containsKey('message');
-        final isDataMissing = !result.containsKey('data') || result['data'] == null;
+        final error = result['error'];
+        final message = result['message'];
+        final data = result['data'];
 
-        if (hasError && isDataMissing) {
-          final errorMessage = result['error'] ??
-              result['message'] ??
-              (result['errors'] != null
-                  ? result['errors'].toString()
-                  : 'Unknown server error');
-
+        if (error != null) {
           throw CustomException(
-            message: errorMessage,
+            message: error.toString(),
+            statusCode: result['status'] ?? 400,
+          );
+        }
+
+        if (message != null && data == null) {
+          throw CustomException(
+            message: message.toString(),
             statusCode: result['status'] ?? 400,
           );
         }
       }
 
-      final responseData = loginResponseModelFromJson(json.encode(result));
+      // Parsing للـ Response
+      final loginResponse =
+          loginResponseModelFromJson(json.encode(result));
 
-      final token = responseData.token;
-      final role = responseData.role;
-      final userName = responseData.profile?.userName;
-      final facultyName = responseData.profile?.facultyName;
-
+      final token = loginResponse.token;
       if (token == null || token.isEmpty) {
         throw CustomException(
-          message: 'Token not found in response',
+          message: 'Token not found',
           statusCode: 500,
         );
       }
 
       await SecureStorageService.saveAccessToken(token);
-      await GetStoragePrefs.write(AppConstants.role, role);
-      await GetStoragePrefs.write(AppConstants.userName, userName);
-      await GetStoragePrefs.write(AppConstants.facultyName, facultyName);
+      await GetStoragePrefs.write(AppConstants.role, loginResponse.role);
+      await GetStoragePrefs.write(
+        AppConstants.userName,
+        loginResponse.profile?.userName,
+      );
+      await GetStoragePrefs.write(
+        AppConstants.facultyName,
+        loginResponse.profile?.facultyName,
+      );
 
       AppLogger.success(
-        '✅ Login successful: token="$token" role="$role" userName="$userName" facultyName="$facultyName"',
+        'Login Success: token="$token" role="${loginResponse.role}"',
       );
     });
   }

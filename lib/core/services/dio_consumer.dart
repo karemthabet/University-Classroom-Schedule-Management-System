@@ -1,6 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:whatsapp/core/Cached/secure_storage.dart';
 import 'package:whatsapp/core/errors/custom_exception.dart';
 import 'package:whatsapp/core/helper/app_logger.dart';
 import 'package:whatsapp/core/services/dio_logger.dart';
@@ -92,7 +90,7 @@ class DioConsumer implements ApiService {
       _retryCount = 0;
       return response.data;
     } on DioException catch (e) {
-      final failure = ServerFailure.fromDioExcepiton(e);
+      final failure = ServerFailure.fromDioException(e);
       throw CustomException(
         message: failure.errMessage,
         statusCode: failure.statusCode,
@@ -122,7 +120,7 @@ class DioConsumer implements ApiService {
       _retryCount = 0;
       return response.data;
     } on DioException catch (e) {
-      final failure = ServerFailure.fromDioExcepiton(e);
+      final failure = ServerFailure.fromDioException(e);
       throw CustomException(
         message: failure.errMessage,
         statusCode: failure.statusCode,
@@ -148,7 +146,7 @@ class DioConsumer implements ApiService {
       _retryCount = 0;
       return response.data;
     } on DioException catch (e) {
-      final failure = ServerFailure.fromDioExcepiton(e);
+      final failure = ServerFailure.fromDioException(e);
       throw CustomException(
         message: failure.errMessage,
         statusCode: failure.statusCode,
@@ -174,7 +172,7 @@ class DioConsumer implements ApiService {
       _retryCount = 0;
       return response.data;
     } on DioException catch (e) {
-      final failure = ServerFailure.fromDioExcepiton(e);
+      final failure = ServerFailure.fromDioException(e);
       throw CustomException(
         message: failure.errMessage,
         statusCode: failure.statusCode,
@@ -203,7 +201,7 @@ class DioConsumer implements ApiService {
       _retryCount = 0;
       return response.data;
     } on DioException catch (e) {
-      final failure = ServerFailure.fromDioExcepiton(e);
+      final failure = ServerFailure.fromDioException(e);
       throw CustomException(
         message: failure.errMessage,
         statusCode: failure.statusCode,

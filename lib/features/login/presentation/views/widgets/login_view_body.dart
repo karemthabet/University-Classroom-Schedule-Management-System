@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/core/Cached/get_storage.dart';
-import 'package:whatsapp/core/helper/app_notification.dart';
+import 'package:whatsapp/core/helper/app_snack_bar.dart';
 import 'package:whatsapp/core/utils/assets/app_assets.dart';
 import 'package:whatsapp/core/utils/colors/app_colors.dart';
 import 'package:whatsapp/core/utils/constants/app_constants.dart';
@@ -44,8 +44,6 @@ class _LoginViewBodyState extends State<LoginViewBody> {
 
   @override
   Widget build(BuildContext context) {
-        final svc = NotificationService.I;
-
     final baseTextStyle = GoogleFonts.poppins();
 
     return GestureDetector(
@@ -156,10 +154,9 @@ class _LoginViewBodyState extends State<LoginViewBody> {
                             BlocConsumer<LoginCubit, LoginStates>(
                               listener: (context, state) {
                                 if (state is LoginFailure) {
-                                  svc.error(
+                                  AppSnackBar.error(
                                     context,
-                                    title: 'Error',
-                                    subtitle: state.failure.errMessage,
+                                    'Invalid User Name or Password',
                                   );
                                 } else if (state is LoginSuccess) {
                                   if (context.mounted) {
@@ -172,7 +169,7 @@ class _LoginViewBodyState extends State<LoginViewBody> {
                                         Routes.mainLayoutUniversityAdmin,
                                       );
                                     } else {
-                                       Navigator.pushReplacementNamed(
+                                      Navigator.pushReplacementNamed(
                                         context,
                                         Routes.mainLayoutFacultyAdmin,
                                       );

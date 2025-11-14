@@ -11,68 +11,58 @@ abstract class Failure {
 class ServerFailure extends Failure {
   ServerFailure({required super.errMessage, super.statusCode});
 
-  /// ✅ تحويل أخطاء Dio إلى ServerFailure برسائل واضحة
-  factory ServerFailure.fromDioExcepiton(DioException dioException) {
-    final statusCode = dioException.response?.statusCode ?? 0;
+  /// تحويل DioException لرسالة مفهومة
+  factory ServerFailure.fromDioException(DioException dio) {
+    final code = dio.response?.statusCode ?? 0;
 
-    switch (dioException.type) {
+    switch (dio.type) {
       case DioExceptionType.connectionTimeout:
         return ServerFailure(
-          errMessage:
-              '⏳ Connection failed: The request timed out while trying to connect to the server. Please try again.',
-          statusCode: statusCode,
+          errMessage: 'Connection timeout. Please try again.',
+          statusCode: code,
         );
 
       case DioExceptionType.sendTimeout:
         return ServerFailure(
-          errMessage:
-              '📤 Send failed: The request timed out while sending data to the server.',
-          statusCode: statusCode,
+          errMessage: 'Send timeout. Please try again.',
+          statusCode: code,
         );
 
       case DioExceptionType.receiveTimeout:
         return ServerFailure(
-          errMessage:
-              '📥 Receive failed: The server took too long to respond. Please try again.',
-          statusCode: statusCode,
+          errMessage: 'Server took too long to respond.',
+          statusCode: code,
         );
 
       case DioExceptionType.badResponse:
-        return ServerFailure.fromResponse(
-          statusCode,
-          dioException.response?.data,
-        );
+        return ServerFailure.fromResponse(code, dio.response?.data);
 
       case DioExceptionType.cancel:
         return ServerFailure(
-          errMessage:
-              '❌ Request was cancelled before completion. Please try again.',
-          statusCode: statusCode,
+          errMessage: 'Request was cancelled.',
+          statusCode: code,
         );
 
       case DioExceptionType.connectionError:
         return ServerFailure(
-          errMessage:
-              '🌐 Connection error: Please check your internet connection and try again.',
-          statusCode: statusCode,
+          errMessage: 'No internet connection.',
+          statusCode: code,
         );
 
       default:
         return ServerFailure(
-          errMessage:
-              '⚠️ Unexpected network error occurred. Please try again later.',
-          statusCode: statusCode,
+          errMessage: 'Unexpected network error.',
+          statusCode: code,
         );
     }
   }
 
-  /// ✅ تحليل رد السيرفر (backend)
+  /// تحليل رد السيرفر
   factory ServerFailure.fromResponse(int statusCode, dynamic response) {
-    String message = 'Unexpected error';
+    String message = 'Unexpected server error';
 
     try {
       if (response is String) {
-        // نحاول نفك JSON لو الرد نصي
         try {
           final decoded = jsonDecode(response);
           if (decoded is Map<String, dynamic>) {
@@ -87,13 +77,12 @@ class ServerFailure extends Failure {
         message = _extractMessage(response);
       }
     } catch (_) {
-      message = 'Error parsing server response';
+      message = 'Error parsing response';
     }
 
     return ServerFailure(errMessage: message, statusCode: statusCode);
   }
 
-  /// ✅ استخلاص الرسالة من المفاتيح المختلفة
   static String _extractMessage(Map<String, dynamic> map) {
     return map['error'] ??
         map['message'] ??
@@ -101,14 +90,12 @@ class ServerFailure extends Failure {
         'Unknown server error';
   }
 
-  /// ✅ استخلاص الرسائل داخل errors
   static String? _extractFromErrors(dynamic errors) {
-    if (errors is Map && errors.isNotEmpty) {
-      final firstError = errors.values.first;
-      if (firstError is List && firstError.isNotEmpty) {
-        return firstError.first.toString();
-      }
-      if (firstError is String) return firstError;
+    if (errors is Map && errors.values.isNotEmpty) {
+      final first = errors.values.first;
+
+      if (first is List && first.isNotEmpty) return first.first.toString();
+      if (first is String) return first;
     }
     return null;
   }

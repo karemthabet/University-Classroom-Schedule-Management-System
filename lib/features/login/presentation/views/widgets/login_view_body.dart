@@ -156,7 +156,7 @@ class _LoginViewBodyState extends State<LoginViewBody> {
                                 if (state is LoginFailure) {
                                   AppSnackBar.error(
                                     context,
-                                    'Invalid User Name or Password',
+                                    'Invalid UserName or Password',
                                   );
                                 } else if (state is LoginSuccess) {
                                   if (context.mounted) {

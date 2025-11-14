@@ -1,7 +1,9 @@
+
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:whatsapp/core/Cached/get_storage.dart';
-import 'package:whatsapp/core/utils/constants/app_constants.dart';
 import 'package:whatsapp/core/utils/routers/routers.dart';
 import 'package:whatsapp/core/utils/routers/routes_name.dart';
 import 'package:whatsapp/main.dart';
@@ -29,8 +31,9 @@ class MyApp extends StatelessWidget {
     if (globalToken == null || globalToken!.isEmpty) {
       return Routes.login;
     }
-
-    final role = GetStoragePrefs.read(AppConstants.role);
+    final role = GetStoragePrefs.getRole();
+     log('role is = $role');
+  
 
     if (role == 'UniversityAdmin') {
       return Routes.mainLayoutUniversityAdmin;

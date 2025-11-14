@@ -73,6 +73,11 @@ class GetStoragePrefs {
   static bool hasSeenOnBoarding() {
     return _box.read('hasSeenOnBoarding') ?? false;
   }
+  static Future<void> setRole(String value) async =>
+      await write('role', value);
+      static String? getRole() => read<String>('role');
+    static deleteRole() async => await remove('role');
+    
 
   /// Get app language
   /// Example:

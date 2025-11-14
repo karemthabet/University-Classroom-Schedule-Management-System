@@ -63,7 +63,7 @@ class LoginRepoImpl extends BaseRepo implements LoginRepo {
       }
 
       await SecureStorageService.saveAccessToken(token);
-      await GetStoragePrefs.write(AppConstants.role, loginResponse.role);
+      await GetStoragePrefs.setRole(loginResponse.role??'');
       await GetStoragePrefs.write(
         AppConstants.userName,
         loginResponse.profile?.userName,

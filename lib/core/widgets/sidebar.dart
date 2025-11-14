@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:whatsapp/core/Cached/get_storage.dart';
 import 'package:whatsapp/core/Cached/secure_storage.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import '../utils/routers/routes_name.dart';
@@ -121,11 +122,14 @@ class _SidebarState extends State<Sidebar> {
             height: 40.h,
             margin: EdgeInsets.only(bottom: 30.h),
             child: TextButton(
-              onPressed: () {
-                Navigator.pushNamed(context, Routes.login);
+              onPressed: () async {
+                await SecureStorageService.deleteAccessToken();
+                await GetStoragePrefs.deleteRole();
+                Navigator.pushReplacementNamed(context, Routes.login);
               },
               style: TextButton.styleFrom(
-                padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 8.h),
+                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
+                backgroundColor: const Color(0xFF1E2A38),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8.r),
                 ),
@@ -133,19 +137,13 @@ class _SidebarState extends State<Sidebar> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  IconButton(
-                    onPressed: () {
-                      SecureStorageService.deleteAccessToken();
-                      Navigator.pushReplacementNamed(context, Routes.login);
-                    },
-                    icon: const Icon(Icons.logout),
-                  ),
-                  6.w.pw,
+                  const Icon(Icons.logout, color: Color(0xFFCCD6E0), size: 20),
+                  8.w.pw,
                   Text(
                     'Log out',
                     style: GoogleFonts.rethinkSans(
                       fontWeight: FontWeight.w500,
-                      fontSize: 12.sp,
+                      fontSize: 13.sp,
                       color: const Color(0xFFCCD6E0),
                     ),
                   ),
@@ -171,15 +169,16 @@ class _SidebarState extends State<Sidebar> {
       decoration: BoxDecoration(
         color: isSelected ? const Color(0xFF12527F) : Colors.transparent,
         borderRadius: BorderRadius.circular(8.r),
-        boxShadow: isSelected
-            ? [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.25),
-                  blurRadius: 3,
-                  offset: const Offset(0, 2),
-                ),
-              ]
-            : null,
+        boxShadow:
+            isSelected
+                ? [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.25),
+                    blurRadius: 3,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
+                : null,
       ),
       child: TextButton(
         onPressed: () {
@@ -195,9 +194,10 @@ class _SidebarState extends State<Sidebar> {
           children: [
             Icon(
               item.icon,
-              color: isSelected
-                  ? const Color(0xFFF5F6F7)
-                  : const Color(0xFFCCD6E0),
+              color:
+                  isSelected
+                      ? const Color(0xFFF5F6F7)
+                      : const Color(0xFFCCD6E0),
               size: 22.sp,
             ),
             8.w.pw,
@@ -207,9 +207,10 @@ class _SidebarState extends State<Sidebar> {
                 style: GoogleFonts.poppins(
                   fontWeight: FontWeight.w500,
                   fontSize: 14.sp,
-                  color: isSelected
-                      ? const Color(0xFFF5F6F7)
-                      : const Color(0xFFCCD6E0),
+                  color:
+                      isSelected
+                          ? const Color(0xFFF5F6F7)
+                          : const Color(0xFFCCD6E0),
                 ),
                 overflow: TextOverflow.ellipsis,
               ),
@@ -230,7 +231,10 @@ class _SidebarState extends State<Sidebar> {
                         color: Colors.red,
                         shape: BoxShape.circle,
                       ),
-                      constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                      constraints: const BoxConstraints(
+                        minWidth: 16,
+                        minHeight: 16,
+                      ),
                       child: Text(
                         widget.requestCount > 99
                             ? '99+'

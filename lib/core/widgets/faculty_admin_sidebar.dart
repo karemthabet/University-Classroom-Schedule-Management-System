@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:whatsapp/core/Cached/get_storage.dart';
 import 'package:whatsapp/core/Cached/secure_storage.dart';
+import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/utils/routers/routes_name.dart';
 
 class FacultySidebar extends StatefulWidget {
@@ -91,42 +94,46 @@ class _FacultySidebarState extends State<FacultySidebar> {
               ),
             ),
           ),
-
-          Container(
-            width: 160,
-            height: 40,
-            margin: const EdgeInsets.only(bottom: 30),
-            child: TextButton(
-              onPressed: () {},
-              style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  IconButton(
-                    onPressed: () {
-                      SecureStorageService.deleteAccessToken();
-                      Navigator.pushReplacementNamed(context, Routes.login);
-                    },
-                    icon: const Icon(Icons.logout),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    'Log out',
-                    style: GoogleFonts.rethinkSans(
-                      fontWeight: FontWeight.w500,
-                      fontSize: 12,
-                      color: const Color(0xFFCCD6E0),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+// Log out Button
+Container(
+  width: 160.w,
+  height: 40.h,
+  margin: EdgeInsets.only(bottom: 30.h),
+  child: TextButton(
+    onPressed: () async {
+      await SecureStorageService.deleteAccessToken();
+      await GetStoragePrefs.deleteRole();
+      Navigator.pushReplacementNamed(context, Routes.login);
+    },
+    style: TextButton.styleFrom(
+      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
+      backgroundColor: const Color(0xFF1E2A38),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8.r),
+      ),
+    ),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const Icon(
+          Icons.logout,
+          color: Color(0xFFCCD6E0),
+          size: 20,
+        ),
+        8.w.pw,
+        Text(
+          'Log out',
+          style: GoogleFonts.rethinkSans(
+            fontWeight: FontWeight.w500,
+            fontSize: 13.sp,
+            color: const Color(0xFFCCD6E0),
           ),
+        ),
+      ],
+    ),
+  ),
+),
+
         ],
       ),
     );

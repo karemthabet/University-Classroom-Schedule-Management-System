@@ -8,6 +8,9 @@ import 'package:whatsapp/features/faculty_admin/presentation/cubit/faculty_admin
 import 'package:whatsapp/features/faculty_admin/presentation/cubit/faculty_admins_state.dart';
 import 'package:whatsapp/features/faculty_admin/presentation/views/add_admin_view.dart';
 import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/add_admin_button.dart';
+import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/build_action_button.dart';
+import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/build_loading_state.dart';
+import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/build_status_badge.dart';
 import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/no_results_widget.dart';
 
 class FacultyAdminViewBody extends StatefulWidget {
@@ -644,14 +647,14 @@ Future<void> _showEditDialog(BuildContext context, UserModel user) async {
                   },
                   builder: (context, state) {
                     if (state is UsersListLoading) {
-                      return _buildLoadingState();
+                      return buildLoadingState();
                     } else if (state is UsersListError) {
                       return _buildErrorState(state.message);
                     } else if (state is UsersListLoaded) {
                       if (state.isEmpty) {
                         return const NoResulstWidget();
                       }
-                      return _buildAdminsList(state.users);
+                      return buildAdminsList(state.users);
                     }
                     return const NoResulstWidget();
                   },
@@ -730,28 +733,7 @@ Future<void> _showEditDialog(BuildContext context, UserModel user) async {
     );
   }
 
-  Widget _buildLoadingState() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const CircularProgressIndicator(
-            color: Color(0xFF12527F),
-            strokeWidth: 3,
-          ),
-          const SizedBox(height: 20),
-          Text(
-            'Loading admins...',
-            style: GoogleFonts.poppins(
-              fontSize: 16,
-              color: Colors.grey[600],
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+
 
   Widget _buildErrorState(String message) {
     return Center(
@@ -815,52 +797,7 @@ Future<void> _showEditDialog(BuildContext context, UserModel user) async {
     );
   }
 
-  Widget _buildAdminsList(List<UserModel> users) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          decoration: BoxDecoration(
-            color: const Color(0xFF12527F).withOpacity(0.05),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Row(
-            children: [
-              const Icon(
-                Icons.people_outline,
-                color: Color(0xFF12527F),
-                size: 20,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                '${users.length} ${users.length == 1 ? 'Admin' : 'Admins'}',
-                style: GoogleFonts.poppins(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: const Color(0xFF12527F),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 20),
-        Expanded(
-          child: ListView.separated(
-            padding: const EdgeInsets.only(bottom: 20),
-            itemCount: users.length,
-            separatorBuilder: (context, index) => const SizedBox(height: 12),
-            itemBuilder: (context, index) {
-              final user = users[index];
-              return _buildUserCard(user);
-            },
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildUserCard(UserModel user) {
+Widget buildUserCard(UserModel user) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -944,72 +881,79 @@ Future<void> _showEditDialog(BuildContext context, UserModel user) async {
             ),
           ),
           const SizedBox(width: 16),
-          _buildStatusBadge(user.isActive),
+          buildStatusBadge(user.isActive),
           const SizedBox(width: 12),
-          _buildActionButtons(user),
+          buildActionButtons(user),
         ],
       ),
     );
   }
 
-  Widget _buildStatusBadge(bool isActive) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      decoration: BoxDecoration(
-        color: isActive
-            ? Colors.green.withOpacity(0.1)
-            : Colors.red.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: isActive
-              ? Colors.green.withOpacity(0.3)
-              : Colors.red.withOpacity(0.3),
+Widget buildAdminsList(List<UserModel> users) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          decoration: BoxDecoration(
+            color: const Color(0xFF12527F).withOpacity(0.05),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.people_outline,
+                color: Color(0xFF12527F),
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '${users.length} ${users.length == 1 ? 'Admin' : 'Admins'}',
+                style: GoogleFonts.poppins(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF12527F),
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 8,
-            height: 8,
-            decoration: BoxDecoration(
-              color: isActive ? Colors.green : Colors.red,
-              shape: BoxShape.circle,
-            ),
+        const SizedBox(height: 20),
+        Expanded(
+          child: ListView.separated(
+            padding: const EdgeInsets.only(bottom: 20),
+            itemCount: users.length,
+            separatorBuilder: (context, index) => const SizedBox(height: 12),
+            itemBuilder: (context, index) {
+              final user = users[index];
+              return buildUserCard(user);
+            },
           ),
-          const SizedBox(width: 6),
-          Text(
-            isActive ? 'Active' : 'Locked',
-            style: GoogleFonts.poppins(
-              fontSize: 13,
-              color: isActive ? Colors.green[700] : Colors.red[700],
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
-  Widget _buildActionButtons(UserModel user) {
+ 
+  Widget buildActionButtons(UserModel user) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _buildActionButton(
+        buildActionButton(
           icon: Icons.edit_outlined,
           color: const Color(0xFF12527F),
           tooltip: 'Edit',
           onPressed: () => _showEditDialog(context, user),
         ),
         const SizedBox(width: 4),
-        _buildActionButton(
+        buildActionButton(
           icon: user.isActive ? Icons.lock_outline : Icons.lock_open_outlined,
           color: user.isActive ? Colors.orange : Colors.green,
           tooltip: user.isActive ? 'Lock Account' : 'Unlock Account',
           onPressed: () => _showLockConfirmation(context, user),
         ),
         const SizedBox(width: 4),
-        _buildActionButton(
+        buildActionButton(
           icon: Icons.delete_outline,
           color: Colors.red,
           tooltip: 'Delete',
@@ -1019,30 +963,4 @@ Future<void> _showEditDialog(BuildContext context, UserModel user) async {
     );
   }
 
-  Widget _buildActionButton({
-    required IconData icon,
-    required Color color,
-    required String tooltip,
-    required VoidCallback onPressed,
-  }) {
-    return Tooltip(
-      message: tooltip,
-      child: InkWell(
-        onTap: onPressed,
-        borderRadius: BorderRadius.circular(8),
-        child: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: color.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Icon(
-            icon,
-            size: 20,
-            color: color,
-          ),
-        ),
-      ),
-    );
-  }
 }

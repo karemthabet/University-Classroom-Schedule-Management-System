@@ -44,6 +44,8 @@ class _LoginViewBodyState extends State<LoginViewBody> {
 
   @override
   Widget build(BuildContext context) {
+        final svc = NotificationService.I;
+
     final baseTextStyle = GoogleFonts.poppins();
 
     return GestureDetector(
@@ -51,15 +53,12 @@ class _LoginViewBodyState extends State<LoginViewBody> {
       child: Scaffold(
         body: Stack(
           children: [
-            // خلفية
             SizedBox.expand(
               child: Image.asset(AppAssets.backgroundImage, fit: BoxFit.cover),
             ),
 
-            // طبقة شفافة
             Container(color: Colors.black.withOpacity(0.3)),
 
-            // المحتوى
             Center(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(
@@ -74,7 +73,6 @@ class _LoginViewBodyState extends State<LoginViewBody> {
                       LoginHeader(onMenuTap: () {}),
                       const SizedBox(height: 50),
 
-                      // صندوق تسجيل الدخول
                       Container(
                         width:
                             MediaQuery.of(context).size.width < 700
@@ -158,9 +156,10 @@ class _LoginViewBodyState extends State<LoginViewBody> {
                             BlocConsumer<LoginCubit, LoginStates>(
                               listener: (context, state) {
                                 if (state is LoginFailure) {
-                                  GeneralNotification.error(
+                                  svc.error(
                                     context,
-                                    state.failure.errMessage,
+                                    title: 'Error',
+                                    subtitle: state.failure.errMessage,
                                   );
                                 } else if (state is LoginSuccess) {
                                   if (context.mounted) {

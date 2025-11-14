@@ -1,95 +1,170 @@
 import 'package:flutter/material.dart';
+import 'package:overlay_support/overlay_support.dart';
 
 enum NotificationType { success, error, warning, info }
 
-class GeneralNotification {
-  static void show(
-    BuildContext context,
-    String message, {
+class NotificationService {
+  NotificationService._private();
+  static final NotificationService I = NotificationService._private();
+
+  static const _typeColors = {
+    NotificationType.success: Colors.green,
+    NotificationType.error: Colors.red,
+    NotificationType.warning: Colors.orange,
+    NotificationType.info: Colors.blue,
+  };
+
+  static const _typeIcons = {
+    NotificationType.success: Icons.check_circle_outline,
+    NotificationType.error: Icons.error_outline,
+    NotificationType.warning: Icons.warning_amber_outlined,
+    NotificationType.info: Icons.info_outline,
+  };
+
+  void show({
+    required BuildContext context,
+    required String title,
+    String? subtitle,
     NotificationType type = NotificationType.info,
     Duration duration = const Duration(seconds: 3),
+    bool dismissible = true,
+    bool rtl = true, // لدعم القراءة من اليمين لليسار
+    VoidCallback? onTap,
+    Widget? leading, // أيقونة مخصصة
+    Widget? trailing, // زر/إجراء صغير
   }) {
-    Color bgColor;
-    IconData icon;
+    final bg = _typeColors[type] ?? Colors.blue;
+    final icon = leading ??
+        Icon(_typeIcons[type], color: Colors.white, size: 22);
 
-    switch (type) {
-      case NotificationType.success:
-        bgColor = Colors.green;
-        icon = Icons.check_circle_outline;
-        break;
-      case NotificationType.error:
-        bgColor = Colors.redAccent;
-        icon = Icons.error_outline;
-        break;
-      case NotificationType.warning:
-        bgColor = Colors.orange;
-        icon = Icons.warning_amber_rounded;
-        break;
-      case NotificationType.info:
-      default:
-        bgColor = Colors.blueAccent;
-        icon = Icons.info_outline;
-        break;
-    }
-
-    final overlay = Overlay.of(context);
-    final overlayEntry = OverlayEntry(
-      builder: (_) => Positioned(
-        top: 50,
-        right: 50,
-        child: Material(
-          color: Colors.transparent,
-          child: AnimatedOpacity(
-            opacity: 1.0,
-            duration: const Duration(milliseconds: 300),
+    // نستخدم Directionality لضمان RTL عند الحاجة
+    showSimpleNotification(
+      GestureDetector(
+        onTap: onTap,
+        child: Directionality(
+          textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+          child: SafeArea(
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-              decoration: BoxDecoration(
-                color: bgColor,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Colors.black26,
-                    blurRadius: 8,
-                    offset: Offset(0, 4),
-                  )
-                ],
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               child: Row(
-                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(icon, color: Colors.white, size: 28),
-                  const SizedBox(width: 12),
-                  Flexible(
-                    child: Text(
-                      message,
-                      style: const TextStyle(color: Colors.white, fontSize: 16),
+                  Container(
+                    margin: const EdgeInsets.only(top: 2, left: 8, right: 8),
+                    child: CircleAvatar(
+                      backgroundColor: bg.withOpacity(0.2),
+                      child: icon,
                     ),
                   ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                            fontSize: 15,
+                          ),
+                        ),
+                        if (subtitle != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4.0),
+                            child: Text(
+                              subtitle,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: Colors.white70,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  if (trailing != null) ...[
+                    const SizedBox(width: 8),
+                    trailing,
+                  ],
                 ],
               ),
             ),
           ),
         ),
       ),
+      background: bg,
+      autoDismiss: dismissible,
+      duration: duration,
+      slideDismissDirection: DismissDirection.horizontal,
     );
-
-    overlay.insert(overlayEntry);
-
-    Future.delayed(duration, () {
-      overlayEntry.remove();
-    });
   }
 
-  static void success(BuildContext context, String message) =>
-      show(context, message, type: NotificationType.success);
+  // اختصارات لكل نوع
+  void success(
+    BuildContext context, {
+    required String title,
+    String? subtitle,
+    Duration duration = const Duration(seconds: 2),
+    VoidCallback? onTap,
+  }) {
+    show(
+      context: context,
+      title: title,
+      subtitle: subtitle,
+      type: NotificationType.success,
+      duration: duration,
+      onTap: onTap,
+    );
+  }
 
-  static void error(BuildContext context, String message) =>
-      show(context, message, type: NotificationType.error);
+  void error(
+    BuildContext context, {
+    required String title,
+    String? subtitle,
+    Duration duration = const Duration(seconds: 4),
+    VoidCallback? onTap,
+  }) {
+    show(
+      context: context,
+      title: title,
+      subtitle: subtitle,
+      type: NotificationType.error,
+      duration: duration,
+      onTap: onTap,
+    );
+  }
 
-  static void warning(BuildContext context, String message) =>
-      show(context, message, type: NotificationType.warning);
+  void warning(
+    BuildContext context, {
+    required String title,
+    String? subtitle,
+    Duration duration = const Duration(seconds: 3),
+    VoidCallback? onTap,
+  }) {
+    show(
+      context: context,
+      title: title,
+      subtitle: subtitle,
+      type: NotificationType.warning,
+      duration: duration,
+      onTap: onTap,
+    );
+  }
 
-  static void info(BuildContext context, String message) =>
-      show(context, message, type: NotificationType.info);
+  void info(
+    BuildContext context, {
+    required String title,
+    String? subtitle,
+    Duration duration = const Duration(seconds: 2),
+    VoidCallback? onTap,
+  }) {
+    show(
+      context: context,
+      title: title,
+      subtitle: subtitle,
+      type: NotificationType.info,
+      duration: duration,
+      onTap: onTap,
+    );
+  }
 }

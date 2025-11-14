@@ -26,6 +26,7 @@ dependencies:
   google_fonts: ^6.1.0
   intl: ^0.20.2
   logger: ^2.6.2
+  overlay_support: ^2.1.0
   pretty_logger: ^1.0.0
   skeletonizer: ^2.1.0+1
   url_launcher: ^6.2.1

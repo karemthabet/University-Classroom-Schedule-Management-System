@@ -29,7 +29,6 @@ class LoginRepoImpl extends BaseRepo implements LoginRepo {
         data: loginRequest.toJson(),
       );
 
-      // ✅ معالجة أي خطأ قادم من السيرفر قبل تحويل البيانات
       if (result is Map<String, dynamic>) {
         final hasError = result.containsKey('error') || result.containsKey('message');
         final isDataMissing = !result.containsKey('data') || result['data'] == null;
@@ -48,7 +47,6 @@ class LoginRepoImpl extends BaseRepo implements LoginRepo {
         }
       }
 
-      // ✅ تحويل الرد إلى Model صالح
       final responseData = loginResponseModelFromJson(json.encode(result));
 
       final token = responseData.token;

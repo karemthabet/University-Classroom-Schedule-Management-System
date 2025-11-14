@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:dartz/dartz.dart';
 import 'package:whatsapp/core/Cached/get_storage.dart';
 import 'package:whatsapp/core/Cached/secure_storage.dart';
@@ -12,6 +13,7 @@ import 'package:whatsapp/core/utils/constants/app_constants.dart';
 import 'package:whatsapp/features/login/data/models/login_request_model.dart';
 import 'package:whatsapp/features/login/data/models/login_response_model.dart';
 import 'package:whatsapp/features/login/data/repositories/login_repo.dart';
+import 'package:whatsapp/main.dart';
 
 class LoginRepoImpl extends BaseRepo implements LoginRepo {
   final ApiService apiService;
@@ -59,6 +61,10 @@ class LoginRepoImpl extends BaseRepo implements LoginRepo {
       }
 
       await SecureStorageService.saveAccessToken(token);
+
+      // Update global token for immediate use
+      globalToken = token;
+
       await GetStoragePrefs.setRole(loginResponse.role ?? '');
       await GetStoragePrefs.write(
         AppConstants.userName,

@@ -15,14 +15,32 @@ class Hall {
     this.facultyNames,
   });
 
-  factory Hall.fromJson(Map<String, dynamic> json) => Hall(
-    id: json['id'] as int?,
-    number: json['number'] as String?,
-    capacityOfStudy: json['capacityOfStudy'] as int?,
-    hallTypeName: json['hallTypeName'] as String?,
-    primaryFacultyName: json['primaryFacultyName'] as String?,
-    facultyNames: json['facultyNames'] as List<String>?,
-  );
+  factory Hall.fromJson(Map<String, dynamic> json) {
+    // Handle facultyNames as it might be a list of maps or strings
+    List<String>? facultyNamesList;
+    if (json['facultyNames'] != null) {
+      if (json['facultyNames'] is List) {
+        facultyNamesList = (json['facultyNames'] as List).map((item) {
+          if (item is String) {
+            return item;
+          } else if (item is Map && item.containsKey('name')) {
+            return item['name'].toString();
+          } else {
+            return item.toString();
+          }
+        }).toList();
+      }
+    }
+
+    return Hall(
+      id: json['id'] as int?,
+      number: json['number'] as String?,
+      capacityOfStudy: json['capacityOfStudy'] as int?,
+      hallTypeName: json['hallTypeName'] as String?,
+      primaryFacultyName: json['primaryFacultyName'] as String?,
+      facultyNames: facultyNamesList,
+    );
+  }
 
   Map<String, dynamic> toJson() => {
     'id': id,

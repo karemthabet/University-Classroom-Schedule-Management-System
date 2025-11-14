@@ -1,18 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:whatsapp/core/utils/constants/app_colors.dart';
+import 'package:whatsapp/core/helper/app_snack_bar.dart';
 import 'package:whatsapp/core/widgets/custom_loading_indicator.dart';
 import 'package:whatsapp/features/faculty_admin/data/models/create_account_request_model.dart';
 import 'package:whatsapp/features/faculty_admin/presentation/cubit/create_cubit.dart';
 import 'package:whatsapp/features/faculty_admin/presentation/cubit/create_state.dart';
+import 'package:whatsapp/features/faculty_admin/presentation/cubit/faculty_admins_cubit.dart';
 import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/build_image_section.dart';
 import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/build_text_field.dart';
 
 class AddAdminViewBody extends StatefulWidget {
-  final Function(Map<String, dynamic>)? onAdminAdded;
-
-  const AddAdminViewBody({super.key, this.onAdminAdded});
+  const AddAdminViewBody({super.key, Function(Map<String, dynamic> p1)? onAdminAdded});
 
   @override
   State<AddAdminViewBody> createState() => _AddAdminViewBodyState();
@@ -22,10 +21,22 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
   final _formKey = GlobalKey<FormState>();
   final _userNameController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _passwordFocusNode = FocusNode();
 
   bool _obscurePassword = true;
   String? _selectedFacultyName;
   bool _autoValidate = false;
+  bool _showPasswordRequirements = false;
+
+  // Password validation states
+  final Map<String, bool> _passwordValidations = {
+    'length': false,
+    'nonAlphanumeric': false,
+    'digit': false,
+    'lowercase': false,
+    'uppercase': false,
+    'uniqueChars': false,
+  };
 
   final Map<String, int> _faculties = {
     'Faculty of Medicine and Surgery': 1,
@@ -44,17 +55,62 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
     'Faculty of Tourism and Hotels': 14,
   };
 
+  @override
+  void initState() {
+    super.initState();
+    _passwordFocusNode.addListener(() {
+      setState(() {
+        _showPasswordRequirements = _passwordFocusNode.hasFocus;
+      });
+    });
+    _passwordController.addListener(_validatePasswordRealTime);
+  }
+
+  void _validatePasswordRealTime() {
+    final password = _passwordController.text;
+    setState(() {
+      _passwordValidations['length'] = password.length >= 6;
+      _passwordValidations['nonAlphanumeric'] = 
+          password.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>_\-+=\[\]\\;/`~]'));
+      _passwordValidations['digit'] = password.contains(RegExp(r'\d'));
+      _passwordValidations['lowercase'] = password.contains(RegExp(r'[a-z]'));
+      _passwordValidations['uppercase'] = password.contains(RegExp(r'[A-Z]'));
+      _passwordValidations['uniqueChars'] = password.split('').toSet().isNotEmpty;
+    });
+  }
+
+  bool _isPasswordValid() {
+    return _passwordValidations.values.every((isValid) => isValid);
+  }
+
+  String? _validatePassword(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Password is required';
+    }
+    
+    if (!_isPasswordValid()) {
+      return 'Password does not meet all requirements';
+    }
+    
+    if (value.length > 50) {
+      return 'Password must not exceed 50 characters';
+    }
+    
+    return null;
+  }
+
   void _createAdmin() {
     setState(() {
       _autoValidate = true;
     });
 
     if (!_formKey.currentState!.validate()) {
+      AppSnackBar.warning(context, 'Please fill all required fields correctly');
       return;
     }
 
     if (_selectedFacultyName == null) {
-      _showSnackBar('Please select a faculty', isError: true);
+      AppSnackBar.error(context, 'Please select a faculty');
       return;
     }
 
@@ -69,37 +125,30 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
     context.read<CreateCubit>().createAccount(createAccount: createAccountRequest);
   }
 
-  void _showSnackBar(String message, {bool isError = false}) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: isError ? AppColors.errorColor : null,
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 3),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return BlocListener<CreateCubit, CreateStates>(
       listener: (context, state) {
         if (state is CreateSuccess) {
-          _showSnackBar('Admin created successfully');
+          AppSnackBar.success(
+            context, 
+            'Admin account created successfully!',
+            duration: const Duration(seconds: 3),
+          );
           
-          if (widget.onAdminAdded != null) {
-            widget.onAdminAdded!({
-              'userName': _userNameController.text.trim(),
-              'facultyId': _faculties[_selectedFacultyName!],
-              'facultyName': _selectedFacultyName,
-            });
-          }
+          // Refresh the users list in the main screen
+          context.read<FacultyAdminsCubit>().getUsers();
           
+          // Pop with true to indicate success
           if (mounted) {
-            Navigator.of(context).pop();
+            Navigator.of(context).pop(true);
           }
         } else if (state is CreateFailure) {
-          _showSnackBar(state.failure.errMessage, isError: true);
+          AppSnackBar.error(
+            context, 
+            state.failure.errMessage,
+            duration: const Duration(seconds: 4),
+          );
         }
       },
       child: SingleChildScrollView(
@@ -130,13 +179,16 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
           padding: const EdgeInsets.symmetric(horizontal: 8),
           child: Text('/', style: textStyle),
         ),
-        GestureDetector(
-          onTap: () => Navigator.pop(context),
-          child: Text(
-            'Add New Admin',
-            style: textStyle.copyWith(
-              color: const Color(0xFF12527F),
-              decoration: TextDecoration.underline,
+        MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: GestureDetector(
+            onTap: () => Navigator.pop(context),
+            child: Text(
+              'Add New Admin',
+              style: textStyle.copyWith(
+                color: const Color(0xFF12527F),
+                decoration: TextDecoration.underline,
+              ),
             ),
           ),
         ),
@@ -203,6 +255,10 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
           _buildUserNameField(),
           const SizedBox(height: 24),
           _buildPasswordField(),
+          if (_showPasswordRequirements) ...[
+            const SizedBox(height: 16),
+            _buildPasswordRequirements(),
+          ],
           const SizedBox(height: 24),
           _buildFacultyDropdown(),
           const SizedBox(height: 40),
@@ -227,7 +283,6 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
         if (value.trim().length > 50) {
           return 'User name must not exceed 50 characters';
         }
-        // التحقق من عدم وجود مسافات في البداية أو النهاية
         if (value != value.trim()) {
           return 'User name cannot start or end with spaces';
         }
@@ -251,20 +306,11 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
         const SizedBox(height: 8),
         TextFormField(
           controller: _passwordController,
+          focusNode: _passwordFocusNode,
           obscureText: _obscurePassword,
-          validator: (value) {
-            if (value == null || value.isEmpty) {
-              return 'Password is required';
-            }
-            
-            if (value.length > 50) {
-              return 'Password must not exceed 50 characters';
-            }
-           
-            return null;
-          },
+          validator: _validatePassword,
           decoration: InputDecoration(
-            hintText: 'Enter password ',
+            hintText: 'Enter password',
             hintStyle: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.w400,
@@ -310,6 +356,102 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildPasswordRequirements() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8F9FA),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE0E0E0)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.info_outline,
+                size: 18,
+                color: Color(0xFF12527F),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                'Password Requirements',
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF061023),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _buildRequirementItem(
+            'At least 6 characters',
+            _passwordValidations['length']!,
+          ),
+          _buildRequirementItem(
+            'At least one special character (!@#\$%^&*)',
+            _passwordValidations['nonAlphanumeric']!,
+          ),
+          _buildRequirementItem(
+            'At least one digit (0-9)',
+            _passwordValidations['digit']!,
+          ),
+          _buildRequirementItem(
+            'At least one lowercase letter (a-z)',
+            _passwordValidations['lowercase']!,
+          ),
+          _buildRequirementItem(
+            'At least one uppercase letter (A-Z)',
+            _passwordValidations['uppercase']!,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRequirementItem(String text, bool isValid) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        children: [
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
+            width: 18,
+            height: 18,
+            decoration: BoxDecoration(
+              color: isValid ? const Color(0xFF10B981) : Colors.transparent,
+              border: Border.all(
+                color: isValid ? const Color(0xFF10B981) : const Color(0xFFCECECE),
+                width: 2,
+              ),
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: isValid
+                ? const Icon(
+                    Icons.check,
+                    size: 12,
+                    color: Colors.white,
+                  )
+                : null,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              text,
+              style: GoogleFonts.poppins(
+                fontSize: 13,
+                color: isValid ? const Color(0xFF10B981) : const Color(0xFF7E7E7E),
+                fontWeight: isValid ? FontWeight.w500 : FontWeight.w400,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -434,6 +576,7 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
   void dispose() {
     _userNameController.dispose();
     _passwordController.dispose();
+    _passwordFocusNode.dispose();
     super.dispose();
   }
 }

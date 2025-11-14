@@ -6,9 +6,9 @@ import 'package:whatsapp/core/Cached/get_storage.dart';
 import 'package:whatsapp/core/Cached/secure_storage.dart';
 import 'package:whatsapp/core/services/setup_service_locator.dart';
 import 'package:whatsapp/core/utils/constants/app_constants.dart';
-import 'package:whatsapp/features/faculty_admin/data/repositories/create_account_repo.dart';
+import 'package:whatsapp/features/faculty_admin/data/repositories/faculty_admins_repo.dart';
 import 'package:whatsapp/features/faculty_admin/presentation/cubit/create_cubit.dart';
-import 'package:whatsapp/features/faculty_admin/presentation/cubit/users_list_cubit.dart';
+import 'package:whatsapp/features/faculty_admin/presentation/cubit/faculty_admins_cubit.dart';
 import 'package:whatsapp/my_app.dart';
 
 String? globalToken;
@@ -28,12 +28,12 @@ void main() async {
     MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (context) => CreateCubit(getIt<CreateAccountRepo>()),
+          create: (context) => CreateCubit(getIt<FacultyAdminsRepo>()),
         ),
         BlocProvider(
           create:
               (context) =>
-                  UsersListCubit(createAccountRepo: getIt<CreateAccountRepo>()),
+                  FacultyAdminsCubit(createAccountRepo: getIt<FacultyAdminsRepo>()),
         ),
       ],
       child: const MyApp(),

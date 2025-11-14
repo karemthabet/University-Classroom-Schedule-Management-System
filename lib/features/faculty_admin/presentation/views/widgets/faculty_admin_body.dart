@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:whatsapp/core/helper/app_snack_bar.dart';
 import 'package:whatsapp/features/faculty_admin/data/models/update_user_request_model.dart';
 import 'package:whatsapp/features/faculty_admin/data/models/user_model.dart';
-import 'package:whatsapp/features/faculty_admin/presentation/cubit/users_list_cubit.dart';
-import 'package:whatsapp/features/faculty_admin/presentation/cubit/users_list_state.dart';
+import 'package:whatsapp/features/faculty_admin/presentation/cubit/faculty_admins_cubit.dart';
+import 'package:whatsapp/features/faculty_admin/presentation/cubit/faculty_admins_state.dart';
 import 'package:whatsapp/features/faculty_admin/presentation/views/add_admin_view.dart';
 import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/add_admin_button.dart';
 import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/no_results_widget.dart';
@@ -34,13 +35,12 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
     'Faculty of Tourism and Hotels': 14,
   };
 
-  bool _isProcessing = false;
-
   @override
   void initState() {
     super.initState();
+    // Load users immediately when widget is created
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<UsersListCubit>().getUsers();
+      context.read<FacultyAdminsCubit>().getUsers();
     });
   }
 
@@ -57,10 +57,7 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
       ),
     );
 
-    // Refresh only if admin was added
-    if (mounted && result == true) {
-      context.read<UsersListCubit>().refreshUsers();
-    }
+    // Auto-refresh handled by cubit now
   }
 
   Future<void> _showEditDialog(BuildContext context, UserModel user) async {
@@ -137,9 +134,8 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
                     TextFormField(
                       controller: passwordController,
                       obscureText: obscurePassword,
-                       
                       decoration: InputDecoration(
-                        hintText: 'Enter new password',
+                        hintText: 'Enter new password (leave empty to keep current)',
                         hintStyle: GoogleFonts.poppins(
                           color: const Color(0xFF7E7E7E),
                           fontSize: 14,
@@ -247,11 +243,10 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
               ),
             ),
             ElevatedButton(
-              onPressed: () async {
+              onPressed: () {
                 if (!formKey.currentState!.validate()) {
                   return;
                 }
-
                 Navigator.of(dialogContext).pop(true);
               },
               style: ElevatedButton.styleFrom(
@@ -278,28 +273,16 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
     );
 
     if (result == true && mounted) {
-      setState(() => _isProcessing = true);
-
       final updateRequest = UpdateUserRequestModel(
         userName: nameController.text.trim(),
-        password: passwordController.text,
+        password: passwordController.text ,
         facultyId: _faculties[selectedFacultyName]!,
       );
 
-      final success = await context.read<UsersListCubit>().updateUser(
-            userId: user.userId,
-            updateUser: updateRequest,
-          );
-
-      if (mounted) {
-        setState(() => _isProcessing = false);
-        _showSnackBar(
-          success
-              ? 'Admin updated successfully'
-              : 'Failed to update admin',
-          isError: !success,
-        );
-      }
+      context.read<FacultyAdminsCubit>().updateUser(
+        userId: user.userId,
+        updateUser: updateRequest,
+      );
     }
   }
 
@@ -418,20 +401,7 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
     );
 
     if (result == true && mounted) {
-      setState(() => _isProcessing = true);
-
-      final success =
-          await context.read<UsersListCubit>().deleteUser(user.userId);
-
-      if (mounted) {
-        setState(() => _isProcessing = false);
-        _showSnackBar(
-          success
-              ? 'Admin deleted successfully'
-              : 'Failed to delete admin',
-          isError: !success,
-        );
-      }
+      context.read<FacultyAdminsCubit>().deleteUser(user.userId);
     }
   }
 
@@ -510,22 +480,7 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
     );
 
     if (result == true && mounted) {
-      setState(() => _isProcessing = true);
-
-      final success =
-          await context.read<UsersListCubit>().lockAccount(user.userId);
-
-      if (mounted) {
-        setState(() => _isProcessing = false);
-        _showSnackBar(
-          success
-              ? user.isActive
-                  ? 'Account locked successfully'
-                  : 'Account unlocked successfully'
-              : 'Operation failed',
-          isError: !success,
-        );
-      }
+      context.read<FacultyAdminsCubit>().lockAccount(user.userId, user.isActive);
     }
   }
 
@@ -580,34 +535,6 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
     );
   }
 
-  void _showSnackBar(String message, {bool isError = false}) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            Icon(
-              isError ? Icons.error_outline : Icons.check_circle_outline,
-              color: Colors.white,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                message,
-                style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
-              ),
-            ),
-          ],
-        ),
-        backgroundColor: isError ? Colors.red : Colors.green,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
-        duration: const Duration(seconds: 3),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Stack(
@@ -620,10 +547,14 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
               _buildHeader(),
               const SizedBox(height: 40),
               Expanded(
-                child: BlocConsumer<UsersListCubit, UsersListState>(
+                child: BlocConsumer<FacultyAdminsCubit, FacultyAdminsState>(
                   listener: (context, state) {
                     if (state is UsersListError) {
-                      _showSnackBar(state.message, isError: true);
+                      AppSnackBar.error(context, state.message);
+                    } else if (state is UsersListOperationSuccess) {
+                      AppSnackBar.success(context, state.message);
+                    } else if (state is UsersListOperationFailure) {
+                      AppSnackBar.error(context, state.message);
                     }
                   },
                   builder: (context, state) {
@@ -644,35 +575,41 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
             ],
           ),
         ),
-        if (_isProcessing)
-          Container(
-            color: Colors.black.withOpacity(0.3),
-            child: Center(
-              child: Container(
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const CircularProgressIndicator(
-                      color: Color(0xFF12527F),
+        BlocBuilder<FacultyAdminsCubit, FacultyAdminsState>(
+          builder: (context, state) {
+            if (state is UsersListProcessing) {
+              return Container(
+                color: Colors.black.withOpacity(0.3),
+                child: Center(
+                  child: Container(
+                    padding: const EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
                     ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'Processing...',
-                      style: GoogleFonts.poppins(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                      ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const CircularProgressIndicator(
+                          color: Color(0xFF12527F),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          'Processing...',
+                          style: GoogleFonts.poppins(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
-            ),
-          ),
+              );
+            }
+            return const SizedBox.shrink();
+          },
+        ),
       ],
     );
   }
@@ -772,7 +709,7 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
           const SizedBox(height: 32),
           ElevatedButton.icon(
             onPressed: () {
-              context.read<UsersListCubit>().getUsers();
+              context.read<FacultyAdminsCubit>().getUsers();
             },
             icon: const Icon(Icons.refresh),
             label: const Text('Retry'),
@@ -1022,4 +959,5 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
         ),
       ),
     );
-  }}
+  }
+}

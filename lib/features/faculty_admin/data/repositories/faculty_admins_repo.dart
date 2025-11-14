@@ -4,7 +4,7 @@ import '../models/create_account_request_model.dart';
 import '../models/update_user_request_model.dart';
 import '../models/user_model.dart';
 
-abstract class CreateAccountRepo {
+abstract class FacultyAdminsRepo {
   Future<Either<ServerFailure, void>> createAccount({
     required CreateAccountRequestModel createAccount,
   });

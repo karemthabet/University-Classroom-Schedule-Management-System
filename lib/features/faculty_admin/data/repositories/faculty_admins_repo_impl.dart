@@ -9,12 +9,12 @@ import 'package:whatsapp/core/utils/constants/api_constants.dart';
 import '../models/create_account_request_model.dart';
 import '../models/update_user_request_model.dart';
 import '../models/user_model.dart';
-import 'create_account_repo.dart';
+import 'faculty_admins_repo.dart';
 
-class CreateAccountRepoImpl extends BaseRepo implements CreateAccountRepo {
+class FacultyAdminsRepoImpl extends BaseRepo implements FacultyAdminsRepo {
   final ApiService apiService;
 
-  CreateAccountRepoImpl({required this.apiService});
+  FacultyAdminsRepoImpl({required this.apiService});
 
   static const String _baseUrl =
       'https://hallsmanagmentsystem.runasp.net/api/User';

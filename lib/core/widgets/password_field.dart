@@ -56,28 +56,31 @@ class _PasswordFieldState extends State<PasswordField> {
       cursorColor: widget.obscureColor,
       textInputAction: widget.textInputAction, // 👈 علشان نقدر نستخدم Next/Done
       onFieldSubmitted: widget.onFieldSubmitted, // 👈 ينفذ الأكشن عند الضغط
-      style: widget.textStyle ??
+      style:
+          widget.textStyle ??
           theme.textTheme.bodyMedium?.copyWith(
             fontWeight: FontWeight.w500,
             fontSize: 14,
           ),
       decoration: InputDecoration(
         hintText: widget.hintText,
-        hintStyle: widget.hintStyle ??
+        hintStyle:
+            widget.hintStyle ??
             theme.textTheme.bodyMedium?.copyWith(
               color: Colors.grey,
               fontSize: 14,
             ),
-        border: widget.border ??
-            OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-        focusedBorder: widget.focusedBorder ??
+        border:
+            widget.border ??
+            OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        focusedBorder:
+            widget.focusedBorder ??
             OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide(color: widget.obscureColor, width: 1.5),
             ),
-        enabledBorder: widget.enabledBorder ??
+        enabledBorder:
+            widget.enabledBorder ??
             OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: const BorderSide(color: Colors.grey),
@@ -95,7 +98,8 @@ class _PasswordFieldState extends State<PasswordField> {
           ),
         ),
       ),
-      validator: widget.validator ??
+      validator:
+          widget.validator ??
           (value) {
             if (value == null || value.isEmpty) {
               return 'Please enter ${widget.hintText}';

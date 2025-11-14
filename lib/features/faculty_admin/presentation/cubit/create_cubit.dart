@@ -8,10 +8,14 @@ class CreateCubit extends Cubit<CreateStates> {
 
   CreateCubit(this.createAccountRepo) : super(CreateInitial());
 
-  Future<void> createAccount({required CreateAccountRequestModel createAccount}) async {
+  Future<void> createAccount({
+    required CreateAccountRequestModel createAccount,
+  }) async {
     emit(CreateLoading());
 
-    final result = await createAccountRepo.createAccount(createAccount: createAccount);
+    final result = await createAccountRepo.createAccount(
+      createAccount: createAccount,
+    );
 
     result.fold(
       (failure) {

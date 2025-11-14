@@ -2,7 +2,14 @@ import 'package:flutter/material.dart';
 
 enum SnackBarType { success, error, warning, info }
 
-enum SnackBarPosition { top, topLeft, topRight, bottom, bottomLeft, bottomRight }
+enum SnackBarPosition {
+  top,
+  topLeft,
+  topRight,
+  bottom,
+  bottomLeft,
+  bottomRight,
+}
 
 class AppSnackBar {
   static OverlayEntry? _currentOverlay;
@@ -51,32 +58,52 @@ class AppSnackBar {
     String message, {
     Duration duration = const Duration(seconds: 2),
     SnackBarPosition position = SnackBarPosition.top,
-  }) =>
-      show(context, message, type: SnackBarType.success, duration: duration, position: position);
+  }) => show(
+    context,
+    message,
+    type: SnackBarType.success,
+    duration: duration,
+    position: position,
+  );
 
   static void error(
     BuildContext context,
     String message, {
     Duration duration = const Duration(seconds: 2),
     SnackBarPosition position = SnackBarPosition.top,
-  }) =>
-      show(context, message, type: SnackBarType.error, duration: duration, position: position);
+  }) => show(
+    context,
+    message,
+    type: SnackBarType.error,
+    duration: duration,
+    position: position,
+  );
 
   static void warning(
     BuildContext context,
     String message, {
     Duration duration = const Duration(seconds: 2),
     SnackBarPosition position = SnackBarPosition.top,
-  }) =>
-      show(context, message, type: SnackBarType.warning, duration: duration, position: position);
+  }) => show(
+    context,
+    message,
+    type: SnackBarType.warning,
+    duration: duration,
+    position: position,
+  );
 
   static void info(
     BuildContext context,
     String message, {
     Duration duration = const Duration(seconds: 3),
     SnackBarPosition position = SnackBarPosition.top,
-  }) =>
-      show(context, message, type: SnackBarType.info, duration: duration, position: position);
+  }) => show(
+    context,
+    message,
+    type: SnackBarType.info,
+    duration: duration,
+    position: position,
+  );
 
   static void dismiss() {
     _currentOverlay?.remove();
@@ -129,10 +156,7 @@ class _PositionedSnackBar extends StatelessWidget {
   final SnackBarPosition position;
   final Widget child;
 
-  const _PositionedSnackBar({
-    required this.position,
-    required this.child,
-  });
+  const _PositionedSnackBar({required this.position, required this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -173,7 +197,9 @@ class _PositionedSnackBar extends StatelessWidget {
       bottom: bottom,
       left: left,
       right: right,
-      child: position == SnackBarPosition.top || position == SnackBarPosition.bottom
+      child:
+          position == SnackBarPosition.top ||
+              position == SnackBarPosition.bottom
           ? Center(child: child)
           : child,
     );
@@ -224,26 +250,19 @@ class _AnimatedSnackBarState extends State<_AnimatedSnackBar>
     _slideAnimation = Tween<Offset>(
       begin: const Offset(0, -1.5),
       end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.elasticOut,
-    ));
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.elasticOut));
 
-    _fadeAnimation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: const Interval(0.0, 0.5, curve: Curves.easeIn),
-    ));
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.0, 0.5, curve: Curves.easeIn),
+      ),
+    );
 
     _scaleAnimation = Tween<double>(
       begin: 0.8,
       end: 1.0,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeOutBack,
-    ));
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
 
     _controller.forward();
 
@@ -367,7 +386,8 @@ class _AnimatedSnackBarState extends State<_AnimatedSnackBar>
                                 ),
                               ),
                               // زر الإجراء (اختياري)
-                              if (widget.actionLabel != null && widget.onAction != null) ...[
+                              if (widget.actionLabel != null &&
+                                  widget.onAction != null) ...[
                                 const SizedBox(width: 12),
                                 TextButton(
                                   onPressed: () {
@@ -376,7 +396,9 @@ class _AnimatedSnackBarState extends State<_AnimatedSnackBar>
                                   },
                                   style: TextButton.styleFrom(
                                     foregroundColor: Colors.white,
-                                    backgroundColor: Colors.white.withOpacity(0.2),
+                                    backgroundColor: Colors.white.withOpacity(
+                                      0.2,
+                                    ),
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 16,
                                       vertical: 8,
@@ -425,11 +447,11 @@ class _AnimatedSnackBarState extends State<_AnimatedSnackBar>
 }
 
 /// مثال على الاستخدام:
-/// 
+///
 /// AppSnackBar.success(context, 'تم الحفظ بنجاح!');
-/// 
+///
 /// AppSnackBar.error(context, 'حدث خطأ أثناء العملية');
-/// 
+///
 /// AppSnackBar.show(
 ///   context,
 ///   'هل تريد التراجع؟',

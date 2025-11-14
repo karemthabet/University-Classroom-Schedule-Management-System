@@ -1,4 +1,3 @@
-
 abstract class AppRegex {
   // Email Validation
   static bool isEmailValid(String email) {
@@ -7,8 +6,9 @@ abstract class AppRegex {
 
   // Strong Password Validation (8+ chars, 1 letter, 1 number)
   static bool isPasswordValid(String password) {
-    return RegExp(r'^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d@$!%*?&]{8,}$')
-        .hasMatch(password);
+    return RegExp(
+      r'^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d@$!%*?&]{8,}$',
+    ).hasMatch(password);
   }
 
   // Egyptian Phone Number Validation (010, 011, 012, 015)
@@ -19,8 +19,9 @@ abstract class AppRegex {
 
   // Global Phone Number Validation
   static bool isGlobalPhoneNumberValid(String phoneNumber) {
-    return RegExp(r'^\d{7,15}$')
-        .hasMatch(phoneNumber.replaceAll(RegExp(r'\D'), ''));
+    return RegExp(
+      r'^\d{7,15}$',
+    ).hasMatch(phoneNumber.replaceAll(RegExp(r'\D'), ''));
   }
 
   // Username Validation (Letters only, min 3 characters)

@@ -26,42 +26,42 @@ class AppDialogs {
   // ------- Loading -------
   /// showLoading: يظهر مودال لا يمكن غلقه
   /// AppDialogs.showLoading(context, message: 'جاري حفظ البيانات...');
-static void showLoading(
-  BuildContext context, {
-  String? message,
-  bool rtl = true,
-}) {
-  showDialog(
-    barrierDismissible: true, // ✅ السماح بالإغلاق عند الضغط خارج الديالوج
-    context: context,
-    builder: (c) => Directionality(
-      textDirection: _dir(rtl),
-      child: WillPopScope(
-        onWillPop: () async => true, // ✅ السماح بالإغلاق بزر الرجوع أيضًا
-        child: Dialog(
-          shape: _dialogShape,
-          child: Padding(
-            padding: _contentPadding,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const SizedBox(width: 6),
-                const CircularProgressIndicator(),
-                const SizedBox(width: 16),
-                Flexible(
-                  child: Text(
-                    message ?? 'جاري التحميل...',
-                    style: const TextStyle(fontSize: 16),
+  static void showLoading(
+    BuildContext context, {
+    String? message,
+    bool rtl = true,
+  }) {
+    showDialog(
+      barrierDismissible: true, // ✅ السماح بالإغلاق عند الضغط خارج الديالوج
+      context: context,
+      builder: (c) => Directionality(
+        textDirection: _dir(rtl),
+        child: WillPopScope(
+          onWillPop: () async => true, // ✅ السماح بالإغلاق بزر الرجوع أيضًا
+          child: Dialog(
+            shape: _dialogShape,
+            child: Padding(
+              padding: _contentPadding,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SizedBox(width: 6),
+                  const CircularProgressIndicator(),
+                  const SizedBox(width: 16),
+                  Flexible(
+                    child: Text(
+                      message ?? 'جاري التحميل...',
+                      style: const TextStyle(fontSize: 16),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   /// hideLoading: يقفل المودال لو مفتوح
   /// AppDialogs.hideLoading(context);
@@ -80,11 +80,10 @@ static void showLoading(
     return showDialog<T>(
       context: context,
       barrierDismissible: barrierDismissible,
-      builder:
-          (c) => Directionality(
-            textDirection: _dir(rtl),
-            child: Dialog(shape: _dialogShape, child: child),
-          ),
+      builder: (c) => Directionality(
+        textDirection: _dir(rtl),
+        child: Dialog(shape: _dialogShape, child: child),
+      ),
     );
   }
 
@@ -341,34 +340,33 @@ static void showLoading(
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
-      builder:
-          (c) => Directionality(
-            textDirection: _dir(rtl),
-            child: SafeArea(
-              top: false,
-              child: Padding(
-                padding: EdgeInsets.only(
-                  bottom: MediaQuery.of(context).viewInsets.bottom,
+      builder: (c) => Directionality(
+        textDirection: _dir(rtl),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(context).viewInsets.bottom,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(height: 8),
+                Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.grey[300],
+                    borderRadius: BorderRadius.circular(4),
+                  ),
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const SizedBox(height: 8),
-                    Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: Colors.grey[300],
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    child,
-                  ],
-                ),
-              ),
+                const SizedBox(height: 12),
+                child,
+              ],
             ),
           ),
+        ),
+      ),
     );
   }
 }

@@ -11,7 +11,10 @@ import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/build
 import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/build_text_field.dart';
 
 class AddAdminViewBody extends StatefulWidget {
-  const AddAdminViewBody({super.key, Function(Map<String, dynamic> p1)? onAdminAdded});
+  const AddAdminViewBody({
+    super.key,
+    Function(Map<String, dynamic> p1)? onAdminAdded,
+  });
 
   @override
   State<AddAdminViewBody> createState() => _AddAdminViewBodyState();
@@ -70,12 +73,16 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
     final password = _passwordController.text;
     setState(() {
       _passwordValidations['length'] = password.length >= 6;
-      _passwordValidations['nonAlphanumeric'] = 
-          password.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>_\-+=\[\]\\;/`~]'));
+      _passwordValidations['nonAlphanumeric'] = password.contains(
+        RegExp(r'[!@#$%^&*(),.?":{}|<>_\-+=\[\]\\;/`~]'),
+      );
       _passwordValidations['digit'] = password.contains(RegExp(r'\d'));
       _passwordValidations['lowercase'] = password.contains(RegExp(r'[a-z]'));
       _passwordValidations['uppercase'] = password.contains(RegExp(r'[A-Z]'));
-      _passwordValidations['uniqueChars'] = password.split('').toSet().isNotEmpty;
+      _passwordValidations['uniqueChars'] = password
+          .split('')
+          .toSet()
+          .isNotEmpty;
     });
   }
 
@@ -87,15 +94,15 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
     if (value == null || value.isEmpty) {
       return 'Password is required';
     }
-    
+
     if (!_isPasswordValid()) {
       return 'Password does not meet all requirements';
     }
-    
+
     if (value.length > 50) {
       return 'Password must not exceed 50 characters';
     }
-    
+
     return null;
   }
 
@@ -115,14 +122,16 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
     }
 
     final facultyId = _faculties[_selectedFacultyName!]!.toString();
-    
+
     final createAccountRequest = CreateAccountRequestModel(
       userName: _userNameController.text.trim(),
       password: _passwordController.text,
       facultyId: facultyId,
     );
 
-    context.read<CreateCubit>().createAccount(createAccount: createAccountRequest);
+    context.read<CreateCubit>().createAccount(
+      createAccount: createAccountRequest,
+    );
   }
 
   @override
@@ -131,21 +140,21 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
       listener: (context, state) {
         if (state is CreateSuccess) {
           AppSnackBar.success(
-            context, 
+            context,
             'Admin account created successfully!',
             duration: const Duration(seconds: 3),
           );
-          
+
           // Refresh the users list in the main screen
           context.read<FacultyAdminsCubit>().getUsers();
-          
+
           // Pop with true to indicate success
           if (mounted) {
             Navigator.of(context).pop(true);
           }
         } else if (state is CreateFailure) {
           AppSnackBar.error(
-            context, 
+            context,
             state.failure.errMessage,
             duration: const Duration(seconds: 4),
           );
@@ -210,11 +219,7 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
   Widget _buildFormSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildHeader(),
-        const SizedBox(height: 40),
-        _buildForm(),
-      ],
+      children: [_buildHeader(), const SizedBox(height: 40), _buildForm()],
     );
   }
 
@@ -247,8 +252,8 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
   Widget _buildForm() {
     return Form(
       key: _formKey,
-      autovalidateMode: _autoValidate 
-          ? AutovalidateMode.onUserInteraction 
+      autovalidateMode: _autoValidate
+          ? AutovalidateMode.onUserInteraction
           : AutovalidateMode.disabled,
       child: Column(
         children: [
@@ -426,17 +431,15 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
             decoration: BoxDecoration(
               color: isValid ? const Color(0xFF10B981) : Colors.transparent,
               border: Border.all(
-                color: isValid ? const Color(0xFF10B981) : const Color(0xFFCECECE),
+                color: isValid
+                    ? const Color(0xFF10B981)
+                    : const Color(0xFFCECECE),
                 width: 2,
               ),
               borderRadius: BorderRadius.circular(4),
             ),
             child: isValid
-                ? const Icon(
-                    Icons.check,
-                    size: 12,
-                    color: Colors.white,
-                  )
+                ? const Icon(Icons.check, size: 12, color: Colors.white)
                 : null,
           ),
           const SizedBox(width: 10),
@@ -445,7 +448,9 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
               text,
               style: GoogleFonts.poppins(
                 fontSize: 13,
-                color: isValid ? const Color(0xFF10B981) : const Color(0xFF7E7E7E),
+                color: isValid
+                    ? const Color(0xFF10B981)
+                    : const Color(0xFF7E7E7E),
                 fontWeight: isValid ? FontWeight.w500 : FontWeight.w400,
               ),
             ),
@@ -542,7 +547,7 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
     return BlocBuilder<CreateCubit, CreateStates>(
       builder: (context, state) {
         final isLoading = state is CreateLoading;
-        
+
         return SizedBox(
           width: double.infinity,
           height: 56,

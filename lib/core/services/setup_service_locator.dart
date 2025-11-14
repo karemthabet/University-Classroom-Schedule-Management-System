@@ -2,6 +2,8 @@ import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 import 'package:whatsapp/core/services/api_service.dart';
 import 'package:whatsapp/core/services/dio_consumer.dart';
+import 'package:whatsapp/features/all_faculties/data/repositories/all_faculties_repo.dart';
+import 'package:whatsapp/features/all_faculties/presentation/manager/cubit/all_faculties_cubit.dart';
 import 'package:whatsapp/features/faculty_admin/data/repositories/faculty_admins_repo.dart';
 import 'package:whatsapp/features/faculty_admin/data/repositories/faculty_admins_repo_impl.dart';
 import 'package:whatsapp/features/faculty_admin/presentation/cubit/create_cubit.dart';
@@ -33,6 +35,7 @@ void setupServiceLocator() {
   );
 
   getIt.registerFactory(() => LoginCubit(getIt<LoginRepo>()));
+  getIt.registerFactory(() => AllFacultiesCubit(getIt<AllFacultiesRepo>()));
   getIt.registerFactory(() => CreateCubit(getIt<FacultyAdminsRepo>()));
   getIt.registerFactory(
     () => FacultyAdminsCubit(createAccountRepo: getIt<FacultyAdminsRepo>()),

@@ -13,13 +13,15 @@ class MainLayoutUniversityAdmin extends StatefulWidget {
   const MainLayoutUniversityAdmin({super.key});
 
   @override
-  State<MainLayoutUniversityAdmin> createState() => _MainLayoutUniversityAdminState();
+  State<MainLayoutUniversityAdmin> createState() =>
+      _MainLayoutUniversityAdminState();
 }
 
 class _MainLayoutUniversityAdminState extends State<MainLayoutUniversityAdmin> {
   int _currentIndex = 0;
   late Widget _currentBody;
-  final int _requestCount = 5; // This should come from your data/state management
+  final int _requestCount =
+      5; // This should come from your data/state management
 
   @override
   void initState() {

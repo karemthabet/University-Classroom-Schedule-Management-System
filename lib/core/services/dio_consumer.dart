@@ -192,10 +192,9 @@ class DioConsumer implements ApiService {
     try {
       final response = await dio.delete(
         endPoint,
-        data:
-            isFormData && data is Map<String, dynamic>
-                ? FormData.fromMap(data)
-                : data,
+        data: isFormData && data is Map<String, dynamic>
+            ? FormData.fromMap(data)
+            : data,
         options: Options(headers: await _buildHeaders(headers, withToken)),
       );
       _retryCount = 0;

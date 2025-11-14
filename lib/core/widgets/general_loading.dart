@@ -4,11 +4,8 @@ class GeneralLoading extends StatelessWidget {
   final double size;
   final Color? color;
 
-  const GeneralLoading({
-    super.key,
-    double? size,
-    this.color,
-  }) : size = size ?? 40;
+  const GeneralLoading({super.key, double? size, this.color})
+    : size = size ?? 40;
 
   @override
   Widget build(BuildContext context) {

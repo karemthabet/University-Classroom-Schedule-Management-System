@@ -31,9 +31,8 @@ void main() async {
           create: (context) => CreateCubit(getIt<FacultyAdminsRepo>()),
         ),
         BlocProvider(
-          create:
-              (context) =>
-                  FacultyAdminsCubit(createAccountRepo: getIt<FacultyAdminsRepo>()),
+          create: (context) =>
+              FacultyAdminsCubit(createAccountRepo: getIt<FacultyAdminsRepo>()),
         ),
       ],
       child: const MyApp(),

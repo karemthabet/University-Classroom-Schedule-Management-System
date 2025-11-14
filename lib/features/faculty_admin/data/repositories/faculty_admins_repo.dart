@@ -16,11 +16,7 @@ abstract class FacultyAdminsRepo {
     required UpdateUserRequestModel updateUser,
   });
 
-  Future<Either<ServerFailure, void>> deleteUser({
-    required String userId,
-  });
+  Future<Either<ServerFailure, void>> deleteUser({required String userId});
 
-  Future<Either<ServerFailure, void>> lockAccount({
-    required String userId,
-  });
+  Future<Either<ServerFailure, void>> lockAccount({required String userId});
 }

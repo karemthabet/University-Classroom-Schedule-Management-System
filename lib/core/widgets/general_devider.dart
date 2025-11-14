@@ -32,21 +32,20 @@ class GeneralDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dividerColor =
-        (color ?? Colors.grey.shade400).withOpacity(opacity.clamp(0, 1));
+    final dividerColor = (color ?? Colors.grey.shade400).withOpacity(
+      opacity.clamp(0, 1),
+    );
 
     if (dashed) {
       return LayoutBuilder(
         builder: (context, constraints) {
-          final totalLength =
-              isVertical ? (height ?? constraints.maxHeight) : (width ?? constraints.maxWidth);
+          final totalLength = isVertical
+              ? (height ?? constraints.maxHeight)
+              : (width ?? constraints.maxWidth);
           final dashCount = (totalLength / (dashWidth + dashSpace)).floor();
 
           return Padding(
-            padding: EdgeInsetsDirectional.only(
-              start: indent,
-              end: endIndent,
-            ),
+            padding: EdgeInsetsDirectional.only(start: indent, end: endIndent),
             child: Flex(
               direction: isVertical ? Axis.vertical : Axis.horizontal,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -74,11 +73,7 @@ class GeneralDivider extends StatelessWidget {
               thickness: thickness,
               width: width ?? thickness,
             )
-          : Divider(
-              color: dividerColor,
-              thickness: thickness,
-              height: height,
-            ),
+          : Divider(color: dividerColor, thickness: thickness, height: height),
     );
   }
 }

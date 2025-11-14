@@ -51,19 +51,15 @@ class LoginRepoImpl extends BaseRepo implements LoginRepo {
       }
 
       // Parsing للـ Response
-      final loginResponse =
-          loginResponseModelFromJson(json.encode(result));
+      final loginResponse = loginResponseModelFromJson(json.encode(result));
 
       final token = loginResponse.token;
       if (token == null || token.isEmpty) {
-        throw CustomException(
-          message: 'Token not found',
-          statusCode: 500,
-        );
+        throw CustomException(message: 'Token not found', statusCode: 500);
       }
 
       await SecureStorageService.saveAccessToken(token);
-      await GetStoragePrefs.setRole(loginResponse.role??'');
+      await GetStoragePrefs.setRole(loginResponse.role ?? '');
       await GetStoragePrefs.write(
         AppConstants.userName,
         loginResponse.profile?.userName,

@@ -11,7 +11,8 @@ class ApiPaths {
 class ApiEndpoints {
   // Auth
   static String get login => '${ApiBase.baseURL}${ApiPaths.login}';
-  static String get createAccount => '${ApiBase.baseURL}${ApiPaths.createAccount}';
+  static String get createAccount =>
+      '${ApiBase.baseURL}${ApiPaths.createAccount}';
 }
 
 class ApiCodes {

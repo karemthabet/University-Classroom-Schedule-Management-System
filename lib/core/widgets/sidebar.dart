@@ -169,16 +169,15 @@ class _SidebarState extends State<Sidebar> {
       decoration: BoxDecoration(
         color: isSelected ? const Color(0xFF12527F) : Colors.transparent,
         borderRadius: BorderRadius.circular(8.r),
-        boxShadow:
-            isSelected
-                ? [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.25),
-                    blurRadius: 3,
-                    offset: const Offset(0, 2),
-                  ),
-                ]
-                : null,
+        boxShadow: isSelected
+            ? [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.25),
+                  blurRadius: 3,
+                  offset: const Offset(0, 2),
+                ),
+              ]
+            : null,
       ),
       child: TextButton(
         onPressed: () {
@@ -194,10 +193,9 @@ class _SidebarState extends State<Sidebar> {
           children: [
             Icon(
               item.icon,
-              color:
-                  isSelected
-                      ? const Color(0xFFF5F6F7)
-                      : const Color(0xFFCCD6E0),
+              color: isSelected
+                  ? const Color(0xFFF5F6F7)
+                  : const Color(0xFFCCD6E0),
               size: 22.sp,
             ),
             8.w.pw,
@@ -207,10 +205,9 @@ class _SidebarState extends State<Sidebar> {
                 style: GoogleFonts.poppins(
                   fontWeight: FontWeight.w500,
                   fontSize: 14.sp,
-                  color:
-                      isSelected
-                          ? const Color(0xFFF5F6F7)
-                          : const Color(0xFFCCD6E0),
+                  color: isSelected
+                      ? const Color(0xFFF5F6F7)
+                      : const Color(0xFFCCD6E0),
                 ),
                 overflow: TextOverflow.ellipsis,
               ),

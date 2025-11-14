@@ -15,10 +15,6 @@ class AllHallsBody extends StatefulWidget {
 
 class _AllHallsBodyState extends State<AllHallsBody> {
   final TextEditingController _searchController = TextEditingController();
-  String? _selectedFaculty;
-  String? _selectedType;
-  String? _selectedCapacity;
-  String? _selectedLocation;
 
   final List<Map<String, dynamic>> _halls = [
     {
@@ -243,36 +239,36 @@ class _AllHallsBodyState extends State<AllHallsBody> {
             ),
           ),
 
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.only(bottom: 20.h),
-            child: Center(
-              child: SizedBox(
-                width: 140.w,
-                height: 44.h,
-                child: ElevatedButton(
-                  onPressed: () {
-                    widget.onHallSelected?.call(hall);
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF12527F),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8.r),
-                    ),
-                    elevation: 0,
-                  ),
-                  child: Text(
-                    'View',
-                    style: TextStyle(
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w500,
-                      color: const Color(0xFFF5F6F7),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
+          // Container(
+          //   width: double.infinity,
+          //   padding: EdgeInsets.only(bottom: 20.h),
+          //   child: Center(
+          //     child: SizedBox(
+          //       width: 140.w,
+          //       height: 44.h,
+          //       child: ElevatedButton(
+          //         onPressed: () {
+          //           widget.onHallSelected?.call(hall);
+          //         },
+          //         style: ElevatedButton.styleFrom(
+          //           backgroundColor: const Color(0xFF12527F),
+          //           shape: RoundedRectangleBorder(
+          //             borderRadius: BorderRadius.circular(8.r),
+          //           ),
+          //           elevation: 0,
+          //         ),
+          //         child: Text(
+          //           'View',
+          //           style: TextStyle(
+          //             fontSize: 14.sp,
+          //             fontWeight: FontWeight.w500,
+          //             color: const Color(0xFFF5F6F7),
+          //           ),
+          //         ),
+          //       ),
+          //     ),
+          //   ),
+          // ),
         ],
       ),
     );

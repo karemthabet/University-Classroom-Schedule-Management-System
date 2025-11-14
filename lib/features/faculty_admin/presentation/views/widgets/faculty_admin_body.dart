@@ -137,24 +137,7 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
                     TextFormField(
                       controller: passwordController,
                       obscureText: obscurePassword,
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Password is required';
-                        }
-                        if (value.length < 8) {
-                          return 'Password must be at least 8 characters';
-                        }
-                        if (!RegExp(r'[A-Z]').hasMatch(value)) {
-                          return 'Must contain uppercase letter';
-                        }
-                        if (!RegExp(r'[a-z]').hasMatch(value)) {
-                          return 'Must contain lowercase letter';
-                        }
-                        if (!RegExp(r'[0-9]').hasMatch(value)) {
-                          return 'Must contain number';
-                        }
-                        return null;
-                      },
+                       
                       decoration: InputDecoration(
                         hintText: 'Enter new password',
                         hintStyle: GoogleFonts.poppins(

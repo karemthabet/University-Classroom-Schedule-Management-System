@@ -16,7 +16,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SecureStorageService.instance.init();
   setupServiceLocator();
-  
+
   final token = await SecureStorageService.getAccessToken();
   AppLogger.log(token ?? 'Token Not Found');
 
@@ -27,9 +27,9 @@ void main() async {
           create: (context) => CreateCubit(getIt<CreateAccountRepo>()),
         ),
         BlocProvider(
-          create: (context) => UsersListCubit(
-            createAccountRepo: getIt<CreateAccountRepo>(),
-          ),
+          create:
+              (context) =>
+                  UsersListCubit(createAccountRepo: getIt<CreateAccountRepo>()),
         ),
       ],
       child: const MyApp(),
@@ -49,10 +49,7 @@ class MyApp extends StatelessWidget {
       builder: (_, child) {
         return MaterialApp(
           title: 'University Hall System',
-          theme: ThemeData(
-            primarySwatch: Colors.blue,
-            useMaterial3: true,
-          ),
+          theme: ThemeData(primarySwatch: Colors.blue, useMaterial3: true),
           initialRoute: _getInitialRoute(),
           onGenerateRoute: Routers.generateRoute,
           debugShowCheckedModeBanner: false,
@@ -63,7 +60,7 @@ class MyApp extends StatelessWidget {
 
   String _getInitialRoute() {
     final hasToken = SecureStorageService.getAccessToken() != null;
-    
+
     if (!hasToken) {
       return Routes.login;
     }

@@ -102,15 +102,15 @@ class CustomHallDetailsCard extends StatelessWidget {
             ),
           ),
           18.h.ph,
-          Center(
-            child: GeneralButton(
-              height: 56.h,
-              text: 'View',
-              width: 170.w,
-              isFullWidth: false,
-              onPressed: onPressed,
-            ),
-          ),
+          // Center(
+          //   child: GeneralButton(
+          //     height: 56.h,
+          //     text: 'View',
+          //     width: 170.w,
+          //     isFullWidth: false,
+          //     onPressed: onPressed,
+          //   ),
+          // ),
         ],
       ),
     );

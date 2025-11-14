@@ -61,7 +61,7 @@ class HallsGridView extends StatelessWidget {
         return CustomHallDetailsCard(
           hallInfo: halls[index],
           onPressed: () {
-            if (onHallPressed != null) onHallPressed!(halls[index]);
+           // if (onHallPressed != null) onHallPressed!(halls[index]);
           },
         );
       },

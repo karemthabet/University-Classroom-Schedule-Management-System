@@ -7,15 +7,10 @@ import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 import 'package:whatsapp/features/all_faculties/presentation/manager/cubit/all_faculties_cubit.dart';
 import 'package:whatsapp/features/all_faculties/presentation/widgets/custom_faculty_card.dart';
 
-class AllFacultiesView extends StatefulWidget {
+class AllFacultiesView extends StatelessWidget {
   const AllFacultiesView({super.key, this.onViewFaculty});
   final Function(String facultyName)? onViewFaculty;
 
-  @override
-  State<AllFacultiesView> createState() => _AllFacultiesViewState();
-}
-
-class _AllFacultiesViewState extends State<AllFacultiesView> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
@@ -75,8 +70,8 @@ class _AllFacultiesViewState extends State<AllFacultiesView> {
                               halls: faculty.halls?.length ?? 0,
                               name: faculty.name ?? 'No Name',
                               onView: () {
-                                if (widget.onViewFaculty != null) {
-                                  widget.onViewFaculty!(faculty.name ?? '');
+                                if (onViewFaculty != null) {
+                                  onViewFaculty!(faculty.name ?? '');
                                 }
                               },
                             );

@@ -17,11 +17,9 @@ class AllFacultiesRepoImpl extends BaseRepo implements AllFacultiesRepo {
 
       List<dynamic> facultiesData;
 
-      // Handle different response structures
       if (response is List) {
         facultiesData = response;
       } else if (response is Map<String, dynamic>) {
-        // Check if it's an error response
         if (response.containsKey('statusCode') &&
             response['statusCode'] == 401) {
           throw Exception('Unauthorized: ${response['error']}');

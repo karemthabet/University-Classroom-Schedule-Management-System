@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:whatsapp/core/helper/app_logger.dart';
 
@@ -14,10 +13,10 @@ class DioLogger extends Interceptor {
 
     AppLogger.info('🌐 [REQUEST] $method → $url');
     if (headers.isNotEmpty) {
-      AppLogger.debug('🧾 Headers: ${jsonEncode(headers)}');
+      AppLogger.debug('🧾 Headers: $headers');
     }
     if (body != null && body.toString().isNotEmpty) {
-      AppLogger.debug('📤 Body: ${jsonEncode(body)}');
+      AppLogger.debug('📤 Body: $body');
     }
     AppLogger.log('──────────────────────────────────────────────');
     handler.next(options);
@@ -40,7 +39,14 @@ class DioLogger extends Interceptor {
         '⚠️ Response contains HTML (possible redirect or server issue)',
       );
     } else {
-      AppLogger.info('📦 Data:\n${_prettyJson(data)}');
+      // طباعة معلومات مختصرة عن الـ response بدلاً من البيانات الكاملة
+      if (data is List) {
+        AppLogger.info('📦 Data: List with ${data.length} items');
+      } else if (data is Map) {
+        AppLogger.info('📦 Data: Map with ${data.keys.length} keys: ${data.keys.join(', ')}');
+      } else {
+        AppLogger.info('📦 Data type: ${data.runtimeType}');
+      }
     }
 
     AppLogger.log('──────────────────────────────────────────────\n');
@@ -55,19 +61,18 @@ class DioLogger extends Interceptor {
     AppLogger.error('🚨 Message: ${err.message}');
     if (err.response != null) {
       AppLogger.error('📊 Status: ${err.response?.statusCode}');
-      AppLogger.error('📦 Error Data:\n${_prettyJson(err.response?.data)}');
+      
+      // طباعة معلومات مختصرة عن الخطأ بدلاً من البيانات الكاملة
+      final errorData = err.response?.data;
+      if (errorData is Map && errorData.containsKey('message')) {
+        AppLogger.error('📦 Error: ${errorData['message']}');
+      } else if (errorData is Map && errorData.containsKey('error')) {
+        AppLogger.error('📦 Error: ${errorData['error']}');
+      } else {
+        AppLogger.error('📦 Error Data Type: ${errorData.runtimeType}');
+      }
     }
     AppLogger.log('──────────────────────────────────────────────\n');
     handler.next(err);
-  }
-
-  /// 🎨 دالة لترتيب JSON بطريقة جميلة في اللوج
-  String _prettyJson(dynamic data) {
-    try {
-      const encoder = JsonEncoder.withIndent('  ');
-      return encoder.convert(data);
-    } catch (_) {
-      return data.toString();
-    }
-  }
+}
 }

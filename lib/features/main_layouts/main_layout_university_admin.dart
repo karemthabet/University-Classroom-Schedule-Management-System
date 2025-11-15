@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:whatsapp/core/widgets/sidebar.dart';
 import 'package:whatsapp/features/all_faculties/presentation/views/all_faculties_view.dart';
 import 'package:whatsapp/features/all_halls/presentation/views/all_halls_views.dart';
+import 'package:whatsapp/features/dashboard/data/models/building_model.dart';
 import 'package:whatsapp/features/dashboard/presentation/screens/dashboard_screen.dart';
+import 'package:whatsapp/features/dashboard/presentation/screens/hall_occupancy_by_time_screen.dart';
 import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/faculty_admin_body.dart';
 import 'package:whatsapp/features/hall_details/presentation/views/hall_details_view.dart';
 import '../college_halls/presentation/views/college_halls_view.dart';
@@ -68,12 +70,30 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutUniversityAdmin> {
           _currentBody = const RequestsViewBody();
           break;
         case 5:
-          _currentBody = DashboardScreen();
+          _restoreDashboard();
           break;
+
         default:
           _currentBody = HomeViewBody(onQuickAccessTap: _onQuickAccessTap);
       }
     });
+  }
+
+  void _restoreDashboard() {
+    _currentBody = DashboardScreen(
+      onPressed: (BuildingModel building) {
+        setState(() {
+          _currentBody = HallOccupancyByTimeScreen(
+            building: building,
+            onBack: () {
+              setState(() {
+                _restoreDashboard();
+              });
+            },
+          );
+        });
+      },
+    );
   }
 
   void _onItemSelected(int index) {

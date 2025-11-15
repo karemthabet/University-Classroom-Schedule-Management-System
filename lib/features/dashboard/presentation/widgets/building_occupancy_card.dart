@@ -5,20 +5,13 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/utils/constants/app_colors.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
+import 'package:whatsapp/features/dashboard/data/models/building_model.dart';
 
 class BuildingCard extends StatelessWidget {
-  final Color color;
-  final String name;
-  final String occupancy;
-  final void Function()? onPressed;
+  final BuildingModel building;
+  final VoidCallback? onPressed;
 
-  const BuildingCard({
-    super.key,
-    required this.color,
-    required this.name,
-    required this.occupancy,
-    this.onPressed,
-  });
+  const BuildingCard({super.key, required this.building, this.onPressed});
 
   @override
   Widget build(BuildContext context) {
@@ -31,10 +24,7 @@ class BuildingCard extends StatelessWidget {
           color: AppColors.backgroundColor,
           borderRadius: BorderRadius.circular(16.r),
           boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.2),
-              blurRadius: 8,
-            ),
+            BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 8),
           ],
         ),
         child: Row(
@@ -50,14 +40,14 @@ class BuildingCard extends StatelessWidget {
                         width: 24.w,
                         height: 24.w,
                         decoration: BoxDecoration(
-                          color: color,
+                          color: building.color,
                           shape: BoxShape.circle,
                         ),
                       ),
                       8.w.pw,
                       Expanded(
                         child: Text(
-                          name,
+                          building.name,
                           style: AppTextStyles.titleLarge(context),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -70,7 +60,7 @@ class BuildingCard extends StatelessWidget {
                       SvgPicture.asset('assets/icons/type.svg', height: 24.w),
                       8.w.pw,
                       Text(
-                        '12/15 Halls',
+                        '${building.halls.length} Halls',
                         style: AppTextStyles.bodyMedium(
                           context,
                         ).copyWith(color: Colors.grey),
@@ -80,14 +70,16 @@ class BuildingCard extends StatelessWidget {
                 ],
               ),
             ),
-
             Container(
               padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
               decoration: BoxDecoration(
                 color: const Color(0xffCECECE),
                 borderRadius: BorderRadius.circular(16.r),
               ),
-              child: Text(occupancy, style: AppTextStyles.bodyLarge(context)),
+              child: Text(
+                building.occupancy,
+                style: AppTextStyles.bodyLarge(context),
+              ),
             ),
           ],
         ),

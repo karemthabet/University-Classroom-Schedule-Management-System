@@ -4,11 +4,15 @@ import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/utils/colors/app_colors.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 import 'package:whatsapp/core/widgets/app_drop_down_field.dart';
+import 'package:whatsapp/features/dashboard/data/models/building_model.dart';
+import 'package:whatsapp/features/dashboard/data/models/hall_model.dart';
 import 'package:whatsapp/features/dashboard/presentation/widgets/build_pie_chart.dart';
 import 'package:whatsapp/features/dashboard/presentation/widgets/building_occupancy_card.dart';
 
 class BuildingOccupancySection extends StatefulWidget {
-  const BuildingOccupancySection({super.key});
+  final void Function(BuildingModel building)? onBuildingPressed;
+
+  const BuildingOccupancySection({super.key, this.onBuildingPressed});
 
   @override
   State<BuildingOccupancySection> createState() =>
@@ -17,7 +21,6 @@ class BuildingOccupancySection extends StatefulWidget {
 
 class _BuildingOccupancySectionState extends State<BuildingOccupancySection> {
   String selectedDay = 'Sunday';
-
   final List<String> days = [
     'Saturday',
     'Sunday',
@@ -28,12 +31,12 @@ class _BuildingOccupancySectionState extends State<BuildingOccupancySection> {
     'Friday',
   ];
 
-  final buildings = [
-    {
-      'name': 'Building 1',
-      'color': Colors.teal,
-      'occupancy': '30%',
-      'timeRanges': [
+  final List<BuildingModel> buildings = [
+    BuildingModel(
+      name: 'Building 1',
+      color: const Color(0xff12527F),
+      occupancy: '30%',
+      timeRanges: [
         '08:45 - 10:25',
         '10:30 - 12:10',
         '12:30 - 01:20',
@@ -41,17 +44,26 @@ class _BuildingOccupancySectionState extends State<BuildingOccupancySection> {
         '02:15 - 03:05',
         '03:05 - 03:55',
       ],
-      'hallData': {
-        'Hall 6006': [100, 0, 100, 100, 0, 100],
-        'Hall 6026': [0, 100, 100, 100, 100, 100],
-        'Hall 6106': [100, 100, 0, 100, 100, 0],
-      },
-    },
-    {
-      'name': 'Building 2',
-      'color': Colors.purple,
-      'occupancy': '20%',
-      'timeRanges': [
+      halls: [
+        HallModel(
+          hallName: 'Hall 6006',
+          occupancyValues: [100, 0, 100, 100, 0, 100],
+        ),
+        HallModel(
+          hallName: 'Hall 6096',
+          occupancyValues: [0, 80, 60, 100, 80, 100],
+        ),
+        HallModel(
+          hallName: 'Hall 7776',
+          occupancyValues: [100, 50, 80, 100, 90, 0],
+        ),
+      ],
+    ),
+    BuildingModel(
+      name: 'Building 2',
+      color: Colors.purple,
+      occupancy: '20%',
+      timeRanges: [
         '08:45 - 10:25',
         '10:30 - 12:10',
         '12:30 - 01:20',
@@ -59,17 +71,26 @@ class _BuildingOccupancySectionState extends State<BuildingOccupancySection> {
         '02:15 - 03:05',
         '03:05 - 03:55',
       ],
-      'hallData': {
-        'Hall 6006': [100, 100, 0, 100, 0, 100],
-        'Hall 6026': [0, 100, 100, 0, 100, 100],
-        'Hall 6106': [100, 0, 100, 100, 100, 0],
-      },
-    },
-    {
-      'name': 'Building 3',
-      'color': Colors.blue,
-      'occupancy': '10%',
-      'timeRanges': [
+      halls: [
+        HallModel(
+          hallName: 'Hall 6006',
+          occupancyValues: [50, 80, 0, 100, 0, 100],
+        ),
+        HallModel(
+          hallName: 'Hall 6026',
+          occupancyValues: [0, 100, 100, 0, 70, 100],
+        ),
+        HallModel(
+          hallName: 'Hall 6106',
+          occupancyValues: [100, 0, 80, 100, 100, 0],
+        ),
+      ],
+    ),
+    BuildingModel(
+      name: 'Building 3',
+      color: Colors.teal,
+      occupancy: '40%',
+      timeRanges: [
         '08:45 - 10:25',
         '10:30 - 12:10',
         '12:30 - 01:20',
@@ -77,12 +98,21 @@ class _BuildingOccupancySectionState extends State<BuildingOccupancySection> {
         '02:15 - 03:05',
         '03:05 - 03:55',
       ],
-      'hallData': {
-        'Hall 6006': [100, 0, 100, 100, 0, 100],
-        'Hall 6026': [0, 100, 100, 0, 100, 100],
-        'Hall 6106': [100, 100, 0, 100, 100, 0],
-      },
-    },
+      halls: [
+        HallModel(
+          hallName: 'Hall 6006',
+          occupancyValues: [80, 0, 100, 100, 0, 100],
+        ),
+        HallModel(
+          hallName: 'Hall 6096',
+          occupancyValues: [0, 80, 60, 100, 80, 100],
+        ),
+        HallModel(
+          hallName: 'Hall 7776',
+          occupancyValues: [100, 50, 80, 100, 90, 0],
+        ),
+      ],
+    ),
   ];
 
   @override
@@ -163,18 +193,18 @@ class _BuildingOccupancySectionState extends State<BuildingOccupancySection> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const BuildPieChart(),
-
                 Column(
                   children: List.generate(buildings.length, (index) {
                     final b = buildings[index];
-
                     return Padding(
                       padding: EdgeInsets.only(bottom: 28.h),
                       child: BuildingCard(
-                        name: b['name'] as String,
-                        color: b['color'] as Color,
-                        occupancy: b['occupancy'] as String,
-                        onPressed: () {},
+                        building: b,
+                        onPressed: () {
+                          if (widget.onBuildingPressed != null) {
+                            widget.onBuildingPressed!(b);
+                          }
+                        },
                       ),
                     );
                   }),

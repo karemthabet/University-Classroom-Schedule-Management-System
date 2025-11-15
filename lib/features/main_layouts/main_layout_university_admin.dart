@@ -5,6 +5,7 @@ import 'package:whatsapp/core/widgets/header.dart';
 import 'package:whatsapp/core/widgets/sidebar.dart';
 import 'package:whatsapp/features/all_faculties/data/models/all_faculties_model/all_faculties_model.dart';
 import 'package:whatsapp/features/all_faculties/presentation/views/all_faculties_view.dart';
+import 'package:whatsapp/features/all_halls/presentation/manager/cubit/all_halls_cubit.dart';
 import 'package:whatsapp/features/all_halls/presentation/views/all_halls_views.dart';
 import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_cubit.dart';
 import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/faculty_admin_body.dart';
@@ -48,7 +49,12 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutUniversityAdmin> {
     _tabTitles[1] = ['All Faculties'];
 
     // Tab 2: All Halls
-    _tabStacks[2] = [AllHallsViews(onViewHall: _navigateToHallDetails)];
+    _tabStacks[2] = [
+      BlocProvider(
+        create: (context) => getIt<AllHallsCubit>()..fetchAllHalls(),
+        child: AllHallsViews(onViewHall: _navigateToHallDetails),
+      ),
+    ];
     _tabTitles[2] = ['All Halls'];
 
     // Tab 3: Faculty Admin

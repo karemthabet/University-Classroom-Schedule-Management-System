@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/utils/colors/app_colors.dart';
@@ -6,13 +7,36 @@ import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 import 'package:whatsapp/core/widgets/custom_filters_card.dart';
 import 'package:whatsapp/core/widgets/custom_text_form_field.dart';
 import 'package:whatsapp/core/widgets/general_button.dart';
+import 'package:whatsapp/features/all_halls/presentation/manager/cubit/all_halls_cubit.dart';
+import 'package:whatsapp/features/all_halls/presentation/manager/cubit/all_halls_state.dart';
 import 'package:whatsapp/features/college_halls/presentation/widgets/add_hall_dialog.dart';
 import 'package:whatsapp/features/college_halls/presentation/widgets/halls_grid_view.dart';
 import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
 
-class AllHallsViews extends StatelessWidget {
+class AllHallsViews extends StatefulWidget {
   const AllHallsViews({super.key, required this.onViewHall});
   final Function(HallInfo hallInfo) onViewHall;
+
+  @override
+  State<AllHallsViews> createState() => _AllHallsViewsState();
+}
+
+class _AllHallsViewsState extends State<AllHallsViews> {
+  final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _performSearch() {
+    final searchQuery = _searchController.text.trim();
+    context.read<AllHallsCubit>().fetchAllHalls(
+      searchQuery: searchQuery.isEmpty ? null : searchQuery,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
@@ -58,11 +82,13 @@ class AllHallsViews extends StatelessWidget {
                   ),
                   42.ph,
                   CustomTextFormField(
+                    controller: _searchController,
                     hintText: 'Search by hall name ......',
                     suffixIcon: IconButton(
-                      onPressed: () {},
+                      onPressed: _performSearch,
                       icon: const Icon(Icons.search),
                     ),
+                    onFieldSubmitted: (value) => _performSearch(),
                   ),
                 ],
               ),
@@ -106,11 +132,47 @@ class AllHallsViews extends StatelessWidget {
             24.h.ph,
             Text('All Halls', style: AppTextStyles.displayMedium(context)),
             24.h.ph,
-            HallsGridView(
-              onHallPressed: (hallInfo) {
-                onViewHall(hallInfo);
+            BlocBuilder<AllHallsCubit, AllHallsState>(
+              builder: (context, state) {
+                if (state is AllHallsLoading) {
+                  return const Center(child: CircularProgressIndicator());
+                } else if (state is AllHallsFailure) {
+                  return Center(
+                    child: Column(
+                      children: [
+                        Text(
+                          'Error: ${state.errorMessage}',
+                          style: AppTextStyles.bodyLarge(context),
+                        ),
+                        16.h.ph,
+                        GeneralButton(
+                          text: 'Retry',
+                          onPressed: () {
+                            context.read<AllHallsCubit>().fetchAllHalls();
+                          },
+                        ),
+                      ],
+                    ),
+                  );
+                } else if (state is AllHallsSuccess) {
+                  final halls = state.allHalls.halls ?? [];
+                  if (halls.isEmpty) {
+                    return Center(
+                      child: Text(
+                        'No halls found',
+                        style: AppTextStyles.bodyLarge(context),
+                      ),
+                    );
+                  }
+                  return HallsGridView(
+                    halls: halls,
+                    onHallPressed: (hallInfo) {
+                      widget.onViewHall(hallInfo);
+                    },
+                  );
+                }
+                return const Center(child: Text('No data available'));
               },
-              halls: const [],
             ),
           ],
         ),

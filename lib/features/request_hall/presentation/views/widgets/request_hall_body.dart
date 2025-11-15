@@ -10,7 +10,7 @@ import 'package:whatsapp/features/request_hall/data/models/hall_type_model.dart'
 import 'package:whatsapp/features/request_hall/data/models/day_model.dart';
 import 'package:whatsapp/features/request_hall/data/models/time_slot_model.dart';
 import 'package:whatsapp/features/request_hall/data/models/hall_request_model.dart';
-import 'package:whatsapp/features/request_hall/data/service/hall_request_service.dart';
+import 'package:whatsapp/features/request_hall/data/service/create_hall_request_service.dart';
 
 class RequestHallBody extends StatefulWidget {
   const RequestHallBody({super.key});
@@ -23,7 +23,7 @@ class _RequestHallBodyState extends State<RequestHallBody> {
   // ========== Controllers ========== 
   final TextEditingController _purposeController = TextEditingController();
   final TextEditingController _capacityController = TextEditingController();
-  late final HallRequestService _service;
+  late final CreateHallRequestService _service;
 
   // ========== Selected Values ========== 
   HallTypeModel? _selectedHallType;
@@ -44,7 +44,7 @@ class _RequestHallBodyState extends State<RequestHallBody> {
   @override
   void initState() {
     super.initState();
-    _service = HallRequestService(getIt<ApiService>()); 
+    _service = CreateHallRequestService(getIt<ApiService>()); 
     _loadAllData();
   }
 

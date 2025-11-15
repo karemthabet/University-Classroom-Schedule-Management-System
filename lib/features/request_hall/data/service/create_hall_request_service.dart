@@ -5,11 +5,11 @@ import 'package:whatsapp/features/request_hall/data/models/day_model.dart';
 import 'package:whatsapp/features/request_hall/data/models/time_slot_model.dart';
 import 'package:whatsapp/features/request_hall/data/models/hall_request_model.dart';
 
-class HallRequestService {
+class CreateHallRequestService {
   final ApiService _apiService;
 
 
-  HallRequestService(this._apiService);
+  CreateHallRequestService(this._apiService);
 
   Future<List<HallTypeModel>> getAllTypes() async {
     final token = await SecureStorageService.getAccessToken();

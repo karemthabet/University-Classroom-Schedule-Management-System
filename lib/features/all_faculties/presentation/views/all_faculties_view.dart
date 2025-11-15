@@ -4,12 +4,13 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/services/setup_service_locator.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
+import 'package:whatsapp/features/all_faculties/data/models/all_faculties_model/all_faculties_model.dart';
 import 'package:whatsapp/features/all_faculties/presentation/manager/cubit/all_faculties_cubit.dart';
 import 'package:whatsapp/features/all_faculties/presentation/widgets/custom_faculty_card.dart';
 
 class AllFacultiesView extends StatelessWidget {
   const AllFacultiesView({super.key, this.onViewFaculty});
-  final Function(String facultyName)? onViewFaculty;
+  final Function(AllFacultiesModel faculty)? onViewFaculty;
 
   @override
   Widget build(BuildContext context) {
@@ -71,7 +72,7 @@ class AllFacultiesView extends StatelessWidget {
                               name: faculty.name ?? 'No Name',
                               onView: () {
                                 if (onViewFaculty != null) {
-                                  onViewFaculty!(faculty.name ?? '');
+                                  onViewFaculty!(faculty);
                                 }
                               },
                             );

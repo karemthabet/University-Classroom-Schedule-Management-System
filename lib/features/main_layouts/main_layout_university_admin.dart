@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:whatsapp/core/services/setup_service_locator.dart';
 import 'package:whatsapp/core/widgets/header.dart';
 import 'package:whatsapp/core/widgets/sidebar.dart';
+import 'package:whatsapp/features/all_faculties/data/models/all_faculties_model/all_faculties_model.dart';
 import 'package:whatsapp/features/all_faculties/presentation/views/all_faculties_view.dart';
 import 'package:whatsapp/features/all_halls/presentation/views/all_halls_views.dart';
+import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_cubit.dart';
 import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/faculty_admin_body.dart';
 import 'package:whatsapp/features/hall_details/presentation/views/hall_details_view.dart';
 import 'package:whatsapp/features/requests/presentation/views/widgets/requests_view_body.dart';
@@ -60,15 +64,21 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutUniversityAdmin> {
     _tabTitles[5] = ['Dashboard'];
   }
 
-  void _navigateToCollegeHalls(String facultyName) {
+  void _navigateToCollegeHalls(AllFacultiesModel faculty) {
     setState(() {
       _tabStacks[1]!.add(
-        CollegeHallsView(
-          facultyName: facultyName,
-          onView: (hallInfo) => _navigateToHallDetailsFromFaculties(hallInfo),
+        BlocProvider(
+          create: (context) =>
+              getIt<CollegeHallsCubit>()
+                ..fetchCollegeHalls(facultyId: faculty.id ?? 1),
+          child: CollegeHallsView(
+            facultyName: faculty.name ?? 'Unknown Faculty',
+            facultyId: faculty.id ?? 1,
+            onView: (hallInfo) => _navigateToHallDetailsFromFaculties(hallInfo),
+          ),
         ),
       );
-      _tabTitles[1]!.add(facultyName);
+      _tabTitles[1]!.add(faculty.name ?? 'Unknown Faculty');
     });
   }
 

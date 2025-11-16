@@ -5,7 +5,7 @@ import 'package:whatsapp/features/all_halls/presentation/views/all_halls_views.d
 import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/faculty_admin_body.dart';
 import 'package:whatsapp/features/hall_details/presentation/views/hall_details_view.dart';
 import '../college_halls/presentation/views/college_halls_view.dart';
-import '../home/presentation/views/widgets/home_view_body.dart';
+import '../home/presentation/views/widgets/home_admin_view_body.dart';
 import 'package:whatsapp/core/widgets/header.dart';
 import 'package:whatsapp/features/requests/presentation/views/widgets/requests_view_body.dart';
 
@@ -33,7 +33,7 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutUniversityAdmin> {
 
       switch (index) {
         case 0:
-          _currentBody = HomeViewBody(onQuickAccessTap: _onQuickAccessTap);
+          _currentBody = HomeAdminViewBody(onQuickAccessTap: _onQuickAccessTap);
           break;
         case 1:
           _currentBody = AllFacultiesView(
@@ -68,7 +68,7 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutUniversityAdmin> {
           _currentBody = const Center(child: Text('Dashboard Page '));
           break;
         default:
-          _currentBody = HomeViewBody(onQuickAccessTap: _onQuickAccessTap);
+          _currentBody = HomeAdminViewBody(onQuickAccessTap: _onQuickAccessTap);
       }
     });
   }
@@ -87,7 +87,7 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutUniversityAdmin> {
       backgroundColor: const Color(0xFFF5F6F7),
       body: Row(
         children: [
-          Sidebar(
+          SidebarAdmin(
             currentIndex: _currentIndex,
             onItemSelected: _onItemSelected,
             requestCount: _requestCount, // Pass the request count here

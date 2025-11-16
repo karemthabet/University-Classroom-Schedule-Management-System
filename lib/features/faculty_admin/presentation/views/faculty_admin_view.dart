@@ -19,7 +19,7 @@ class _FacultyAdminViewState extends State<FacultyAdminView> {
     return Scaffold(
       body: Row(
         children: [
-          Sidebar(
+          SidebarAdmin(
             currentIndex: _selectedIndex,
             onItemSelected: (index) {
               setState(() => _selectedIndex = index);

@@ -4,7 +4,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/core/helper/app_snack_bar.dart';
 import 'package:whatsapp/core/services/api_service.dart';
 import 'package:whatsapp/core/services/setup_service_locator.dart';
-import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/build_loading_state.dart';
 import 'package:whatsapp/features/requests/data/models/requeste_model.dart';
 import 'package:whatsapp/features/requests/data/models/available_hall_model.dart';
 import 'package:whatsapp/features/requests/data/services/request_service.dart';
@@ -101,31 +100,182 @@ class _RequestsViewBodyState extends State<RequestsViewBody>
       AppSnackBar.error(context, 'Failed to approve request');
     }
   }
-
-  Future<void> _rejectRequest(int requestId) async {
-    final confirm = await _showConfirmDialog(
-      title: 'Reject Request',
-      content: 'Are you sure you want to reject this request?',
-      confirmText: 'Reject',
-      isDestructive: true,
-    );
-
-    if (confirm != true) return;
-
-    try {
-      _showLoadingDialog();
-      final success = await _requestsService.rejectRequest(requestId);
-      if (mounted) Navigator.of(context).pop();
-      if (success) {
-        AppSnackBar.success(context, 'Request rejected successfully!');
-        await _loadRequests();
-      }
-    } catch (e) {
-      if (mounted) Navigator.of(context).pop();
-      AppSnackBar.error(context, 'Failed to reject request');
-    }
+Future<void> _rejectRequest(int requestId) async {
+  // إظهار dialog لكتابة سبب الرفض
+  final rejectionReason = await _showRejectionReasonDialog();
+  
+  if (rejectionReason == null || rejectionReason.trim().isEmpty) {
+    return;
   }
 
+  try {
+    _showLoadingDialog();
+    final success = await _requestsService.rejectRequest(
+      requestId,
+      rejectionReason: rejectionReason,
+    );
+    if (mounted) Navigator.of(context).pop();
+    if (success) {
+      AppSnackBar.success(context, 'Request rejected successfully!');
+      await _loadRequests();
+    }
+  } catch (e) {
+    if (mounted) Navigator.of(context).pop();
+    AppSnackBar.error(context, 'Failed to reject request');
+  }
+}
+
+// ========== 5. دالة Dialog سبب الرفض ==========
+
+Future<String?> _showRejectionReasonDialog() {
+  final TextEditingController reasonController = TextEditingController();
+  
+  return showDialog<String>(
+    context: context,
+    builder: (context) => AlertDialog(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
+      contentPadding: const EdgeInsets.all(24),
+      title: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: const Color(0xFFEF4444).withOpacity(0.1),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: const Icon(
+              Icons.info_outline_rounded,
+              color: Color(0xFFEF4444),
+              size: 24,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              'Rejection Reason',
+              style: GoogleFonts.inter(
+                fontWeight: FontWeight.w700,
+                fontSize: 18,
+                color: const Color(0xFF0F172A),
+              ),
+            ),
+          ),
+        ],
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Please provide a reason for rejecting this request. This will be sent to the faculty admin.',
+            style: GoogleFonts.inter(
+              fontSize: 14,
+              color: const Color(0xFF64748B),
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: reasonController,
+            maxLines: 4,
+            maxLength: 500,
+            autofocus: true,
+            decoration: InputDecoration(
+              hintText: 'Enter rejection reason...',
+              hintStyle: GoogleFonts.inter(
+                color: const Color(0xFF94A3B8),
+                fontSize: 14,
+              ),
+              filled: true,
+              fillColor: const Color(0xFFF8FAFC),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(
+                  color: Color(0xFF2563EB),
+                  width: 2,
+                ),
+              ),
+              counterStyle: GoogleFonts.inter(
+                fontSize: 12,
+                color: const Color(0xFF94A3B8),
+              ),
+            ),
+            style: GoogleFonts.inter(
+              fontSize: 14,
+              color: const Color(0xFF0F172A),
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(null),
+          style: TextButton.styleFrom(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 20,
+              vertical: 12,
+            ),
+          ),
+          child: Text(
+            'Cancel',
+            style: GoogleFonts.inter(
+              color: const Color(0xFF64748B),
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        ElevatedButton(
+          onPressed: () {
+            final reason = reasonController.text.trim();
+            if (reason.isEmpty) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    'Please enter a rejection reason',
+                    style: GoogleFonts.inter(fontWeight: FontWeight.w600),
+                  ),
+                  backgroundColor: const Color(0xFFEF4444),
+                  behavior: SnackBarBehavior.floating,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              );
+              return;
+            }
+            Navigator.of(context).pop(reason);
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFFEF4444),
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 20,
+              vertical: 12,
+            ),
+            elevation: 0,
+          ),
+          child: Text(
+            'Reject Request',
+            style: GoogleFonts.inter(fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
+    ),
+  );
+}
   void _updateRequestCount() {
     widget.onRequestCountChanged?.call(pendingRequests);
   }
@@ -194,79 +344,6 @@ class _RequestsViewBodyState extends State<RequestsViewBody>
                 ],
               ),
             ),
-          ),
-    );
-  }
-
-  Future<bool?> _showConfirmDialog({
-    required String title,
-    required String content,
-    required String confirmText,
-    bool isDestructive = false,
-  }) {
-    return showDialog<bool>(
-      context: context,
-      builder:
-          (context) => AlertDialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            contentPadding: const EdgeInsets.all(24),
-            title: Text(
-              title,
-              style: GoogleFonts.inter(
-                fontWeight: FontWeight.w700,
-                fontSize: 18,
-                color: const Color(0xFF0F172A),
-              ),
-            ),
-            content: Text(
-              content,
-              style: GoogleFonts.inter(
-                fontSize: 14,
-                color: const Color(0xFF64748B),
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(false),
-                style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 12,
-                  ),
-                ),
-                child: Text(
-                  'Cancel',
-                  style: GoogleFonts.inter(
-                    color: const Color(0xFF64748B),
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              ElevatedButton(
-                onPressed: () => Navigator.of(context).pop(true),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor:
-                      isDestructive
-                          ? const Color(0xFFEF4444)
-                          : const Color(0xFF2563EB),
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 12,
-                  ),
-                  elevation: 0,
-                ),
-                child: Text(
-                  confirmText,
-                  style: GoogleFonts.inter(fontWeight: FontWeight.w600),
-                ),
-              ),
-            ],
           ),
     );
   }
@@ -688,6 +765,364 @@ class _RequestsViewBodyState extends State<RequestsViewBody>
       ),
     );
   }
+Widget _buildRequestCard(RequestModel request) {
+  Color statusColor;
+  String statusText;
+  IconData statusIcon;
+
+  if (request.isPending) {
+    statusColor = const Color(0xFFF59E0B);
+    statusText = 'PENDING';
+    statusIcon = Icons.schedule_rounded;
+  } else if (request.isAssigned) {
+    statusColor = const Color(0xFF10B981);
+    statusText = 'ASSIGNED';
+    statusIcon = Icons.check_circle_rounded;
+  } else {
+    statusColor = const Color(0xFFEF4444);
+    statusText = 'REJECTED';
+    statusIcon = Icons.cancel_rounded;
+  }
+
+  return Container(
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: const Color(0xFFE2E8F0)),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(0.03),
+          blurRadius: 10,
+          offset: const Offset(0, 2),
+        ),
+      ],
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Header
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: statusColor.withOpacity(0.08),
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(16),
+              topRight: Radius.circular(16),
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: statusColor,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Icon(statusIcon, size: 16, color: Colors.white),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                statusText,
+                style: GoogleFonts.inter(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: statusColor,
+                  letterSpacing: 0.5,
+                ),
+              ),
+              const Spacer(),
+              if (request.isAssigned)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: statusColor,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.meeting_room_rounded,
+                        size: 14,
+                        color: Colors.white,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Hall ${request.assignedHallNumber ?? 'N/A'}',
+                        style: GoogleFonts.inter(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: statusColor.withOpacity(0.3)),
+                  ),
+                  child: Text(
+                    request.facultyName,
+                    style: GoogleFonts.inter(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: statusColor,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+
+        // Content
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Faculty name for assigned/rejected
+              if (!request.isPending) ...[
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.school_rounded,
+                      size: 18,
+                      color: Color(0xFF64748B),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        request.facultyName,
+                        style: GoogleFonts.inter(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFF0F172A),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+              ],
+
+              // ✅ Purpose Section
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF8B5CF6).withOpacity(0.08),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: const Color(0xFF8B5CF6).withOpacity(0.2),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF8B5CF6),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: const Icon(
+                        Icons.flag_rounded,
+                        size: 14,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Purpose',
+                            style: GoogleFonts.inter(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF64748B),
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            request.purpose,
+                            style: GoogleFonts.inter(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFF0F172A),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // Info Grid
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  _buildInfoChip(
+                    Icons.calendar_today_rounded,
+                    request.dayName,
+                    const Color(0xFF3B82F6),
+                  ),
+                  _buildInfoChip(
+                    Icons.access_time_rounded,
+                    request.formattedTime,
+                    const Color(0xFF06B6D4),
+                  ),
+                  _buildInfoChip(
+                    Icons.category_rounded,
+                    request.hallTypeName,
+                    const Color(0xFFEC4899),
+                  ),
+                  _buildInfoChip(
+                    Icons.people_rounded,
+                    '${request.capacity}',
+                    const Color(0xFF10B981),
+                  ),
+                ],
+              ),
+
+              // ✅ Rejection Reason - إذا كان مرفوض
+              if (request.isRejected && 
+                  request.rejectionReason != null && 
+                  request.rejectionReason!.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEF4444).withOpacity(0.08),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: const Color(0xFFEF4444).withOpacity(0.2),
+                    ),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEF4444),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: const Icon(
+                          Icons.info_outline_rounded,
+                          size: 14,
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Rejection Reason',
+                              style: GoogleFonts.inter(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFF64748B),
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              request.rejectionReason!,
+                              style: GoogleFonts.inter(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                                color: const Color(0xFF0F172A),
+                                height: 1.4,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+
+              // Actions for pending
+              if (request.isPending) ...[
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => _rejectRequest(request.id),
+                        icon: const Icon(Icons.close_rounded, size: 16),
+                        label: Text(
+                          'Reject',
+                          style: GoogleFonts.inter(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xFFEF4444),
+                          side: const BorderSide(
+                            color: Color(0xFFEF4444),
+                            width: 1.5,
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      flex: 2,
+                      child: ElevatedButton.icon(
+                        onPressed: () => _showAssignDialog(request),
+                        icon: const Icon(Icons.check_rounded, size: 16),
+                        label: Text(
+                          'Assign Hall',
+                          style: GoogleFonts.inter(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF2563EB),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          elevation: 0,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
 
   Widget _buildEmptyState() {
     IconData icon;
@@ -756,245 +1191,6 @@ class _RequestsViewBodyState extends State<RequestsViewBody>
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildRequestCard(RequestModel request) {
-    Color statusColor;
-    String statusText;
-    IconData statusIcon;
-
-    if (request.isPending) {
-      statusColor = const Color(0xFFF59E0B);
-      statusText = 'PENDING';
-      statusIcon = Icons.schedule_rounded;
-    } else if (request.isAssigned) {
-      statusColor = const Color(0xFF10B981);
-      statusText = 'ASSIGNED';
-      statusIcon = Icons.check_circle_rounded;
-    } else {
-      statusColor = const Color(0xFFEF4444);
-      statusText = 'REJECTED';
-      statusIcon = Icons.cancel_rounded;
-    }
-
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: statusColor.withOpacity(0.08),
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(16),
-                topRight: Radius.circular(16),
-              ),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: statusColor,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Icon(statusIcon, size: 16, color: Colors.white),
-                ),
-                const SizedBox(width: 10),
-                Text(
-                  statusText,
-                  style: GoogleFonts.inter(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: statusColor,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-                const Spacer(),
-                if (request.isAssigned)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: statusColor,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.meeting_room_rounded,
-                          size: 14,
-                          color: Colors.white,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Hall ${request.assignedHallNumber ?? 'N/A'}',
-                          style: GoogleFonts.inter(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ],
-                    ),
-                  )
-                else
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: statusColor.withOpacity(0.3)),
-                    ),
-                    child: Text(
-                      request.facultyName,
-                      style: GoogleFonts.inter(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: statusColor,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-
-          // Content
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Faculty name for assigned/rejected
-                if (!request.isPending) ...[
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.school_rounded,
-                        size: 18,
-                        color: Color(0xFF64748B),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        request.facultyName,
-                        style: GoogleFonts.inter(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: const Color(0xFF0F172A),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                ],
-
-                // Info Grid
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 12,
-                  children: [
-                    _buildInfoChip(
-                      Icons.calendar_today_rounded,
-                      request.dayName,
-                      const Color(0xFF3B82F6),
-                    ),
-                    _buildInfoChip(
-                      Icons.access_time_rounded,
-                      request.formattedTime,
-                      const Color(0xFF8B5CF6),
-                    ),
-                    _buildInfoChip(
-                      Icons.category_rounded,
-                      request.hallTypeName,
-                      const Color(0xFF06B6D4),
-                    ),
-                    _buildInfoChip(
-                      Icons.people_rounded,
-                      '${request.capacity}',
-                      const Color(0xFFEC4899),
-                    ),
-                  ],
-                ),
-
-                // Actions for pending
-                if (request.isPending) ...[
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: () => _rejectRequest(request.id),
-                          icon: const Icon(Icons.close_rounded, size: 16),
-                          label: Text(
-                            'Reject',
-                            style: GoogleFonts.inter(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: const Color(0xFFEF4444),
-                            side: const BorderSide(
-                              color: Color(0xFFEF4444),
-                              width: 1.5,
-                            ),
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        flex: 2,
-                        child: ElevatedButton.icon(
-                          onPressed: () => _showAssignDialog(request),
-                          icon: const Icon(Icons.check_rounded, size: 16),
-                          label: Text(
-                            'Assign Hall',
-                            style: GoogleFonts.inter(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF2563EB),
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            elevation: 0,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

@@ -6,12 +6,12 @@ import 'package:whatsapp/core/Cached/secure_storage.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import '../utils/routers/routes_name.dart';
 
-class Sidebar extends StatefulWidget {
+class SidebarAdmin extends StatefulWidget {
   final int currentIndex;
   final Function(int) onItemSelected;
   final int requestCount; // Add request count parameter
 
-  const Sidebar({
+  const SidebarAdmin({
     super.key,
     required this.currentIndex,
     required this.onItemSelected,
@@ -19,10 +19,10 @@ class Sidebar extends StatefulWidget {
   });
 
   @override
-  State<Sidebar> createState() => _SidebarState();
+  State<SidebarAdmin> createState() => _SidebarAdminState();
 }
 
-class _SidebarState extends State<Sidebar> {
+class _SidebarAdminState extends State<SidebarAdmin> {
   final List<SidebarItem> _items = [
     SidebarItem(icon: Icons.home, title: 'Home', route: Routes.home, index: 0),
     SidebarItem(
@@ -159,8 +159,6 @@ class _SidebarState extends State<Sidebar> {
   // Sidebar item widget
   Widget _buildSidebarItem(SidebarItem item) {
     final isSelected = widget.currentIndex == item.index;
-    // Check if this is the Requests item and has pending requests
-    final hasNotifications = item.index == 4 && widget.requestCount > 0;
 
     return Container(
       width: 160.w,

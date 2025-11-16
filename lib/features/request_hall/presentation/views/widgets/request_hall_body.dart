@@ -5,12 +5,11 @@ import 'package:whatsapp/core/services/api_service.dart';
 import 'package:whatsapp/core/services/setup_service_locator.dart';
 import 'package:whatsapp/core/utils/colors/app_colors.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
-import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/features/request_hall/data/models/hall_type_model.dart';
 import 'package:whatsapp/features/request_hall/data/models/day_model.dart';
 import 'package:whatsapp/features/request_hall/data/models/time_slot_model.dart';
 import 'package:whatsapp/features/request_hall/data/models/hall_request_model.dart';
-import 'package:whatsapp/features/request_hall/data/service/create_hall_request_service.dart';
+import 'package:whatsapp/features/requests/data/services/request_service.dart';
 
 class RequestHallBody extends StatefulWidget {
   const RequestHallBody({super.key});
@@ -23,7 +22,7 @@ class _RequestHallBodyState extends State<RequestHallBody> {
   // ========== Controllers ========== 
   final TextEditingController _purposeController = TextEditingController();
   final TextEditingController _capacityController = TextEditingController();
-  late final CreateHallRequestService _service;
+  late final RequestsService _service;
 
   // ========== Selected Values ========== 
   HallTypeModel? _selectedHallType;
@@ -44,7 +43,7 @@ class _RequestHallBodyState extends State<RequestHallBody> {
   @override
   void initState() {
     super.initState();
-    _service = CreateHallRequestService(getIt<ApiService>()); 
+    _service = RequestsService(getIt<ApiService>()); 
     _loadAllData();
   }
 
@@ -55,12 +54,10 @@ class _RequestHallBodyState extends State<RequestHallBody> {
     super.dispose();
   }
 
-  // ========== تحميل كل البيانات من الـ API ========== 
   Future<void> _loadAllData() async {
     await Future.wait([_loadHallTypes(), _loadDays(), _loadTimeSlots()]);
   }
 
-  // ========== جلب أنواع القاعات ========== 
   Future<void> _loadHallTypes() async {
     try {
       setState(() => _isLoadingTypes = true);
@@ -75,7 +72,6 @@ class _RequestHallBodyState extends State<RequestHallBody> {
     }
   }
 
-  // ========== جلب الأيام ========== 
   Future<void> _loadDays() async {
     try {
       setState(() => _isLoadingDays = true);
@@ -90,7 +86,6 @@ class _RequestHallBodyState extends State<RequestHallBody> {
     }
   }
 
-  // ========== جلب الفترات الزمنية ========== 
   Future<void> _loadTimeSlots() async {
     try {
       setState(() => _isLoadingSlots = true);
@@ -105,7 +100,6 @@ class _RequestHallBodyState extends State<RequestHallBody> {
     }
   }
 
-  // ========== التحقق من صحة البيانات ========== 
   bool _validateForm() {
     if (_purposeController.text.trim().isEmpty) {
       AppSnackBar.warning(context, 'Please enter purpose');
@@ -135,7 +129,6 @@ class _RequestHallBodyState extends State<RequestHallBody> {
     return true;
   }
 
-  // ========== إرسال الطلب ========== 
   Future<void> _submitRequest() async {
     if (!_validateForm()) return;
 

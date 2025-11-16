@@ -1,9 +1,8 @@
-// lib/features/requests/data/models/request_model.dart
 class RequestModel {
   final int id;
   final String createdAt;
   final String purpose;
-  final int status; // 0 = Pending, 1 = Assigned, 2 = Cancelled
+  final int status; // 0 = Pending, 1 = Assigned, 2 = Cancelled/Rejected
   final String userName;
   final String hallTypeName;
   final String dayName;
@@ -11,7 +10,8 @@ class RequestModel {
   final String endTime;
   final int capacity;
   final String facultyName;
-  final String? assignedHallNumber; // لو في assigned hall
+  final String? assignedHallNumber;
+  final String? rejectionReason; // ✅ جديد - سبب الرفض
 
   RequestModel({
     required this.id,
@@ -26,13 +26,14 @@ class RequestModel {
     required this.capacity,
     required this.facultyName,
     this.assignedHallNumber,
+    this.rejectionReason, // ✅ جديد
   });
 
-  // ========== Getters المفيدة ==========
+  // ========== Getters ==========
   bool get isPending => status == 0;
   bool get isAssigned => status == 1;
   bool get isCancelled => status == 2;
-  bool get isRejected => status == 2; // Alias for isCancelled for backward compatibility
+  bool get isRejected => status == 2;
 
   String get statusText {
     switch (status) {
@@ -41,7 +42,7 @@ class RequestModel {
       case 1:
         return 'Assigned';
       case 2:
-        return 'Cancelled';
+        return 'Rejected';
       default:
         return 'Unknown';
     }
@@ -54,7 +55,6 @@ class RequestModel {
   }
 
   String _formatTime(String time) {
-    // تحويل من "08:00:00" إلى "8:00 AM"
     final parts = time.split(':');
     int hour = int.parse(parts[0]);
     final minute = parts[1];
@@ -93,6 +93,7 @@ class RequestModel {
       capacity: json['capacity'] as int,
       facultyName: json['facultyName'] as String,
       assignedHallNumber: json['assignedHallNumber'] as String?,
+      rejectionReason: json['rejectionReason'] as String?, // ✅ جديد
     );
   }
 
@@ -110,6 +111,7 @@ class RequestModel {
       'capacity': capacity,
       'facultyName': facultyName,
       'assignedHallNumber': assignedHallNumber,
+      'rejectionReason': rejectionReason,
     };
   }
 }

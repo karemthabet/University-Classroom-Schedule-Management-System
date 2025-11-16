@@ -28,10 +28,7 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutFacultyAdmin> {
   @override
   void initState() {
     super.initState();
-    // Initialize navigator keys for each tab
-    for (int i = 0; i < 6; i++) {
-      _navigatorKeys[i] = GlobalKey<NavigatorState>();
-    }
+    _updateBodyFromIndex(_currentIndex);
   }
 
   void _updateBodyFromIndex(int index) {
@@ -55,7 +52,7 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutFacultyAdmin> {
           _currentBody = const RequestHallBody();
           break;
         case 5:
-          _currentBody = const RequestStausView();
+          _currentBody = const RequestStausViewBody();
           break;
         default:
           _currentBody = HomeAdminViewBody(onQuickAccessTap: _onQuickAccessTap);
@@ -85,7 +82,7 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutFacultyAdmin> {
             child: Column(
               children: [
                 Header(onMenuTap: () {}),
-                Expanded(child: _buildTabContent(_currentIndex)),
+                Expanded(child: _currentBody),
               ],
             ),
           ),
@@ -323,4 +320,3 @@ class SidebarItem {
     required this.index,
   });
 }
-

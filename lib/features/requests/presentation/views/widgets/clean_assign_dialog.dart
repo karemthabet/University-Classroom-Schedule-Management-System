@@ -426,48 +426,54 @@ class _CleanAssignDialogState extends State<CleanAssignDialog> {
     );
   }
 
-  Widget _buildEmptyHalls() {
-    return Container(
-      padding: const EdgeInsets.all(32),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-      ),
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: const BoxDecoration(
-              color: Color(0xFFE2E8F0),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.info_outline_rounded,
-              size: 40,
-              color: Color(0xFF94A3B8),
-            ),
+Widget _buildEmptyHalls() {
+  return Container(
+    padding: const EdgeInsets.all(32),
+    decoration: BoxDecoration(
+      color: const Color(0xFFF8FAFC),
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: const Color(0xFFE2E8F0)),
+    ),
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: const BoxDecoration(
+            color: Color(0xFFE2E8F0),
+            shape: BoxShape.circle,
           ),
-          const SizedBox(height: 16),
-          Text(
-            'No Available Halls',
-            style: GoogleFonts.inter(
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
-              color: const Color(0xFF0F172A),
-            ),
+          child: const Icon(
+            Icons.warning_amber_rounded, // تغير الأيقونة إلى تحذير
+            size: 40,
+            color: Color(0xFFB45309), // لون مميز
           ),
-          const SizedBox(height: 6),
-          Text(
-            'All halls are currently occupied',
-            style: GoogleFonts.inter(
-              fontSize: 12,
-              color: const Color(0xFF64748B),
-            ),
-            textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 16),
+        Text(
+          'No Suitable Halls Available',
+          style: GoogleFonts.inter(
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            color: const Color(0xFF1F2937),
           ),
-        ],
-      ),
-    );
-  }
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'All halls are currently occupied or do not match your request.\nPlease try adjusting your request or check again later.',
+          style: GoogleFonts.inter(
+            fontSize: 14,
+            color: const Color(0xFF64748B),
+            height: 1.6,
+          ),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 16),
+     
+      ],
+    ),
+  );
+}
+
+
 }

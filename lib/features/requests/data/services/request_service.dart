@@ -115,7 +115,7 @@ class RequestsService {
   }) async {
     try {
       final headers = await _getAuthHeaders();
-      await _apiService.post(
+      await _apiService.patch(
         'api/Requests/ApproveRequest?hallId=$hallId&requestId=$requestId',
         data: {},
         headers: headers,
@@ -129,8 +129,9 @@ class RequestsService {
   Future<bool> rejectRequest(int requestId) async {
     try {
       final headers = await _getAuthHeaders();
-      await _apiService.delete(
+      await _apiService.patch(
         'api/Requests/RejectRequest?requestId=$requestId',
+        data: {},
         headers: headers,
       );
       return true;

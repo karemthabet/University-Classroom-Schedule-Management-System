@@ -28,35 +28,35 @@ class FacultyAdminsCubit extends Cubit<FacultyAdminsState> {
     }
   }
 
-  Future<void> updateUser({
-    required String userId,
-    required UpdateUserRequestModel updateUser,
-  }) async {
-    emit(UsersListProcessing());
+Future<void> updateUser({
+  required String userId,
+  required UpdateUserRequestModel updateUser,
+}) async {
+  emit(UsersListProcessing());
 
-    try {
-      final result = await createAccountRepo.updateUser(
-        userId: userId,
-        updateUser: updateUser,
-      );
+  try {
+    final result = await createAccountRepo.updateUser(
+      userId: userId,
+      updateUser: updateUser,
+    );
 
-      result.fold(
-        (failure) {
-          emit(UsersListOperationFailure(failure.errMessage));
-          // Reload users after showing error
-          getUsers();
-        },
-        (_) {
-          emit(UsersListOperationSuccess('User updated successfully'));
-          // Immediately reload users after successful update
-          getUsers();
-        },
-      );
-    } catch (e) {
-      emit(UsersListOperationFailure('Failed to update user: ${e.toString()}'));
-      getUsers();
-    }
+    result.fold(
+      (failure) {
+        emit(UsersListOperationFailure(failure.errMessage));
+        // No further action here on failure
+      },
+      (_) {
+        emit(UsersListOperationSuccess('User updated successfully'));
+        getUsers(); // Reload users after success
+      },
+    );
+  } catch (e) {
+    emit(UsersListOperationFailure('Failed to update user: ${e.toString()}'));
+    // Do not reload users on failure, stop further actions
   }
+}
+
+
 
   Future<void> deleteUser(String userId) async {
     emit(UsersListProcessing());

@@ -57,8 +57,7 @@ class ServerFailure extends Failure {
     }
   }
 
-  /// تحليل رد السيرفر
-  factory ServerFailure.fromResponse(int statusCode, dynamic response) {
+factory ServerFailure.fromResponse(int statusCode, dynamic response) {
     String message = 'Unexpected server error';
 
     try {
@@ -85,7 +84,6 @@ class ServerFailure extends Failure {
 
   static String _extractMessage(Map<String, dynamic> map) {
     return map['error'] ??
-        map['message'] ??
         _extractFromErrors(map['errors']) ??
         'Unknown server error';
   }

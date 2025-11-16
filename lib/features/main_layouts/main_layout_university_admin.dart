@@ -13,7 +13,9 @@ import 'package:whatsapp/features/hall_details/presentation/views/hall_details_v
 import 'package:whatsapp/features/requests/presentation/views/widgets/requests_view_body.dart';
 
 import '../college_halls/presentation/views/college_halls_view.dart';
-import '../home/presentation/views/widgets/home_view_body.dart';
+import '../home/presentation/views/widgets/home_admin_view_body.dart';
+import 'package:whatsapp/core/widgets/header.dart';
+import 'package:whatsapp/features/requests/presentation/views/widgets/requests_view_body.dart';
 
 class MainLayoutUniversityAdmin extends StatefulWidget {
   const MainLayoutUniversityAdmin({super.key});
@@ -72,53 +74,48 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutUniversityAdmin> {
 
   void _navigateToCollegeHalls(AllFacultiesModel faculty) {
     setState(() {
-      _tabStacks[1]!.add(
-        BlocProvider(
-          create: (context) =>
-              getIt<CollegeHallsCubit>()
-                ..fetchCollegeHalls(facultyId: faculty.id ?? 1),
-          child: CollegeHallsView(
-            facultyName: faculty.name ?? 'Unknown Faculty',
-            facultyId: faculty.id ?? 1,
-            onView: (hallInfo) => _navigateToHallDetailsFromFaculties(hallInfo),
-          ),
-        ),
-      );
-      _tabTitles[1]!.add(faculty.name ?? 'Unknown Faculty');
+      _currentIndex = index;
+
+      switch (index) {
+        case 0:
+          _currentBody = HomeAdminViewBody(onQuickAccessTap: _onQuickAccessTap);
+          break;
+        case 1:
+          _currentBody = AllFacultiesView(
+            onViewFaculty: (facultyName) {
+              setState(() {
+                _currentBody = CollegeHallsView(
+                  facultyName: facultyName,
+                  onView: (hallInfo) {
+                    _currentBody = HallDetailsView(hallInfo: hallInfo);
+                  },
+                );
+              });
+            },
+          );
+          break;
+        case 2:
+          _currentBody = AllHallsViews(
+            onViewHall: (hallInfo) {
+              setState(() {
+                _currentBody = HallDetailsView(hallInfo: hallInfo);
+              });
+            },
+          );
+          break;
+        case 3:
+          _currentBody = const FacultyAdminViewBody();
+          break;
+        case 4:
+          _currentBody = const RequestsViewBody();
+          break;
+        case 5:
+          _currentBody = const Center(child: Text('Dashboard Page '));
+          break;
+        default:
+          _currentBody = HomeAdminViewBody(onQuickAccessTap: _onQuickAccessTap);
+      }
     });
-  }
-
-  void _navigateToHallDetailsFromFaculties(dynamic hallInfo) {
-    setState(() {
-      _tabStacks[1]!.add(HallDetailsView(hallInfo: hallInfo));
-      _tabTitles[1]!.add('Hall Details');
-    });
-  }
-
-  void _navigateToHallDetails(dynamic hallInfo) {
-    setState(() {
-      _tabStacks[2]!.add(HallDetailsView(hallInfo: hallInfo));
-      _tabTitles[2]!.add('Hall Details');
-    });
-  }
-
-  bool _onWillPop() {
-    final currentStack = _tabStacks[_currentIndex]!;
-    final currentTitles = _tabTitles[_currentIndex]!;
-
-    if (currentStack.length > 1) {
-      setState(() {
-        currentStack.removeLast();
-        currentTitles.removeLast();
-      });
-      return false; // Don't pop the route
-    }
-    return true; // Allow popping the route (exit app)
-  }
-
-  Widget _getCurrentTabContent() {
-    final currentStack = _tabStacks[_currentIndex]!;
-    return currentStack.last;
   }
 
   void _onItemSelected(int index) {
@@ -135,27 +132,24 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutUniversityAdmin> {
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () async => _onWillPop(),
-      child: Scaffold(
-        backgroundColor: const Color(0xFFF5F6F7),
-        body: Row(
-          children: [
-            Sidebar(
-              currentIndex: _currentIndex,
-              onItemSelected: _onItemSelected,
-              requestCount: _requestCount,
+    return Scaffold(
+      backgroundColor: const Color(0xFFF5F6F7),
+      body: Row(
+        children: [
+          SidebarAdmin(
+            currentIndex: _currentIndex,
+            onItemSelected: _onItemSelected,
+            requestCount: _requestCount, // Pass the request count here
+          ),
+          Expanded(
+            child: Column(
+              children: [
+                Header(onMenuTap: () {}),
+                Expanded(child: _currentBody),
+              ],
             ),
-            Expanded(
-              child: Column(
-                children: [
-                  Header(onMenuTap: () {}),
-                  Expanded(child: _getCurrentTabContent()),
-                ],
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

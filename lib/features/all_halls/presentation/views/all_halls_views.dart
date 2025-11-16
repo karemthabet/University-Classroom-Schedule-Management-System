@@ -37,6 +37,11 @@ class _AllHallsViewsState extends State<AllHallsViews> {
     );
   }
 
+  void _clearSearch() {
+    _searchController.clear();
+    context.read<AllHallsCubit>().fetchAllHalls();
+  }
+
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
@@ -83,10 +88,20 @@ class _AllHallsViewsState extends State<AllHallsViews> {
                   42.ph,
                   CustomTextFormField(
                     controller: _searchController,
-                    hintText: 'Search by hall name ......',
-                    suffixIcon: IconButton(
-                      onPressed: _performSearch,
-                      icon: const Icon(Icons.search),
+                    hintText: 'Search by hall number, type, or faculty...',
+                    suffixIcon: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (_searchController.text.isNotEmpty)
+                          IconButton(
+                            onPressed: _clearSearch,
+                            icon: const Icon(Icons.clear),
+                          ),
+                        IconButton(
+                          onPressed: _performSearch,
+                          icon: const Icon(Icons.search),
+                        ),
+                      ],
                     ),
                     onFieldSubmitted: (value) => _performSearch(),
                   ),
@@ -156,6 +171,7 @@ class _AllHallsViewsState extends State<AllHallsViews> {
                   );
                 } else if (state is AllHallsSuccess) {
                   final halls = state.allHalls.halls ?? [];
+
                   if (halls.isEmpty) {
                     return Center(
                       child: Text(
@@ -164,6 +180,7 @@ class _AllHallsViewsState extends State<AllHallsViews> {
                       ),
                     );
                   }
+
                   return HallsGridView(
                     halls: halls,
                     onHallPressed: (hallInfo) {

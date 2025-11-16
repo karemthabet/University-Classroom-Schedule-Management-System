@@ -9,13 +9,15 @@ class AllHallsCubit extends Cubit<AllHallsState> {
 
   Future<void> fetchAllHalls({String? searchQuery}) async {
     emit(AllHallsLoading());
-
     try {
       final result = await allHallsRepo.getAllHalls(searchQuery: searchQuery);
-
       result.fold(
-        (failure) => emit(AllHallsFailure(failure.errMessage)),
-        (allHalls) => emit(AllHallsSuccess(allHalls)),
+        (failure) {
+          emit(AllHallsFailure(failure.errMessage));
+        },
+        (allHalls) {
+          emit(AllHallsSuccess(allHalls));
+        },
       );
     } catch (e) {
       emit(AllHallsFailure(e.toString()));

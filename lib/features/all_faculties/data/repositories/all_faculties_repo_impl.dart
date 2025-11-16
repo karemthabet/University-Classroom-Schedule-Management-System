@@ -14,9 +14,7 @@ class AllFacultiesRepoImpl extends BaseRepo implements AllFacultiesRepo {
   fetchAllFaculties() async {
     return safeCall<List<AllFacultiesModel>>(() async {
       final response = await apiService.get('api/Faculty/GetAllFaculties');
-
       List<dynamic> facultiesData;
-
       if (response is List) {
         facultiesData = response;
       } else if (response is Map<String, dynamic>) {
@@ -30,7 +28,6 @@ class AllFacultiesRepoImpl extends BaseRepo implements AllFacultiesRepo {
         } else if (response.containsKey('faculties')) {
           facultiesData = response['faculties'] as List<dynamic>;
         } else {
-          // Try to find any List property
           final listProperty = response.values.firstWhere(
             (value) => value is List,
             orElse: () => throw Exception('No List found in response'),

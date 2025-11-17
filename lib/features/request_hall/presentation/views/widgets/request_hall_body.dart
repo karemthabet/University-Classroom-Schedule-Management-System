@@ -35,6 +35,9 @@ class _RequestHallBodyState extends State<RequestHallBody> {
   List<TimeSlotModel> _timeSlots = [];
 
   // ========== Loading States ========== 
+  bool _isLoading = true;
+  bool _hasError = false;
+  String _errorMessage = '';
   bool _isLoadingTypes = true;
   bool _isLoadingDays = true;
   bool _isLoadingSlots = true;
@@ -55,48 +58,99 @@ class _RequestHallBodyState extends State<RequestHallBody> {
   }
 
   Future<void> _loadAllData() async {
-    await Future.wait([_loadHallTypes(), _loadDays(), _loadTimeSlots()]);
+    if (mounted) {
+      setState(() {
+        _isLoading = true;
+        _hasError = false;
+        _errorMessage = '';
+      });
+    }
+
+    try {
+      await Future.wait([_loadHallTypes(), _loadDays(), _loadTimeSlots()]);
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _hasError = true;
+          _errorMessage = e.toString().replaceAll('Exception: ', '');
+        });
+      }
+    }
   }
 
   Future<void> _loadHallTypes() async {
     try {
-      setState(() => _isLoadingTypes = true);
+      if (mounted) {
+        setState(() => _isLoadingTypes = true);
+      }
       final types = await _service.getAllTypes();
-      setState(() {
-        _hallTypes = types;
-        _isLoadingTypes = false;
-      });
+      if (mounted) {
+        setState(() {
+          _hallTypes = types;
+          _isLoadingTypes = false;
+        });
+      }
     } catch (e) {
-      setState(() => _isLoadingTypes = false);
-      AppSnackBar.error(context, 'Failed to load hall Types');
+      if (mounted) {
+        setState(() => _isLoadingTypes = false);
+        _handleError('Failed to load hall types', e);
+      }
+    }
+  }
+
+  void _handleError(String message, dynamic error) {
+    if (mounted) {
+      setState(() {
+        _hasError = true;
+        _errorMessage = error.toString().replaceAll('Exception: ', '');
+      });
+      AppSnackBar.error(context, '$message: $_errorMessage');
     }
   }
 
   Future<void> _loadDays() async {
     try {
-      setState(() => _isLoadingDays = true);
+      if (mounted) {
+        setState(() => _isLoadingDays = true);
+      }
       final days = await _service.getAllDays();
-      setState(() {
-        _days = days;
-        _isLoadingDays = false;
-      });
+      if (mounted) {
+        setState(() {
+          _days = days;
+          _isLoadingDays = false;
+        });
+      }
     } catch (e) {
-      setState(() => _isLoadingDays = false);
-      AppSnackBar.error(context, 'Failed to load days');
+      if (mounted) {
+        setState(() => _isLoadingDays = false);
+        _handleError('Failed to load days', e);
+      }
     }
   }
 
   Future<void> _loadTimeSlots() async {
     try {
-      setState(() => _isLoadingSlots = true);
+      if (mounted) {
+        setState(() => _isLoadingSlots = true);
+      }
       final slots = await _service.getAllSlots();
-      setState(() {
-        _timeSlots = slots;
-        _isLoadingSlots = false;
-      });
+      if (mounted) {
+        setState(() {
+          _timeSlots = slots;
+          _isLoadingSlots = false;
+        });
+      }
     } catch (e) {
-      setState(() => _isLoadingSlots = false);
-      AppSnackBar.error(context, 'Failed to load time slots');
+      if (mounted) {
+        setState(() => _isLoadingSlots = false);
+        _handleError('Failed to load time slots', e);
+      }
     }
   }
 
@@ -283,8 +337,57 @@ class _RequestHallBodyState extends State<RequestHallBody> {
     );
   }
 
+  Widget _buildLoadingState() {
+    return const Center(
+      child: CircularProgressIndicator(),
+    );
+  }
+
+  Widget _buildErrorState() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.error_outline, color: Colors.red, size: 48),
+          const SizedBox(height: 16),
+          Text(
+            'Failed to load data',
+            style: AppTextStyles.titleMedium(context).copyWith(
+              color: Colors.red,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            _errorMessage.isNotEmpty 
+                ? _errorMessage 
+                : 'An error occurred while loading the data',
+            textAlign: TextAlign.center,
+            style: AppTextStyles.bodyMedium(context).copyWith(
+              color: Colors.grey[600],
+            ),
+          ),
+          const SizedBox(height: 24),
+          ElevatedButton.icon(
+            onPressed: _loadAllData,
+            icon: const Icon(Icons.refresh),
+            label: const Text('Retry'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (_isLoading) {
+      return _buildLoadingState();
+    }
+
+    if (_hasError) {
+      return _buildErrorState();
+    }
+
     return SingleChildScrollView(
       padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
       child: Column(

@@ -68,7 +68,7 @@ class RequestsService {
 
       return true;
     } catch (e) {
-      throw Exception('Error creating request: $e');
+      throw Exception(_extractErrorMessage(e));
     }
   }
 
@@ -91,8 +91,8 @@ class RequestsService {
       if (_is404Error(e)) {
         return [];
       }
-      // For other real errors, rethrow
-      rethrow;
+      // For other real errors, rethrow with proper message
+      throw Exception(_extractErrorMessage(e));
     }
   }
 
@@ -113,7 +113,7 @@ class RequestsService {
       if (_is404Error(e)) {
         return [];
       }
-      rethrow;
+      throw Exception(_extractErrorMessage(e));
     }
   }
 
@@ -134,7 +134,7 @@ class RequestsService {
       if (_is404Error(e)) {
         return [];
       }
-      rethrow;
+      throw Exception(_extractErrorMessage(e));
     }
   }
 
@@ -155,7 +155,7 @@ class RequestsService {
       if (_is404Error(e)) {
         return [];
       }
-      rethrow;
+      throw Exception(_extractErrorMessage(e));
     }
   }
 
@@ -179,7 +179,7 @@ class RequestsService {
       if (_is404Error(e)) {
         return [];
       }
-      rethrow;
+      throw Exception(_extractErrorMessage(e));
     }
   }
 
@@ -189,14 +189,23 @@ class RequestsService {
   }) async {
     try {
       final headers = await _getAuthHeaders();
-      await _apiService.patch(
+      final response = await _apiService.patch(
         'api/Requests/ApproveRequest?hallId=$hallId&requestId=$requestId',
         data: {},
         headers: headers,
       );
+      
+      // Check if response contains error
+      if (response != null && response is Map) {
+        if (response['error'] != null || response['statusCode'] == 400) {
+          throw Exception(_extractErrorMessage({'response': response}));
+        }
+      }
+      
       return true;
     } catch (e) {
-      throw Exception('Error approving request: $e');
+      // Extract and throw the actual error message
+      throw Exception(_extractErrorMessage(e));
     }
   }
 
@@ -206,16 +215,24 @@ class RequestsService {
   }) async {
     try {
       final headers = await _getAuthHeaders();
-      await _apiService.patch(
+      final response = await _apiService.patch(
         'api/Requests/RejectRequest?requestId=$requestId',
         data: {
           'reason': rejectionReason,
         },
         headers: headers,
       );
+      
+      // Check if response contains error
+      if (response != null && response is Map) {
+        if (response['error'] != null || response['statusCode'] == 400) {
+          throw Exception(_extractErrorMessage({'response': response}));
+        }
+      }
+      
       return true;
     } catch (e) {
-      throw Exception('Error rejecting request: $e');
+      throw Exception(_extractErrorMessage(e));
     }
   }
 
@@ -242,7 +259,7 @@ class RequestsService {
       );
       return true;
     } catch (e) {
-      throw Exception('Error updating request: $e');
+      throw Exception(_extractErrorMessage(e));
     }
   }
 
@@ -255,7 +272,7 @@ class RequestsService {
       );
       return true;
     } catch (e) {
-      throw Exception('Error deleting request: $e');
+      throw Exception(_extractErrorMessage(e));
     }
   }
 
@@ -276,7 +293,7 @@ class RequestsService {
       if (_is404Error(e)) {
         return [];
       }
-      rethrow;
+      throw Exception(_extractErrorMessage(e));
     }
   }
 
@@ -297,7 +314,7 @@ class RequestsService {
       if (_is404Error(e)) {
         return [];
       }
-      rethrow;
+      throw Exception(_extractErrorMessage(e));
     }
   }
 
@@ -318,7 +335,7 @@ class RequestsService {
       if (_is404Error(e)) {
         return [];
       }
-      rethrow;
+      throw Exception(_extractErrorMessage(e));
     }
   }
 }

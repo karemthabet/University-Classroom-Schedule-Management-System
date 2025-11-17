@@ -46,6 +46,23 @@ class _RequestsViewBodyState extends State<RequestsViewBody>
     super.dispose();
   }
 
+Future<List<AvailableHallModel>> _getAvailableHalls(int requestId) async {
+    try {
+      return await _requestsService.getAvailableHallsForRequest(requestId);
+    } catch (e) {
+      // Extract the actual error message
+      String errorMessage = e.toString();
+      
+      // Remove "Exception: " prefix if exists
+      if (errorMessage.startsWith('Exception: ')) {
+        errorMessage = errorMessage.substring('Exception: '.length);
+      }
+      
+      AppSnackBar.error(context, errorMessage);
+      return [];
+    }
+  }
+
   Future<void> _loadRequests() async {
     try {
       setState(() {
@@ -65,67 +82,91 @@ class _RequestsViewBodyState extends State<RequestsViewBody>
       }
     } catch (e) {
       if (mounted) {
+        // Extract the actual error message
+        String errorMessage = e.toString();
+        
+        // Remove "Exception: " prefix if exists
+        if (errorMessage.startsWith('Exception: ')) {
+          errorMessage = errorMessage.substring('Exception: '.length);
+        }
+        
         setState(() {
           _isLoading = false;
-          _errorMessage = e.toString();
+          _errorMessage = errorMessage;
         });
-        AppSnackBar.error(context, 'Failed to load requests');
+        
+        AppSnackBar.error(context, errorMessage);
       }
     }
   }
-
-  Future<List<AvailableHallModel>> _getAvailableHalls(int requestId) async {
-    try {
-      return await _requestsService.getAvailableHallsForRequest(requestId);
-    } catch (e) {
-      AppSnackBar.error(context, 'Failed to load available halls');
-      return [];
-    }
-  }
-
-  Future<void> _assignRequestWithHallId(int requestId, int hallId) async {
+Future<void> _assignRequestWithHallId(int requestId, int hallId) async {
     try {
       _showLoadingDialog();
+      
       final success = await _requestsService.approveRequest(
         requestId: requestId,
         hallId: hallId,
       );
-      if (mounted) Navigator.of(context).pop();
+      
+      if (mounted) Navigator.of(context).pop(); // Close loading dialog
+      
       if (success) {
         AppSnackBar.success(context, 'Request Approved Successfully');
         await _loadRequests();
       }
     } catch (e) {
-      if (mounted) Navigator.of(context).pop();
-      AppSnackBar.error(context, 'Failed to approve request');
+      if (mounted) Navigator.of(context).pop(); // Close loading dialog
+      
+      // Extract the actual error message
+      String errorMessage = e.toString();
+      
+      // Remove "Exception: " prefix if exists
+      if (errorMessage.startsWith('Exception: ')) {
+        errorMessage = errorMessage.substring('Exception: '.length);
+      }
+      
+      // Show the actual error from server
+      AppSnackBar.error(context, errorMessage);
     }
   }
 Future<void> _rejectRequest(int requestId) async {
-  // إظهار dialog لكتابة سبب الرفض
-  final rejectionReason = await _showRejectionReasonDialog();
-  
-  if (rejectionReason == null || rejectionReason.trim().isEmpty) {
-    return;
-  }
-
-  try {
-    _showLoadingDialog();
-    final success = await _requestsService.rejectRequest(
-      requestId,
-      rejectionReason: rejectionReason,
-    );
-    if (mounted) Navigator.of(context).pop();
-    if (success) {
-      AppSnackBar.success(context, 'Request rejected successfully!');
-      await _loadRequests();
+    // إظهار dialog لكتابة سبب الرفض
+    final rejectionReason = await _showRejectionReasonDialog();
+    
+    if (rejectionReason == null || rejectionReason.trim().isEmpty) {
+      return;
     }
-  } catch (e) {
-    if (mounted) Navigator.of(context).pop();
-    AppSnackBar.error(context, 'Failed to reject request');
-  }
-}
 
-// ========== 5. دالة Dialog سبب الرفض ==========
+    try {
+      _showLoadingDialog();
+      
+      final success = await _requestsService.rejectRequest(
+        requestId,
+        rejectionReason: rejectionReason,
+      );
+      
+      if (mounted) Navigator.of(context).pop(); // Close loading dialog
+      
+      if (success) {
+        AppSnackBar.success(context, 'Request rejected successfully!');
+        await _loadRequests();
+      }
+    } catch (e) {
+      if (mounted) Navigator.of(context).pop(); // Close loading dialog
+      
+      // Extract the actual error message
+      String errorMessage = e.toString();
+      
+      // Remove "Exception: " prefix if exists
+      if (errorMessage.startsWith('Exception: ')) {
+        errorMessage = errorMessage.substring('Exception: '.length);
+      }
+      
+      // Show the actual error from server
+      AppSnackBar.error(context, errorMessage);
+    }
+  }
+
 
 Future<String?> _showRejectionReasonDialog() {
   final TextEditingController reasonController = TextEditingController();
@@ -1121,117 +1162,91 @@ Widget _buildRequestCard(RequestModel request) {
   );
 }
 
-Widget _buildEmptyState() {
-  IconData icon;
-  String title;
-  String subtitle;
+  Widget _buildEmptyState() {
+    IconData icon;
+    String title;
+    String subtitle;
 
-  switch (_selectedFilter) {
-    case 'pending':
-      icon = Icons.pending_actions_outlined;
-      title = 'No Pending Requests';
-      subtitle = 'All pending requests will appear here';
-      break;
-    case 'assigned':
-      icon = Icons.check_circle_outline;
-      title = 'No Assigned Requests';
-      subtitle = 'Approved requests will show here';
-      break;
-    case 'rejected':
-      icon = Icons.cancel_outlined;
-      title = 'No Rejected Requests';
-      subtitle = 'Rejected requests will appear here';
-      break;
-    default:
-      icon = Icons.inbox_outlined;
-      title = 'No Requests Yet';
-      subtitle = 'All requests will be displayed here';
-  }
+    switch (_selectedFilter) {
+      case 'pending':
+        icon = Icons.pending_actions_outlined;
+        title = 'No Pending Requests';
+        subtitle = 'Your pending requests will appear here';
+        break;
+      case 'assigned':
+        icon = Icons.check_circle_outline;
+        title = 'No Assigned Requests';
+        subtitle = 'Your approved requests will show here';
+        break;
+      case 'rejected':
+        icon = Icons.cancel_outlined;
+        title = 'No Rejected Requests';
+        subtitle = 'Rejected requests will appear here';
+        break;
+      default:
+        icon = Icons.inbox_outlined;
+        title = 'No Requests Yet';
+        subtitle = 'Create your first hall booking request';
+    }
 
-  return SingleChildScrollView(
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 16.0),
+    return SingleChildScrollView(
       child: Center(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: 500,
-            minHeight: MediaQuery.of(context).size.height * 0.6,
-          ),
-          child: Container(
-            width: double.infinity,
-            padding: EdgeInsets.symmetric(
-              horizontal: MediaQuery.of(context).size.width > 600 ? 40 : 24,
-              vertical: MediaQuery.of(context).size.width > 600 ? 40 : 32,
-            ),
-            margin: EdgeInsets.symmetric(
-              horizontal: MediaQuery.of(context).size.width > 600 ? 24 : 16,
-              vertical: 8,
-            ),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.03),
-                  blurRadius: 10,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  padding: EdgeInsets.all(
-                    MediaQuery.of(context).size.width > 600 ? 20 : 16,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 32.0, horizontal: 24.0),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 400),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(24.0),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16.0),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(20.0),
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFF1F5F9),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      icon,
+                      size: 48.0,
+                      color: const Color(0xFF94A3B8),
+                    ),
                   ),
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFF1F5F9),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    icon,
-                    size: MediaQuery.of(context).size.width > 600 ? 56 : 48,
-                    color: const Color(0xFF94A3B8),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                  child: Text(
+                  const SizedBox(height: 16.0),
+                  Text(
                     title,
                     style: GoogleFonts.inter(
-                      fontSize: MediaQuery.of(context).size.width > 600 ? 18 : 16,
+                      fontSize: 18.0,
                       fontWeight: FontWeight.w700,
                       color: const Color(0xFF0F172A),
                     ),
                     textAlign: TextAlign.center,
                   ),
-                ),
-                const SizedBox(height: 8),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                  child: Text(
+                  const SizedBox(height: 8.0),
+                  Text(
                     subtitle,
                     style: GoogleFonts.inter(
-                      fontSize: MediaQuery.of(context).size.width > 600 ? 14 : 13,
+                      fontSize: 14.0,
                       color: const Color(0xFF64748B),
                       height: 1.5,
                     ),
                     textAlign: TextAlign.center,
                   ),
-                ),
-                const SizedBox(height: 20),
-              ],
+                ],
+              ),
             ),
           ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
+
   Widget _buildInfoChip(IconData icon, String text, Color color) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),

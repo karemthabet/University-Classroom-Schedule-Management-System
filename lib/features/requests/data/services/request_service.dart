@@ -209,7 +209,7 @@ class RequestsService {
       await _apiService.patch(
         'api/Requests/RejectRequest?requestId=$requestId',
         data: {
-          'rejectionReason': rejectionReason,
+          'reason': rejectionReason,
         },
         headers: headers,
       );

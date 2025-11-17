@@ -1121,77 +1121,117 @@ Widget _buildRequestCard(RequestModel request) {
   );
 }
 
-  Widget _buildEmptyState() {
-    IconData icon;
-    String title;
-    String subtitle;
+Widget _buildEmptyState() {
+  IconData icon;
+  String title;
+  String subtitle;
 
-    switch (_selectedFilter) {
-      case 'pending':
-        icon = Icons.pending_actions_outlined;
-        title = 'No Pending Requests';
-        subtitle = 'All pending requests will appear here';
-        break;
-      case 'assigned':
-        icon = Icons.check_circle_outline;
-        title = 'No Assigned Requests';
-        subtitle = 'Approved requests will show here';
-        break;
-      case 'rejected':
-        icon = Icons.cancel_outlined;
-        title = 'No Rejected Requests';
-        subtitle = 'Rejected requests will appear here';
-        break;
-      default:
-        icon = Icons.inbox_outlined;
-        title = 'No Requests Yet';
-        subtitle = 'All requests will be displayed here';
-    }
-
-    return Center(
-      child: Container(
-        padding: const EdgeInsets.all(40),
-        margin: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: const BoxDecoration(
-                color: Color(0xFFF1F5F9),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, size: 56, color: const Color(0xFF94A3B8)),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              title,
-              style: GoogleFonts.inter(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: const Color(0xFF0F172A),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              subtitle,
-              style: GoogleFonts.inter(
-                fontSize: 14,
-                color: const Color(0xFF64748B),
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
-    );
+  switch (_selectedFilter) {
+    case 'pending':
+      icon = Icons.pending_actions_outlined;
+      title = 'No Pending Requests';
+      subtitle = 'All pending requests will appear here';
+      break;
+    case 'assigned':
+      icon = Icons.check_circle_outline;
+      title = 'No Assigned Requests';
+      subtitle = 'Approved requests will show here';
+      break;
+    case 'rejected':
+      icon = Icons.cancel_outlined;
+      title = 'No Rejected Requests';
+      subtitle = 'Rejected requests will appear here';
+      break;
+    default:
+      icon = Icons.inbox_outlined;
+      title = 'No Requests Yet';
+      subtitle = 'All requests will be displayed here';
   }
 
+  return SingleChildScrollView(
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16.0),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: 500,
+            minHeight: MediaQuery.of(context).size.height * 0.6,
+          ),
+          child: Container(
+            width: double.infinity,
+            padding: EdgeInsets.symmetric(
+              horizontal: MediaQuery.of(context).size.width > 600 ? 40 : 24,
+              vertical: MediaQuery.of(context).size.width > 600 ? 40 : 32,
+            ),
+            margin: EdgeInsets.symmetric(
+              horizontal: MediaQuery.of(context).size.width > 600 ? 24 : 16,
+              vertical: 8,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.03),
+                  blurRadius: 10,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  padding: EdgeInsets.all(
+                    MediaQuery.of(context).size.width > 600 ? 20 : 16,
+                  ),
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFF1F5F9),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    icon,
+                    size: MediaQuery.of(context).size.width > 600 ? 56 : 48,
+                    color: const Color(0xFF94A3B8),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: Text(
+                    title,
+                    style: GoogleFonts.inter(
+                      fontSize: MediaQuery.of(context).size.width > 600 ? 18 : 16,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF0F172A),
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: Text(
+                    subtitle,
+                    style: GoogleFonts.inter(
+                      fontSize: MediaQuery.of(context).size.width > 600 ? 14 : 13,
+                      color: const Color(0xFF64748B),
+                      height: 1.5,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                const SizedBox(height: 20),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
   Widget _buildInfoChip(IconData icon, String text, Color color) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),

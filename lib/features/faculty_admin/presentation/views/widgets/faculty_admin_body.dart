@@ -55,337 +55,6 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
     bool obscurePassword = true;
     bool showPasswordRequirements = false;
 
-<<<<<<< HEAD
-    // Auto-refresh handled by cubit now
-  }
-
-  Future<void> _showEditDialog(BuildContext context, UserModel user) async {
-    final formKey = GlobalKey<FormState>();
-    final nameController = TextEditingController(text: user.userName);
-    final passwordController = TextEditingController();
-    String? selectedFacultyName = user.facultyName;
-    bool obscurePassword = true;
-    bool showPasswordRequirements = false;
-
-    final Map<String, bool> passwordValidations = {
-      'length': false,
-      'nonAlphanumeric': false,
-      'digit': false,
-      'lowercase': false,
-      'uppercase': false,
-    };
-
-    void validatePassword(String password) {
-      passwordValidations['length'] = password.length >= 6;
-      passwordValidations['nonAlphanumeric'] = password.contains(
-        RegExp(r'[!@#$%^&*(),.?":{}|<>_\-+=\[\]\\;/`~]'),
-      );
-      passwordValidations['digit'] = password.contains(RegExp(r'\d'));
-      passwordValidations['lowercase'] = password.contains(RegExp(r'[a-z]'));
-      passwordValidations['uppercase'] = password.contains(RegExp(r'[A-Z]'));
-    }
-
-    final result = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          title: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF12527F).withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Icon(
-                  Icons.edit,
-                  color: Color(0xFF12527F),
-                  size: 24,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Text(
-                'Edit Admin',
-                style: GoogleFonts.poppins(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 20,
-                ),
-              ),
-            ],
-          ),
-          content: Form(
-            key: formKey,
-            child: SingleChildScrollView(
-              child: SizedBox(
-                width: 450,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildDialogTextField(
-                      label: 'User Name',
-                      controller: nameController,
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'User name is required';
-                        }
-                        if (value.trim().length < 3) {
-                          return 'User name must be at least 3 characters';
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 20),
-
-                    // Password
-                    Text(
-                      'Password',
-                      style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: const Color(0xFF061023),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    TextFormField(
-                      controller: passwordController,
-                      obscureText: obscurePassword,
-                      decoration: InputDecoration(
-                        hintText:
-                            'Enter new password (leave empty to keep current)',
-                        hintStyle: GoogleFonts.poppins(
-                          color: const Color(0xFF7E7E7E),
-                          fontSize: 14,
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(
-                            color: Color(0xFFCECECE),
-                          ),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(
-                            color: Color(0xFFCECECE),
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(
-                            color: Color(0xFF12527F),
-                            width: 2,
-                          ),
-                        ),
-                        errorBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(color: Colors.red),
-                        ),
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            obscurePassword
-                                ? Icons.visibility_off
-                                : Icons.visibility,
-                            color: const Color(0xFF7E7E7E),
-                          ),
-                          onPressed: () {
-                            setDialogState(() {
-                              obscurePassword = !obscurePassword;
-                            });
-                          },
-                        ),
-                      ),
-                      onTap: () => setDialogState(() {
-                        showPasswordRequirements = true;
-                      }),
-                      onChanged: (value) => setDialogState(() {
-                        validatePassword(value);
-                      }),
-                    ),
-
-                    if (showPasswordRequirements) ...[
-                      const SizedBox(height: 12),
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF8F9FA),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFFE0E0E0)),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: passwordValidations.entries.map((entry) {
-                            String text = '';
-                            switch (entry.key) {
-                              case 'length':
-                                text = 'At least 6 characters';
-                                break;
-                              case 'nonAlphanumeric':
-                                text =
-                                    'At least one special character (!@#\$%^&*)';
-                                break;
-                              case 'digit':
-                                text = 'At least one digit (0-9)';
-                                break;
-                              case 'lowercase':
-                                text = 'At least one lowercase letter (a-z)';
-                                break;
-                              case 'uppercase':
-                                text = 'At least one uppercase letter (A-Z)';
-                                break;
-                            }
-                            return Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
-                              child: Row(
-                                children: [
-                                  AnimatedContainer(
-                                    duration: const Duration(milliseconds: 300),
-                                    width: 18,
-                                    height: 18,
-                                    decoration: BoxDecoration(
-                                      color: entry.value
-                                          ? const Color(0xFF10B981)
-                                          : Colors.transparent,
-                                      border: Border.all(
-                                        color: entry.value
-                                            ? const Color(0xFF10B981)
-                                            : const Color(0xFFCECECE),
-                                        width: 2,
-                                      ),
-                                      borderRadius: BorderRadius.circular(4),
-                                    ),
-                                    child: entry.value
-                                        ? const Icon(
-                                            Icons.check,
-                                            size: 12,
-                                            color: Colors.white,
-                                          )
-                                        : null,
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Text(
-                                      text,
-                                      style: GoogleFonts.poppins(
-                                        fontSize: 13,
-                                        color: entry.value
-                                            ? const Color(0xFF10B981)
-                                            : const Color(0xFF7E7E7E),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            );
-                          }).toList(),
-                        ),
-                      ),
-                    ],
-
-                    const SizedBox(height: 20),
-                    // Faculty Dropdown
-                    Text(
-                      'Faculty',
-                      style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: const Color(0xFF061023),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    DropdownButtonFormField<String>(
-                      value: selectedFacultyName,
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please select a faculty';
-                        }
-                        return null;
-                      },
-                      items: _faculties.keys.map((faculty) {
-                        return DropdownMenuItem<String>(
-                          value: faculty,
-                          child: Text(
-                            faculty,
-                            style: GoogleFonts.poppins(fontSize: 14),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        );
-                      }).toList(),
-                      onChanged: (value) {
-                        setDialogState(() {
-                          selectedFacultyName = value;
-                        });
-                      },
-                      decoration: InputDecoration(
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(
-                            color: Color(0xFFCECECE),
-                          ),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(
-                            color: Color(0xFFCECECE),
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(
-                            color: Color(0xFF12527F),
-                            width: 2,
-                          ),
-                        ),
-                      ),
-                      isExpanded: true,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(
-                'Cancel',
-                style: GoogleFonts.poppins(
-                  color: Colors.grey[600],
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                if (!formKey.currentState!.validate()) {
-                  return;
-                }
-                Navigator.of(dialogContext).pop(true);
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF12527F),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 12,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-              child: Text(
-                'Save Changes',
-                style: GoogleFonts.poppins(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-=======
     final Map<String, bool> passwordValidations = {
       'length': false,
       'nonAlphanumeric': false,
@@ -732,7 +401,6 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
                   ],
                 ),
           ),
->>>>>>> 11e21a3a879868ca8cadc43689a4112dbd9432bf
     );
 
     if (result == true && mounted) {
@@ -749,63 +417,6 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
     }
   }
 
-<<<<<<< HEAD
-  Future<void> _showDeleteConfirmation(
-    BuildContext context,
-    UserModel user,
-  ) async {
-    final result = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.red.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(
-                Icons.delete_outline,
-                color: Colors.red,
-                size: 24,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Text(
-              'Delete Admin',
-              style: GoogleFonts.poppins(
-                fontWeight: FontWeight.w600,
-                fontSize: 20,
-              ),
-            ),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Are you sure you want to delete this admin?',
-              style: GoogleFonts.poppins(fontSize: 15),
-            ),
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.grey[100],
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'User: ${user.userName}',
-                    style: GoogleFonts.poppins(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
-=======
   Future<void> _showAddDialog(BuildContext context) async {
     final formKey = GlobalKey<FormState>();
     final nameController = TextEditingController();
@@ -1136,7 +747,6 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
                           ],
                         ),
                       ),
->>>>>>> 11e21a3a879868ca8cadc43689a4112dbd9432bf
                     ),
                   ),
                   actions: [
@@ -1308,28 +918,6 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
               ),
             ],
           ),
-<<<<<<< HEAD
-          ElevatedButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-            child: Text(
-              'Delete',
-              style: GoogleFonts.poppins(
-                color: Colors.white,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
-=======
->>>>>>> 11e21a3a879868ca8cadc43689a4112dbd9432bf
     );
 
     if (result == true && mounted) {
@@ -1343,29 +931,10 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
   ) async {
     final result = await showDialog<bool>(
       context: context,
-<<<<<<< HEAD
-      builder: (dialogContext) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: (user.isActive ? Colors.orange : Colors.green)
-                    .withOpacity(0.1),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Icon(
-                user.isActive ? Icons.lock_outline : Icons.lock_open_outlined,
-                color: user.isActive ? Colors.orange : Colors.green,
-                size: 24,
-              ),
-=======
       builder:
           (dialogContext) => AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
->>>>>>> 11e21a3a879868ca8cadc43689a4112dbd9432bf
             ),
             title: Row(
               children: [
@@ -1433,28 +1002,6 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
               ),
             ],
           ),
-<<<<<<< HEAD
-          ElevatedButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: user.isActive ? Colors.orange : Colors.green,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-            child: Text(
-              user.isActive ? 'Lock' : 'Unlock',
-              style: GoogleFonts.poppins(
-                color: Colors.white,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
-=======
->>>>>>> 11e21a3a879868ca8cadc43689a4112dbd9432bf
     );
 
     if (result == true && mounted) {

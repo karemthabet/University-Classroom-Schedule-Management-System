@@ -52,7 +52,7 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutFacultyAdmin> {
           _currentBody = const RequestHallBody();
           break;
         case 5:
-          _currentBody = const RequestStausViewBody();
+          _currentBody = const RequestStausView();
           break;
         default:
           _currentBody = HomeAdminViewBody(onQuickAccessTap: _onQuickAccessTap);

@@ -41,11 +41,7 @@ class _AllHallsViewsState extends State<AllHallsViews> {
     _searchController.clear();
     context.read<AllHallsCubit>().fetchAllHalls();
   }
-@override
-  void initState() {
-    context.read<AllHallsCubit>().fetchAllHalls();
-    super.initState();
-  }
+
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(

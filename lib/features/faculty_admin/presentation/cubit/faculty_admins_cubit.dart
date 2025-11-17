@@ -43,7 +43,7 @@ Future<void> updateUser({
     result.fold(
       (failure) {
         emit(UsersListOperationFailure(failure.errMessage));
-        // No further action here on failure
+      getUsers();
       },
       (_) {
         emit(UsersListOperationSuccess('User updated successfully'));

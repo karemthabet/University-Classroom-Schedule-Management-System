@@ -1,6 +1,10 @@
 // lib/features/requests/presentation/views/widgets/requests_view_body.dart
+import 'dart:developer';
+
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:whatsapp/core/errors/custom_exception.dart';
 import 'package:whatsapp/core/helper/app_snack_bar.dart';
 import 'package:whatsapp/core/services/api_service.dart';
 import 'package:whatsapp/core/services/setup_service_locator.dart';
@@ -47,113 +51,42 @@ class _RequestsViewBodyState extends State<RequestsViewBody>
   }
 
 Future<List<AvailableHallModel>> _getAvailableHalls(int requestId) async {
-    try {
-      return await _requestsService.getAvailableHallsForRequest(requestId);
-    } catch (e) {
-      // Extract the actual error message
-      String errorMessage = e.toString();
-      
-      // Remove "Exception: " prefix if exists
-      if (errorMessage.startsWith('Exception: ')) {
-        errorMessage = errorMessage.substring('Exception: '.length);
-      }
-      
-      AppSnackBar.error(context, errorMessage);
-      return [];
-    }
-  }
-
-  Future<void> _loadRequests() async {
-    try {
-      setState(() {
-        _isLoading = true;
-        _errorMessage = null;
-      });
-
-      final requests = await _requestsService.getAllRequests();
-
-      if (mounted) {
-        setState(() {
-          _allRequests = requests;
-          _isLoading = false;
-        });
-        _updateRequestCount();
-        _animationController.forward(from: 0);
-      }
-    } catch (e) {
-      if (mounted) {
-        // Extract the actual error message
-        String errorMessage = e.toString();
-        
-        // Remove "Exception: " prefix if exists
-        if (errorMessage.startsWith('Exception: ')) {
-          errorMessage = errorMessage.substring('Exception: '.length);
-        }
-        
-        setState(() {
-          _isLoading = false;
-          _errorMessage = errorMessage;
-        });
-        
-        AppSnackBar.error(context, errorMessage);
-      }
-    }
-  }
-Future<void> _assignRequestWithHallId(int requestId, int hallId) async {
-    try {
-      _showLoadingDialog();
-      
-      final success = await _requestsService.approveRequest(
-        requestId: requestId,
-        hallId: hallId,
-      );
-      
-      if (mounted) Navigator.of(context).pop(); // Close loading dialog
-      
-      if (success) {
-        AppSnackBar.success(context, 'Request Approved Successfully');
-        await _loadRequests();
-      }
-    } catch (e) {
-      if (mounted) Navigator.of(context).pop(); // Close loading dialog
-      
-      // Extract the actual error message
-      String errorMessage = e.toString();
-      
-      // Remove "Exception: " prefix if exists
-      if (errorMessage.startsWith('Exception: ')) {
-        errorMessage = errorMessage.substring('Exception: '.length);
-      }
-      
-      // Show the actual error from server
-      AppSnackBar.error(context, errorMessage);
-    }
-  }
-Future<void> _rejectRequest(int requestId) async {
-    // إظهار dialog لكتابة سبب الرفض
-    final rejectionReason = await _showRejectionReasonDialog();
+  try {
+    return await _requestsService.getAvailableHallsForRequest(requestId);
+  } catch (e) {
+    // Extract the actual error message
+    String errorMessage = e.toString();
     
-    if (rejectionReason == null || rejectionReason.trim().isEmpty) {
-      return;
+    // Remove "Exception: " prefix if exists
+    if (errorMessage.startsWith('Exception: ')) {
+      errorMessage = errorMessage.substring('Exception: '.length);
     }
+    
+    if (mounted) {
+      AppSnackBar.error(context, errorMessage);
+    }
+    return [];
+  }
+}
+Future<void> _loadRequests() async {
+  try {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
 
-    try {
-      _showLoadingDialog();
-      
-      final success = await _requestsService.rejectRequest(
-        requestId,
-        rejectionReason: rejectionReason,
-      );
-      
-      if (mounted) Navigator.of(context).pop(); // Close loading dialog
-      
-      if (success) {
-        AppSnackBar.success(context, 'Request rejected successfully!');
-        await _loadRequests();
-      }
-    } catch (e) {
-      if (mounted) Navigator.of(context).pop(); // Close loading dialog
-      
+    final requests = await _requestsService.getAllRequests();
+
+    if (mounted) {
+      setState(() {
+        _allRequests = requests;
+        _isLoading = false;
+      });
+      _updateRequestCount();
+      _animationController.forward(from: 0);
+    }
+  } catch (e) {
+    if (mounted) {
       // Extract the actual error message
       String errorMessage = e.toString();
       
@@ -162,11 +95,122 @@ Future<void> _rejectRequest(int requestId) async {
         errorMessage = errorMessage.substring('Exception: '.length);
       }
       
-      // Show the actual error from server
+      setState(() {
+        _isLoading = false;
+        _errorMessage = errorMessage;
+      });
+      
       AppSnackBar.error(context, errorMessage);
     }
   }
+}
+Future<void> _assignRequestWithHallId(int requestId, int hallId) async {
+  try {
+    print('🔄 Starting _assignRequestWithHallId - requestId: $requestId, hallId: $hallId');
+    _showLoadingDialog();
+    
+    await _requestsService.approveRequest(
+      requestId: requestId,
+      hallId: hallId,
+    );
+    
+    print('✅ _assignRequestWithHallId completed successfully');
+    
+    if (mounted) {
+      Navigator.of(context).pop(); // Close loading dialog
+      AppSnackBar.success(context, 'Request Approved Successfully');
+      await _loadRequests();
+    }
+    
+  } on CustomException catch (e) {
+    print('❌ CustomException caught: ${e.message} (Status: ${e.statusCode})');
+    
+    if (mounted) {
+      Navigator.of(context).pop(); // Close loading dialog
+      AppSnackBar.error(context, e.message); // ✅ Show the actual error message
+    }
+    
+  } on DioException catch (e) {
+    print('❌ DioException caught: ${e.type}');
+    print('❌ Response data: ${e.response?.data}');
+    
+    if (mounted) {
+      Navigator.of(context).pop(); // Close loading dialog
+      
+      // Extract error message
+      String errorMessage = 'An error occurred';
+      
+      if (e.response?.data is Map<String, dynamic>) {
+        final data = e.response!.data as Map<String, dynamic>;
+        errorMessage = data['error']?.toString() ?? 
+                       data['message']?.toString() ?? 
+                       'Request failed';
+      } else if (e.response?.data is String) {
+        errorMessage = e.response!.data as String;
+      } else if (e.message != null) {
+        errorMessage = e.message!;
+      }
+      
+      AppSnackBar.error(context, errorMessage);
+    }
+    
+  } catch (e, stackTrace) {
+    print('❌ Unexpected error: $e');
+    print('Stack trace: $stackTrace');
+    
+    if (mounted) {
+      Navigator.of(context).pop(); // Close loading dialog
+      
+      // Try to extract meaningful error message
+      String errorMessage = e.toString();
+      if (errorMessage.startsWith('Exception: ')) {
+        errorMessage = errorMessage.substring('Exception: '.length);
+      }
+      
+      AppSnackBar.error(context, errorMessage);
+    }
+  }
+}
 
+Future<void> _rejectRequest(int requestId) async {
+  // إظهار dialog لكتابة سبب الرفض
+  final rejectionReason = await _showRejectionReasonDialog();
+  
+  if (rejectionReason == null || rejectionReason.trim().isEmpty) {
+    return;
+  }
+
+  try {
+    _showLoadingDialog();
+    
+    final success = await _requestsService.rejectRequest(
+      requestId,
+      rejectionReason: rejectionReason,
+    );
+    
+    if (mounted) Navigator.of(context).pop(); // Close loading dialog
+    
+    if (success && mounted) {
+      AppSnackBar.success(context, 'Request rejected successfully!');
+      await _loadRequests();
+    }
+  } catch (e) {
+    if (mounted) Navigator.of(context).pop(); // Close loading dialog
+    
+    // Extract the actual error message
+    String errorMessage = e.toString();
+    
+    // Remove "Exception: " prefix if exists
+    if (errorMessage.startsWith('Exception: ')) {
+      errorMessage = errorMessage.substring('Exception: '.length);
+    }
+    
+    // Show the actual error from server
+    if (mounted) {
+      AppSnackBar.error(context, errorMessage);
+    }
+  }
+}
 
 Future<String?> _showRejectionReasonDialog() {
   final TextEditingController reasonController = TextEditingController();

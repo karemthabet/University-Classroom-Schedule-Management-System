@@ -861,7 +861,7 @@ Widget _buildRequestCard(RequestModel request) {
                     ],
                   ),
                 )
-              else
+              else 
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
@@ -891,7 +891,6 @@ Widget _buildRequestCard(RequestModel request) {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Faculty name for assigned/rejected
               if (!request.isPending) ...[
                 Row(
                   children: [
@@ -916,7 +915,6 @@ Widget _buildRequestCard(RequestModel request) {
                 const SizedBox(height: 16),
               ],
 
-              // ✅ Purpose Section
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
@@ -1000,7 +998,6 @@ Widget _buildRequestCard(RequestModel request) {
                 ],
               ),
 
-              // ✅ Rejection Reason - إذا كان مرفوض
               if (request.isRejected && 
                   request.rejectionReason != null && 
                   request.rejectionReason!.isNotEmpty) ...[

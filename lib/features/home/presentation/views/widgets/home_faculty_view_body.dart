@@ -157,7 +157,7 @@ class _HomeFacultyViewBodyState extends State<HomeFacultyViewBody> {
                     height: 300.h,
                     child: Row(
                       children: [
-                         CustomCard(
+                        CustomCard(
                           title: 'All Halls',
                           description: 'View all halls',
                           icon: Icons.hotel,
@@ -166,7 +166,7 @@ class _HomeFacultyViewBodyState extends State<HomeFacultyViewBody> {
                             widget.onQuickAccessTap(1);
                           },
                         ),
-                         CustomCard(
+                        CustomCard(
                           title: 'College Schedules',
                           description: 'Add new schedule',
                           icon: Icons.calendar_today,
@@ -175,10 +175,6 @@ class _HomeFacultyViewBodyState extends State<HomeFacultyViewBody> {
                             widget.onQuickAccessTap(2);
                           },
                         ),
-                        
-                        
-
-
 
                         CustomCard(
                           title: 'Requests',
@@ -189,7 +185,7 @@ class _HomeFacultyViewBodyState extends State<HomeFacultyViewBody> {
                             widget.onQuickAccessTap(4);
                           },
                         ),
-                         CustomCard(
+                        CustomCard(
                           title: 'Requests Status',
                           description: 'View requests status',
                           icon: Icons.list_alt,

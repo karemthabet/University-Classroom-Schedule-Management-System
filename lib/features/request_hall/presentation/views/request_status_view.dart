@@ -9,23 +9,23 @@ import 'package:whatsapp/features/requests/data/models/requeste_model.dart';
 import 'package:whatsapp/features/requests/data/services/request_service.dart';
 import 'package:whatsapp/features/requests/presentation/views/widgets/build_loading_state_request.dart';
 
-class RequestStausView extends StatefulWidget {
+class RequestStausViewBody extends StatefulWidget {
   final Function(int)? onRequestCountChanged;
 
-  const RequestStausView({super.key, this.onRequestCountChanged});
+  const RequestStausViewBody({super.key, this.onRequestCountChanged});
 
   @override
-  State<RequestStausView> createState() => _RequestStausViewState();
+  State<RequestStausViewBody> createState() => _RequestStausViewBodyState();
 }
 
-class _RequestStausViewState extends State<RequestStausView>
+class _RequestStausViewBodyState extends State<RequestStausViewBody>
     with TickerProviderStateMixin {
   late final RequestsService _requestsService;
   late AnimationController _animationController;
 
   List<RequestModel> _allRequests = [];
   bool _isLoading = true;
-  String? _errorMessage;
+
   String _selectedFilter = 'all';
 
   @override
@@ -46,12 +46,11 @@ class _RequestStausViewState extends State<RequestStausView>
   }
 
   Future<void> _loadRequests() async {
-    try {
-      setState(() {
-        _isLoading = true;
-        _errorMessage = null;
-      });
+    setState(() {
+      _isLoading = true;
+    });
 
+    try {
       final requests = await _requestsService.getAllRequests();
 
       if (mounted) {
@@ -65,9 +64,11 @@ class _RequestStausViewState extends State<RequestStausView>
     } catch (e) {
       if (mounted) {
         setState(() {
+          _allRequests = [];
           _isLoading = false;
-          _errorMessage = e.toString();
         });
+        _updateRequestCount();
+        // Only show error for REAL errors, not 404
         AppSnackBar.error(context, 'Failed to load requests');
       }
     }
@@ -322,119 +323,130 @@ class _RequestStausViewState extends State<RequestStausView>
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final isSmallScreen = screenWidth < 800;
-
-    return Scaffold(
-      backgroundColor: Colors.grey[50],
-      body: RefreshIndicator(
-        onRefresh: _loadRequests,
-        color: const Color(0xFF2563EB),
-        child: CustomScrollView(
-          slivers: [
-            // Header
-            SliverToBoxAdapter(
-              child: Container(
-                padding: EdgeInsets.fromLTRB(
-                  isSmallScreen ? 20 : 32,
-                  isSmallScreen ? 20 : 32,
-                  isSmallScreen ? 20 : 32,
-                  isSmallScreen ? 16 : 24,
-                ),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  border: Border(
-                    bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1),
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+return Scaffold(
+  backgroundColor: Colors.grey[50],
+  body: RefreshIndicator(
+    onRefresh: _loadRequests,
+    color: const Color(0xFF2563EB),
+    child: CustomScrollView(
+      slivers: [
+        // ============================
+        // HEADER
+        // ============================
+        SliverToBoxAdapter(
+          child: Container(
+            padding: EdgeInsets.fromLTRB(
+              isSmallScreen ? 20 : 32,
+              isSmallScreen ? 20 : 32,
+              isSmallScreen ? 20 : 32,
+              isSmallScreen ? 16 : 24,
+            ),
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              border: Border(
+                bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1),
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'My Requests',
-                                style: GoogleFonts.inter(
-                                  fontSize: isSmallScreen ? 24 : 32,
-                                  fontWeight: FontWeight.w800,
-                                  color: const Color(0xFF0F172A),
-                                  letterSpacing: -0.5,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'Track your hall booking requests',
-                                style: GoogleFonts.inter(
-                                  fontSize: 14,
-                                  color: const Color(0xFF64748B),
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Container(
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF1F5F9),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: IconButton(
-                            icon: const Icon(
-                              Icons.refresh_rounded,
-                              color: Color(0xFF475569),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'My Requests',
+                            style: GoogleFonts.inter(
+                              fontSize: isSmallScreen ? 24 : 32,
+                              fontWeight: FontWeight.w800,
+                              color: const Color(0xFF0F172A),
+                              letterSpacing: -0.5,
                             ),
-                            onPressed: _isLoading ? null : _loadRequests,
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 4),
+                          Text(
+                            'Track your hall booking requests',
+                            style: GoogleFonts.inter(
+                              fontSize: 14,
+                              color: const Color(0xFF64748B),
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 24),
-                    _buildStatsCards(isSmallScreen),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF1F5F9),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: IconButton(
+                        icon: const Icon(
+                          Icons.refresh_rounded,
+                          color: Color(0xFF475569),
+                        ),
+                        onPressed: _isLoading ? null : _loadRequests,
+                      ),
+                    ),
                   ],
                 ),
-              ),
+                const SizedBox(height: 24),
+                _buildStatsCards(isSmallScreen),
+              ],
             ),
-
-            // Filter Chips
-            SliverToBoxAdapter(
-              child: Container(
-                color: Colors.white,
-                padding: EdgeInsets.fromLTRB(
-                  isSmallScreen ? 20 : 32,
-                  16,
-                  isSmallScreen ? 20 : 32,
-                  20,
-                ),
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      _buildFilterChip('All', 'all', totalRequests),
-                      const SizedBox(width: 8),
-                      _buildFilterChip('Pending', 'pending', pendingRequests),
-                      const SizedBox(width: 8),
-                      _buildFilterChip('Assigned', 'assigned', assignedRequests),
-                      const SizedBox(width: 8),
-                      _buildFilterChip('Rejected', 'rejected', rejectedRequests),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-
-            // Content
-            if (_isLoading)
-              SliverFillRemaining(child: buildLoadingStateRequest())
-            else if (_errorMessage != null)
-              SliverFillRemaining(child: _buildErrorState())
-            else
-              _buildContent(isSmallScreen),
-          ],
+          ),
         ),
-      ),
-    );
+
+        // ============================
+        // FILTER CHIPS
+        // ============================
+        SliverToBoxAdapter(
+          child: Container(
+            color: Colors.white,
+            padding: EdgeInsets.fromLTRB(
+              isSmallScreen ? 20 : 32,
+              16,
+              isSmallScreen ? 20 : 32,
+              20,
+            ),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  _buildFilterChip('All', 'all', totalRequests),
+                  const SizedBox(width: 8),
+                  _buildFilterChip('Pending', 'pending', pendingRequests),
+                  const SizedBox(width: 8),
+                  _buildFilterChip('Assigned', 'assigned', assignedRequests),
+                  const SizedBox(width: 8),
+                  _buildFilterChip('Rejected', 'rejected', rejectedRequests),
+                ],
+              ),
+            ),
+          ),
+        ),
+
+        // ============================
+        // CONTENT
+        // ============================
+        if (_isLoading)
+          SliverFillRemaining(child: buildLoadingStateRequest())
+
+        else if (_allRequests.isEmpty)
+          SliverFillRemaining(child: _buildEmptyState())
+
+        else if (_currentRequests.isEmpty)
+          SliverFillRemaining(child: _buildEmptyState())
+
+        else
+          _buildContent(isSmallScreen),
+      ],
+    ),
+  ),
+);
+
   }
 
   Widget _buildStatsCards(bool isSmallScreen) {
@@ -606,71 +618,86 @@ class _RequestStausViewState extends State<RequestStausView>
     );
   }
 
-  Widget _buildErrorState() {
-    return Center(
-      child: Container(
-        padding: const EdgeInsets.all(32),
-        margin: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: const BoxDecoration(
-                color: Color(0xFFFEE2E2),
-                shape: BoxShape.circle,
+  Widget _buildEmptyState() {
+    IconData icon;
+    String title;
+    String subtitle;
+
+    switch (_selectedFilter) {
+      case 'pending':
+        icon = Icons.pending_actions_outlined;
+        title = 'No Pending Requests';
+        subtitle = 'Your pending requests will appear here';
+        break;
+      case 'assigned':
+        icon = Icons.check_circle_outline;
+        title = 'No Assigned Requests';
+        subtitle = 'Your approved requests will show here';
+        break;
+      case 'rejected':
+        icon = Icons.cancel_outlined;
+        title = 'No Rejected Requests';
+        subtitle = 'Rejected requests will appear here';
+        break;
+      default:
+        icon = Icons.inbox_outlined;
+        title = 'No Requests Yet';
+        subtitle = 'Create your first hall booking request';
+    }
+
+    return SingleChildScrollView(
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 32.0, horizontal: 24.0),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 400),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(24.0),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16.0),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
               ),
-              child: const Icon(
-                Icons.error_outline_rounded,
-                size: 48,
-                color: Color(0xFFEF4444),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(20.0),
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFF1F5F9),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      icon,
+                      size: 48.0,
+                      color: const Color(0xFF94A3B8),
+                    ),
+                  ),
+                  const SizedBox(height: 16.0),
+                  Text(
+                    title,
+                    style: GoogleFonts.inter(
+                      fontSize: 18.0,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF0F172A),
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 8.0),
+                  Text(
+                    subtitle,
+                    style: GoogleFonts.inter(
+                      fontSize: 14.0,
+                      color: const Color(0xFF64748B),
+                      height: 1.5,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 20),
-            Text(
-              'Failed to load requests',
-              style: GoogleFonts.inter(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: const Color(0xFF0F172A),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              _errorMessage ?? 'An error occurred',
-              style: GoogleFonts.inter(
-                fontSize: 14,
-                color: const Color(0xFF64748B),
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 24),
-            ElevatedButton.icon(
-              onPressed: _loadRequests,
-              icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: Text(
-                'Try Again',
-                style: GoogleFonts.inter(fontWeight: FontWeight.w600),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF2563EB),
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 14,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                elevation: 0,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -678,10 +705,6 @@ class _RequestStausViewState extends State<RequestStausView>
 
   Widget _buildContent(bool isSmallScreen) {
     final requests = _currentRequests;
-
-    if (requests.isEmpty) {
-      return SliverFillRemaining(child: _buildEmptyState());
-    }
 
     return SliverPadding(
       padding: EdgeInsets.all(isSmallScreen ? 20 : 32),
@@ -917,7 +940,7 @@ class _RequestStausViewState extends State<RequestStausView>
                   ],
                 ),
 
-                // Assigned Hall Message - للطلبات المقبولة
+                // Assigned Hall Message
                 if (request.isAssigned) ...[
                   const SizedBox(height: 16),
                   Container(
@@ -989,7 +1012,7 @@ class _RequestStausViewState extends State<RequestStausView>
                   ),
                 ],
 
-                // Rejection Reason - للطلبات المرفوضة
+                // Rejection Reason
                 if (request.isRejected &&
                     request.rejectionReason != null &&
                     request.rejectionReason!.isNotEmpty) ...[
@@ -1162,77 +1185,6 @@ class _RequestStausViewState extends State<RequestStausView>
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildEmptyState() {
-    IconData icon;
-    String title;
-    String subtitle;
-
-    switch (_selectedFilter) {
-      case 'pending':
-        icon = Icons.pending_actions_outlined;
-        title = 'No Pending Requests';
-        subtitle = 'Your pending requests will appear here';
-        break;
-      case 'assigned':
-        icon = Icons.check_circle_outline;
-        title = 'No Assigned Requests';
-        subtitle = 'Your approved requests will show here';
-        break;
-      case 'rejected':
-        icon = Icons.cancel_outlined;
-        title = 'No Rejected Requests';
-        subtitle = 'Rejected requests will appear here';
-        break;
-      default:
-        icon = Icons.inbox_outlined;
-        title = 'No Requests Yet';
-        subtitle = 'Create your first hall booking request';
-    }
-
-    return Center(
-      child: Container(
-        padding: const EdgeInsets.all(40),
-        margin: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: const BoxDecoration(
-                color: Color(0xFFF1F5F9),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, size: 56, color: const Color(0xFF94A3B8)),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              title,
-              style: GoogleFonts.inter(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: const Color(0xFF0F172A),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              subtitle,
-              style: GoogleFonts.inter(
-                fontSize: 14,
-                color: const Color(0xFF64748B),
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
       ),
     );
   }

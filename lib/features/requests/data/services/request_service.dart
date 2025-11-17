@@ -19,7 +19,44 @@ class RequestsService {
       'Authorization': 'Bearer $token',
     };
   }
- Future<bool> createHallRequest(HallRequestModel request) async {
+
+  /// Helper method to extract error message from API response
+  String _extractErrorMessage(dynamic error) {
+    try {
+      // Try to get error message from response
+      final errorResponse = error.response;
+      if (errorResponse != null) {
+        // Check for 'error' field
+        if (errorResponse['error'] is String && errorResponse['error'].isNotEmpty) {
+          return errorResponse['error'];
+        }
+        // Check for 'message' field
+        if (errorResponse['message'] is String && errorResponse['message'].isNotEmpty) {
+          return errorResponse['message'];
+        }
+      }
+    } catch (_) {
+      // If parsing fails, fall through to default message
+    }
+    
+    // Default fallback message
+    return 'Unable to load data';
+  }
+
+  /// Helper method to check if error is 404 (not found)
+  bool _is404Error(dynamic error) {
+    try {
+      final errorResponse = error.response;
+      if (errorResponse != null && errorResponse['statusCode'] == 404) {
+        return true;
+      }
+    } catch (_) {}
+    
+    final errorString = error.toString().toLowerCase();
+    return errorString.contains('404') || errorString.contains('not found');
+  }
+
+  Future<bool> createHallRequest(HallRequestModel request) async {
     final token = await SecureStorageService.getAccessToken();
 
     try {
@@ -45,11 +82,17 @@ class RequestsService {
 
       if (response is List) {
         return response.map((json) => RequestModel.fromJson(json)).toList();
-      } else {
-        throw Exception('Invalid response format for requests');
       }
+      
+      // If response is not a list, return empty list
+      return [];
     } catch (e) {
-      throw Exception('Error fetching requests: $e');
+      // If 404, return empty list (this is normal - no requests yet)
+      if (_is404Error(e)) {
+        return [];
+      }
+      // For other real errors, rethrow
+      rethrow;
     }
   }
 
@@ -63,11 +106,14 @@ class RequestsService {
 
       if (response is List) {
         return response.map((json) => RequestModel.fromJson(json)).toList();
-      } else {
-        throw Exception('Invalid response format for pending requests');
       }
+      
+      return [];
     } catch (e) {
-      throw Exception('Error fetching pending requests: $e');
+      if (_is404Error(e)) {
+        return [];
+      }
+      rethrow;
     }
   }
 
@@ -81,11 +127,14 @@ class RequestsService {
 
       if (response is List) {
         return response.map((json) => RequestModel.fromJson(json)).toList();
-      } else {
-        throw Exception('Invalid response format for approved requests');
       }
+      
+      return [];
     } catch (e) {
-      throw Exception('Error fetching approved requests: $e');
+      if (_is404Error(e)) {
+        return [];
+      }
+      rethrow;
     }
   }
 
@@ -99,11 +148,14 @@ class RequestsService {
 
       if (response is List) {
         return response.map((json) => RequestModel.fromJson(json)).toList();
-      } else {
-        throw Exception('Invalid response format for rejected requests');
       }
+      
+      return [];
     } catch (e) {
-      throw Exception('Error fetching rejected requests: $e');
+      if (_is404Error(e)) {
+        return [];
+      }
+      rethrow;
     }
   }
 
@@ -124,7 +176,10 @@ class RequestsService {
         throw Exception('Invalid response format for available halls');
       }
     } catch (e) {
-      throw Exception('Error fetching available halls: $e');
+      if (_is404Error(e)) {
+        return [];
+      }
+      rethrow;
     }
   }
 
@@ -164,7 +219,6 @@ class RequestsService {
     }
   }
 
-  
   Future<bool> updateRequest({
     required int requestId,
     required String purpose,
@@ -192,7 +246,6 @@ class RequestsService {
     }
   }
 
-  
   Future<bool> deleteRequest(int requestId) async {
     try {
       final headers = await _getAuthHeaders();
@@ -206,7 +259,6 @@ class RequestsService {
     }
   }
 
-  
   Future<List<HallTypeModel>> getAllTypes() async {
     try {
       final headers = await _getAuthHeaders();
@@ -221,7 +273,10 @@ class RequestsService {
         throw Exception('Invalid response format for hall types');
       }
     } catch (e) {
-      throw Exception('Error fetching hall types: $e');
+      if (_is404Error(e)) {
+        return [];
+      }
+      rethrow;
     }
   }
 
@@ -239,7 +294,10 @@ class RequestsService {
         throw Exception('Invalid response format for days');
       }
     } catch (e) {
-      throw Exception('Error fetching days: $e');
+      if (_is404Error(e)) {
+        return [];
+      }
+      rethrow;
     }
   }
 
@@ -257,7 +315,10 @@ class RequestsService {
         throw Exception('Invalid response format for time slots');
       }
     } catch (e) {
-      throw Exception('Error fetching time slots: $e');
+      if (_is404Error(e)) {
+        return [];
+      }
+      rethrow;
     }
   }
 }

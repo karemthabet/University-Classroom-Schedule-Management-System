@@ -1,211 +1,590 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
-import 'package:whatsapp/core/utils/colors/app_colors.dart';
-import 'package:whatsapp/features/create_schedule/presentation/views/widgets/form_container.dart'; // ADD THIS
-import 'package:whatsapp/core/helper/extensions.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:whatsapp/core/helper/app_snack_bar.dart';
+import 'package:whatsapp/core/services/api_service.dart';
+import 'package:whatsapp/core/services/setup_service_locator.dart';
+import 'package:whatsapp/features/create_schedule/data/reservation_service.dart';
+import 'package:whatsapp/features/request_hall/data/models/hall_type_model.dart';
+import 'package:whatsapp/features/request_hall/data/models/day_model.dart';
+import 'package:whatsapp/features/request_hall/data/models/time_slot_model.dart';
 
 class CreateScheduleBody extends StatefulWidget {
   const CreateScheduleBody({super.key});
-
-  static List<Map<String, dynamic>> createdSchedules = [];
 
   @override
   State<CreateScheduleBody> createState() => _CreateScheduleBodyState();
 }
 
 class _CreateScheduleBodyState extends State<CreateScheduleBody> {
-  String? selectedHall;
-  String? selectedDay;
-  String? selectedTime;
-  String? selectedInstructor;
-  String? selectedType;
-  String? selectedCapacity;
+  late final ReservationService _reservationService;
 
-  final TextEditingController _subjectController = TextEditingController();
-  final TextEditingController _courseNameController = TextEditingController();
+  List<HallTypeModel> _hallTypes = [];
+  List<DayModel> _days = [];
+  List<TimeSlotModel> _timeSlots = [];
 
-  final List<String> halls = [
-    'Hall 1101',
-    'Hall 1102',
-    'Hall 1103',
-    'Hall 1104',
-  ];
-  final List<String> days = [
-    'Saturday',
-    'Sunday',
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-  ];
-  final List<String> times = [
-    '08:45 - 09:35',
-    '09:35 - 10:25',
-    '10:30 - 11:20',
-    '11:20 - 12:10',
-    '12:30 - 01:20',
-    '01:20 - 02:10',
-    '02:15 - 03:05',
-    '03:05 - 03:55',
-  ];
-  final List<String> instructors = [
-    'Dr. Ali',
-    'Dr. Mohamed',
-    'Dr. Ahmed',
-    'Dr. Sarah',
-  ];
-  final List<String> types = ['Lecture', 'Lab', 'Tutorial', 'Seminar'];
-  final List<String> capacities = ['50', '100', '200', '300', '500'];
+  int? _selectedHallId;
+  int? _selectedDayId;
+  int? _selectedTimeSlotId;
+
+  bool _isLoading = true;
+  bool _isSubmitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _reservationService = ReservationService(getIt<ApiService>());
+    _loadData();
+  }
+
+  Future<void> _loadData() async {
+    setState(() => _isLoading = true);
+
+    try {
+      final results = await Future.wait([
+        _reservationService.getAllTypes(),
+        _reservationService.getAllDays(),
+        _reservationService.getAllSlots(),
+      ]);
+
+      if (mounted) {
+        setState(() {
+          _hallTypes = results[0] as List<HallTypeModel>;
+          _days = results[1] as List<DayModel>;
+          _timeSlots = results[2] as List<TimeSlotModel>;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isLoading = false);
+        AppSnackBar.error(context, 'Failed to load data');
+      }
+    }
+  }
+
+  Future<void> _createReservation() async {
+    if (!_validateForm()) return;
+
+    setState(() => _isSubmitting = true);
+
+    try {
+      final success = await _reservationService.createReservation(
+        hallId: _selectedHallId!,
+        timeSlotId: _selectedTimeSlotId!,
+        dayId: _selectedDayId!,
+      );
+
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+
+        if (success) {
+          AppSnackBar.success(context, 'Reservation created successfully!');
+          _clearForm();
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+        AppSnackBar.error(context, 'Failed to create reservation');
+      }
+    }
+  }
+
+  bool _validateForm() {
+    if (_selectedHallId == null) {
+      AppSnackBar.error(context, 'Please select a hall');
+      return false;
+    }
+    if (_selectedDayId == null) {
+      AppSnackBar.error(context, 'Please select a day');
+      return false;
+    }
+    if (_selectedTimeSlotId == null) {
+      AppSnackBar.error(context, 'Please select a time slot');
+      return false;
+    }
+    return true;
+  }
+
+  void _clearForm() {
+    setState(() {
+      _selectedHallId = null;
+      _selectedDayId = null;
+      _selectedTimeSlotId = null;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    if (_isLoading) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const SizedBox(
+              width: 50,
+              height: 50,
+              child: CircularProgressIndicator(
+                strokeWidth: 3,
+                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF2563EB)),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              'Loading data...',
+              style: GoogleFonts.inter(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: const Color(0xFF64748B),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8FAFC),
+      body: SingleChildScrollView(
+        child: Center(
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 1400),
+            padding: const EdgeInsets.all(40),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Header
+                _buildHeader(),
+                const SizedBox(height: 40),
+
+                // Main Form Card
+                Container(
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.06),
+                        blurRadius: 30,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(48),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Hall Selection Section
+                        _buildSection(
+                          title: 'Select Hall',
+                          icon: Icons.meeting_room_rounded,
+                          color: const Color(0xFF8B5CF6),
+                          child: _buildHallGrid(),
+                        ),
+                        
+                        const SizedBox(height: 48),
+                        const Divider(height: 1, color: Color(0xFFE2E8F0)),
+                        const SizedBox(height: 48),
+
+                        // Day Selection Section
+                        _buildSection(
+                          title: 'Select Day',
+                          icon: Icons.calendar_today_rounded,
+                          color: const Color(0xFF10B981),
+                          child: _buildDayGrid(),
+                        ),
+                        
+                        const SizedBox(height: 48),
+                        const Divider(height: 1, color: Color(0xFFE2E8F0)),
+                        const SizedBox(height: 48),
+
+                        // Time Slot Selection Section
+                        _buildSection(
+                          title: 'Select Time Slot',
+                          icon: Icons.access_time_rounded,
+                          color: const Color(0xFFF59E0B),
+                          child: _buildTimeSlotGrid(),
+                        ),
+                        
+                        const SizedBox(height: 56),
+
+                        // Submit Button
+                        _buildSubmitButton(),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader() {
+    return Container(
+      padding: const EdgeInsets.all(32),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFF2563EB),
+            Color(0xFF3B82F6),
+            Color(0xFF60A5FA),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF2563EB).withOpacity(0.3),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Row(
         children: [
-          _buildPageTitle(context),
-          32.h.ph,
-          // USE THE SEPARATE FORM CONTAINER
-          FormContainer(
-            subjectController: _subjectController,
-            courseNameController: _courseNameController,
-            selectedCapacity: selectedCapacity,
-            selectedType: selectedType,
-            selectedDay: selectedDay,
-            selectedTime: selectedTime,
-            selectedHall: selectedHall,
-            selectedInstructor: selectedInstructor,
-            capacities: capacities,
-            types: types,
-            days: days,
-            times: times,
-            halls: halls,
-            instructors: instructors,
-            onCapacityChanged: (value) =>
-                setState(() => selectedCapacity = value),
-            onTypeChanged: (value) => setState(() => selectedType = value),
-            onDayChanged: (value) => setState(() => selectedDay = value),
-            onTimeChanged: (value) => setState(() => selectedTime = value),
-            onHallChanged: (value) => setState(() => selectedHall = value),
-            onInstructorChanged: (value) =>
-                setState(() => selectedInstructor = value),
-            onAddSchedule: _addSchedule,
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: const Icon(
+              Icons.add_circle_outline_rounded,
+              color: Colors.white,
+              size: 36,
+            ),
+          ),
+          const SizedBox(width: 24),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Create New Reservation',
+                  style: GoogleFonts.inter(
+                    fontSize: 32,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                    letterSpacing: -0.5,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Book a hall by selecting the hall type, day, and time slot',
+                  style: GoogleFonts.inter(
+                    fontSize: 16,
+                    color: Colors.white.withOpacity(0.9),
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildPageTitle(BuildContext context) {
+  Widget _buildSection({
+    required String title,
+    required IconData icon,
+    required Color color,
+    required Widget child,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Create Schedule',
-          style: AppTextStyles.displayMedium(
-            context,
-          ).copyWith(color: AppColors.black),
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                icon,
+                color: color,
+                size: 24,
+              ),
+            ),
+            const SizedBox(width: 16),
+            Text(
+              title,
+              style: GoogleFonts.inter(
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
+                color: const Color(0xFF0F172A),
+              ),
+            ),
+          ],
         ),
-        8.h.ph,
-        Text(
-          'Add halls to the weekly schedule',
-          style: AppTextStyles.bodyLarge(
-            context,
-          ).copyWith(color: AppColors.greyDark, fontWeight: FontWeight.w500),
-        ),
+        const SizedBox(height: 24),
+        child,
       ],
     );
   }
 
-  void _addSchedule() {
-    if (_validateForm()) {
-      final newSchedule = {
-        'subject': _subjectController.text,
-        'capacity': selectedCapacity,
-        'type': selectedType,
-        'day': selectedDay,
-        'time': selectedTime,
-        'hall': selectedHall,
-        'courseName': _courseNameController.text,
-        'instructor': selectedInstructor,
-      };
+  Widget _buildHallGrid() {
+    if (_hallTypes.isEmpty) {
+      return _buildEmptyState('No halls available');
+    }
 
-      CreateScheduleBody.createdSchedules.add(newSchedule);
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Schedule Added Successfully! Go to Schedules tab to view.',
-          ),
-          backgroundColor: Colors.green,
-        ),
-      );
-
-      _clearForm();
-    }
-  }
-
-  bool _validateForm() {
-    if (_subjectController.text.isEmpty) {
-      _showError('Please enter subject name');
-      return false;
-    }
-    if (selectedCapacity == null) {
-      _showError('Please select capacity');
-      return false;
-    }
-    if (selectedType == null) {
-      _showError('Please select type');
-      return false;
-    }
-    if (selectedDay == null) {
-      _showError('Please select day');
-      return false;
-    }
-    if (selectedTime == null) {
-      _showError('Please select time period');
-      return false;
-    }
-    if (selectedHall == null) {
-      _showError('Please select available hall');
-      return false;
-    }
-    if (_courseNameController.text.isEmpty) {
-      _showError('Please enter course name');
-      return false;
-    }
-    if (selectedInstructor == null) {
-      _showError('Please select instructor');
-      return false;
-    }
-    return true;
-  }
-
-  void _showError(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), backgroundColor: Colors.red),
+    return Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      children: _hallTypes.map((hall) {
+        final isSelected = _selectedHallId == hall.typeId;
+        return _buildSelectableCard(
+          title: hall.typeName,
+          subtitle: 'Hall Type',
+          isSelected: isSelected,
+          icon: Icons.meeting_room_rounded,
+          color: const Color(0xFF8B5CF6),
+          onTap: () => setState(() => _selectedHallId = hall.typeId),
+        );
+      }).toList(),
     );
   }
 
-  void _clearForm() {
-    setState(() {
-      _subjectController.clear();
-      selectedCapacity = null;
-      _courseNameController.clear();
-      selectedType = null;
-      selectedDay = null;
-      selectedTime = null;
-      selectedHall = null;
-      selectedInstructor = null;
-    });
+  Widget _buildDayGrid() {
+    if (_days.isEmpty) {
+      return _buildEmptyState('No days available');
+    }
+
+    return Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      children: _days.map((day) {
+        final isSelected = _selectedDayId == day.id;
+        return _buildSelectableCard(
+          title: day.name,
+          subtitle: '',
+          isSelected: isSelected,
+          icon: Icons.calendar_today_rounded,
+          color: const Color(0xFF10B981),
+          onTap: () => setState(() => _selectedDayId = day.id),
+        );
+      }).toList(),
+    );
   }
 
-  @override
-  void dispose() {
-    _subjectController.dispose();
-    _courseNameController.dispose();
-    super.dispose();
+  Widget _buildTimeSlotGrid() {
+    if (_timeSlots.isEmpty) {
+      return _buildEmptyState('No time slots available');
+    }
+
+    return Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      children: _timeSlots.map((slot) {
+        final isSelected = _selectedTimeSlotId == slot.id;
+        return _buildSelectableCard(
+          title: slot.displayTime,
+          subtitle: '',
+          isSelected: isSelected,
+          icon: Icons.access_time_rounded,
+          color: const Color(0xFFF59E0B),
+          onTap: () => setState(() => _selectedTimeSlotId = slot.id),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildSelectableCard({
+    required String title,
+    required String subtitle,
+    required bool isSelected,
+    required IconData icon,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: isSelected ? color.withOpacity(0.1) : Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isSelected ? color : const Color(0xFFE2E8F0),
+            width: isSelected ? 2 : 1,
+          ),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: color.withOpacity(0.2),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
+              : null,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: isSelected ? color : color.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(
+                icon,
+                color: isSelected ? Colors.white : color,
+                size: 18,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (subtitle.isNotEmpty) ...[
+                  Text(
+                    subtitle,
+                    style: GoogleFonts.inter(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFF64748B),
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                ],
+                Text(
+                  title,
+                  style: GoogleFonts.inter(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: isSelected ? color : const Color(0xFF0F172A),
+                  ),
+                ),
+              ],
+            ),
+            if (isSelected) ...[
+              const SizedBox(width: 8),
+              Icon(
+                Icons.check_circle_rounded,
+                color: color,
+                size: 20,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState(String message) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF1F5F9),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Column(
+        children: [
+          const Icon(
+            Icons.inbox_outlined,
+            size: 48,
+            color: Color(0xFF94A3B8),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            message,
+            style: GoogleFonts.inter(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: const Color(0xFF64748B),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSubmitButton() {
+    return Container(
+      width: double.infinity,
+      height: 60,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [
+            Color(0xFF2563EB),
+            Color(0xFF3B82F6),
+            Color(0xFF60A5FA),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF2563EB).withOpacity(0.4),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: ElevatedButton(
+        onPressed: _isSubmitting ? null : _createReservation,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.transparent,
+          foregroundColor: Colors.white,
+          shadowColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          elevation: 0,
+        ),
+        child: _isSubmitting
+            ? const SizedBox(
+                width: 28,
+                height: 28,
+                child: CircularProgressIndicator(
+                  strokeWidth: 3,
+                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                ),
+              )
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.check_circle_rounded, size: 26),
+                  const SizedBox(width: 12),
+                  Text(
+                    'Create Reservation',
+                    style: GoogleFonts.inter(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                ],
+              ),
+      ),
+    );
+  }
+
+  String _formatTime(String time) {
+    try {
+      final parts = time.split(':');
+      if (parts.length >= 2) {
+        final hour = int.parse(parts[0]);
+        final minute = parts[1];
+        return '${hour.toString().padLeft(2, '0')}:$minute';
+      }
+      return time;
+    } catch (e) {
+      return time;
+    }
   }
 }

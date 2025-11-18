@@ -10,4 +10,8 @@ abstract class CollegeHallsRepo {
     String? capacity,
     String? status,
   });
+  Future<Either<ServerFailure, CollegeHallsModel>> fetchCollegeHallsWithFilters({
+    required Map<String, dynamic> queryParams,
+  });
 }
+

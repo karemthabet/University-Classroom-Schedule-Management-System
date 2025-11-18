@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/utils/colors/app_colors.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
+import 'package:whatsapp/core/widgets/advanced_filters_card.dart';
 import 'package:whatsapp/core/widgets/custom_text_form_field.dart';
 import 'package:whatsapp/core/widgets/general_button.dart';
 import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_cubit.dart';
@@ -11,239 +12,19 @@ import 'package:whatsapp/features/college_halls/presentation/widgets/add_hall_di
 import 'package:whatsapp/features/college_halls/presentation/widgets/halls_grid_view.dart';
 import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
 
-class CustomFiltersCard extends StatefulWidget {
-  const CustomFiltersCard({
-    super.key,
-    required this.capacities,
-    required this.types,
-    required this.states,
-    required this.days,
-    required this.periods,
-    this.onFilterChanged,
-  });
-
-  final List<String> capacities;
-  final List<String> types;
-  final List<String> states;
-  final List<String> days;
-  final List<String> periods;
-  final Function({
-    String? capacity,
-    String? type,
-    String? state,
-    String? day,
-    String? period,
-  })? onFilterChanged;
-
-  @override
-  State<CustomFiltersCard> createState() => _CustomFiltersCardState();
-}
-
-class _CustomFiltersCardState extends State<CustomFiltersCard> {
-  String? _selectedCapacity;
-  String? _selectedType;
-  String? _selectedState;
-  String? _selectedDay;
-  String? _selectedPeriod;
-
-  void _updateFilters() {
-    widget.onFilterChanged?.call(
-      capacity: _selectedCapacity == widget.capacities.first ? null : _selectedCapacity,
-      type: _selectedType == widget.types.first ? null : _selectedType,
-      state: _selectedState == widget.states.first ? null : _selectedState,
-      day: _selectedDay == widget.days.first ? null : _selectedDay,
-      period: _selectedPeriod == widget.periods.first ? null : _selectedPeriod,
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        // Capacity Filter
-        _buildFilterSection(
-          title: 'Capacity',
-          icon: Icons.people_outline,
-          items: widget.capacities,
-          selectedItem: _selectedCapacity,
-          onChanged: (value) {
-            setState(() => _selectedCapacity = value);
-            _updateFilters();
-          },
-        ),
-        
-        16.h.ph,
-        
-        // Type Filter
-        _buildFilterSection(
-          title: 'Hall Type',
-          icon: Icons.category_outlined,
-          items: widget.types,
-          selectedItem: _selectedType,
-          onChanged: (value) {
-            setState(() => _selectedType = value);
-            _updateFilters();
-          },
-        ),
-        
-        16.h.ph,
-        
-        // State Filter
-        _buildFilterSection(
-          title: 'Status',
-          icon: Icons.info_outline,
-          items: widget.states,
-          selectedItem: _selectedState,
-          onChanged: (value) {
-            setState(() => _selectedState = value);
-            _updateFilters();
-          },
-        ),
-        
-        16.h.ph,
-        
-        // Schedule Filters Row
-        Row(
-          children: [
-            Expanded(
-              child: _buildFilterSection(
-                title: 'Day',
-                icon: Icons.calendar_today_outlined,
-                items: widget.days,
-                selectedItem: _selectedDay,
-                onChanged: (value) {
-                  setState(() => _selectedDay = value);
-                  _updateFilters();
-                },
-              ),
-            ),
-            16.w.pw,
-            Expanded(
-              child: _buildFilterSection(
-                title: 'Time Period',
-                icon: Icons.access_time_outlined,
-                items: widget.periods,
-                selectedItem: _selectedPeriod,
-                onChanged: (value) {
-                  setState(() => _selectedPeriod = value);
-                  _updateFilters();
-                },
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildFilterSection({
-    required String title,
-    required IconData icon,
-    required List<String> items,
-    required String? selectedItem,
-    required Function(String?) onChanged,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Icon(icon, size: 18.sp, color: AppColors.primaryBlue),
-            8.w.pw,
-            Text(
-              title,
-              style: AppTextStyles.bodyLarge(context).copyWith(
-                fontWeight: FontWeight.w600,
-                color: Colors.black87,
-              ),
-            ),
-          ],
-        ),
-        12.h.ph,
-        Container(
-          padding: EdgeInsets.symmetric(horizontal: 12.w),
-          decoration: BoxDecoration(
-            color: Colors.grey[50],
-            borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(color: Colors.grey[300]!),
-          ),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<String>(
-              isExpanded: true,
-              value: selectedItem ?? items.first,
-              icon: const  Icon(
-                Icons.keyboard_arrow_down,
-                color: AppColors.primaryBlue,
-              ),
-              style: AppTextStyles.bodyMedium(context).copyWith(
-                color: Colors.black87,
-              ),
-              dropdownColor: Colors.white,
-              borderRadius: BorderRadius.circular(12.r),
-              items: items.map((String item) {
-                final isAll = item.startsWith('All');
-                return DropdownMenuItem<String>(
-                  value: item,
-                  child: Row(
-                    children: [
-                      if (!isAll) ...[
-                        Container(
-                          width: 8.w,
-                          height: 8.h,
-                          decoration: BoxDecoration(
-                            color: _getColorForItem(item),
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        12.w.pw,
-                      ],
-                      Expanded(
-                        child: Text(
-                          item,
-                          style: TextStyle(
-                            fontWeight: isAll ? FontWeight.w400 : FontWeight.w500,
-                            color: isAll ? Colors.grey[600] : Colors.black87,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }).toList(),
-              onChanged: onChanged,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Color _getColorForItem(String item) {
-    // Add color coding for different items
-    if (item.contains('Small') || item.contains('Empty')) {
-      return Colors.green;
-    } else if (item.contains('Medium') || item.contains('Shared')) {
-      return Colors.orange;
-    } else if (item.contains('Large') || item.contains('Occupied')) {
-      return Colors.red;
-    } else if (item.contains('Lab')) {
-      return Colors.purple;
-    } else if (item.contains('Lecture')) {
-      return Colors.blue;
-    }
-    return AppColors.primaryBlue;
-  }
-}
 class CollegeHallsView extends StatefulWidget {
   const CollegeHallsView({
     super.key,
     required this.facultyName,
     required this.onView,
     this.facultyId = 1,
+    this.allFaculties = const [], // قائمة كل الكليات
   });
+
   final String facultyName;
   final Function(HallInfo hallInfo) onView;
   final int facultyId;
+  final List<Map<String, dynamic>> allFaculties;
 
   @override
   State<CollegeHallsView> createState() => _CollegeHallsViewState();
@@ -251,21 +32,20 @@ class CollegeHallsView extends StatefulWidget {
 
 class _CollegeHallsViewState extends State<CollegeHallsView> {
   final TextEditingController _searchController = TextEditingController();
-  
-  // Filter states
-  String? _selectedCapacity;
-  String? _selectedType;
-  String? _selectedState;
-  String? _selectedDay;
-  String? _selectedPeriod;
+
+  // Advanced filter states
+  int? _minCapacity;
+  int? _maxCapacity;
+  int? _hallTypeId;
+  int? _facultyId;
+  int? _dayId;
+  int? _timeSlotId;
+  bool? _isAvailable;
 
   @override
   void initState() {
     super.initState();
-    // Load initial data
     _fetchHalls();
-    
-    // Add listener for real-time search
     _searchController.addListener(_onSearchChanged);
   }
 
@@ -277,7 +57,6 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
   }
 
   void _onSearchChanged() {
-    // Debounce search - only search after user stops typing for 500ms
     Future.delayed(const Duration(milliseconds: 500), () {
       if (_searchController.text == _searchController.text) {
         _fetchHalls();
@@ -287,43 +66,90 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
 
   void _fetchHalls() {
     final searchQuery = _searchController.text.trim();
-    
-    context.read<CollegeHallsCubit>().fetchCollegeHalls(
-      facultyId: widget.facultyId,
-      searchQuery: searchQuery.isEmpty ? null : searchQuery,
-      hallType: _selectedType,
-      capacity: _selectedCapacity,
-      status: _selectedState,
-    );
+
+    // ✅ بناء query parameters
+    final Map<String, dynamic> queryParams = {
+      'FacultyId': _facultyId ?? widget.facultyId,
+    };
+
+    if (searchQuery.isNotEmpty) {
+      queryParams['search'] = searchQuery;
+    }
+
+    if (_minCapacity != null) {
+      queryParams['MinCapacity'] = _minCapacity;
+    }
+
+    if (_maxCapacity != null) {
+      queryParams['MaxCapacity'] = _maxCapacity;
+    }
+
+    if (_hallTypeId != null) {
+      queryParams['HallTypeId'] = _hallTypeId;
+    }
+
+    if (_dayId != null) {
+      queryParams['DayId'] = _dayId;
+    }
+
+    if (_timeSlotId != null) {
+      queryParams['TimeSlotId'] = _timeSlotId;
+    }
+
+    if (_isAvailable != null) {
+      queryParams['IsAvailable'] = _isAvailable;
+    }
+
+    // ✅ استدعاء الـ API
+    context.read<CollegeHallsCubit>().fetchCollegeHallsWithFilters(
+          queryParams: queryParams,
+        );
   }
 
-  void _onFilterChanged({
-    String? capacity,
-    String? type,
-    String? state,
-    String? day,
-    String? period,
+  void _onApplyFilters({
+    int? minCapacity,
+    int? maxCapacity,
+    int? hallTypeId,
+    int? facultyId,
+    int? dayId,
+    int? timeSlotId,
+    bool? isAvailable,
   }) {
     setState(() {
-      _selectedCapacity = capacity;
-      _selectedType = type;
-      _selectedState = state;
-      _selectedDay = day;
-      _selectedPeriod = period;
+      _minCapacity = minCapacity;
+      _maxCapacity = maxCapacity;
+      _hallTypeId = hallTypeId;
+      _facultyId = facultyId;
+      _dayId = dayId;
+      _timeSlotId = timeSlotId;
+      _isAvailable = isAvailable;
     });
     _fetchHalls();
   }
 
   void _clearFilters() {
     setState(() {
-      _selectedCapacity = null;
-      _selectedType = null;
-      _selectedState = null;
-      _selectedDay = null;
-      _selectedPeriod = null;
+      _minCapacity = null;
+      _maxCapacity = null;
+      _hallTypeId = null;
+      _facultyId = null;
+      _dayId = null;
+      _timeSlotId = null;
+      _isAvailable = null;
       _searchController.clear();
     });
     _fetchHalls();
+  }
+
+  bool get _hasActiveFilters {
+    return _minCapacity != null ||
+        _maxCapacity != null ||
+        _hallTypeId != null ||
+        _facultyId != null ||
+        _dayId != null ||
+        _timeSlotId != null ||
+        _isAvailable != null ||
+        _searchController.text.isNotEmpty;
   }
 
   @override
@@ -336,7 +162,7 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header Section
+              // ==================== HEADER ====================
               Container(
                 padding: EdgeInsets.all(24.h),
                 decoration: BoxDecoration(
@@ -353,7 +179,6 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Breadcrumb
                     RichText(
                       text: TextSpan(
                         children: [
@@ -374,8 +199,6 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
                       ),
                     ),
                     24.h.ph,
-                    
-                    // Title and Add Button
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -390,10 +213,12 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
                             BlocBuilder<CollegeHallsCubit, CollegeHallsState>(
                               builder: (context, state) {
                                 if (state is CollegeHallsSuccess) {
-                                  final hallCount = state.collegeHalls.halls?.length ?? 0;
+                                  final hallCount =
+                                      state.collegeHalls.halls?.length ?? 0;
                                   return Text(
-                                    '$hallCount Hall${hallCount != 1 ? 's' : ''} Available',
-                                    style: AppTextStyles.bodyMedium(context).copyWith(
+                                    '$hallCount Hall${hallCount != 1 ? 's' : ''} Found',
+                                    style: AppTextStyles.bodyMedium(context)
+                                        .copyWith(
                                       color: Colors.grey[600],
                                     ),
                                   );
@@ -420,10 +245,10 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
                   ],
                 ),
               ),
-              
+
               24.h.ph,
 
-              // Search Bar
+              // ==================== SEARCH ====================
               Container(
                 padding: EdgeInsets.all(16.h),
                 decoration: BoxDecoration(
@@ -438,6 +263,7 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
                   ],
                 ),
                 child: CustomTextFormField(
+                  keyboardType: TextInputType.text,
                   controller: _searchController,
                   hintText: 'Search by hall name or number...',
                   prefixIcon: const Icon(Icons.search, color: Colors.grey),
@@ -456,7 +282,7 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
 
               24.h.ph,
 
-              // Filters Section
+              // ==================== ADVANCED FILTERS ====================
               Container(
                 padding: EdgeInsets.all(20.h),
                 decoration: BoxDecoration(
@@ -476,61 +302,43 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          'Filters',
-                          style: AppTextStyles.titleLarge(context).copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        if (_selectedCapacity != null ||
-                            _selectedType != null ||
-                            _selectedState != null)
-                          TextButton.icon(
-                            onPressed: _clearFilters,
-                            icon: const Icon(Icons.clear_all, size: 18),
-                            label: const Text('Clear All'),
-                            style: TextButton.styleFrom(
-                              foregroundColor: AppColors.primaryBlue,
+                        Row(
+                          children: [
+                            Text(
+                              'Advanced Filters',
+                              style: AppTextStyles.titleLarge(context).copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                          ),
+                            if (_hasActiveFilters) ...[
+                              8.w.pw,
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 8.w,
+                                  vertical: 4.h,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.primaryBlue,
+                                  borderRadius: BorderRadius.circular(12.r),
+                                ),
+                                child: Text(
+                                  'Active',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 10.sp,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
                       ],
                     ),
                     16.h.ph,
-                    CustomFiltersCard(
-                      capacities: const [
-                        'All Capacity',
-                        'Small (Less than 100)',
-                        'Medium (100-150)',
-                        'Large (More than 150)',
-                      ],
-                      types: const [
-                        'All Types',
-                        'Lecture Hall',
-                        'Lab',
-                        'Drawing Hall'
-                      ],
-                      states: const [
-                        'All State',
-                        'Empty',
-                        'Occupied',
-                        'Shared'
-                      ],
-                      days: const [
-                        'All Days',
-                        'Sunday',
-                        'Monday',
-                        'Tuesday',
-                        'Wednesday',
-                        'Thursday',
-                      ],
-                      periods: const [
-                        'All Time',
-                        '8:45 AM',
-                        '10:30 AM',
-                        '12:30 PM',
-                        '2:20 PM',
-                      ],
-                      onFilterChanged: _onFilterChanged,
+                    AdvancedFiltersCard(
+                      faculties: widget.allFaculties,
+                      onApplyFilters: _onApplyFilters,
                     ),
                   ],
                 ),
@@ -538,7 +346,7 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
 
               32.h.ph,
 
-              // Results Section
+              // ==================== RESULTS ====================
               BlocBuilder<CollegeHallsCubit, CollegeHallsState>(
                 builder: (context, state) {
                   return Container(
@@ -561,7 +369,7 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              'All Halls',
+                              'Results',
                               style: AppTextStyles.displayLarge(context),
                             ),
                             if (state is CollegeHallsSuccess)
@@ -571,12 +379,14 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
                                   vertical: 6.h,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.primaryBlue.withOpacity(0.1),
+                                  color:
+                                      AppColors.primaryBlue.withOpacity(0.1),
                                   borderRadius: BorderRadius.circular(20.r),
                                 ),
                                 child: Text(
-                                  '${state.collegeHalls.halls?.length ?? 0} Results',
-                                  style: AppTextStyles.bodyMedium(context).copyWith(
+                                  '${state.collegeHalls.halls?.length ?? 0} Halls',
+                                  style: AppTextStyles.bodyMedium(context)
+                                      .copyWith(
                                     color: AppColors.primaryBlue,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -602,9 +412,7 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
     if (state is CollegeHallsLoading) {
       return SizedBox(
         height: 300.h,
-        child: const Center(
-          child: CircularProgressIndicator(),
-        ),
+        child: const Center(child: CircularProgressIndicator()),
       );
     } else if (state is CollegeHallsFailure) {
       return SizedBox(
@@ -613,11 +421,7 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                Icons.error_outline,
-                size: 64.sp,
-                color: Colors.red[300],
-              ),
+              Icon(Icons.error_outline, size: 64.sp, color: Colors.red[300]),
               16.h.ph,
               Text(
                 'Error Loading Halls',
@@ -653,16 +457,20 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
-                  Icons.meeting_room_outlined,
-                  size: 64.sp,
-                  color: Colors.grey[400],
-                ),
+                Icon(Icons.meeting_room_outlined,
+                    size: 64.sp, color: Colors.grey[400]),
                 16.h.ph,
                 Text(
                   'No Halls Found',
                   style: AppTextStyles.titleLarge(context).copyWith(
                     fontWeight: FontWeight.w600,
+                  ),
+                ),
+                8.h.ph,
+                Text(
+                  'Try adjusting your filters',
+                  style: AppTextStyles.bodyMedium(context).copyWith(
+                    color: Colors.grey[600],
                   ),
                 ),
               ],

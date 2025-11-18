@@ -114,6 +114,7 @@ class _LoginViewBodyState extends State<LoginViewBody> {
                             ),
                             const SizedBox(height: 35),
                             CustomTextFormField(
+                              keyboardType: TextInputType.emailAddress,
                               controller: emailController,
                               textInputAction: TextInputAction.next,
                               focusNode: emailFocusNode,

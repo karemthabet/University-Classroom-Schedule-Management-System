@@ -1,6 +1,5 @@
 part of 'college_halls_cubit.dart';
 
-@immutable
 abstract class CollegeHallsState {
   const CollegeHallsState();
 }

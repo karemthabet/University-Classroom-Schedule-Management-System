@@ -67,6 +67,7 @@ class _AddHallDialogState extends State<AddHallDialog> {
                         child: buildLabeledField(
                           label: 'Hall Name',
                           child: CustomTextFormField(
+                            keyboardType: TextInputType.name,
                             controller: hallNameController,
                             hintText: 'Enter name',
                           ),
@@ -150,6 +151,7 @@ class _AddHallDialogState extends State<AddHallDialog> {
                         child: buildLabeledField(
                           label: 'Location',
                           child: CustomTextFormField(
+                            keyboardType: TextInputType.name,
                             controller: locationController,
                             hintText: 'Location name',
                           ),

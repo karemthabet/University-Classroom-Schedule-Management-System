@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
-import 'package:whatsapp/core/widgets/custom_filters_card.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
+import 'package:whatsapp/core/widgets/custom_filters_card.dart';
 
 class AllHallsBody extends StatefulWidget {
   final Function(Map<String, dynamic>)? onHallSelected;

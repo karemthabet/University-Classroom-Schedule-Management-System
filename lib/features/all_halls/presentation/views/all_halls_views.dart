@@ -87,6 +87,7 @@ class _AllHallsViewsState extends State<AllHallsViews> {
                   ),
                   42.ph,
                   CustomTextFormField(
+                    keyboardType: TextInputType.text,
                     controller: _searchController,
                     hintText: 'Search by hall number, type, or faculty...',
                     suffixIcon: Row(

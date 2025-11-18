@@ -16,6 +16,7 @@ import 'package:whatsapp/features/faculty_admin/data/repositories/faculty_admins
 import 'package:whatsapp/features/login/data/repositories/login_repo.dart';
 import 'package:whatsapp/features/login/data/repositories/login_repo_impl.dart';
 import 'package:whatsapp/features/login/presentation/cubit/login_cubit.dart';
+import 'package:whatsapp/features/requests/data/services/request_service.dart';
 
 /// ✅ Global GetIt instance
 final getIt = GetIt.instance;
@@ -29,6 +30,7 @@ void setupServiceLocator() {
   // --- Core services ---
   getIt.registerLazySingleton<Dio>(() => Dio());
   getIt.registerLazySingleton<ApiService>(() => DioConsumer(dio: getIt<Dio>()));
+  getIt.registerLazySingleton<RequestsService>(() => RequestsService( getIt<ApiService>()));
 
   // --- login services ---
   getIt.registerLazySingleton<LoginRepo>(

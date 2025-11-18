@@ -66,6 +66,7 @@ class EditHallPopup extends StatelessWidget {
                   children: [
                     Expanded(
                       child: CustomTextFormField(
+                        keyboardType: TextInputType.name,
                         controller: hallNameController,
                         hintText: 'Enter name',
                       ),
@@ -123,6 +124,7 @@ class EditHallPopup extends StatelessWidget {
                 ),
                 16.h.ph,
                 CustomTextFormField(
+                  keyboardType: TextInputType.name,
                   controller: locationController,
                   hintText: 'Location name',
                 ),

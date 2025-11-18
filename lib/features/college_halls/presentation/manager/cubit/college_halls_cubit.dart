@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:whatsapp/features/college_halls/data/models/college_halls_model.dart';
 import 'package:whatsapp/features/college_halls/data/repositories/college_halls_repo.dart';
@@ -6,9 +5,11 @@ import 'package:whatsapp/features/college_halls/data/repositories/college_halls_
 part 'college_halls_state.dart';
 
 class CollegeHallsCubit extends Cubit<CollegeHallsState> {
-  CollegeHallsCubit(this.collegeHallsRepo) : super(CollegeHallsInitial());
-  final CollegeHallsRepo collegeHallsRepo;
+  final CollegeHallsRepo _repo;
 
+  CollegeHallsCubit(this._repo) : super(CollegeHallsInitial());
+
+  // ✅ Method الأصلي (للتوافق مع الكود القديم)
   Future<void> fetchCollegeHalls({
     required int facultyId,
     String? searchQuery,
@@ -17,32 +18,34 @@ class CollegeHallsCubit extends Cubit<CollegeHallsState> {
     String? status,
   }) async {
     emit(CollegeHallsLoading());
-    final result = await collegeHallsRepo.fetchCollegeHalls(
+
+    final result = await _repo.fetchCollegeHalls(
       facultyId: facultyId,
       searchQuery: searchQuery,
       hallType: hallType,
       capacity: capacity,
       status: status,
     );
+
     result.fold(
       (failure) => emit(CollegeHallsFailure(failure.errMessage)),
-      (collegeHalls) => emit(CollegeHallsSuccess(collegeHalls)),
+      (halls) => emit(CollegeHallsSuccess(halls)),
     );
   }
 
-  void searchHalls({
-    required int facultyId,
-    String? query,
-    String? type,
-    String? capacity,
-    String? status,
-  }) {
-    fetchCollegeHalls(
-      facultyId: facultyId,
-      searchQuery: query,
-      hallType: type,
-      capacity: capacity,
-      status: status,
+  // ✅ Method جديد للفلترة المتقدمة
+  Future<void> fetchCollegeHallsWithFilters({
+    required Map<String, dynamic> queryParams,
+  }) async {
+    emit(CollegeHallsLoading());
+
+    final result = await _repo.fetchCollegeHallsWithFilters(
+      queryParams: queryParams,
+    );
+
+    result.fold(
+      (failure) => emit(CollegeHallsFailure(failure.errMessage)),
+      (halls) => emit(CollegeHallsSuccess(halls)),
     );
   }
 }

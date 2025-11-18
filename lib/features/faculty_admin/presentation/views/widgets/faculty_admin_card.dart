@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/delete_admin_dialog.dart';
 
-
 class FacultyAdminCard extends StatelessWidget {
   final String name;
   final String username;

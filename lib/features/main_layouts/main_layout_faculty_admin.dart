@@ -320,4 +320,3 @@ class SidebarItem {
     required this.index,
   });
 }
-

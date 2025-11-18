@@ -8,5 +8,9 @@ class CreateAccountRequestModel {
     required this.password,
     required this.facultyId,
   });
-  Map<String, dynamic> toJson() => {'userName': userName, 'password': password, 'facultyId': facultyId};
+  Map<String, dynamic> toJson() => {
+    'userName': userName,
+    'password': password,
+    'facultyId': facultyId,
+  };
 }

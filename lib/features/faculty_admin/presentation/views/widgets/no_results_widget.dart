@@ -13,7 +13,7 @@ class NoResulstWidget extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-           const FaIcon(
+          const FaIcon(
             FontAwesomeIcons.usersSlash,
             size: 125,
             color: Color.fromARGB(255, 128, 150, 167),

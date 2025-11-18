@@ -10,11 +10,7 @@ class UpdateUserRequestModel {
   });
 
   Map<String, dynamic> toJson() {
-    return {
-      'userName': userName,
-      'password': password,
-      'facultyId': facultyId,
-    };
+    return {'userName': userName, 'password': password, 'facultyId': facultyId};
   }
 
   factory UpdateUserRequestModel.fromJson(Map<String, dynamic> json) {

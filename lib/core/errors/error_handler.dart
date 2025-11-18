@@ -7,12 +7,16 @@ class ErrorHandler {
   static ServerFailure handle(Object error, [StackTrace? stackTrace]) {
     if (error is DioException) {
       final failure = ServerFailure.fromDioException(error);
-      AppLogger.error('🌐 Dio Error: ${failure.errMessage} (${failure.statusCode})');
+      AppLogger.error(
+        '🌐 Dio Error: ${failure.errMessage} (${failure.statusCode})',
+      );
       return failure;
     }
 
     if (error is CustomException) {
-      AppLogger.error('💾 Backend Error: ${error.message} (${error.statusCode})');
+      AppLogger.error(
+        '💾 Backend Error: ${error.message} (${error.statusCode})',
+      );
       return ServerFailure(
         errMessage: error.message,
         statusCode: error.statusCode,

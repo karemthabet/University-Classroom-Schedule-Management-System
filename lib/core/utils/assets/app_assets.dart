@@ -1,3 +1,3 @@
-class AppAssets{
-  static const String  backgroundImage = 'assets/images/background.jpg';
+class AppAssets {
+  static const String backgroundImage = 'assets/images/background.jpg';
 }

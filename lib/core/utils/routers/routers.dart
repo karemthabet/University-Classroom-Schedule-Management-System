@@ -11,13 +11,16 @@ class Routers {
       case Routes.login:
         return MaterialPageRoute(builder: (_) => const LoginView());
       case Routes.mainLayoutUniversityAdmin:
-        return MaterialPageRoute(builder: (_) => const MainLayoutUniversityAdmin());
+        return MaterialPageRoute(
+          builder: (_) => const MainLayoutUniversityAdmin(),
+        );
       case Routes.mainLayoutFacultyAdmin:
-        return MaterialPageRoute(builder: (_) => const MainLayoutFacultyAdmin());
+        return MaterialPageRoute(
+          builder: (_) => const MainLayoutFacultyAdmin(),
+        );
       case Routes.facultyAdminViewBody:
         return MaterialPageRoute(builder: (_) => const FacultyAdminViewBody());
-  
-      
+
       default:
         return MaterialPageRoute(
           builder: (_) =>

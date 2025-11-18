@@ -3,6 +3,7 @@ import 'package:whatsapp/core/errors/custom_exception.dart';
 import 'package:whatsapp/core/helper/app_logger.dart';
 import 'package:whatsapp/core/services/dio_logger.dart';
 import 'package:whatsapp/core/utils/constants/api_constants.dart';
+import 'package:whatsapp/main.dart';
 import '../errors/server_failure.dart';
 import 'api_service.dart';
 
@@ -62,6 +63,11 @@ class DioConsumer implements ApiService {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
     };
+
+    // Add Authorization token if required and available
+    if (withToken && globalToken != null && globalToken!.isNotEmpty) {
+      finalHeaders['Authorization'] = 'Bearer $globalToken';
+    }
 
     if (headers != null) {
       headers.forEach((key, value) {

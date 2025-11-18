@@ -1,51 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:whatsapp/features/college_halls/data/models/college_hall.dart';
 import 'package:whatsapp/features/college_halls/presentation/widgets/custom_hall_details_card.dart';
 import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
 
 class HallsGridView extends StatelessWidget {
-  const HallsGridView({super.key, this.onHallPressed});
+  const HallsGridView({super.key, this.onHallPressed, required this.halls});
   final void Function(HallInfo hallInfo)? onHallPressed;
+  final List<CollegeHall> halls;
 
   @override
   Widget build(BuildContext context) {
-    final halls = [
-      HallInfo(
-        hallNumber: 'A101',
-        capacity: '50',
-        type: 'Lecture',
-        faculty: 'Engineering',
-        location: 'Building 2, Floor 1',
-      ),
-      HallInfo(
-        hallNumber: 'B202',
-        capacity: '30',
-        type: 'Lab',
-        faculty: 'Computer Science',
-        location: 'Building 3, Floor 2',
-      ),
-      HallInfo(
-        hallNumber: 'C303',
-        capacity: '80',
-        type: 'Seminar',
-        faculty: 'Medicine',
-        location: 'Building 1, Floor 3',
-      ),
-      HallInfo(
-        hallNumber: 'D404',
-        capacity: '40',
-        type: 'Lecture',
-        faculty: 'Law',
-        location: 'Building 5, Floor 4',
-      ),
-      HallInfo(
-        hallNumber: 'E505',
-        capacity: '60',
-        type: 'Lab',
-        faculty: 'Science',
-        location: 'Building 4, Floor 5',
-      ),
-    ];
+    if (halls.isEmpty) {
+      return const Center(child: Text('No halls available'));
+    }
 
     return GridView.builder(
       itemCount: halls.length,
@@ -58,10 +26,20 @@ class HallsGridView extends StatelessWidget {
         childAspectRatio: 1.2,
       ),
       itemBuilder: (context, index) {
+        final hall = halls[index];
+        final hallInfo = HallInfo(
+          hallNumber: hall.number ?? 'N/A',
+          capacity: hall.capacityOfStudy?.toString() ?? 'N/A',
+          type: hall.hallTypeName ?? 'N/A',
+          faculty: hall.primaryFacultyName ?? hall.facultyNames?.first ?? 'N/A',
+          location:
+              'Building N/A, Floor N/A', // Since these are not in the model
+        );
+
         return CustomHallDetailsCard(
-          hallInfo: halls[index],
+          hallInfo: hallInfo,
           onPressed: () {
-           // if (onHallPressed != null) onHallPressed!(halls[index]);
+            if (onHallPressed != null) onHallPressed!(hallInfo);
           },
         );
       },

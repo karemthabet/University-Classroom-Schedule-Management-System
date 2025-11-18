@@ -1,4 +1,3 @@
-
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
@@ -32,8 +31,7 @@ class MyApp extends StatelessWidget {
       return Routes.login;
     }
     final role = GetStoragePrefs.getRole();
-     log('role is = $role');
-  
+    log('role is = $role');
 
     if (role == 'UniversityAdmin') {
       return Routes.mainLayoutUniversityAdmin;

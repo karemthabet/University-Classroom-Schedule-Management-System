@@ -1,24 +1,26 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
+import 'package:whatsapp/features/all_faculties/data/models/all_faculties_model/all_faculties_model.dart';
+import 'package:whatsapp/features/all_faculties/presentation/manager/cubit/all_faculties_cubit.dart';
 import 'package:whatsapp/features/all_faculties/presentation/widgets/custom_faculty_card.dart';
 
-class AllFacultiesView extends StatelessWidget {
-  final Function(String facultyName) onViewFaculty;
-  const AllFacultiesView({super.key, required this.onViewFaculty});
-  final faculties = const [
-    {'name': 'Faculty of Engineering', 'halls': 20},
-    {'name': 'Faculty of Medicine', 'halls': 50},
-    {'name': 'Faculty of Dentistry', 'halls': 30},
-    {'name': 'Faculty of Applied Health Sciences', 'halls': 15},
-    {'name': 'Faculty of Pharmacy', 'halls': 25},
-    {'name': 'Faculty of Languages & Translation', 'halls': 20},
-    {'name': 'Faculty of Physical Therapy', 'halls': 26},
-    {'name': 'Faculty of Information', 'halls': 22},
-    {'name': 'Faculty of Applied Arts', 'halls': 34},
-  ];
+class AllFacultiesView extends StatefulWidget {
+  const AllFacultiesView({super.key, this.onViewFaculty});
+  final Function(AllFacultiesModel faculty)? onViewFaculty;
 
+  @override
+  State<AllFacultiesView> createState() => _AllFacultiesViewState();
+}
+
+class _AllFacultiesViewState extends State<AllFacultiesView> {
+  initState() {
+    super.initState();
+    // Fetch faculties when the view is initialized
+    context.read<AllFacultiesCubit>().fetchAllFaculties();
+  }
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -45,21 +47,45 @@ class AllFacultiesView extends StatelessWidget {
           ),
           56.h.ph,
           Expanded(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                return GridView.count(
-                  crossAxisCount: constraints.maxWidth > 800 ? 3 : 1,
-                  crossAxisSpacing: 20.w,
-                  mainAxisSpacing: 20.h,
-                  childAspectRatio: 1.46,
-                  children: faculties.map((faculty) {
-                    return CustomFacultyCard(
-                      onView: () => onViewFaculty(faculty['name'] as String),
-                      name: faculty['name'] as String,
-                      halls: faculty['halls'] as int,
-                    );
-                  }).toList(),
-                );
+            child: BlocBuilder<AllFacultiesCubit, AllFacultiesState>(
+              builder: (context, state) {
+                if (state is AllFacultiesStateLoading) {
+                  return const Center(child: CircularProgressIndicator());
+                } else if (state is AllFacultiesStateFailure) {
+                  return Center(
+                    child: Text(
+                      'Error: ${state.errorMessage}',
+                      style: AppTextStyles.bodyLarge(context),
+                    ),
+                  );
+                } else if (state is AllFacultiesStateSuccess) {
+                  return LayoutBuilder(
+                    builder: (context, constraints) {
+                      return GridView.builder(
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: constraints.maxWidth > 800 ? 3 : 1,
+                          crossAxisSpacing: 20.w,
+                          mainAxisSpacing: 20.h,
+                          childAspectRatio: 1.46,
+                        ),
+                        itemCount: state.faculties.length,
+                        itemBuilder: (context, index) {
+                          final faculty = state.faculties[index];
+                          return CustomFacultyCard(
+                            halls: faculty.halls?.length ?? 0,
+                            name: faculty.name ?? 'No Name',
+                            onView: () {
+                              if (widget.onViewFaculty != null) {
+                                widget.onViewFaculty!(faculty);
+                              }
+                            },
+                          );
+                        },
+                      );
+                    },
+                  );
+                }
+                return const Center(child: Text('No data available'));
               },
             ),
           ),

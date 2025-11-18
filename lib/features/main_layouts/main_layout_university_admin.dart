@@ -7,6 +7,8 @@ import 'package:whatsapp/features/all_faculties/data/models/all_faculties_model/
 import 'package:whatsapp/features/all_faculties/presentation/views/all_faculties_view.dart';
 import 'package:whatsapp/features/all_halls/presentation/manager/cubit/all_halls_cubit.dart';
 import 'package:whatsapp/features/all_halls/presentation/views/all_halls_views.dart';
+import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_cubit.dart';
+import 'package:whatsapp/features/college_halls/presentation/views/college_halls_view.dart';
 import 'package:whatsapp/features/dashboard/data/models/building_model.dart';
 import 'package:whatsapp/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:whatsapp/features/dashboard/presentation/screens/hall_occupancy_by_time_screen.dart';

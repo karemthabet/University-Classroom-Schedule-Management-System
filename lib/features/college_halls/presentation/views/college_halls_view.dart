@@ -665,13 +665,6 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                8.h.ph,
-                Text(
-                  'Try adjusting your filters or search query',
-                  style: AppTextStyles.bodyMedium(context).copyWith(
-                    color: Colors.grey[600],
-                  ),
-                ),
               ],
             ),
           ),

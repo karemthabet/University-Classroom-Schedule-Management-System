@@ -106,9 +106,9 @@ class _AllFacultiesViewState extends State<AllFacultiesView> {
                         4.h.ph,
                         Text(
                           'Explore all faculties and their lecture halls',
-                          style: AppTextStyles.bodyMedium(context).copyWith(
-                            color: Colors.grey.shade600,
-                          ),
+                          style: AppTextStyles.bodyMedium(
+                            context,
+                          ).copyWith(color: Colors.grey.shade600),
                         ),
                       ],
                     ),
@@ -119,7 +119,7 @@ class _AllFacultiesViewState extends State<AllFacultiesView> {
           ),
 
           16.w.pw,
-     GeneralButton(
+          GeneralButton(
             onPressed: () async {
               final result = await showDialog<bool>(
                 context: context,
@@ -220,9 +220,9 @@ class _AllFacultiesViewState extends State<AllFacultiesView> {
             Text(
               state.errorMessage,
               textAlign: TextAlign.center,
-              style: AppTextStyles.bodyMedium(context).copyWith(
-                color: Colors.grey.shade600,
-              ),
+              style: AppTextStyles.bodyMedium(
+                context,
+              ).copyWith(color: Colors.grey.shade600),
             ),
             24.h.ph,
             ElevatedButton.icon(
@@ -250,9 +250,10 @@ class _AllFacultiesViewState extends State<AllFacultiesView> {
   Widget _buildSuccessState(AllFacultiesStateSuccess state) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final crossAxisCount = constraints.maxWidth > 800
-            ? 3
-            : constraints.maxWidth > 600
+        final crossAxisCount =
+            constraints.maxWidth > 800
+                ? 3
+                : constraints.maxWidth > 600
                 ? 2
                 : 1;
 
@@ -332,9 +333,9 @@ class _AllFacultiesViewState extends State<AllFacultiesView> {
             12.h.ph,
             Text(
               'Faculties will appear here once added',
-              style: AppTextStyles.bodyMedium(context).copyWith(
-                color: Colors.grey.shade500,
-              ),
+              style: AppTextStyles.bodyMedium(
+                context,
+              ).copyWith(color: Colors.grey.shade500),
             ),
           ],
         ),

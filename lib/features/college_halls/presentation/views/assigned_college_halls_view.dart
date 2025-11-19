@@ -95,6 +95,8 @@ class _AssignedCollegeHallsViewState extends State<AssignedCollegeHallsView> {
       if (dayId != null) 'DayId': dayId,
       if (timeSlotId != null) 'TimeSlotId': timeSlotId,
       if (isAvailable != null) 'IsAvailable': isAvailable,
+      //Primary-> bool false
+      'Primary': false,
     };
 
     context.read<CollegeHallsCubit>().fetchCollegeHallsWithFilters(

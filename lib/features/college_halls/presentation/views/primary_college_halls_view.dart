@@ -143,6 +143,9 @@ class _PrimaryCollegeHallsViewState extends State<PrimaryCollegeHallsView> {
           if (_dayId != null) 'DayId': _dayId,
           if (_timeSlotId != null) 'TimeSlotId': _timeSlotId,
           if (_isAvailable != null) 'IsAvailable': _isAvailable,
+          //Primary-> bool true
+          'Primary': true,
+
         };
 
         context.read<CollegeHallsCubit>().fetchCollegeHallsWithFilters(
@@ -170,6 +173,8 @@ class _PrimaryCollegeHallsViewState extends State<PrimaryCollegeHallsView> {
       dayId: _dayId,
       timeSlotId: _timeSlotId,
       isAvailable: _isAvailable,
+      //Primary-> bool true
+      // 'Primary': true
     );
   }
 

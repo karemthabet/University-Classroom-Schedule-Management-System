@@ -15,7 +15,8 @@ class CollegeHallsCubit extends Cubit<CollegeHallsState> {
       (halls) => emit(CollegeHallsSuccess(halls)),
     );
   }
-  Future<void>getAssignHallsForFacultyIdAsync ({required int facultyId}) async {
+
+  Future<void> getAssignHallsForFacultyIdAsync({required int facultyId}) async {
     emit(CollegeHallsLoading());
     final result = await _repo.getAssignHallsForFacultyIdAsync(facultyId: facultyId);
     result.fold(
@@ -23,7 +24,6 @@ class CollegeHallsCubit extends Cubit<CollegeHallsState> {
       (halls) => emit(CollegeHallsSuccess(halls)),
     );
   }
-
 
   Future<void> fetchCollegeHallsWithFilters({
     required Map<String, dynamic> queryParams,
@@ -40,17 +40,23 @@ class CollegeHallsCubit extends Cubit<CollegeHallsState> {
     );
   }
 
-  // ✅ إضافة method للبحث
+  // ✅ تحديث method البحث لتدعم الـ Primary و Assigned
   Future<void> searchHalls({
     required String name,
     required int facultyId,
+    bool isPrimary = true, // للتفريق بين Primary و Assigned
   }) async {
-    
-    
-
     emit(CollegeHallsLoading());
 
-    final result = await _repo.searchHalls(name: name, facultyId: facultyId);
+    // ✅ بناء queryParams للبحث مع الفلاتر
+    final queryParams = {
+      'FacultyId': facultyId,
+      'Name': name, // ✅ إضافة Name parameter
+    };
+
+    final result = await _repo.fetchHallsByCollegeWithFilters(
+      queryParams: queryParams,
+    );
 
     result.fold(
       (failure) => emit(CollegeHallsFailure(failure.errMessage)),

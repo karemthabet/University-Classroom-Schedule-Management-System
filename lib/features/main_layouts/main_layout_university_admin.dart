@@ -31,8 +31,7 @@ class MainLayoutUniversityAdmin extends StatefulWidget {
 class _MainLayoutUniversityAdminState extends State<MainLayoutUniversityAdmin> {
   int _currentIndex = 0;
   late Widget _currentBody;
-  final int _requestCount =
-      5; // This should come from your data/state management
+  final int _requestCount = 5;
 
   @override
   void initState() {
@@ -48,21 +47,40 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutUniversityAdmin> {
         case 0:
           _currentBody = HomeAdminViewBody(onQuickAccessTap: _onQuickAccessTap);
           break;
+        
         case 1:
           _currentBody = AllFacultiesView(
-            onViewFaculty: (AllFacultiesModel faculty) {
+            // ✅ تحديث الـ callback ليستقبل isPrimary
+            onViewFaculty: (AllFacultiesModel faculty, bool isPrimary) {
               setState(() {
-                _currentBody = AssignedCollegeHallsView(
-                  facultyName: faculty.name ?? 'Unknown Faculty',
-                  facultyId: faculty.id ?? 1,
-                  onView: (hallInfo) {
-                    _currentBody = HallDetailsView(hallInfo: hallInfo);
-                  },
-                );
+                if (isPrimary) {
+                  // Primary Halls View
+                  _currentBody = PrimaryCollegeHallsView(
+                    facultyName: faculty.name ?? 'Unknown Faculty',
+                    facultyId: faculty.id ?? 1,
+                    onView: (hallInfo) {
+                      setState(() {
+                        _currentBody = HallDetailsView(hallInfo: hallInfo);
+                      });
+                    },
+                  );
+                } else {
+                  // Assigned Halls View
+                  _currentBody = AssignedCollegeHallsView(
+                    facultyName: faculty.name ?? 'Unknown Faculty',
+                    facultyId: faculty.id ?? 1,
+                    onView: (hallInfo) {
+                      setState(() {
+                        _currentBody = HallDetailsView(hallInfo: hallInfo);
+                      });
+                    },
+                  );
+                }
               });
             },
           );
           break;
+        
         case 2:
           _currentBody = BlocProvider(
             create: (context) => getIt<AllHallsCubit>()..fetchAllHalls(),
@@ -75,12 +93,15 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutUniversityAdmin> {
             ),
           );
           break;
+        
         case 3:
           _currentBody = const FacultyAdminViewBody();
           break;
+        
         case 4:
           _currentBody = const RequestsViewBody();
           break;
+        
         case 5:
           _restoreDashboard();
           break;
@@ -125,7 +146,7 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutUniversityAdmin> {
           SidebarAdmin(
             currentIndex: _currentIndex,
             onItemSelected: _onItemSelected,
-            requestCount: _requestCount, // Pass the request count here
+            requestCount: _requestCount,
           ),
           Expanded(
             child: Column(

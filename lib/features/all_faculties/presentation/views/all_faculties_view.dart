@@ -6,12 +6,12 @@ import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 import 'package:whatsapp/features/all_faculties/data/models/all_faculties_model/all_faculties_model.dart';
 import 'package:whatsapp/features/all_faculties/presentation/manager/cubit/all_faculties_cubit.dart';
 import 'package:whatsapp/features/all_faculties/presentation/widgets/custom_faculty_card.dart';
-import 'package:whatsapp/features/college_halls/presentation/views/assigned_college_halls_view.dart';
-import 'package:whatsapp/features/college_halls/presentation/views/primary_college_halls_view.dart';
 
 class AllFacultiesView extends StatefulWidget {
   const AllFacultiesView({super.key, this.onViewFaculty});
-  final Function(AllFacultiesModel faculty)? onViewFaculty;
+  
+  // ✅ تحديث الـ callback signature ليستقبل isPrimary
+  final Function(AllFacultiesModel faculty, bool isPrimary)? onViewFaculty;
 
   @override
   State<AllFacultiesView> createState() => _AllFacultiesViewState();
@@ -42,16 +42,8 @@ class _AllFacultiesViewState extends State<AllFacultiesView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Header Section
                 _buildHeaderSection(context),
-
                 32.h.ph,
-
-                // // Search and Filter Bar
-                // _buildSearchFilterBar(),
-                32.h.ph,
-
-                // Content Section
                 Expanded(child: _buildFacultiesGrid()),
               ],
             ),
@@ -81,59 +73,12 @@ class _AllFacultiesViewState extends State<AllFacultiesView> {
           padding: EdgeInsets.only(left: 56.w),
           child: Text(
             'Explore all faculties and their lecture halls in one place',
-            style: AppTextStyles.bodyLarge(
-              context,
-            ).copyWith(color: Colors.grey.shade700),
+            style: AppTextStyles.bodyLarge(context).copyWith(
+              color: Colors.grey.shade700,
+            ),
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildSearchFilterBar() {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16.r),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: 'Search faculties...',
-                hintStyle: TextStyle(color: Colors.grey.shade500),
-                border: InputBorder.none,
-                prefixIcon: Icon(
-                  Icons.search_rounded,
-                  color: Colors.grey.shade500,
-                ),
-              ),
-            ),
-          ),
-          16.w.pw,
-          Container(
-            padding: EdgeInsets.all(12.h),
-            decoration: BoxDecoration(
-              color: Colors.blue.shade50,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.filter_list_rounded,
-              color: Colors.blue.shade700,
-              size: 24.h,
-            ),
-          ),
-        ],
-      ),
     );
   }
 
@@ -163,9 +108,9 @@ class _AllFacultiesViewState extends State<AllFacultiesView> {
           24.h.ph,
           Text(
             'Loading Faculties...',
-            style: AppTextStyles.bodyLarge(
-              context,
-            ).copyWith(color: Colors.grey.shade600),
+            style: AppTextStyles.bodyLarge(context).copyWith(
+              color: Colors.grey.shade600,
+            ),
           ),
         ],
       ),
@@ -185,17 +130,17 @@ class _AllFacultiesViewState extends State<AllFacultiesView> {
           24.h.ph,
           Text(
             'Something went wrong',
-            style: AppTextStyles.titleLarge(
-              context,
-            ).copyWith(color: Colors.grey.shade800),
+            style: AppTextStyles.titleLarge(context).copyWith(
+              color: Colors.grey.shade800,
+            ),
           ),
           12.h.ph,
           Text(
             state.errorMessage,
             textAlign: TextAlign.center,
-            style: AppTextStyles.bodyMedium(
-              context,
-            ).copyWith(color: Colors.grey.shade600),
+            style: AppTextStyles.bodyMedium(context).copyWith(
+              color: Colors.grey.shade600,
+            ),
           ),
           24.h.ph,
           ElevatedButton(
@@ -211,9 +156,10 @@ class _AllFacultiesViewState extends State<AllFacultiesView> {
             ),
             child: Text(
               'Try Again',
-              style: AppTextStyles.bodyLarge(
-                context,
-              ).copyWith(color: Colors.white, fontWeight: FontWeight.w600),
+              style: AppTextStyles.bodyLarge(context).copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
@@ -224,10 +170,9 @@ class _AllFacultiesViewState extends State<AllFacultiesView> {
   Widget _buildSuccessState(AllFacultiesStateSuccess state) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final crossAxisCount =
-            constraints.maxWidth > 800
-                ? 3
-                : constraints.maxWidth > 600
+        final crossAxisCount = constraints.maxWidth > 800
+            ? 3
+            : constraints.maxWidth > 600
                 ? 2
                 : 1;
 
@@ -247,47 +192,19 @@ class _AllFacultiesViewState extends State<AllFacultiesView> {
               buildingName: faculty.buildingName ?? 'No Building',
               halls: faculty.halls?.length ?? 0,
               name: faculty.name ?? 'No Name',
+              
+              // ✅ Primary Halls - نبعت true
               onViewPrimaryHalls: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder:
-                        (_) => PrimaryCollegeHallsView(
-                          facultyName: faculty.name ?? 'No Name',
-                          facultyId:
-                              faculty.id ??
-                              0, // Make sure to include the faculty ID
-                          onView: (hallInfo) {
-                            // Handle the view action for the hall
-                            // You can navigate to hall details or show a dialog
-                            print('Viewing hall: ${hallInfo.hallNumber}');
-                          },
-                          allFaculties:
-                              const [], // Pass the list of all faculties if needed
-                        ),
-                  ),
-                );
+                if (widget.onViewFaculty != null) {
+                  widget.onViewFaculty!(faculty, true);
+                }
               },
+              
+              // ✅ Assigned Halls - نبعت false
               onViewAssignedHalls: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder:
-                        (_) => AssignedCollegeHallsView(
-                          facultyName: faculty.name ?? 'No Name',
-                          facultyId:
-                              faculty.id ??
-                              0, // Make sure to include the faculty ID
-                          onView: (hallInfo) {
-                            // Handle the view action for the hall
-                            // You can navigate to hall details or show a dialog
-                            print('assigned hall: ${hallInfo.hallNumber}');
-                          },
-                          allFaculties:
-                              const [], // Pass the list of all faculties if needed
-                        ),
-                  ),
-                );
+                if (widget.onViewFaculty != null) {
+                  widget.onViewFaculty!(faculty, false);
+                }
               },
             );
           },
@@ -301,20 +218,24 @@ class _AllFacultiesViewState extends State<AllFacultiesView> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.school_outlined, size: 64.h, color: Colors.grey.shade400),
+          Icon(
+            Icons.school_outlined,
+            size: 64.h,
+            color: Colors.grey.shade400,
+          ),
           24.h.ph,
           Text(
             'No Faculties Available',
-            style: AppTextStyles.titleLarge(
-              context,
-            ).copyWith(color: Colors.grey.shade600),
+            style: AppTextStyles.titleLarge(context).copyWith(
+              color: Colors.grey.shade600,
+            ),
           ),
           12.h.ph,
           Text(
             'Faculties will appear here once added',
-            style: AppTextStyles.bodyMedium(
-              context,
-            ).copyWith(color: Colors.grey.shade500),
+            style: AppTextStyles.bodyMedium(context).copyWith(
+              color: Colors.grey.shade500,
+            ),
           ),
         ],
       ),

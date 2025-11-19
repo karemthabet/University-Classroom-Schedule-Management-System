@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 
+// ✅ الكارد ما يحتاج تعديل، هو بالفعل بيستدعي onViewPrimaryHalls و onViewAssignedHalls بشكل منفصل
 class CustomFacultyCard extends StatefulWidget {
   final String name;
   final String buildingName;
@@ -186,6 +187,7 @@ class _CustomFacultyCardState extends State<CustomFacultyCard>
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
+                    // ✅ زر Primary Halls
                     ElevatedButton(
                       onPressed: widget.onViewPrimaryHalls,
                       style: ElevatedButton.styleFrom(
@@ -222,6 +224,8 @@ class _CustomFacultyCardState extends State<CustomFacultyCard>
                         ],
                       ),
                     ),
+                    
+                    // ✅ زر Assigned Halls
                     ElevatedButton(
                       onPressed: widget.onViewAssignedHalls,
                       style: ElevatedButton.styleFrom(

@@ -28,7 +28,8 @@ class PrimaryCollegeHallsView extends StatefulWidget {
   final List<Map<String, dynamic>> allFaculties;
 
   @override
-  State<PrimaryCollegeHallsView> createState() => _PrimaryCollegeHallsViewState();
+  State<PrimaryCollegeHallsView> createState() =>
+      _PrimaryCollegeHallsViewState();
 }
 
 class _PrimaryCollegeHallsViewState extends State<PrimaryCollegeHallsView> {
@@ -46,8 +47,8 @@ class _PrimaryCollegeHallsViewState extends State<PrimaryCollegeHallsView> {
   void initState() {
     super.initState();
     context.read<CollegeHallsCubit>().getHallsByPrimaryFacultyIdAsync(
-          facultyId: widget.facultyId,
-        );
+      facultyId: widget.facultyId,
+    );
   }
 
   @override
@@ -86,7 +87,8 @@ class _PrimaryCollegeHallsViewState extends State<PrimaryCollegeHallsView> {
 
     final queryParams = {
       'FacultyId': widget.facultyId,
-      if (_searchController.text.isNotEmpty) 'Name': _searchController.text.trim(),
+      if (_searchController.text.isNotEmpty)
+        'Name': _searchController.text.trim(),
       if (minCapacity != null) 'MinCapacity': minCapacity,
       if (maxCapacity != null) 'MaxCapacity': maxCapacity,
       if (hallTypeId != null) 'HallTypeId': hallTypeId,
@@ -96,8 +98,8 @@ class _PrimaryCollegeHallsViewState extends State<PrimaryCollegeHallsView> {
     };
 
     context.read<CollegeHallsCubit>().fetchCollegeHallsWithFilters(
-          queryParams: queryParams,
-        );
+      queryParams: queryParams,
+    );
   }
 
   void _clearFilters() {
@@ -112,8 +114,8 @@ class _PrimaryCollegeHallsViewState extends State<PrimaryCollegeHallsView> {
     });
 
     context.read<CollegeHallsCubit>().getHallsByPrimaryFacultyIdAsync(
-          facultyId: widget.facultyId,
-        );
+      facultyId: widget.facultyId,
+    );
   }
 
   // ✅ تحديث البحث ليشتغل صح
@@ -127,8 +129,8 @@ class _PrimaryCollegeHallsViewState extends State<PrimaryCollegeHallsView> {
           _applyFilters();
         } else {
           context.read<CollegeHallsCubit>().getHallsByPrimaryFacultyIdAsync(
-                facultyId: widget.facultyId,
-              );
+            facultyId: widget.facultyId,
+          );
         }
       } else {
         // إذا في نص للبحث
@@ -144,8 +146,8 @@ class _PrimaryCollegeHallsViewState extends State<PrimaryCollegeHallsView> {
         };
 
         context.read<CollegeHallsCubit>().fetchCollegeHallsWithFilters(
-              queryParams: queryParams,
-            );
+          queryParams: queryParams,
+        );
       }
     });
   }
@@ -215,9 +217,9 @@ class _PrimaryCollegeHallsViewState extends State<PrimaryCollegeHallsView> {
                                   final hallCount = state.halls.length;
                                   return Text(
                                     '$hallCount Primary Hall${hallCount != 1 ? 's' : ''} Found',
-                                    style: AppTextStyles.bodyMedium(context).copyWith(
-                                      color: Colors.grey[600],
-                                    ),
+                                    style: AppTextStyles.bodyMedium(
+                                      context,
+                                    ).copyWith(color: Colors.grey[600]),
                                   );
                                 }
                                 return const SizedBox.shrink();
@@ -252,15 +254,16 @@ class _PrimaryCollegeHallsViewState extends State<PrimaryCollegeHallsView> {
                   controller: _searchController,
                   hintText: 'Search by hall name or number...',
                   prefixIcon: const Icon(Icons.search, color: Colors.grey),
-                  suffixIcon: _searchController.text.isNotEmpty
-                      ? IconButton(
-                          onPressed: () {
-                            _searchController.clear();
-                            _onSearchChanged('');
-                          },
-                          icon: const Icon(Icons.clear, color: Colors.grey),
-                        )
-                      : null,
+                  suffixIcon:
+                      _searchController.text.isNotEmpty
+                          ? IconButton(
+                            onPressed: () {
+                              _searchController.clear();
+                              _onSearchChanged('');
+                            },
+                            icon: const Icon(Icons.clear, color: Colors.grey),
+                          )
+                          : null,
                   onChanged: _onSearchChanged,
                 ),
               ),
@@ -291,9 +294,9 @@ class _PrimaryCollegeHallsViewState extends State<PrimaryCollegeHallsView> {
                           children: [
                             Text(
                               'Advanced Filters',
-                              style: AppTextStyles.titleLarge(context).copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
+                              style: AppTextStyles.titleLarge(
+                                context,
+                              ).copyWith(fontWeight: FontWeight.w600),
                             ),
                             if (_hasActiveFilters) ...[
                               8.w.pw,
@@ -378,7 +381,9 @@ class _PrimaryCollegeHallsViewState extends State<PrimaryCollegeHallsView> {
                                 ),
                                 child: Text(
                                   '${state.halls.length} Halls',
-                                  style: AppTextStyles.bodyMedium(context).copyWith(
+                                  style: AppTextStyles.bodyMedium(
+                                    context,
+                                  ).copyWith(
                                     color: AppColors.primaryBlue,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -417,24 +422,27 @@ class _PrimaryCollegeHallsViewState extends State<PrimaryCollegeHallsView> {
               16.h.ph,
               Text(
                 'Error Loading Halls',
-                style: AppTextStyles.titleLarge(context).copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
+                style: AppTextStyles.titleLarge(
+                  context,
+                ).copyWith(fontWeight: FontWeight.w600),
               ),
               8.h.ph,
               Text(
                 state.errorMessage,
-                style: AppTextStyles.bodyMedium(context).copyWith(
-                  color: Colors.grey[600],
-                ),
+                style: AppTextStyles.bodyMedium(
+                  context,
+                ).copyWith(color: Colors.grey[600]),
                 textAlign: TextAlign.center,
               ),
               24.h.ph,
               GeneralButton(
                 text: 'Retry',
-                onPressed: () => context.read<CollegeHallsCubit>().getHallsByPrimaryFacultyIdAsync(
-                      facultyId: widget.facultyId,
-                    ),
+                onPressed:
+                    () => context
+                        .read<CollegeHallsCubit>()
+                        .getHallsByPrimaryFacultyIdAsync(
+                          facultyId: widget.facultyId,
+                        ),
                 width: 120.w,
                 isFullWidth: false,
               ),
@@ -459,18 +467,18 @@ class _PrimaryCollegeHallsViewState extends State<PrimaryCollegeHallsView> {
                 16.h.ph,
                 Text(
                   'No Halls Found',
-                  style: AppTextStyles.titleLarge(context).copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: AppTextStyles.titleLarge(
+                    context,
+                  ).copyWith(fontWeight: FontWeight.w600),
                 ),
                 8.h.ph,
                 Text(
                   _hasActiveFilters
                       ? 'Try adjusting your filters'
                       : 'No halls available in this faculty',
-                  style: AppTextStyles.bodyMedium(context).copyWith(
-                    color: Colors.grey[600],
-                  ),
+                  style: AppTextStyles.bodyMedium(
+                    context,
+                  ).copyWith(color: Colors.grey[600]),
                 ),
               ],
             ),

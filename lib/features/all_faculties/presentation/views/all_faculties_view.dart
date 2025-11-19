@@ -193,14 +193,12 @@ class _AllFacultiesViewState extends State<AllFacultiesView> {
               halls: faculty.halls?.length ?? 0,
               name: faculty.name ?? 'No Name',
               
-              // ✅ Primary Halls - نبعت true
               onViewPrimaryHalls: () {
                 if (widget.onViewFaculty != null) {
                   widget.onViewFaculty!(faculty, true);
                 }
               },
               
-              // ✅ Assigned Halls - نبعت false
               onViewAssignedHalls: () {
                 if (widget.onViewFaculty != null) {
                   widget.onViewFaculty!(faculty, false);

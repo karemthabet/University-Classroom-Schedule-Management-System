@@ -59,9 +59,9 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutUniversityAdmin> {
                     facultyName: faculty.name ?? 'Unknown Faculty',
                     facultyId: faculty.id ?? 1,
                     onView: (hallInfo) {
-                      setState(() {
-                        _currentBody = HallDetailsView(hallInfo: hallInfo);
-                      });
+                      // setState(() {
+                      //   _currentBody = HallDetailsView(hallInfo: hallInfo);
+                      // });
                     },
                   );
                 } else {
@@ -70,9 +70,9 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutUniversityAdmin> {
                     facultyName: faculty.name ?? 'Unknown Faculty',
                     facultyId: faculty.id ?? 1,
                     onView: (hallInfo) {
-                      setState(() {
-                        _currentBody = HallDetailsView(hallInfo: hallInfo);
-                      });
+                      // setState(() {
+                      //   _currentBody = HallDetailsView(hallInfo: hallInfo);
+                      // });
                     },
                   );
                 }

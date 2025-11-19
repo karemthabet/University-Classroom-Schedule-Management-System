@@ -36,10 +36,11 @@ Future<Either<ServerFailure, List<CollegeHall>>> fetchHallsByCollege({
 }
 
   @override
-  Future<Either<ServerFailure, List<CollegeHall>>> fetchHallsByCollegeWithFilters({required int facultyId, required Map<String, dynamic> queryParams}) {
+  Future<Either<ServerFailure, List<CollegeHall>>> fetchHallsByCollegeWithFilters({ required Map<String, dynamic> queryParams}) {
     return  safeCall<List<CollegeHall>>(() async {
       final response = await apiService.get(
-        'api/Halls/GetHallsByFacultyId?facultyId=$facultyId',
+        'api/Halls/GetFilteredHalls?',
+        queryParameters: queryParams,
       );
       
       if (response is List) {

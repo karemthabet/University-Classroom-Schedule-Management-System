@@ -9,7 +9,6 @@ abstract class CollegeHallsRepo {
   });
   
   Future<Either<ServerFailure, List<CollegeHall>>> fetchHallsByCollegeWithFilters({
-    required int facultyId,
     required Map<String, dynamic> queryParams,
   });
 }

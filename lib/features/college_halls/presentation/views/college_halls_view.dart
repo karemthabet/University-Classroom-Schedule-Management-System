@@ -7,7 +7,6 @@ import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 import 'package:whatsapp/core/widgets/advanced_filters_card.dart';
 import 'package:whatsapp/core/widgets/custom_text_form_field.dart';
 import 'package:whatsapp/core/widgets/general_button.dart';
-import 'package:whatsapp/features/college_halls/data/models/college_hall.dart';
 import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_cubit.dart';
 import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_state.dart';
 import 'package:whatsapp/features/college_halls/presentation/widgets/add_hall_dialog.dart';
@@ -80,7 +79,6 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
         'TimeSlotId': timeSlotId,
         'IsAvailable': isAvailable,
       },
-      facultyId: widget.facultyId,
     );
   }
 

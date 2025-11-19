@@ -7,7 +7,6 @@ import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 import 'package:whatsapp/core/widgets/advanced_filters_card_with_faculty.dart';
 import 'package:whatsapp/core/widgets/custom_text_form_field.dart';
 import 'package:whatsapp/core/widgets/general_button.dart';
-import 'package:whatsapp/features/college_halls/data/models/college_hall.dart';
 import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_cubit.dart';
 import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_state.dart';
 import 'package:whatsapp/features/college_halls/presentation/widgets/add_hall_dialog.dart';
@@ -75,12 +74,11 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
       _isAvailable = isAvailable;
     });
     context.read<CollegeHallsCubit>().fetchCollegeHallsWithFilters(
-      facultyId: widget.facultyId,
       queryParams: {
+        'FacultyId': widget.facultyId,
         'MinCapacity': minCapacity,
         'MaxCapacity': maxCapacity,
         'HallTypeId': hallTypeId,
-        'FacultyId': facultyId,
         'DayId': dayId,
         'TimeSlotId': timeSlotId,
         'IsAvailable': isAvailable,
@@ -175,7 +173,7 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
                               builder: (context, state) {
                                 if (state is CollegeHallsSuccess) {
                                   final hallCount =
-                                      state.halls.length?? 0;
+                                      state.halls.length;
                                   return Text(
                                     '$hallCount Hall${hallCount != 1 ? 's' : ''} Found',
                                     style: AppTextStyles.bodyMedium(context)
@@ -410,7 +408,7 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
         ),
       );
     } else if (state is CollegeHallsSuccess) {
-      final halls = state.halls?? [];
+      final halls = state.halls;
       if (halls.isEmpty) {
         return SizedBox(
           height: 300.h,

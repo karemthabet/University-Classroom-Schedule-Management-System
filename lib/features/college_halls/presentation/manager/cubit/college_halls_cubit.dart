@@ -19,12 +19,10 @@ class CollegeHallsCubit extends Cubit<CollegeHallsState> {
 
   Future<void> fetchCollegeHallsWithFilters({
     required Map<String, dynamic> queryParams,
-    required int facultyId,
   }) async {
     emit(CollegeHallsLoading());
 
     final result = await _repo.fetchHallsByCollegeWithFilters(
-      facultyId: facultyId,
       queryParams: queryParams,
     );
 

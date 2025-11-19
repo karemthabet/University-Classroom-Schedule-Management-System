@@ -112,6 +112,7 @@ class _AdvancedFiltersCardState extends State<AdvancedFiltersCard> {
       timeSlotId: _selectedTimeSlotId,
       isAvailable: _selectedIsAvailable,
     );
+    
   }
 
   void _clearAllFilters() {
@@ -139,11 +140,9 @@ class _AdvancedFiltersCardState extends State<AdvancedFiltersCard> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // ✅ زر لفتح/إغلاق الفلاتر
         InkWell(
           onTap: () {
             setState(() => _isExpanded = !_isExpanded);
-            // لما المستخدم يفتح الفلاتر، نحمل البيانات
             if (_isExpanded && _hallTypes.isEmpty) {
               _loadFilterData();
             }
@@ -334,21 +333,7 @@ class _AdvancedFiltersCardState extends State<AdvancedFiltersCard> {
                     icon: const Icon(Icons.filter_alt, color: Colors.white),
                   ),
                 ),
-                16.w.pw,
-                OutlinedButton.icon(
-                  onPressed: _clearAllFilters,
-                  icon: const Icon(Icons.clear_all, size: 20),
-                  label: const Text('Clear'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.primaryBlue,
-                    side: const BorderSide(color: AppColors.primaryBlue),
-                    padding:
-                        EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12.r),
-                    ),
-                  ),
-                ),
+                
               ],
             ),
           ],

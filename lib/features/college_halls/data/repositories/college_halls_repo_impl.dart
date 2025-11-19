@@ -185,4 +185,28 @@ class CollegeHallsRepoImpl extends BaseRepo implements CollegeHallsRepo {
       return halls;
     });
   }
+
+  @override
+  Future<Either<ServerFailure, void>> deleteHall({required int id}) {
+    return safeCall<void>(() async {
+      await apiService.delete('api/Halls/DeleteHall?hallId=$id');
+    });
+  }
+
+  @override
+  Future<Either<ServerFailure, List<CollegeHall>>> fetchAllHalls() {
+    return safeCall<List<CollegeHall>>(() async {
+      final response = await apiService.get('api/Halls/GetAllHalls');
+      List<CollegeHall> halls = [];
+      if (response is List) {
+        halls =
+            response.map((hallJson) => CollegeHall.fromJson(hallJson)).toList();
+      } else if (response is Map<String, dynamic>) {
+        halls = [CollegeHall.fromJson(response)];
+      } else {
+        throw Exception('Unexpected response type: ${response.runtimeType}');
+      }
+      return halls;
+    });
+  }
 }

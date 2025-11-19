@@ -9,7 +9,9 @@ class CollegeHallsCubit extends Cubit<CollegeHallsState> {
 
   Future<void> getHallsByPrimaryFacultyIdAsync({required int facultyId}) async {
     emit(CollegeHallsLoading());
-    final result = await _repo.getHallsByPrimaryFacultyIdAsync(facultyId: facultyId);
+    final result = await _repo.getHallsByPrimaryFacultyIdAsync(
+      facultyId: facultyId,
+    );
     result.fold(
       (failure) => emit(CollegeHallsFailure(failure.errMessage)),
       (halls) => emit(CollegeHallsSuccess(halls)),
@@ -18,7 +20,9 @@ class CollegeHallsCubit extends Cubit<CollegeHallsState> {
 
   Future<void> getAssignHallsForFacultyIdAsync({required int facultyId}) async {
     emit(CollegeHallsLoading());
-    final result = await _repo.getAssignHallsForFacultyIdAsync(facultyId: facultyId);
+    final result = await _repo.getAssignHallsForFacultyIdAsync(
+      facultyId: facultyId,
+    );
     result.fold(
       (failure) => emit(CollegeHallsFailure(failure.errMessage)),
       (halls) => emit(CollegeHallsSuccess(halls)),
@@ -100,6 +104,23 @@ class CollegeHallsCubit extends Cubit<CollegeHallsState> {
     result.fold(
       (failure) => emit(CollegeHallsFailure(failure.errMessage)),
       (hall) => emit(CollegeHallsSuccess([hall])),
+    );
+  }
+
+  Future<void> deleteHall({required int id}) async {
+    emit(CollegeHallsLoading());
+    final result = await _repo.deleteHall(id: id);
+    result.fold(
+      (failure) => emit(CollegeHallsFailure(failure.errMessage)),
+      (_) => emit(CollegeHallsSuccess([])), 
+    );
+  }
+  Future<void> fetchHalls() async {
+    emit(CollegeHallsLoading());
+    final result = await _repo.fetchAllHalls();
+    result.fold(
+      (failure) => emit(CollegeHallsFailure(failure.errMessage)),
+      (halls) => emit(CollegeHallsSuccess(halls)),
     );
   }
 }

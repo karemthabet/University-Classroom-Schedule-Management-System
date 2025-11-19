@@ -1,202 +1,483 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/utils/colors/app_colors.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
-import 'package:whatsapp/core/widgets/custom_filters_card.dart';
+import 'package:whatsapp/core/widgets/advanced_filters_card.dart';
 import 'package:whatsapp/core/widgets/custom_text_form_field.dart';
 import 'package:whatsapp/core/widgets/general_button.dart';
-import 'package:whatsapp/features/all_halls/presentation/manager/cubit/all_halls_cubit.dart';
-import 'package:whatsapp/features/all_halls/presentation/manager/cubit/all_halls_state.dart';
-import 'package:whatsapp/features/college_halls/presentation/widgets/add_hall_dialog.dart';
+import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_cubit.dart';
+import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_state.dart';
 import 'package:whatsapp/features/college_halls/presentation/widgets/halls_grid_view.dart';
 import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
 
-class AllHallsViews extends StatefulWidget {
-  const AllHallsViews({super.key, required this.onViewHall});
-  final Function(HallInfo hallInfo) onViewHall;
+class AllHallsView extends StatefulWidget {
+  const AllHallsView({
+    super.key,
+    required this.onView,
+    this.facultyId = 1,
+    this.allFaculties = const [],
+  });
+
+  final Function(HallInfo hallInfo) onView;
+  final int facultyId;
+  final List<Map<String, dynamic>> allFaculties;
 
   @override
-  State<AllHallsViews> createState() => _AllHallsViewsState();
+  State<AllHallsView> createState() =>
+      _AllHallsViewState();
 }
 
-class _AllHallsViewsState extends State<AllHallsViews> {
+class _AllHallsViewState extends State<AllHallsView> {
   final TextEditingController _searchController = TextEditingController();
+  Timer? _searchDebounce;
+
+  int? _minCapacity;
+  int? _maxCapacity;
+  int? _hallTypeId;
+  int? _dayId;
+  int? _timeSlotId;
+  bool? _isAvailable;
+
+  @override
+  void initState() {
+    super.initState();
+    context.read<CollegeHallsCubit>().fetchHalls(
+    );
+  }
 
   @override
   void dispose() {
     _searchController.dispose();
+    _searchDebounce?.cancel();
     super.dispose();
   }
 
-  void _performSearch() {
-    final searchQuery = _searchController.text.trim();
-    context.read<AllHallsCubit>().fetchAllHalls(
-      searchQuery: searchQuery.isEmpty ? null : searchQuery,
+  bool get _hasActiveFilters {
+    return _minCapacity != null ||
+        _maxCapacity != null ||
+        _hallTypeId != null ||
+        _dayId != null ||
+        _timeSlotId != null ||
+        _isAvailable != null ||
+        _searchController.text.isNotEmpty;
+  }
+
+ void _onApplyFilters({
+  int? minCapacity,
+  int? maxCapacity,
+  int? hallTypeId,
+  int? dayId,
+  int? timeSlotId,
+  bool? isAvailable,
+}) {
+  setState(() {
+    _minCapacity = minCapacity;
+    _maxCapacity = maxCapacity;
+    _hallTypeId = hallTypeId;
+    _dayId = dayId;
+    _timeSlotId = timeSlotId;
+    _isAvailable = isAvailable;
+  });
+
+   final queryParams = {
+    'FacultyId': widget.facultyId,
+    if (_searchController.text.isNotEmpty)
+      'Name': _searchController.text.trim(),
+    if (minCapacity != null) 'MinCapacity': minCapacity,
+    if (maxCapacity != null) 'MaxCapacity': maxCapacity,
+    if (hallTypeId != null) 'HallTypeId': hallTypeId,
+    if (dayId != null) 'DayId': dayId,
+    if (timeSlotId != null) 'TimeSlotId': timeSlotId,
+    if (isAvailable != null) 'IsAvailable': isAvailable,
+    'Primary': true,
+  };
+
+  context.read<CollegeHallsCubit>().fetchCollegeHallsWithFilters(
+    queryParams: queryParams,
+  );
+}
+  void _clearFilters() {
+    setState(() {
+      _minCapacity = null;
+      _maxCapacity = null;
+      _hallTypeId = null;
+      _dayId = null;
+      _timeSlotId = null;
+      _isAvailable = null;
+      _searchController.clear();
+    });
+
+    context.read<CollegeHallsCubit>().fetchHalls(
     );
   }
 
-  void _clearSearch() {
-    _searchController.clear();
-    context.read<AllHallsCubit>().fetchAllHalls();
+  // ✅ تحديث البحث ليشتغل صح
+  void _onSearchChanged(String value) {
+  if (_searchDebounce?.isActive ?? false) _searchDebounce!.cancel();
+
+  _searchDebounce = Timer(const Duration(milliseconds: 500), () {
+    if (value.trim().isEmpty) {
+      if (_hasOtherActiveFilters) {
+        _applyFilters(); // ✅ هتاخد Primary: true من _onApplyFilters
+      } else {
+        context.read<CollegeHallsCubit>().getHallsByPrimaryFacultyIdAsync(
+          facultyId: widget.facultyId,
+        );
+      }
+    } else {
+      final queryParams = {
+        'FacultyId': widget.facultyId,
+        'Name': value.trim(),
+        if (_minCapacity != null) 'MinCapacity': _minCapacity,
+        if (_maxCapacity != null) 'MaxCapacity': _maxCapacity,
+        if (_hallTypeId != null) 'HallTypeId': _hallTypeId,
+        if (_dayId != null) 'DayId': _dayId,
+        if (_timeSlotId != null) 'TimeSlotId': _timeSlotId,
+        if (_isAvailable != null) 'IsAvailable': _isAvailable,
+        'Primary': true,
+      };
+
+      context.read<CollegeHallsCubit>().fetchCollegeHallsWithFilters(
+        queryParams: queryParams,
+      );
+    }
+  });
+}
+
+  // ✅ للتحقق من وجود فلاتر غير السيرش
+  bool get _hasOtherActiveFilters {
+    return _minCapacity != null ||
+        _maxCapacity != null ||
+        _hallTypeId != null ||
+        _dayId != null ||
+        _timeSlotId != null ||
+        _isAvailable != null;
   }
+
+void _applyFilters() {
+  _onApplyFilters(
+    minCapacity: _minCapacity,
+    maxCapacity: _maxCapacity,
+    hallTypeId: _hallTypeId,
+    dayId: _dayId,
+    timeSlotId: _timeSlotId,
+    isAvailable: _isAvailable,
+  );
+}
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: Padding(
-        padding: EdgeInsets.all(24.h),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 24.w),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ListTile(
-                    title: Text(
-                      'All Halls',
-                      style: AppTextStyles.displayMedium(
-                        context,
-                      ).copyWith(fontWeight: FontWeight.w400),
+    return Scaffold(
+      backgroundColor: Colors.grey[50],
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: EdgeInsets.all(24.h),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // ==================== HEADER ====================
+              Container(
+                padding: EdgeInsets.all(24.h),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16.r),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.04),
+                      blurRadius: 10,
+                      offset: const Offset(0, 2),
                     ),
-                    subtitle: Text(
-                      'Manage and view all halls across the university',
-                      style: AppTextStyles.titleLarge(context).copyWith(
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.greyDark,
-                      ),
-                    ),
-                    trailing: GeneralButton(
-                      onPressed: () {
-                        showDialog(
-                          context: Navigator.of(
-                            context,
-                            rootNavigator: true,
-                          ).context,
-                          builder: (context) => const AddHallDialog(),
-                        );
-                      },
-                      text: 'Add New Hall',
-                      icon: const Icon(Icons.add, color: AppColors.white),
-                      isFullWidth: false,
-                      width: 170.w,
-                    ),
-                  ),
-                  42.ph,
-                  CustomTextFormField(
-                                        onChanged: (value) => _performSearch(),
-
-                    keyboardType: TextInputType.text,
-                    controller: _searchController,
-                    hintText: 'Search by hall number, type, or faculty...',
-                    suffixIcon: Row(
-                      mainAxisSize: MainAxisSize.min,
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        if (_searchController.text.isNotEmpty)
-                          IconButton(
-                            onPressed: _clearSearch,
-                            icon: const Icon(Icons.clear),
-                          ),
-                        IconButton(
-                          onPressed: _performSearch,
-                          icon: const Icon(Icons.search),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                           
+                            BlocBuilder<CollegeHallsCubit, CollegeHallsState>(
+                              builder: (context, state) {
+                                if (state is CollegeHallsSuccess) {
+                                  final hallCount = state.halls.length;
+                                  return Text(
+                                    '$hallCount Assigned Hall${hallCount != 1 ? 's' : ''} Found',
+                                    style: AppTextStyles.bodyMedium(
+                                      context,
+                                    ).copyWith(color: Colors.grey[600]),
+                                  );
+                                }
+                                return const SizedBox.shrink();
+                              },
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                    onFieldSubmitted: (value) => _performSearch(),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            24.h.ph,
-            const CustomFiltersCard(
-              showFaculties: true,
-              capacities: [
-                'All Capacity',
-                'Small (Less than 100)',
-                'Medium (100-150)',
-                'Large (More than 150)',
-              ],
-              types: ['All Types', 'Lecture Hall', 'Lab', 'Drawing Hall'],
-              states: ['All State', 'Empty', 'Occupied', 'Shared'],
-              days: [
-                'All Days',
-                'Sunday',
-                'Monday',
-                'Tuesday',
-                'Wednesday',
-                'Thursday',
-              ],
-              periods: [
-                'All Time',
-                '8:45 AM',
-                '10:30 AM',
-                '12:30 PM',
-                '2:20 PM',
-              ],
-              faculties: [
-                'Faculty of Engineering',
-                'Faculty of Medicine',
-                'Faculty of Pharmacy',
-                'Faculty of Dentistry',
-                'Faculty of Information',
-                'Faculty of Nursing',
-              ],
-            ),
 
-            24.h.ph,
-            Text('All Halls', style: AppTextStyles.displayMedium(context)),
-            24.h.ph,
-            BlocBuilder<AllHallsCubit, AllHallsState>(
-              builder: (context, state) {
-                if (state is AllHallsLoading) {
-                  return const Center(child: CircularProgressIndicator());
-                } else if (state is AllHallsFailure) {
-                  return Center(
-                    child: Column(
+              24.h.ph,
+
+              // ==================== SEARCH ====================
+              Container(
+                padding: EdgeInsets.all(16.h),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16.r),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.04),
+                      blurRadius: 10,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: CustomTextFormField(
+                  keyboardType: TextInputType.text,
+                  controller: _searchController,
+                  hintText: 'Search by hall name or number...',
+                  prefixIcon: const Icon(Icons.search, color: Colors.grey),
+                  suffixIcon:
+                      _searchController.text.isNotEmpty
+                          ? IconButton(
+                            onPressed: () {
+                              _searchController.clear();
+                              _onSearchChanged('');
+                            },
+                            icon: const Icon(Icons.clear, color: Colors.grey),
+                          )
+                          : null,
+                  onChanged: _onSearchChanged,
+                ),
+              ),
+
+              24.h.ph,
+
+              // ==================== ADVANCED FILTERS ====================
+              Container(
+                padding: EdgeInsets.all(20.h),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16.r),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.04),
+                      blurRadius: 10,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          'Error: ${state.errorMessage}',
-                          style: AppTextStyles.bodyLarge(context),
+                        Row(
+                          children: [
+                            Text(
+                              'Advanced Filters',
+                              style: AppTextStyles.titleLarge(
+                                context,
+                              ).copyWith(fontWeight: FontWeight.w600),
+                            ),
+                            if (_hasActiveFilters) ...[
+                              8.w.pw,
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 8.w,
+                                  vertical: 4.h,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.primaryBlue,
+                                  borderRadius: BorderRadius.circular(12.r),
+                                ),
+                                child: Text(
+                                  'Active',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 10.sp,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
-                        16.h.ph,
-                        GeneralButton(
-                          text: 'Retry',
-                          onPressed: () {
-                            context.read<AllHallsCubit>().fetchAllHalls();
-                          },
+                        if (_hasActiveFilters)
+                          TextButton.icon(
+                            onPressed: _clearFilters,
+                            icon: const Icon(Icons.clear_all, size: 18),
+                            label: const Text('Clear All'),
+                            style: TextButton.styleFrom(
+                              foregroundColor: Colors.red[400],
+                            ),
+                          ),
+                      ],
+                    ),
+                    16.h.ph,
+                    AdvancedFiltersCard(
+                      onApplyFilters: _onApplyFilters,
+                      facultyId: widget.facultyId,
+                    ),
+                  ],
+                ),
+              ),
+
+              32.h.ph,
+
+              // ==================== RESULTS ====================
+              BlocBuilder<CollegeHallsCubit, CollegeHallsState>(
+                builder: (context, state) {
+                  return Container(
+                    padding: EdgeInsets.all(24.h),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16.r),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.04),
+                          blurRadius: 10,
+                          offset: const Offset(0, 2),
                         ),
                       ],
                     ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Results',
+                              style: AppTextStyles.displayLarge(context),
+                            ),
+                            if (state is CollegeHallsSuccess)
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 12.w,
+                                  vertical: 6.h,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.primaryBlue.withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(20.r),
+                                ),
+                                child: Text(
+                                  '${state.halls.length} Halls',
+                                  style: AppTextStyles.bodyMedium(
+                                    context,
+                                  ).copyWith(
+                                    color: AppColors.primaryBlue,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                        24.h.ph,
+                        _buildStateContent(state),
+                      ],
+                    ),
                   );
-                } else if (state is AllHallsSuccess) {
-                  final halls = state.allHalls.halls ?? [];
-
-                  if (halls.isEmpty) {
-                    return Center(
-                      child: Text(
-                        'No halls found',
-                        style: AppTextStyles.bodyLarge(context),
-                      ),
-                    );
-                  }
-
-                  return HallsGridView(
-                    halls: halls,
-                    onHallPressed: (hallInfo) {
-                      widget.onViewHall(hallInfo);
-                    },
-                  );
-                }
-                return const Center(child: Text('No data available'));
-              },
-            ),
-          ],
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  Widget _buildStateContent(CollegeHallsState state) {
+    if (state is CollegeHallsLoading) {
+      return SizedBox(
+        height: 300.h,
+        child: const Center(child: CircularProgressIndicator()),
+      );
+    } else if (state is CollegeHallsFailure) {
+      return SizedBox(
+        height: 300.h,
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.error_outline, size: 64.sp, color: Colors.red[300]),
+              16.h.ph,
+              Text(
+                'Error Loading Halls',
+                style: AppTextStyles.titleLarge(
+                  context,
+                ).copyWith(fontWeight: FontWeight.w600),
+              ),
+              8.h.ph,
+              Text(
+                state.errorMessage,
+                style: AppTextStyles.bodyMedium(
+                  context,
+                ).copyWith(color: Colors.grey[600]),
+                textAlign: TextAlign.center,
+              ),
+              24.h.ph,
+              GeneralButton(
+                text: 'Retry',
+                onPressed:
+                    () => context
+                        .read<CollegeHallsCubit>()
+                        .getAssignHallsForFacultyIdAsync(
+                          facultyId: widget.facultyId,
+                        ),
+                width: 120.w,
+                isFullWidth: false,
+              ),
+            ],
+          ),
+        ),
+      );
+    } else if (state is CollegeHallsSuccess) {
+      final halls = state.halls;
+      if (halls.isEmpty) {
+        return SizedBox(
+          height: 300.h,
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.meeting_room_outlined,
+                  size: 64.sp,
+                  color: Colors.grey[400],
+                ),
+                16.h.ph,
+                Text(
+                  'No Halls Found',
+                  style: AppTextStyles.titleLarge(
+                    context,
+                  ).copyWith(fontWeight: FontWeight.w600),
+                ),
+                8.h.ph,
+                Text(
+                  _hasActiveFilters
+                      ? 'Try adjusting your filters'
+                      : 'No halls available in this faculty',
+                  style: AppTextStyles.bodyMedium(
+                    context,
+                  ).copyWith(color: Colors.grey[600]),
+                ),
+              ],
+            ),
+          ),
+        );
+      }
+      return HallsGridView(halls: halls, onHallPressed: widget.onView);
+    }
+    return const SizedBox.shrink();
   }
 }

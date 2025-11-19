@@ -68,40 +68,41 @@ class _AssignedCollegeHallsViewState extends State<PrimaryCollegeHallsView> {
         _searchController.text.isNotEmpty;
   }
 
- void _onApplyFilters({
-  int? minCapacity,
-  int? maxCapacity,
-  int? hallTypeId,
-  int? dayId,
-  int? timeSlotId,
-  bool? isAvailable,
-}) {
-  setState(() {
-    _minCapacity = minCapacity;
-    _maxCapacity = maxCapacity;
-    _hallTypeId = hallTypeId;
-    _dayId = dayId;
-    _timeSlotId = timeSlotId;
-    _isAvailable = isAvailable;
-  });
+  void _onApplyFilters({
+    int? minCapacity,
+    int? maxCapacity,
+    int? hallTypeId,
+    int? dayId,
+    int? timeSlotId,
+    bool? isAvailable,
+  }) {
+    setState(() {
+      _minCapacity = minCapacity;
+      _maxCapacity = maxCapacity;
+      _hallTypeId = hallTypeId;
+      _dayId = dayId;
+      _timeSlotId = timeSlotId;
+      _isAvailable = isAvailable;
+    });
 
-   final queryParams = {
-    'FacultyId': widget.facultyId,
-    if (_searchController.text.isNotEmpty)
-      'Name': _searchController.text.trim(),
-    if (minCapacity != null) 'MinCapacity': minCapacity,
-    if (maxCapacity != null) 'MaxCapacity': maxCapacity,
-    if (hallTypeId != null) 'HallTypeId': hallTypeId,
-    if (dayId != null) 'DayId': dayId,
-    if (timeSlotId != null) 'TimeSlotId': timeSlotId,
-    if (isAvailable != null) 'IsAvailable': isAvailable,
-    'Primary': true, // ✅ أضف السطر ده!
-  };
+    final queryParams = {
+      'FacultyId': widget.facultyId,
+      if (_searchController.text.isNotEmpty)
+        'Name': _searchController.text.trim(),
+      if (minCapacity != null) 'MinCapacity': minCapacity,
+      if (maxCapacity != null) 'MaxCapacity': maxCapacity,
+      if (hallTypeId != null) 'HallTypeId': hallTypeId,
+      if (dayId != null) 'DayId': dayId,
+      if (timeSlotId != null) 'TimeSlotId': timeSlotId,
+      if (isAvailable != null) 'IsAvailable': isAvailable,
+      'Primary': true, // ✅ أضف السطر ده!
+    };
 
-  context.read<CollegeHallsCubit>().fetchCollegeHallsWithFilters(
-    queryParams: queryParams,
-  );
-}
+    context.read<CollegeHallsCubit>().fetchCollegeHallsWithFilters(
+      queryParams: queryParams,
+    );
+  }
+
   void _clearFilters() {
     setState(() {
       _minCapacity = null;
@@ -120,36 +121,36 @@ class _AssignedCollegeHallsViewState extends State<PrimaryCollegeHallsView> {
 
   // ✅ تحديث البحث ليشتغل صح
   void _onSearchChanged(String value) {
-  if (_searchDebounce?.isActive ?? false) _searchDebounce!.cancel();
+    if (_searchDebounce?.isActive ?? false) _searchDebounce!.cancel();
 
-  _searchDebounce = Timer(const Duration(milliseconds: 500), () {
-    if (value.trim().isEmpty) {
-      if (_hasOtherActiveFilters) {
-        _applyFilters(); // ✅ هتاخد Primary: true من _onApplyFilters
+    _searchDebounce = Timer(const Duration(milliseconds: 500), () {
+      if (value.trim().isEmpty) {
+        if (_hasOtherActiveFilters) {
+          _applyFilters(); // ✅ هتاخد Primary: true من _onApplyFilters
+        } else {
+          context.read<CollegeHallsCubit>().getHallsByPrimaryFacultyIdAsync(
+            facultyId: widget.facultyId,
+          );
+        }
       } else {
-        context.read<CollegeHallsCubit>().getHallsByPrimaryFacultyIdAsync(
-          facultyId: widget.facultyId,
+        final queryParams = {
+          'FacultyId': widget.facultyId,
+          'Name': value.trim(),
+          if (_minCapacity != null) 'MinCapacity': _minCapacity,
+          if (_maxCapacity != null) 'MaxCapacity': _maxCapacity,
+          if (_hallTypeId != null) 'HallTypeId': _hallTypeId,
+          if (_dayId != null) 'DayId': _dayId,
+          if (_timeSlotId != null) 'TimeSlotId': _timeSlotId,
+          if (_isAvailable != null) 'IsAvailable': _isAvailable,
+          'Primary': true, // ✅ موجود هنا كمان
+        };
+
+        context.read<CollegeHallsCubit>().fetchCollegeHallsWithFilters(
+          queryParams: queryParams,
         );
       }
-    } else {
-      final queryParams = {
-        'FacultyId': widget.facultyId,
-        'Name': value.trim(),
-        if (_minCapacity != null) 'MinCapacity': _minCapacity,
-        if (_maxCapacity != null) 'MaxCapacity': _maxCapacity,
-        if (_hallTypeId != null) 'HallTypeId': _hallTypeId,
-        if (_dayId != null) 'DayId': _dayId,
-        if (_timeSlotId != null) 'TimeSlotId': _timeSlotId,
-        if (_isAvailable != null) 'IsAvailable': _isAvailable,
-        'Primary': true, // ✅ موجود هنا كمان
-      };
-
-      context.read<CollegeHallsCubit>().fetchCollegeHallsWithFilters(
-        queryParams: queryParams,
-      );
-    }
-  });
-}
+    });
+  }
 
   // ✅ للتحقق من وجود فلاتر غير السيرش
   bool get _hasOtherActiveFilters {
@@ -161,16 +162,16 @@ class _AssignedCollegeHallsViewState extends State<PrimaryCollegeHallsView> {
         _isAvailable != null;
   }
 
-void _applyFilters() {
-  _onApplyFilters(
-    minCapacity: _minCapacity,
-    maxCapacity: _maxCapacity,
-    hallTypeId: _hallTypeId,
-    dayId: _dayId,
-    timeSlotId: _timeSlotId,
-    isAvailable: _isAvailable,
-  );
-}
+  void _applyFilters() {
+    _onApplyFilters(
+      minCapacity: _minCapacity,
+      maxCapacity: _maxCapacity,
+      hallTypeId: _hallTypeId,
+      dayId: _dayId,
+      timeSlotId: _timeSlotId,
+      isAvailable: _isAvailable,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {

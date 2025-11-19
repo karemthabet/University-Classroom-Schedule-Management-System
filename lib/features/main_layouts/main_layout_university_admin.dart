@@ -82,15 +82,13 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutUniversityAdmin> {
           break;
         
         case 2:
-          _currentBody = BlocProvider(
-            create: (context) => getIt<AllHallsCubit>()..fetchAllHalls(),
-            child: AllHallsViews(
-              onViewHall: (hallInfo) {
-                setState(() {
-                  _currentBody = HallDetailsView(hallInfo: hallInfo);
-                });
-              },
-            ),
+          _currentBody = AllHallsView(
+            // ✅ تحديث الـ callback ليستقبل isPrimary
+            onView: (hallInfo) {
+              setState(() {
+                _currentBody = HallDetailsView(hallInfo: hallInfo);
+              });
+            },
           );
           break;
         

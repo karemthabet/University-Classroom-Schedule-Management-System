@@ -4,7 +4,7 @@ import 'package:whatsapp/core/errors/server_failure.dart';
 import 'package:whatsapp/features/college_halls/data/models/college_hall.dart';
 
 abstract class CollegeHallsRepo {
-
+  Future<Either<ServerFailure, List<CollegeHall>>> fetchAllHalls();
   Future<Either<ServerFailure, List<CollegeHall>>>
   getHallsByPrimaryFacultyIdAsync({required int facultyId});
   Future<Either<ServerFailure, List<CollegeHall>>>
@@ -31,4 +31,5 @@ abstract class CollegeHallsRepo {
     required int hallTypeId,
     required int primaryFacultyId,
   });
+  Future<Either<ServerFailure, void>> deleteHall({required int id});
 }

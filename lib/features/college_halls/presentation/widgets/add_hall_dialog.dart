@@ -61,12 +61,13 @@ class _AddHallDialogState extends State<AddHallDialog> {
   void initState() {
     super.initState();
     if (widget.facultyId != null) {
-      _selectedFacultyName = _faculties.entries
-          .firstWhere(
-            (entry) => entry.value == widget.facultyId,
-            orElse: () => const MapEntry('', 0),
-          )
-          .key;
+      _selectedFacultyName =
+          _faculties.entries
+              .firstWhere(
+                (entry) => entry.value == widget.facultyId,
+                orElse: () => const MapEntry('', 0),
+              )
+              .key;
       if (_selectedFacultyName!.isEmpty) _selectedFacultyName = null;
     }
     _loadHallTypes();
@@ -116,11 +117,11 @@ class _AddHallDialogState extends State<AddHallDialog> {
       final facultyId = _faculties[_selectedFacultyName]!;
 
       await context.read<CollegeHallsCubit>().createHall(
-            number: _hallNumberController.text.trim(),
-            capacityOfStudy: int.parse(_capacityController.text.trim()),
-            hallTypeId: _selectedHallTypeId!,
-            primaryFacultyId: facultyId,
-          );
+        number: _hallNumberController.text.trim(),
+        capacityOfStudy: int.parse(_capacityController.text.trim()),
+        hallTypeId: _selectedHallTypeId!,
+        primaryFacultyId: facultyId,
+      );
 
       if (mounted) {
         // ✅ نرجع true عشان نعرف إن العملية نجحت
@@ -181,18 +182,19 @@ class _AddHallDialogState extends State<AddHallDialog> {
                           4.h.ph,
                           Text(
                             'Fill in the details below',
-                            style: AppTextStyles.bodyMedium(context).copyWith(
-                              color: Colors.grey.shade600,
-                            ),
+                            style: AppTextStyles.bodyMedium(
+                              context,
+                            ).copyWith(color: Colors.grey.shade600),
                           ),
                         ],
                       ),
                     ),
                     IconButton(
                       icon: const Icon(Icons.close, color: Colors.grey),
-                      onPressed: _isSubmitting
-                          ? null
-                          : () => Navigator.pop(context, null),
+                      onPressed:
+                          _isSubmitting
+                              ? null
+                              : () => Navigator.pop(context, null),
                     ),
                   ],
                 ),
@@ -270,50 +272,58 @@ class _AddHallDialogState extends State<AddHallDialog> {
                               child: _buildLabeledField(
                                 label: 'Hall Type',
                                 isRequired: true,
-                                child: _isLoadingTypes
-                                    ? Container(
-                                        height: 56.h,
-                                        decoration: BoxDecoration(
-                                          color: Colors.grey[100],
-                                          borderRadius:
-                                              BorderRadius.circular(12.r),
-                                          border: Border.all(
-                                            color: Colors.grey[300]!,
-                                          ),
-                                        ),
-                                        child: const Center(
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                          ),
-                                        ),
-                                      )
-                                    : DropdownButtonFormField<int>(
-                                        value: _selectedHallTypeId,
-                                        isExpanded: true,
-                                        decoration: _dropdownDecoration(
-                                            'Select Hall Type'),
-                                        items: _hallTypes.map((type) {
-                                          return DropdownMenuItem<int>(
-                                            value: type.typeId,
-                                            child: Text(
-                                              type.typeName,
-                                              style:
-                                                  GoogleFonts.poppins(fontSize: 14),
+                                child:
+                                    _isLoadingTypes
+                                        ? Container(
+                                          height: 56.h,
+                                          decoration: BoxDecoration(
+                                            color: Colors.grey[100],
+                                            borderRadius: BorderRadius.circular(
+                                              12.r,
                                             ),
-                                          );
-                                        }).toList(),
-                                        onChanged: _isSubmitting
-                                            ? null
-                                            : (value) {
-                                                setState(() {
-                                                  _selectedHallTypeId = value;
-                                                });
-                                              },
-                                        validator: (value) {
-                                          if (value == null) return 'Required';
-                                          return null;
-                                        },
-                                      ),
+                                            border: Border.all(
+                                              color: Colors.grey[300]!,
+                                            ),
+                                          ),
+                                          child: const Center(
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                            ),
+                                          ),
+                                        )
+                                        : DropdownButtonFormField<int>(
+                                          value: _selectedHallTypeId,
+                                          isExpanded: true,
+                                          decoration: _dropdownDecoration(
+                                            'Select Hall Type',
+                                          ),
+                                          items:
+                                              _hallTypes.map((type) {
+                                                return DropdownMenuItem<int>(
+                                                  value: type.typeId,
+                                                  child: Text(
+                                                    type.typeName,
+                                                    style: GoogleFonts.poppins(
+                                                      fontSize: 14,
+                                                    ),
+                                                  ),
+                                                );
+                                              }).toList(),
+                                          onChanged:
+                                              _isSubmitting
+                                                  ? null
+                                                  : (value) {
+                                                    setState(() {
+                                                      _selectedHallTypeId =
+                                                          value;
+                                                    });
+                                                  },
+                                          validator: (value) {
+                                            if (value == null)
+                                              return 'Required';
+                                            return null;
+                                          },
+                                        ),
                               ),
                             ),
                             24.w.pw,
@@ -324,25 +334,30 @@ class _AddHallDialogState extends State<AddHallDialog> {
                                 child: DropdownButtonFormField<String>(
                                   value: _selectedFacultyName,
                                   isExpanded: true,
-                                  decoration:
-                                      _dropdownDecoration('Select Faculty'),
-                                  items: _faculties.keys.map((faculty) {
-                                    return DropdownMenuItem<String>(
-                                      value: faculty,
-                                      child: Text(
-                                        faculty,
-                                        style: GoogleFonts.poppins(fontSize: 14),
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    );
-                                  }).toList(),
-                                  onChanged: _isSubmitting
-                                      ? null
-                                      : (value) {
-                                          setState(() {
-                                            _selectedFacultyName = value;
-                                          });
-                                        },
+                                  decoration: _dropdownDecoration(
+                                    'Select Faculty',
+                                  ),
+                                  items:
+                                      _faculties.keys.map((faculty) {
+                                        return DropdownMenuItem<String>(
+                                          value: faculty,
+                                          child: Text(
+                                            faculty,
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 14,
+                                            ),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        );
+                                      }).toList(),
+                                  onChanged:
+                                      _isSubmitting
+                                          ? null
+                                          : (value) {
+                                            setState(() {
+                                              _selectedFacultyName = value;
+                                            });
+                                          },
                                   validator: (value) {
                                     if (value == null || value.isEmpty) {
                                       return 'Required';
@@ -368,9 +383,10 @@ class _AddHallDialogState extends State<AddHallDialog> {
                   children: [
                     Expanded(
                       child: OutlinedButton(
-                        onPressed: _isSubmitting
-                            ? null
-                            : () => Navigator.pop(context, null),
+                        onPressed:
+                            _isSubmitting
+                                ? null
+                                : () => Navigator.pop(context, null),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: Colors.grey.shade700,
                           side: BorderSide(
@@ -384,9 +400,9 @@ class _AddHallDialogState extends State<AddHallDialog> {
                         ),
                         child: Text(
                           'Cancel',
-                          style: AppTextStyles.bodyLarge(context).copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: AppTextStyles.bodyLarge(
+                            context,
+                          ).copyWith(fontWeight: FontWeight.w600),
                         ),
                       ),
                     ),
@@ -404,17 +420,19 @@ class _AddHallDialogState extends State<AddHallDialog> {
                           ),
                           padding: EdgeInsets.symmetric(vertical: 16.h),
                         ),
-                        icon: _isSubmitting
-                            ? SizedBox(
-                                width: 20.w,
-                                height: 20.h,
-                                child: const CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  valueColor:
-                                      AlwaysStoppedAnimation<Color>(Colors.white),
-                                ),
-                              )
-                            : Icon(Icons.check, size: 20.sp),
+                        icon:
+                            _isSubmitting
+                                ? SizedBox(
+                                  width: 20.w,
+                                  height: 20.h,
+                                  child: const CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      Colors.white,
+                                    ),
+                                  ),
+                                )
+                                : Icon(Icons.check, size: 20.sp),
                         label: Text(
                           _isSubmitting ? 'Adding...' : 'Add Hall',
                           style: AppTextStyles.bodyLarge(context).copyWith(

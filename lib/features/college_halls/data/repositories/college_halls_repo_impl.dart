@@ -189,7 +189,8 @@ class CollegeHallsRepoImpl extends BaseRepo implements CollegeHallsRepo {
   @override
   Future<Either<ServerFailure, void>> deleteHall({required int id}) {
     return safeCall<void>(() async {
-      await apiService.delete('api/Halls/DeleteHall?hallId=$id');
+      //api/Halls/DeleteHall/382
+      await apiService.delete('api/Halls/DeleteHall/$id');
     });
   }
 

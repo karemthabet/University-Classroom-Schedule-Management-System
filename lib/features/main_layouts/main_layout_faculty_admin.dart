@@ -18,7 +18,8 @@ class MainLayoutFacultyAdmin extends StatefulWidget {
   const MainLayoutFacultyAdmin({super.key});
 
   @override
-  State<MainLayoutFacultyAdmin> createState() => _MainLayoutUniversityAdminState();
+  State<MainLayoutFacultyAdmin> createState() =>
+      _MainLayoutUniversityAdminState();
 }
 
 class _MainLayoutUniversityAdminState extends State<MainLayoutFacultyAdmin> {
@@ -37,7 +38,9 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutFacultyAdmin> {
 
       switch (index) {
         case 0:
-          _currentBody =HomeFacultyViewBody (onQuickAccessTap: _onQuickAccessTap);
+          _currentBody = HomeFacultyViewBody(
+            onQuickAccessTap: _onQuickAccessTap,
+          );
           break;
         case 1:
           _currentBody = const AllHallsFacultyAdminView();
@@ -45,9 +48,9 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutFacultyAdmin> {
         case 2:
           _currentBody = const CreateScheduleBody();
           break;
-        case 3:
-          _currentBody = const SchedulesBody();
-          break;
+        // case 3:
+        //   _currentBody = const SchedulesBody();
+        //   break;
         case 4:
           _currentBody = const RequestHallBody();
           break;
@@ -92,7 +95,6 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutFacultyAdmin> {
   }
 }
 
-
 class SidebarFacultyAdmin extends StatefulWidget {
   final int currentIndex;
   final Function(int) onItemSelected;
@@ -124,12 +126,12 @@ class _SidebarFacultyAdminState extends State<SidebarFacultyAdmin> {
       route: '/create schedule',
       index: 2,
     ),
-    SidebarItem(
-      icon: Icons.calendar_today,
-      title: 'Schedules',
-      route: '/schedules',
-      index: 3,
-    ),
+    // SidebarItem(
+    //   icon: Icons.calendar_today,
+    //   title: 'Schedules',
+    //   route: '/schedules',
+    //   index: 3,
+    // ),
     SidebarItem(
       icon: Icons.request_page,
       title: 'Requests',

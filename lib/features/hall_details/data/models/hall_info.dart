@@ -4,6 +4,7 @@ class HallInfo {
   final String type;
   final String faculty;
   final String location;
+  final int id;
 
   HallInfo({
     required this.hallNumber,
@@ -11,5 +12,6 @@ class HallInfo {
     required this.type,
     required this.faculty,
     required this.location,
+    required this.id,
   });
 }

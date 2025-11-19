@@ -234,6 +234,7 @@ class _PrimaryCollegeHallsViewState extends State<PrimaryCollegeHallsView> {
               ),
 
               24.h.ph,
+              
 
               // ==================== SEARCH ====================
               Container(

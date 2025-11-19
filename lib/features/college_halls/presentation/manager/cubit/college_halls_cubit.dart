@@ -40,7 +40,6 @@ class CollegeHallsCubit extends Cubit<CollegeHallsState> {
     );
   }
 
-  // ✅ تحديث method البحث لتدعم الـ Primary و Assigned
   Future<void> searchHalls({
     required String name,
     required int facultyId,

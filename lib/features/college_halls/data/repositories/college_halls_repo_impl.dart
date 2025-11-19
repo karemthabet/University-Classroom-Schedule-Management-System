@@ -14,7 +14,6 @@ class CollegeHallsRepoImpl extends BaseRepo implements CollegeHallsRepo {
   Future<Either<ServerFailure, List<CollegeHall>>>
   fetchHallsByCollegeWithFilters({required Map<String, dynamic> queryParams}) {
     return safeCall<List<CollegeHall>>(() async {
-      // ✅ تنظيف الـ queryParams من القيم null
       final cleanParams = Map<String, dynamic>.from(queryParams)
         ..removeWhere((key, value) => value == null);
 

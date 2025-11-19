@@ -25,7 +25,6 @@ class _CustomHallGridCardState extends State<CustomHallGridCard> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
 
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovered = true),

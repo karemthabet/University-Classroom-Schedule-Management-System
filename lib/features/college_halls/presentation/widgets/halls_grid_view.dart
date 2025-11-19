@@ -41,9 +41,9 @@ class HallsGridView extends StatelessWidget {
         final hall = halls[index];
         final hallInfo = HallInfo(
           hallNumber: hall.number ?? 'N/A',
-          capacity: hall.capacityOfStudy?.toString() ?? 'غير محدد',
+          capacity: hall.capacityOfStudy.toString() ?? 'غير محدد',
           type: hall.hallTypeName ?? 'غير محدد',
-          faculty: hall.primaryFacultyName ?? hall.facultyNames?.firstOrNull ?? 'غير محدد',
+          faculty: hall.primaryFacultyName ?? hall.facultyNames.firstOrNull ?? 'غير محدد',
           location: 'Building ?, Floor ?',
         );
 

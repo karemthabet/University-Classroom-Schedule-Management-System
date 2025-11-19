@@ -115,19 +115,6 @@ class _AdvancedFiltersCardState extends State<AdvancedFiltersCard> {
     
   }
 
-  void _clearAllFilters() {
-    setState(() {
-      _minCapacityController.clear();
-      _maxCapacityController.clear();
-      _selectedHallTypeId = null;
-      _selectedDayId = null;
-      _selectedTimeSlotId = null;
-      _selectedIsAvailable = null;
-    });
-
-    _applyFilters();
-  }
-
   @override
   void dispose() {
     _minCapacityController.dispose();

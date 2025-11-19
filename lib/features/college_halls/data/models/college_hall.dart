@@ -1,61 +1,41 @@
 class CollegeHall {
-  int? id;
-  String? number;
-  int? capacityOfStudy;
-  String? hallTypeName;
-  String? primaryFacultyName;
-  List<String>? facultyNames;
-  bool? isOccupied;
-  String? status;
+  final int id;
+  final String number;
+  final int capacityOfStudy;
+  final String hallTypeName;
+  final String primaryFacultyName;
+  final List<String> facultyNames;
 
   CollegeHall({
-    this.id,
-    this.number,
-    this.capacityOfStudy,
-    this.hallTypeName,
-    this.primaryFacultyName,
-    this.facultyNames,
-    this.isOccupied,
-    this.status,
+    required this.id,
+    required this.number,
+    required this.capacityOfStudy,
+    required this.hallTypeName,
+    required this.primaryFacultyName,
+    required this.facultyNames,
   });
 
   factory CollegeHall.fromJson(Map<String, dynamic> json) {
-    // Handle facultyNames as it might be a list of maps or strings
-    List<String>? facultyNamesList;
-    if (json['facultyNames'] != null) {
-      if (json['facultyNames'] is List) {
-        facultyNamesList = (json['facultyNames'] as List).map((item) {
-          if (item is String) {
-            return item;
-          } else if (item is Map && item.containsKey('name')) {
-            return item['name'].toString();
-          } else {
-            return item.toString();
-          }
-        }).toList();
-      }
-    }
-
     return CollegeHall(
-      id: json['id'] as int?,
-      number: json['number'] as String?,
-      capacityOfStudy: json['capacityOfStudy'] as int?,
-      hallTypeName: json['hallTypeName'] as String?,
-      primaryFacultyName: json['primaryFacultyName'] as String?,
-      facultyNames: facultyNamesList,
-      isOccupied: json['isOccupied'] as bool?,
-      status: json['status'] as String?,
+      id: json['id'] as int,
+      number: json['number'] as String,
+      capacityOfStudy: json['capacityOfStudy'] as int,
+      hallTypeName: json['hallTypeName'] as String,
+      primaryFacultyName: json['primaryFacultyName'] as String,
+      facultyNames: (json['facultyNames'] as List<dynamic>)
+          .map((e) => e as String)
+          .toList(),
     );
   }
 
-  Map<String, dynamic> toJson() => {
-    'id': id,
-    'number': number,
-    'capacityOfStudy': capacityOfStudy,
-    'hallTypeName': hallTypeName,
-    'primaryFacultyName': primaryFacultyName,
-    'facultyNames': facultyNames,
-    'isOccupied': isOccupied,
-    'status': status,
-  };
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'number': number,
+      'capacityOfStudy': capacityOfStudy,
+      'hallTypeName': hallTypeName,
+      'primaryFacultyName': primaryFacultyName,
+      'facultyNames': facultyNames,
+    };
+  }
 }

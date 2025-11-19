@@ -53,7 +53,7 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutUniversityAdmin> {
                 _currentBody = BlocProvider(
                   create: (context) =>
                       getIt<CollegeHallsCubit>()
-                        ..fetchCollegeHalls(facultyId: faculty.id ?? 1),
+                        ..fetchHallsByCollege(facultyId: faculty.id ?? 1),
                   child: CollegeHallsView(
                     facultyName: faculty.name ?? 'Unknown Faculty',
                     facultyId: faculty.id ?? 1,

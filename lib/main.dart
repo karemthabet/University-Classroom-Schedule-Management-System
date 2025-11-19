@@ -6,6 +6,7 @@ import 'package:whatsapp/core/Cached/secure_storage.dart';
 import 'package:whatsapp/core/services/setup_service_locator.dart';
 import 'package:whatsapp/features/all_faculties/presentation/manager/cubit/all_faculties_cubit.dart';
 import 'package:whatsapp/features/all_halls/presentation/manager/cubit/all_halls_cubit.dart';
+import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_cubit.dart';
 import 'package:whatsapp/features/faculty_admin/data/repositories/faculty_admins_repo.dart';
 import 'package:whatsapp/features/faculty_admin/presentation/cubit/create_cubit.dart';
 import 'package:whatsapp/features/faculty_admin/presentation/cubit/faculty_admins_cubit.dart';
@@ -36,6 +37,9 @@ void main() async {
         ),
         BlocProvider(
           create: (context) => getIt<AllFacultiesCubit>(),
+        ),
+        BlocProvider(
+          create: (context) => getIt<CollegeHallsCubit>(),
         ),
         BlocProvider(
           create: (context) => getIt<AllHallsCubit>(),

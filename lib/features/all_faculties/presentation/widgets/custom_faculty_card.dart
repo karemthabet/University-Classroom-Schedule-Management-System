@@ -1,20 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 
 class CustomFacultyCard extends StatefulWidget {
   final String name;
   final String buildingName;
   final int halls;
-  final VoidCallback onView;
+  final int primaryHallsCount;
+  final int assignedHallsCount;
+  final VoidCallback onViewPrimaryHalls;
+  final VoidCallback onViewAssignedHalls;
 
   const CustomFacultyCard({
     super.key,
     required this.name,
     required this.halls,
     required this.buildingName,
-    required this.onView,
+    required this.primaryHallsCount,
+    required this.assignedHallsCount,
+    required this.onViewPrimaryHalls,
+    required this.onViewAssignedHalls,
   });
 
   @override
@@ -52,14 +58,12 @@ class _CustomFacultyCardState extends State<CustomFacultyCard>
           ),
           child: Column(
             children: [
-              // === الجزء العلوي من الكارت ===
               Expanded(
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 16.h),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // الأيقونة + عدد القاعات
                       Row(
                         children: [
                           Container(
@@ -159,7 +163,7 @@ class _CustomFacultyCardState extends State<CustomFacultyCard>
                 ),
               ),
 
-              // === الخط السفلي + الزر (الجزء اللي كنت عايزه من تحت) ===
+              // === الخط السفلي + الأزرار ===
               Container(
                 height: 72.h,
                 decoration: BoxDecoration(
@@ -179,37 +183,82 @@ class _CustomFacultyCardState extends State<CustomFacultyCard>
                     ),
                   ),
                 ),
-                child: Center(
-                  child: ElevatedButton(
-                    onPressed: widget.onView,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF12527F),
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      shadowColor: Colors.transparent,
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 32.w,
-                        vertical: 14.h,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12.r),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          ' View  all Halls',
-                          style: TextStyle(
-                            fontSize: 15.sp,
-                            fontWeight: FontWeight.w600,
-                          ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    ElevatedButton(
+                      onPressed: widget.onViewPrimaryHalls,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF12527F),
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shadowColor: Colors.transparent,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 16.w,
+                          vertical: 12.h,
                         ),
-                        8.w.pw,
-                        const Icon(Icons.arrow_forward_rounded, size: 18),
-                      ],
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12.r),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'View Primary Halls',
+                            style: TextStyle(
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          8.w.pw,
+                          Text(
+                            '${widget.primaryHallsCount}',
+                            style: TextStyle(
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
+                    ElevatedButton(
+                      onPressed: widget.onViewAssignedHalls,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF12527F),
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shadowColor: Colors.transparent,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 16.w,
+                          vertical: 12.h,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12.r),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'View Assigned Halls',
+                            style: TextStyle(
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          8.w.pw,
+                          Text(
+                            '${widget.assignedHallsCount}',
+                            style: TextStyle(
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

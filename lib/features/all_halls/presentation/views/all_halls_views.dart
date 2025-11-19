@@ -87,6 +87,8 @@ class _AllHallsViewsState extends State<AllHallsViews> {
                   ),
                   42.ph,
                   CustomTextFormField(
+                                        onChanged: (value) => _performSearch(),
+
                     keyboardType: TextInputType.text,
                     controller: _searchController,
                     hintText: 'Search by hall number, type, or faculty...',

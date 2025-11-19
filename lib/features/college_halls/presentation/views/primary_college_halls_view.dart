@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:core';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -9,12 +12,11 @@ import 'package:whatsapp/core/widgets/custom_text_form_field.dart';
 import 'package:whatsapp/core/widgets/general_button.dart';
 import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_cubit.dart';
 import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_state.dart';
-import 'package:whatsapp/features/college_halls/presentation/widgets/add_hall_dialog.dart';
 import 'package:whatsapp/features/college_halls/presentation/widgets/halls_grid_view.dart';
 import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
 
-class CollegeHallsView extends StatefulWidget {
-  const CollegeHallsView({
+class PrimaryCollegeHallsView extends StatefulWidget {
+  const PrimaryCollegeHallsView({
     super.key,
     required this.facultyName,
     required this.onView,
@@ -28,10 +30,11 @@ class CollegeHallsView extends StatefulWidget {
   final List<Map<String, dynamic>> allFaculties;
 
   @override
-  State<CollegeHallsView> createState() => _CollegeHallsViewState();
+  State<PrimaryCollegeHallsView> createState() =>
+      _PrimaryCollegeHallsViewState();
 }
 
-class _CollegeHallsViewState extends State<CollegeHallsView> {
+class _PrimaryCollegeHallsViewState extends State<PrimaryCollegeHallsView> {
   final TextEditingController _searchController = TextEditingController();
 
   int? _minCapacity;
@@ -44,12 +47,9 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
   @override
   void initState() {
     super.initState();
-  }
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
+    context.read<CollegeHallsCubit>().getHallsByPrimaryFacultyIdAsync(
+      facultyId: widget.facultyId,
+    );
   }
 
   void _onApplyFilters({
@@ -69,15 +69,16 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
       _isAvailable = isAvailable;
     });
 
+    // ✅ تأكد من إرسال FacultyId بشكل صحيح
     context.read<CollegeHallsCubit>().fetchCollegeHallsWithFilters(
       queryParams: {
-        'FacultyId': widget.facultyId,
-        'MinCapacity': minCapacity,
-        'MaxCapacity': maxCapacity,
-        'HallTypeId': hallTypeId,
-        'DayId': dayId,
-        'TimeSlotId': timeSlotId,
-        'IsAvailable': isAvailable,
+        'FacultyId': widget.facultyId, // ✅ هنا المشكلة كانت
+        if (minCapacity != null) 'MinCapacity': minCapacity,
+        if (maxCapacity != null) 'MaxCapacity': maxCapacity,
+        if (hallTypeId != null) 'HallTypeId': hallTypeId,
+        if (dayId != null) 'DayId': dayId,
+        if (timeSlotId != null) 'TimeSlotId': timeSlotId,
+        if (isAvailable != null) 'IsAvailable': isAvailable,
       },
     );
   }
@@ -92,10 +93,39 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
       _isAvailable = null;
       _searchController.clear();
     });
-    context.read<CollegeHallsCubit>().fetchHallsByCollege(
+
+    // ✅ الحل: تأكد من استدعاء fetchHallsByCollege مع facultyId الصحيح
+    context.read<CollegeHallsCubit>().getHallsByPrimaryFacultyIdAsync(
       facultyId: widget.facultyId,
     );
   }
+
+  // ✅ إضافة method للبحث
+  void _onSearchChanged(String value) {
+    // استخدام debouncing عشان ما نعملش request مع كل حرف
+    if (_searchDebounce?.isActive ?? false) _searchDebounce!.cancel();
+
+    _searchDebounce = Timer(const Duration(milliseconds: 500), () {
+      if (value.trim().isEmpty) {
+        // لو السيرش فاضي، نرجع للحالة الأساسية
+        if (_hasActiveFilters) {
+          _applyFilters();
+        } else {
+          context.read<CollegeHallsCubit>().getHallsByPrimaryFacultyIdAsync(
+            facultyId: widget.facultyId,
+          );
+        }
+      } else {
+        // لو في نص، نعمل search
+        context.read<CollegeHallsCubit>().searchHalls(
+          name: value.trim(),
+          facultyId: widget.facultyId,
+        );
+      }
+    });
+  }
+
+  Timer? _searchDebounce;
 
   bool get _hasActiveFilters {
     return _minCapacity != null ||
@@ -105,6 +135,24 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
         _timeSlotId != null ||
         _isAvailable != null ||
         _searchController.text.isNotEmpty;
+  }
+
+  void _applyFilters() {
+    _onApplyFilters(
+      minCapacity: _minCapacity,
+      maxCapacity: _maxCapacity,
+      hallTypeId: _hallTypeId,
+      dayId: _dayId,
+      timeSlotId: _timeSlotId,
+      isAvailable: _isAvailable,
+    );
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _searchDebounce?.cancel();
+    super.dispose();
   }
 
   @override
@@ -161,22 +209,6 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
                             ),
                           ],
                         ),
-                        GeneralButton(
-                          onPressed: () {
-                            showDialog(
-                              context:
-                                  Navigator.of(
-                                    context,
-                                    rootNavigator: true,
-                                  ).context,
-                              builder: (context) => const AddHallDialog(),
-                            );
-                          },
-                          text: 'Add New Hall',
-                          icon: const Icon(Icons.add, color: AppColors.white),
-                          isFullWidth: false,
-                          width: 180.w,
-                        ),
                       ],
                     ),
                   ],
@@ -209,12 +241,12 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
                           ? IconButton(
                             onPressed: () {
                               _searchController.clear();
-                              setState(() {});
+                              _onSearchChanged('');
                             },
                             icon: const Icon(Icons.clear, color: Colors.grey),
                           )
                           : null,
-                  //onChanged: (value) => setState(() {}),
+                  onChanged: _onSearchChanged,
                 ),
               ),
 
@@ -389,9 +421,11 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
               GeneralButton(
                 text: 'Retry',
                 onPressed:
-                    () => context.read<CollegeHallsCubit>().fetchHallsByCollege(
-                      facultyId: widget.facultyId,
-                    ),
+                    () => context
+                        .read<CollegeHallsCubit>()
+                        .getHallsByPrimaryFacultyIdAsync(
+                          facultyId: widget.facultyId,
+                        ),
                 width: 120.w,
                 isFullWidth: false,
               ),
@@ -438,4 +472,19 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
     }
     return const SizedBox.shrink();
   }
+
+  // void _applyFilters() {
+  //   final queryParams = {
+  //     'facultyId': widget.facultyId,
+  //     'minCapacity': _minCapacity,
+  //     'maxCapacity': _maxCapacity,
+  //     'hallTypeId': _hallTypeId,
+  //     'dayId': _dayId,
+  //     'timeSlotId': _timeSlotId,
+  //     'isAvailable': _isAvailable,
+  //   };
+  //   context.read<CollegeHallsCubit>().fetchCollegeHallsWithFilters(
+  //     queryParams: queryParams,
+  //   );
+  // }
 }

@@ -159,6 +159,7 @@ class _AdvancedFiltersCardWithFacultyState extends State<AdvancedFiltersCardWith
           children: [
             Expanded(
               child: CustomTextFormField(
+                onChanged: (value) => _applyFilters(),
                 controller: _minCapacityController,
                 hintText: 'Min',
                 keyboardType: TextInputType.number,
@@ -168,6 +169,7 @@ class _AdvancedFiltersCardWithFacultyState extends State<AdvancedFiltersCardWith
             16.w.pw,
             Expanded(
               child: CustomTextFormField(
+                onChanged: (value) => _applyFilters(),
                 controller: _maxCapacityController,
                 hintText: 'Max',
                 keyboardType: TextInputType.number,

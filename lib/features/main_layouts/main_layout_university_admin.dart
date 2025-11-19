@@ -8,10 +8,12 @@ import 'package:whatsapp/features/all_faculties/presentation/views/all_faculties
 import 'package:whatsapp/features/all_halls/presentation/manager/cubit/all_halls_cubit.dart';
 import 'package:whatsapp/features/all_halls/presentation/views/all_halls_views.dart';
 import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_cubit.dart';
-import 'package:whatsapp/features/college_halls/presentation/views/college_halls_view.dart';
+import 'package:whatsapp/features/college_halls/presentation/views/assigned_college_halls_view.dart';
+import 'package:whatsapp/features/college_halls/presentation/views/primary_college_halls_view.dart';
 import 'package:whatsapp/features/dashboard/data/models/building_model.dart';
 import 'package:whatsapp/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:whatsapp/features/dashboard/presentation/screens/hall_occupancy_by_time_screen.dart';
+import 'package:whatsapp/features/faculty_admin/presentation/cubit/faculty_admins_cubit.dart';
 import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/faculty_admin_body.dart';
 import 'package:whatsapp/features/hall_details/presentation/views/hall_details_view.dart';
 import 'package:whatsapp/features/requests/presentation/views/widgets/requests_view_body.dart';
@@ -50,17 +52,12 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutUniversityAdmin> {
           _currentBody = AllFacultiesView(
             onViewFaculty: (AllFacultiesModel faculty) {
               setState(() {
-                _currentBody = BlocProvider(
-                  create: (context) =>
-                      getIt<CollegeHallsCubit>()
-                        ..fetchHallsByCollege(facultyId: faculty.id ?? 1),
-                  child: CollegeHallsView(
-                    facultyName: faculty.name ?? 'Unknown Faculty',
-                    facultyId: faculty.id ?? 1,
-                    onView: (hallInfo) {
-                      _currentBody = HallDetailsView(hallInfo: hallInfo);
-                    },
-                  ),
+                _currentBody = AssignedCollegeHallsView(
+                  facultyName: faculty.name ?? 'Unknown Faculty',
+                  facultyId: faculty.id ?? 1,
+                  onView: (hallInfo) {
+                    _currentBody = HallDetailsView(hallInfo: hallInfo);
+                  },
                 );
               });
             },

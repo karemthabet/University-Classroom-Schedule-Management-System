@@ -1,25 +1,26 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/utils/colors/app_colors.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
-import 'package:whatsapp/core/widgets/advanced_filters_card_with_faculty.dart';
+import 'package:whatsapp/core/widgets/advanced_filters_card.dart';
 import 'package:whatsapp/core/widgets/custom_text_form_field.dart';
 import 'package:whatsapp/core/widgets/general_button.dart';
 import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_cubit.dart';
 import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_state.dart';
-import 'package:whatsapp/features/college_halls/presentation/widgets/add_hall_dialog.dart';
 import 'package:whatsapp/features/college_halls/presentation/widgets/halls_grid_view.dart';
 import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
 
-class CollegeHallsView extends StatefulWidget {
-  const CollegeHallsView({
+class AssignedCollegeHallsView extends StatefulWidget {
+  const AssignedCollegeHallsView({
     super.key,
     required this.facultyName,
     required this.onView,
     this.facultyId = 1,
-    this.allFaculties = const [], 
+    this.allFaculties = const [],
   });
 
   final String facultyName;
@@ -28,16 +29,15 @@ class CollegeHallsView extends StatefulWidget {
   final List<Map<String, dynamic>> allFaculties;
 
   @override
-  State<CollegeHallsView> createState() => _CollegeHallsViewState();
+  State<AssignedCollegeHallsView> createState() => _CollegeHallsViewState();
 }
 
-class _CollegeHallsViewState extends State<CollegeHallsView> {
+class _CollegeHallsViewState extends State<AssignedCollegeHallsView> {
   final TextEditingController _searchController = TextEditingController();
 
   int? _minCapacity;
   int? _maxCapacity;
   int? _hallTypeId;
-  int? _facultyId;
   int? _dayId;
   int? _timeSlotId;
   bool? _isAvailable;
@@ -45,21 +45,15 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
   @override
   void initState() {
     super.initState();
-    context.read<CollegeHallsCubit>().fetchHallsByCollege(facultyId: widget.facultyId);
+    context.read<CollegeHallsCubit>().getAssignHallsForFacultyIdAsync(
+      facultyId: widget.facultyId,
+    );
   }
-
-  @override
-  void dispose() {
-    super.dispose();
-  }
-
-
 
   void _onApplyFilters({
     int? minCapacity,
     int? maxCapacity,
     int? hallTypeId,
-    int? facultyId,
     int? dayId,
     int? timeSlotId,
     bool? isAvailable,
@@ -68,20 +62,21 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
       _minCapacity = minCapacity;
       _maxCapacity = maxCapacity;
       _hallTypeId = hallTypeId;
-      _facultyId = facultyId;
       _dayId = dayId;
       _timeSlotId = timeSlotId;
       _isAvailable = isAvailable;
     });
+
+    // ✅ تأكد من إرسال FacultyId بشكل صحيح
     context.read<CollegeHallsCubit>().fetchCollegeHallsWithFilters(
       queryParams: {
-        'FacultyId': widget.facultyId,
-        'MinCapacity': minCapacity,
-        'MaxCapacity': maxCapacity,
-        'HallTypeId': hallTypeId,
-        'DayId': dayId,
-        'TimeSlotId': timeSlotId,
-        'IsAvailable': isAvailable,
+        'FacultyId': widget.facultyId, // ✅ هنا المشكلة كانت
+        if (minCapacity != null) 'MinCapacity': minCapacity,
+        if (maxCapacity != null) 'MaxCapacity': maxCapacity,
+        if (hallTypeId != null) 'HallTypeId': hallTypeId,
+        if (dayId != null) 'DayId': dayId,
+        if (timeSlotId != null) 'TimeSlotId': timeSlotId,
+        if (isAvailable != null) 'IsAvailable': isAvailable,
       },
     );
   }
@@ -91,20 +86,56 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
       _minCapacity = null;
       _maxCapacity = null;
       _hallTypeId = null;
-      _facultyId = null;
       _dayId = null;
       _timeSlotId = null;
       _isAvailable = null;
       _searchController.clear();
     });
-    context.read<CollegeHallsCubit>().fetchHallsByCollege(facultyId: widget.facultyId);
+
+    // ✅ الحل: تأكد من استدعاء fetchHallsByCollege مع facultyId الصحيح
+    context.read<CollegeHallsCubit>().getAssignHallsForFacultyIdAsync(
+      facultyId: widget.facultyId,
+    );
+  }
+
+  // ✅ إضافة method للبحث
+  void _onSearchChanged(String value) {
+    // استخدام debouncing عشان ما نعملش request مع كل حرف
+    if (_searchDebounce?.isActive ?? false) _searchDebounce!.cancel();
+
+    _searchDebounce = Timer(const Duration(milliseconds: 500), () {
+      if (value.trim().isEmpty) {
+        // لو السيرش فاضي، نرجع للحالة الأساسية
+        if (_hasActiveFilters) {
+          _applyFilters();
+        } else {
+          context.read<CollegeHallsCubit>().getAssignHallsForFacultyIdAsync(
+            facultyId: widget.facultyId,
+          );
+        }
+      } else {
+        // لو في نص، نعمل search
+        context.read<CollegeHallsCubit>().searchHalls(
+          name: value.trim(),
+          facultyId: widget.facultyId,
+        );
+      }
+    });
+  }
+
+  Timer? _searchDebounce;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _searchDebounce?.cancel();
+    super.dispose();
   }
 
   bool get _hasActiveFilters {
     return _minCapacity != null ||
         _maxCapacity != null ||
         _hallTypeId != null ||
-        _facultyId != null ||
         _dayId != null ||
         _timeSlotId != null ||
         _isAvailable != null ||
@@ -138,26 +169,6 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    RichText(
-                      text: TextSpan(
-                        children: [
-                          TextSpan(
-                            text: 'All Faculties / ',
-                            style: AppTextStyles.bodyLarge(context).copyWith(
-                              color: Colors.grey[600],
-                            ),
-                          ),
-                          TextSpan(
-                            text: widget.facultyName,
-                            style: AppTextStyles.bodyLarge(context).copyWith(
-                              color: AppColors.primaryBlue,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    24.h.ph,
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -172,14 +183,12 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
                             BlocBuilder<CollegeHallsCubit, CollegeHallsState>(
                               builder: (context, state) {
                                 if (state is CollegeHallsSuccess) {
-                                  final hallCount =
-                                      state.halls.length;
+                                  final hallCount = state.halls.length ?? 0;
                                   return Text(
                                     '$hallCount Hall${hallCount != 1 ? 's' : ''} Found',
-                                    style: AppTextStyles.bodyMedium(context)
-                                        .copyWith(
-                                      color: Colors.grey[600],
-                                    ),
+                                    style: AppTextStyles.bodyMedium(
+                                      context,
+                                    ).copyWith(color: Colors.grey[600]),
                                   );
                                 }
                                 return const SizedBox.shrink();
@@ -187,18 +196,7 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
                             ),
                           ],
                         ),
-                        GeneralButton(
-                          onPressed: () {
-                            showDialog(
-                              context: Navigator.of(context, rootNavigator: true).context,
-                              builder: (context) => const AddHallDialog(),
-                            );
-                          },
-                          text: 'Add New Hall',
-                          icon: const Icon(Icons.add, color: AppColors.white),
-                          isFullWidth: false,
-                          width: 180.w,
-                        ),
+                        
                       ],
                     ),
                   ],
@@ -226,16 +224,17 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
                   controller: _searchController,
                   hintText: 'Search by hall name or number...',
                   prefixIcon: const Icon(Icons.search, color: Colors.grey),
-                  suffixIcon: _searchController.text.isNotEmpty
-                      ? IconButton(
-                          onPressed: () {
-                            _searchController.clear();
-                           context.read<CollegeHallsCubit>().fetchHallsByCollege(facultyId: widget.facultyId);
-                          },
-                          icon: const Icon(Icons.clear, color: Colors.grey),
-                        )
-                      : null,
-                  onFieldSubmitted: (value) => context.read<CollegeHallsCubit>().fetchHallsByCollege(facultyId: widget.facultyId),
+                  suffixIcon:
+                      _searchController.text.isNotEmpty
+                          ? IconButton(
+                            onPressed: () {
+                              _searchController.clear();
+                              _onSearchChanged(''); 
+                            },
+                            icon: const Icon(Icons.clear, color: Colors.grey),
+                          )
+                          : null,
+                  onChanged: _onSearchChanged,
                 ),
               ),
 
@@ -265,9 +264,9 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
                           children: [
                             Text(
                               'Advanced Filters',
-                              style: AppTextStyles.titleLarge(context).copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
+                              style: AppTextStyles.titleLarge(
+                                context,
+                              ).copyWith(fontWeight: FontWeight.w600),
                             ),
                             if (_hasActiveFilters) ...[
                               8.w.pw,
@@ -292,12 +291,22 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
                             ],
                           ],
                         ),
+                        if (_hasActiveFilters)
+                          TextButton.icon(
+                            onPressed: _clearFilters,
+                            icon: const Icon(Icons.clear_all, size: 18),
+                            label: const Text('Clear All'),
+                            style: TextButton.styleFrom(
+                              foregroundColor: Colors.red[400],
+                            ),
+                          ),
                       ],
                     ),
                     16.h.ph,
-                    AdvancedFiltersCardWithFaculty(
-                      faculties: widget.allFaculties,
+                    // ✅ الحل الثاني: lazy loading للفلاتر
+                    AdvancedFiltersCard(
                       onApplyFilters: _onApplyFilters,
+                      facultyId: widget.facultyId, // نديله الـ facultyId
                     ),
                   ],
                 ),
@@ -338,14 +347,14 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
                                   vertical: 6.h,
                                 ),
                                 decoration: BoxDecoration(
-                                  color:
-                                      AppColors.primaryBlue.withOpacity(0.1),
+                                  color: AppColors.primaryBlue.withOpacity(0.1),
                                   borderRadius: BorderRadius.circular(20.r),
                                 ),
                                 child: Text(
-                                  '${state.halls.length} Halls',
-                                  style: AppTextStyles.bodyMedium(context)
-                                      .copyWith(
+                                  '${state.halls.length ?? 0} Halls',
+                                  style: AppTextStyles.bodyMedium(
+                                    context,
+                                  ).copyWith(
                                     color: AppColors.primaryBlue,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -384,22 +393,25 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
               16.h.ph,
               Text(
                 'Error Loading Halls',
-                style: AppTextStyles.titleLarge(context).copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
+                style: AppTextStyles.titleLarge(
+                  context,
+                ).copyWith(fontWeight: FontWeight.w600),
               ),
               8.h.ph,
               Text(
                 state.errorMessage,
-                style: AppTextStyles.bodyMedium(context).copyWith(
-                  color: Colors.grey[600],
-                ),
+                style: AppTextStyles.bodyMedium(
+                  context,
+                ).copyWith(color: Colors.grey[600]),
                 textAlign: TextAlign.center,
               ),
               24.h.ph,
               GeneralButton(
                 text: 'Retry',
-                onPressed: () => context.read<CollegeHallsCubit>().fetchHallsByCollege(facultyId: widget.facultyId),
+                onPressed:
+                    () => context.read<CollegeHallsCubit>().getAssignHallsForFacultyIdAsync(
+                      facultyId: widget.facultyId,
+                    ),
                 width: 120.w,
                 isFullWidth: false,
               ),
@@ -408,7 +420,7 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
         ),
       );
     } else if (state is CollegeHallsSuccess) {
-      final halls = state.halls;
+      final halls = state.halls ?? [];
       if (halls.isEmpty) {
         return SizedBox(
           height: 300.h,
@@ -416,32 +428,49 @@ class _CollegeHallsViewState extends State<CollegeHallsView> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.meeting_room_outlined,
-                    size: 64.sp, color: Colors.grey[400]),
+                Icon(
+                  Icons.meeting_room_outlined,
+                  size: 64.sp,
+                  color: Colors.grey[400],
+                ),
                 16.h.ph,
                 Text(
                   'No Halls Found',
-                  style: AppTextStyles.titleLarge(context).copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: AppTextStyles.titleLarge(
+                    context,
+                  ).copyWith(fontWeight: FontWeight.w600),
                 ),
                 8.h.ph,
                 Text(
-                  'Try adjusting your filters',
-                  style: AppTextStyles.bodyMedium(context).copyWith(
-                    color: Colors.grey[600],
-                  ),
+                  _hasActiveFilters
+                      ? 'Try adjusting your filters'
+                      : 'No halls available in this faculty',
+                  style: AppTextStyles.bodyMedium(
+                    context,
+                  ).copyWith(color: Colors.grey[600]),
                 ),
               ],
             ),
           ),
         );
       }
-      return HallsGridView(
-        halls: halls,
-        onHallPressed: widget.onView,
-      );
+      return HallsGridView(halls: halls, onHallPressed: widget.onView);
     }
     return const SizedBox.shrink();
+  }
+
+  void _applyFilters() {
+    final queryParams = {
+      'facultyId': widget.facultyId,
+      'minCapacity': _minCapacity,
+      'maxCapacity': _maxCapacity,
+      'hallTypeId': _hallTypeId,
+      'dayId': _dayId,
+      'timeSlotId': _timeSlotId,
+      'isAvailable': _isAvailable,
+    };
+    context.read<CollegeHallsCubit>().fetchCollegeHallsWithFilters(
+      queryParams: queryParams,
+    );
   }
 }

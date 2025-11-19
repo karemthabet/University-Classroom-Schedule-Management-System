@@ -26,7 +26,7 @@ class CustomTextFormField extends StatelessWidget {
     // 👇 إضافات جديدة
     this.focusNode,
     this.textInputAction,
-    this.onFieldSubmitted, required TextInputType keyboardType,
+    this.onFieldSubmitted, required TextInputType keyboardType, required void Function(String value) onChanged,
   });
 
   /// Basic field behavior

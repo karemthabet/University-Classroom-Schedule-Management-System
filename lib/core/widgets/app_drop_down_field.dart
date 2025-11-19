@@ -33,7 +33,7 @@ class AppDropdownField<T> extends StatelessWidget {
     this.hintStyle,
     this.backgroundColor,
     this.maxHeight,
-    this.itemHeight,
+    this.itemHeight, required bool enabled,
   });
 
   @override

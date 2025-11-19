@@ -147,6 +147,7 @@ class _BuildingOccupancySectionState extends State<BuildingOccupancySection> {
                 SizedBox(
                   width: 125.w,
                   child: AppDropdownField<String>(
+                    enabled: true,
                     backgroundColor: Colors.white,
                     value: selectedDay,
                     hintText: 'Day',

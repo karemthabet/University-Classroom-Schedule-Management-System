@@ -79,8 +79,7 @@ class HallsCubit extends Cubit<CollegeHallsState> {
     result.fold(
       (failure) => emit(CollegeHallsFailure(failure.errMessage)),
       (hall) {
-        // ✅ بعد الإنشاء، نرجع نجيب البيانات المحدثة
-        getHallsByPrimaryFacultyIdAsync(facultyId: primaryFacultyId);
+        emit(CollegeHallsSuccess([hall]));
       },
     );
   }
@@ -106,7 +105,7 @@ class HallsCubit extends Cubit<CollegeHallsState> {
         return false;
       },
       (hall) {
-        getHallsByPrimaryFacultyIdAsync(facultyId: primaryFacultyId);
+        emit(CollegeHallsSuccess([hall]));
         return true;
       },
     );
@@ -124,8 +123,7 @@ class HallsCubit extends Cubit<CollegeHallsState> {
         return false;
       },
       (_) {
-        // ✅ بعد الحذف، نرجع نجيب البيانات المحدثة
-        getHallsByPrimaryFacultyIdAsync(facultyId: facultyId);
+        emit(CollegeHallsSuccess([]));
         return true;
       },
     );

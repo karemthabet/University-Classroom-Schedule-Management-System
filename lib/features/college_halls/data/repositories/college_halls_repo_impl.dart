@@ -108,9 +108,8 @@ class CollegeHallsRepoImpl extends BaseRepo implements CollegeHallsRepo {
   }) {
     return safeCall<CollegeHall>(() async {
       final response = await apiService.put(
-        'api/Halls/UpdateHall',
+        'api/Halls/UpdateHall?id=$id',
         data: {
-          'id': id,
           'number': number,
           'capacityOfStudy': capacityOfStudy,
           'hallTypeId': hallTypeId,

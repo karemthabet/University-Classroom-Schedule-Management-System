@@ -184,15 +184,6 @@ class _SidebarAdminState extends State<SidebarAdmin> {
                 ),
               ]
             : null,
-        boxShadow: isSelected
-            ? [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.25),
-                  blurRadius: 3,
-                  offset: const Offset(0, 2),
-                ),
-              ]
-            : null,
       ),
       child: TextButton(
         onPressed: () {
@@ -222,9 +213,6 @@ class _SidebarAdminState extends State<SidebarAdmin> {
                 style: GoogleFonts.poppins(
                   fontWeight: FontWeight.w500,
                   fontSize: 14.sp,
-                  color: isSelected
-                      ? const Color(0xFFF5F6F7)
-                      : const Color(0xFFCCD6E0),
                   color: isSelected
                       ? const Color(0xFFF5F6F7)
                       : const Color(0xFFCCD6E0),

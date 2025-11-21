@@ -160,7 +160,7 @@ class _HomeFacultyViewBodyState extends State<HomeFacultyViewBody> {
                         CustomCard(
                           title: 'All Halls',
                           description: 'View all halls',
-                          icon: Icons.hotel,
+                          iconUrl: 'assets/icons/hall.svg',
                           iconColor: const Color(0xFFFF9F66),
                           onTap: () {
                             widget.onQuickAccessTap(1);
@@ -169,7 +169,7 @@ class _HomeFacultyViewBodyState extends State<HomeFacultyViewBody> {
                         CustomCard(
                           title: 'College Schedules',
                           description: 'Add new schedule',
-                          icon: Icons.calendar_today,
+                          iconUrl: 'assets/icons/calendar-days.svg',
                           iconColor: const Color(0xFFFF9F66),
                           onTap: () {
                             widget.onQuickAccessTap(2);
@@ -179,16 +179,16 @@ class _HomeFacultyViewBodyState extends State<HomeFacultyViewBody> {
                         CustomCard(
                           title: 'Requests',
                           description: 'View and manage requests',
-                          icon: Icons.list_alt,
                           iconColor: const Color(0xFFFF9F66),
                           onTap: () {
                             widget.onQuickAccessTap(4);
                           },
+                          iconUrl: 'assets/icons/document-chart-bar.svg',
                         ),
                         CustomCard(
                           title: 'Requests Status',
                           description: 'View requests status',
-                          icon: Icons.list_alt,
+                          iconUrl: 'assets/icons/document-chart-bar.svg',
                           iconColor: const Color(0xFFFF9F66),
                           onTap: () {
                             widget.onQuickAccessTap(5);

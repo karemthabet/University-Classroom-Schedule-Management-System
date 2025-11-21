@@ -13,9 +13,7 @@ class Header extends StatelessWidget {
       height: 60,
       decoration: const BoxDecoration(
         color: Color(0xFFF5F6F7),
-        border: Border(
-          bottom: BorderSide(color: Color(0xFFCECECE), width: 1),
-        ),
+        border: Border(bottom: BorderSide(color: Color(0xFFCECECE), width: 1)),
       ),
       child: Row(
         children: [

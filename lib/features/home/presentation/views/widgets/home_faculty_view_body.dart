@@ -5,16 +5,16 @@ import 'package:whatsapp/core/helper/extensions.dart';
 
 import 'custom_card.dart';
 
-class HomeViewBody extends StatefulWidget {
+class HomeFacultyViewBody extends StatefulWidget {
   final Function(int) onQuickAccessTap;
 
-  const HomeViewBody({super.key, required this.onQuickAccessTap});
+  const HomeFacultyViewBody({super.key, required this.onQuickAccessTap});
 
   @override
-  State<HomeViewBody> createState() => _HomeViewBodyState();
+  State<HomeFacultyViewBody> createState() => _HomeFacultyViewBodyState();
 }
 
-class _HomeViewBodyState extends State<HomeViewBody> {
+class _HomeFacultyViewBodyState extends State<HomeFacultyViewBody> {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
@@ -79,7 +79,7 @@ class _HomeViewBodyState extends State<HomeViewBody> {
                                 height: 1.2.h,
                               ),
                             ),
-                            8.h.ph,
+                            4.h.ph,
                             Text(
                               'OCTOBER 6 UNIVERSITY',
                               style: GoogleFonts.poppins(
@@ -114,9 +114,9 @@ class _HomeViewBodyState extends State<HomeViewBody> {
                         ),
                         20.h.ph,
                         SizedBox(
-                          width: 600.w,
+                          width: 600,
                           child: Text(
-                            'Welcome to the university administration portal. Manage faculties, halls and requests efficiently.',
+                            'Welcome to the faculty admin portal .',
                             style: GoogleFonts.poppins(
                               fontSize: 16.sp,
                               fontWeight: FontWeight.w400,
@@ -158,42 +158,40 @@ class _HomeViewBodyState extends State<HomeViewBody> {
                     child: Row(
                       children: [
                         CustomCard(
-                          title: 'All Faculties',
-                          description: 'View all faculties and their halls',
-                          iconUrl: 'assets/icons/college.svg',
-                          iconColor: const Color(0xFF155DFC),
+                          title: 'All Halls',
+                          description: 'View all halls',
+                          icon: Icons.hotel,
+                          iconColor: const Color(0xFFFF9F66),
                           onTap: () {
                             widget.onQuickAccessTap(1);
                           },
                         ),
-
                         CustomCard(
-                          title: 'All Halls',
-                          description: 'Manage university halls',
-                          iconUrl: 'assets/icons/type.svg',
-                          iconColor: const Color(0xFF50C878),
+                          title: 'College Schedules',
+                          description: 'Add new schedule',
+                          icon: Icons.calendar_today,
+                          iconColor: const Color(0xFFFF9F66),
                           onTap: () {
                             widget.onQuickAccessTap(2);
                           },
                         ),
 
                         CustomCard(
-                          title: 'Faculty Admins',
-                          description: 'Manage faculty admin accounts',
-                          iconUrl: 'assets/icons/user-group.svg',
-                          iconColor: const Color(0xFFB370D4),
-                          onTap: () {
-                            widget.onQuickAccessTap(3);
-                          },
-                        ),
-
-                        CustomCard(
                           title: 'Requests',
                           description: 'View and manage requests',
-                          iconUrl: 'assets/icons/document-chart-bar.svg',
+                          icon: Icons.list_alt,
                           iconColor: const Color(0xFFFF9F66),
                           onTap: () {
                             widget.onQuickAccessTap(4);
+                          },
+                        ),
+                        CustomCard(
+                          title: 'Requests Status',
+                          description: 'View requests status',
+                          icon: Icons.list_alt,
+                          iconColor: const Color(0xFFFF9F66),
+                          onTap: () {
+                            widget.onQuickAccessTap(5);
                           },
                         ),
                       ],

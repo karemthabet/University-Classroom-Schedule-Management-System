@@ -57,7 +57,7 @@ class ServerFailure extends Failure {
     }
   }
 
-factory ServerFailure.fromResponse(int statusCode, dynamic response) {
+  factory ServerFailure.fromResponse(int statusCode, dynamic response) {
     String message = 'Unexpected server error';
 
     try {
@@ -83,9 +83,23 @@ factory ServerFailure.fromResponse(int statusCode, dynamic response) {
   }
 
   static String _extractMessage(Map<String, dynamic> map) {
-    return map['error'] ??
-        _extractFromErrors(map['errors']) ??
-        'Unknown server error';
+    // ✅ Check for 'error' field first (your API uses this)
+    if (map['error'] != null && map['error'].toString().isNotEmpty) {
+      return map['error'].toString();
+    }
+    
+    // Check for 'message' field
+    if (map['message'] != null && map['message'].toString().isNotEmpty) {
+      return map['message'].toString();
+    }
+    
+    // Check for 'errors' object
+    final errorsMessage = _extractFromErrors(map['errors']);
+    if (errorsMessage != null) {
+      return errorsMessage;
+    }
+    
+    return 'Unknown server error';
   }
 
   static String? _extractFromErrors(dynamic errors) {

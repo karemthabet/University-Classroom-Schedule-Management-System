@@ -1,6 +1,3 @@
-
-
-
 import 'package:whatsapp/core/validators/app_regx.dart';
 
 /// 🔹 يحتوي على كل ال Form Validators الجاهزة للـ TextFormField

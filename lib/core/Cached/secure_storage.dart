@@ -146,6 +146,7 @@ class SecureStorageService {
   static Future<void> deleteAccessToken() async {
     await _storage.delete(key: 'access_token');
   }
+
   Future<bool> clearAll() async {
     _ensureInitialized();
     await _storage.deleteAll();

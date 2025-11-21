@@ -72,10 +72,9 @@ class _LoginViewBodyState extends State<LoginViewBody> {
                       const SizedBox(height: 50),
 
                       Container(
-                        width:
-                            MediaQuery.of(context).size.width < 700
-                                ? double.infinity
-                                : 500,
+                        width: MediaQuery.of(context).size.width < 700
+                            ? double.infinity
+                            : 500,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 32,
                           vertical: 40,
@@ -115,13 +114,14 @@ class _LoginViewBodyState extends State<LoginViewBody> {
                             ),
                             const SizedBox(height: 35),
                             CustomTextFormField(
+                              onChanged: (value) => (){},
+                              keyboardType: TextInputType.emailAddress,
                               controller: emailController,
                               textInputAction: TextInputAction.next,
                               focusNode: emailFocusNode,
-                              onFieldSubmitted:
-                                  (_) => FocusScope.of(
-                                    context,
-                                  ).requestFocus(passwordFocusNode),
+                              onFieldSubmitted: (_) => FocusScope.of(
+                                context,
+                              ).requestFocus(passwordFocusNode),
                               hintText: 'Enter your User Name',
                               validator: (value) {
                                 if (value == null || value.trim().isEmpty) {

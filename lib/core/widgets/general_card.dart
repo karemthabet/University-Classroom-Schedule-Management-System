@@ -47,7 +47,8 @@ class GeneralCard extends StatelessWidget {
         gradient: gradient,
         borderRadius: BorderRadius.circular(borderRadius),
         border: border,
-        boxShadow: boxShadow ??
+        boxShadow:
+            boxShadow ??
             [
               const BoxShadow(
                 color: Colors.black12,

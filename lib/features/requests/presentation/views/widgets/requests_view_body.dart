@@ -1,11 +1,18 @@
+// lib/features/requests/presentation/views/widgets/requests_view_body.dart
+import 'dart:developer';
+
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'pending_request_card.dart';
-import 'assigned_request_card.dart';
-import 'no_results_widget.dart';
-import 'package:whatsapp/features/requests/presentation/views/widgets/assign_hall_dialog.dart';
-import 'package:whatsapp/features/requests/presentation/views/widgets/vertical_stats_cards.dart';
-import 'package:whatsapp/features/requests/presentation/views/widgets/horizontal_stats_cards.dart'; // ADD THIS IMPORT
+import 'package:whatsapp/core/errors/custom_exception.dart';
+import 'package:whatsapp/core/helper/app_snack_bar.dart';
+import 'package:whatsapp/core/services/api_service.dart';
+import 'package:whatsapp/core/services/setup_service_locator.dart';
+import 'package:whatsapp/features/requests/data/models/requeste_model.dart';
+import 'package:whatsapp/features/requests/data/models/available_hall_model.dart';
+import 'package:whatsapp/features/requests/data/services/request_service.dart';
+import 'package:whatsapp/features/requests/presentation/views/widgets/build_loading_state_request.dart';
+import 'package:whatsapp/features/requests/presentation/views/widgets/clean_assign_dialog.dart';
 
 class RequestsViewBody extends StatefulWidget {
   final Function(int)? onRequestCountChanged;
@@ -16,256 +23,1317 @@ class RequestsViewBody extends StatefulWidget {
   State<RequestsViewBody> createState() => _RequestsViewBodyState();
 }
 
-class _RequestsViewBodyState extends State<RequestsViewBody> {
-  List<Map<String, dynamic>> _requests = [];
-  List<Map<String, dynamic>> _assignedRequests = [];
-  String _currentFilter = 'all';
+class _RequestsViewBodyState extends State<RequestsViewBody>
+    with TickerProviderStateMixin {
+  late final RequestsService _requestsService;
+  late AnimationController _animationController;
+
+  List<RequestModel> _allRequests = [];
+  bool _isLoading = true;
+  String? _errorMessage;
+  String _selectedFilter = 'all';
 
   @override
   void initState() {
     super.initState();
-    _loadSampleData();
+    _requestsService = RequestsService(getIt<ApiService>());
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 400),
+    );
+    _loadRequests();
   }
 
-  void _loadSampleData() {
-    _requests = [
-      {
-        'id': 1,
-        'faculty': 'Faculty of Engineering',
-        'date': 'Oct 20, 2025',
-        'capacity': 100,
-        'type': 'Lecture Hall',
-        'time': '10:30 - 12:10',
-        'day': 'Sunday',
-      },
-      {
-        'id': 2,
-        'faculty': 'Faculty of Medicine',
-        'date': 'Oct 21, 2025',
-        'capacity': 50,
-        'type': 'Lab',
-        'time': '09:00 - 11:00',
-        'day': 'Monday',
-      },
-    ];
-
-    _assignedRequests = [
-      {
-        'id': 3,
-        'faculty': 'Faculty of Pharmacy',
-        'date': 'Oct 19, 2025',
-        'capacity': 80,
-        'type': 'Lecture Hall',
-        'time': '14:00 - 16:00',
-        'day': 'Saturday',
-        'assignedHall': '6202',
-      },
-    ];
-
-    _updateRequestCount();
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
   }
 
-  void _assignRequest(int requestId, String hallNumber) {
+Future<List<AvailableHallModel>> _getAvailableHalls(int requestId) async {
+  try {
+    return await _requestsService.getAvailableHallsForRequest(requestId);
+  } catch (e) {
+    // Extract the actual error message
+    String errorMessage = e.toString();
+    
+    // Remove "Exception: " prefix if exists
+    if (errorMessage.startsWith('Exception: ')) {
+      errorMessage = errorMessage.substring('Exception: '.length);
+    }
+    
+    if (mounted) {
+      AppSnackBar.error(context, errorMessage);
+    }
+    return [];
+  }
+}
+Future<void> _loadRequests() async {
+  try {
     setState(() {
-      final request = _requests.firstWhere((req) => req['id'] == requestId);
-      _requests.removeWhere((req) => req['id'] == requestId);
-      request['assignedHall'] = hallNumber;
-      _assignedRequests.add(request);
-      _updateRequestCount();
+      _isLoading = true;
+      _errorMessage = null;
     });
+
+    final requests = await _requestsService.getAllRequests();
+
+    if (mounted) {
+      setState(() {
+        _allRequests = requests;
+        _isLoading = false;
+      });
+      _updateRequestCount();
+      _animationController.forward(from: 0);
+    }
+  } catch (e) {
+    if (mounted) {
+      // Extract the actual error message
+      String errorMessage = e.toString();
+      
+      // Remove "Exception: " prefix if exists
+      if (errorMessage.startsWith('Exception: ')) {
+        errorMessage = errorMessage.substring('Exception: '.length);
+      }
+      
+      setState(() {
+        _isLoading = false;
+        _errorMessage = errorMessage;
+      });
+      
+      AppSnackBar.error(context, errorMessage);
+    }
+  }
+}
+Future<void> _assignRequestWithHallId(int requestId, int hallId) async {
+  try {
+    print('🔄 Starting _assignRequestWithHallId - requestId: $requestId, hallId: $hallId');
+    _showLoadingDialog();
+    
+    await _requestsService.approveRequest(
+      requestId: requestId,
+      hallId: hallId,
+    );
+    
+    print('✅ _assignRequestWithHallId completed successfully');
+    
+    if (mounted) {
+      Navigator.of(context).pop(); // Close loading dialog
+      AppSnackBar.success(context, 'Request Approved Successfully');
+      await _loadRequests();
+    }
+    
+  } on CustomException catch (e) {
+    print('❌ CustomException caught: ${e.message} (Status: ${e.statusCode})');
+    
+    if (mounted) {
+      Navigator.of(context).pop(); // Close loading dialog
+      AppSnackBar.error(context, e.message); // ✅ Show the actual error message
+    }
+    
+  } on DioException catch (e) {
+    print('❌ DioException caught: ${e.type}');
+    print('❌ Response data: ${e.response?.data}');
+    
+    if (mounted) {
+      Navigator.of(context).pop(); // Close loading dialog
+      
+      // Extract error message
+      String errorMessage = 'An error occurred';
+      
+      if (e.response?.data is Map<String, dynamic>) {
+        final data = e.response!.data as Map<String, dynamic>;
+        errorMessage = data['error']?.toString() ?? 
+                       data['message']?.toString() ?? 
+                       'Request failed';
+      } else if (e.response?.data is String) {
+        errorMessage = e.response!.data as String;
+      } else if (e.message != null) {
+        errorMessage = e.message!;
+      }
+      
+      AppSnackBar.error(context, errorMessage);
+    }
+    
+  } catch (e, stackTrace) {
+    print('❌ Unexpected error: $e');
+    print('Stack trace: $stackTrace');
+    
+    if (mounted) {
+      Navigator.of(context).pop(); // Close loading dialog
+      
+      // Try to extract meaningful error message
+      String errorMessage = e.toString();
+      if (errorMessage.startsWith('Exception: ')) {
+        errorMessage = errorMessage.substring('Exception: '.length);
+      }
+      
+      AppSnackBar.error(context, errorMessage);
+    }
+  }
+}
+
+Future<void> _rejectRequest(int requestId) async {
+  // إظهار dialog لكتابة سبب الرفض
+  final rejectionReason = await _showRejectionReasonDialog();
+  
+  if (rejectionReason == null || rejectionReason.trim().isEmpty) {
+    return;
   }
 
-  void _cancelRequest(int requestId) {
-    setState(() {
-      _requests.removeWhere((req) => req['id'] == requestId);
-      _updateRequestCount();
-    });
+  try {
+    _showLoadingDialog();
+    
+    final success = await _requestsService.rejectRequest(
+      requestId,
+      rejectionReason: rejectionReason,
+    );
+    
+    if (mounted) Navigator.of(context).pop(); // Close loading dialog
+    
+    if (success && mounted) {
+      AppSnackBar.success(context, 'Request rejected successfully!');
+      await _loadRequests();
+    }
+  } catch (e) {
+    if (mounted) Navigator.of(context).pop(); // Close loading dialog
+    
+    // Extract the actual error message
+    String errorMessage = e.toString();
+    
+    // Remove "Exception: " prefix if exists
+    if (errorMessage.startsWith('Exception: ')) {
+      errorMessage = errorMessage.substring('Exception: '.length);
+    }
+    
+    // Show the actual error from server
+    if (mounted) {
+      AppSnackBar.error(context, errorMessage);
+    }
   }
+}
 
+Future<String?> _showRejectionReasonDialog() {
+  final TextEditingController reasonController = TextEditingController();
+  
+  return showDialog<String>(
+    context: context,
+    builder: (context) => AlertDialog(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
+      contentPadding: const EdgeInsets.all(24),
+      title: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: const Color(0xFFEF4444).withOpacity(0.1),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: const Icon(
+              Icons.info_outline_rounded,
+              color: Color(0xFFEF4444),
+              size: 24,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              'Rejection Reason',
+              style: GoogleFonts.inter(
+                fontWeight: FontWeight.w700,
+                fontSize: 18,
+                color: const Color(0xFF0F172A),
+              ),
+            ),
+          ),
+        ],
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Please provide a reason for rejecting this request. This will be sent to the faculty admin.',
+            style: GoogleFonts.inter(
+              fontSize: 14,
+              color: const Color(0xFF64748B),
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: reasonController,
+            maxLines: 4,
+            maxLength: 500,
+            autofocus: true,
+            decoration: InputDecoration(
+              hintText: 'Enter rejection reason...',
+              hintStyle: GoogleFonts.inter(
+                color: const Color(0xFF94A3B8),
+                fontSize: 14,
+              ),
+              filled: true,
+              fillColor: const Color(0xFFF8FAFC),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(
+                  color: Color(0xFF2563EB),
+                  width: 2,
+                ),
+              ),
+              counterStyle: GoogleFonts.inter(
+                fontSize: 12,
+                color: const Color(0xFF94A3B8),
+              ),
+            ),
+            style: GoogleFonts.inter(
+              fontSize: 14,
+              color: const Color(0xFF0F172A),
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(null),
+          style: TextButton.styleFrom(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 20,
+              vertical: 12,
+            ),
+          ),
+          child: Text(
+            'Cancel',
+            style: GoogleFonts.inter(
+              color: const Color(0xFF64748B),
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        ElevatedButton(
+          onPressed: () {
+            final reason = reasonController.text.trim();
+            if (reason.isEmpty) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    'Please enter a rejection reason',
+                    style: GoogleFonts.inter(fontWeight: FontWeight.w600),
+                  ),
+                  backgroundColor: const Color(0xFFEF4444),
+                  behavior: SnackBarBehavior.floating,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              );
+              return;
+            }
+            Navigator.of(context).pop(reason);
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFFEF4444),
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 20,
+              vertical: 12,
+            ),
+            elevation: 0,
+          ),
+          child: Text(
+            'Reject Request',
+            style: GoogleFonts.inter(fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
+    ),
+  );
+}
   void _updateRequestCount() {
-    if (widget.onRequestCountChanged != null) {
-      widget.onRequestCountChanged!(_requests.length);
+    widget.onRequestCountChanged?.call(pendingRequests);
+  }
+
+  int get totalRequests => _allRequests.length;
+  int get pendingRequests => _allRequests.where((req) => req.isPending).length;
+  int get assignedRequests =>
+      _allRequests.where((req) => req.isAssigned).length;
+  int get rejectedRequests =>
+      _allRequests.where((req) => req.isRejected).length;
+
+  List<RequestModel> get _currentRequests {
+    switch (_selectedFilter) {
+      case 'pending':
+        return _allRequests.where((req) => req.isPending).toList();
+      case 'assigned':
+        return _allRequests.where((req) => req.isAssigned).toList();
+      case 'rejected':
+        return _allRequests.where((req) => req.isRejected).toList();
+      default:
+        return _allRequests;
     }
   }
 
-  int get totalRequests => _requests.length + _assignedRequests.length;
-  int get pendingRequests => _requests.length;
-  int get assignedRequests => _assignedRequests.length;
-
-  List<Map<String, dynamic>> get _filteredPendingRequests {
-    if (_currentFilter == 'all' || _currentFilter == 'pending') {
-      return _requests;
-    }
-    return [];
-  }
-
-  List<Map<String, dynamic>> get _filteredAssignedRequests {
-    if (_currentFilter == 'all' || _currentFilter == 'assigned') {
-      return _assignedRequests;
-    }
-    return [];
+  void _showLoadingDialog() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      barrierColor: Colors.black26,
+      builder:
+          (context) => Center(
+            child: Container(
+              padding: const EdgeInsets.all(28),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    blurRadius: 20,
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SizedBox(
+                    width: 40,
+                    height: 40,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 3,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        Color(0xFF2563EB),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Processing...',
+                    style: GoogleFonts.inter(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFF1E293B),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final isSmallScreen = screenWidth < 800;
-    final baseTextStyle = GoogleFonts.poppins();
 
-    return SingleChildScrollView(
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: isSmallScreen ? 16 : 40,
-          vertical: 40,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Faculty Requests',
-                  style: baseTextStyle.copyWith(
-                    fontSize: isSmallScreen ? 20 : 24,
-                    fontWeight: FontWeight.w500,
-                    color: const Color(0xFF061023),
+    return Scaffold(
+      backgroundColor: Colors.grey[50],
+      body: RefreshIndicator(
+        onRefresh: _loadRequests,
+        color: const Color(0xFF2563EB),
+        child: CustomScrollView(
+          slivers: [
+            // Clean Header
+            SliverToBoxAdapter(
+              child: Container(
+                padding: EdgeInsets.fromLTRB(
+                  isSmallScreen ? 20 : 32,
+                  isSmallScreen ? 20 : 32,
+                  isSmallScreen ? 20 : 32,
+                  isSmallScreen ? 16 : 24,
+                ),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  border: Border(
+                    bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1),
                   ),
                 ),
-                const SizedBox(height: 12),
-                Text(
-                  'Manage and assign hall requests from faculties',
-                  style: baseTextStyle.copyWith(
-                    fontSize: isSmallScreen ? 14 : 16,
-                    fontWeight: FontWeight.w500,
-                    color: const Color(0xFF7E7E7E),
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Requests',
+                                style: GoogleFonts.inter(
+                                  fontSize: isSmallScreen ? 24 : 32,
+                                  fontWeight: FontWeight.w800,
+                                  color: const Color(0xFF0F172A),
+                                  letterSpacing: -0.5,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Manage hall booking requests',
+                                style: GoogleFonts.inter(
+                                  fontSize: 14,
+                                  color: const Color(0xFF64748B),
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Container(
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF1F5F9),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: IconButton(
+                            icon: const Icon(
+                              Icons.refresh_rounded,
+                              color: Color(0xFF475569),
+                            ),
+                            onPressed: _isLoading ? null : _loadRequests,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    _buildStatsCards(isSmallScreen),
+                  ],
                 ),
-              ],
+              ),
             ),
 
-            const SizedBox(height: 40),
-
-            if (isSmallScreen)
-              VerticalStatsCards(
-                isSmallScreen: isSmallScreen,
-                totalRequests: totalRequests,
-                pendingRequests: pendingRequests,
-                assignedRequests: assignedRequests,
-                currentFilter: _currentFilter,
-                onFilterChanged: (filter) =>
-                    setState(() => _currentFilter = filter),
-              )
-            else
-              HorizontalStatsCards(
-                isSmallScreen: isSmallScreen,
-                totalRequests: totalRequests,
-                pendingRequests: pendingRequests,
-                assignedRequests: assignedRequests,
-                currentFilter: _currentFilter,
-                onFilterChanged: (filter) =>
-                    setState(() => _currentFilter = filter),
+            // Filter Chips
+            SliverToBoxAdapter(
+              child: Container(
+                color: Colors.white,
+                padding: EdgeInsets.fromLTRB(
+                  isSmallScreen ? 20 : 32,
+                  16,
+                  isSmallScreen ? 20 : 32,
+                  20,
+                ),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      _buildFilterChip('All', 'all', totalRequests),
+                      const SizedBox(width: 8),
+                      _buildFilterChip('Pending', 'pending', pendingRequests),
+                      const SizedBox(width: 8),
+                      _buildFilterChip(
+                        'Assigned',
+                        'assigned',
+                        assignedRequests,
+                      ),
+                      const SizedBox(width: 8),
+                      _buildFilterChip(
+                        'Rejected',
+                        'rejected',
+                        rejectedRequests,
+                      ),
+                    ],
+                  ),
+                ),
               ),
+            ),
 
-            const SizedBox(height: 32),
-
-            totalRequests == 0
-                ? const NoResultsWidget()
-                : _buildRequestsContent(isSmallScreen),
+            // Content
+            if (_isLoading)
+              SliverFillRemaining(child: buildLoadingStateRequest())
+            else if (_errorMessage != null)
+              SliverFillRemaining(child: _buildErrorState())
+            else
+              _buildContent(isSmallScreen),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildRequestsContent(bool isSmallScreen) {
-    final showPending = _filteredPendingRequests.isNotEmpty;
-    final showAssigned = _filteredAssignedRequests.isNotEmpty;
+  Widget _buildStatsCards(bool isSmallScreen) {
+    final stats = [
+      {
+        'label': 'Total',
+        'count': totalRequests,
+        'icon': Icons.layers_rounded,
+        'color': const Color(0xFF3B82F6),
+      },
+      {
+        'label': 'Pending',
+        'count': pendingRequests,
+        'icon': Icons.pending_actions_rounded,
+        'color': const Color(0xFFF59E0B),
+      },
+      {
+        'label': 'Assigned',
+        'count': assignedRequests,
+        'icon': Icons.check_circle_rounded,
+        'color': const Color(0xFF10B981),
+      },
+      {
+        'label': 'Rejected',
+        'count': rejectedRequests,
+        'icon': Icons.cancel_rounded,
+        'color': const Color(0xFFEF4444),
+      },
+    ];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (showPending) ...[
-          Text(
-            'Pending Requests',
-            style: TextStyle(
-              fontSize: isSmallScreen ? 18 : 20,
-              fontWeight: FontWeight.w500,
-              color: Colors.black,
-            ),
-          ),
-          const SizedBox(height: 24),
-          ..._filteredPendingRequests.map(
-            (request) => Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: PendingRequestCard(
-                faculty: request['faculty'],
-                date: request['date'],
-                capacity: request['capacity'],
-                type: request['type'],
-                time: request['time'],
-                day: request['day'],
-                onAssign: () => _showAssignDialog(request),
-                onCancel: () => _cancelRequest(request['id']),
-                isSmallScreen: isSmallScreen,
+    return Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      children:
+          stats.map((stat) {
+            return Container(
+              width:
+                  isSmallScreen
+                      ? (MediaQuery.of(context).size.width - 52) / 2
+                      : (MediaQuery.of(context).size.width - 88) / 4,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: (stat['color'] as Color).withOpacity(0.08),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: (stat['color'] as Color).withOpacity(0.2),
+                ),
               ),
-            ),
-          ),
-          const SizedBox(height: 32),
-        ],
-
-        if (showAssigned) ...[
-          Text(
-            'Assigned Requests',
-            style: TextStyle(
-              fontSize: isSmallScreen ? 18 : 20,
-              fontWeight: FontWeight.w500,
-              color: Colors.black,
-            ),
-          ),
-          const SizedBox(height: 24),
-          ..._filteredAssignedRequests.map(
-            (request) => Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: AssignedRequestCard(
-                faculty: request['faculty'],
-                date: request['date'],
-                capacity: request['capacity'],
-                type: request['type'],
-                time: request['time'],
-                day: request['day'],
-                assignedHall: request['assignedHall'],
-                isSmallScreen: isSmallScreen,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: stat['color'] as Color,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Icon(
+                          stat['icon'] as IconData,
+                          color: Colors.white,
+                          size: 18,
+                        ),
+                      ),
+                      Text(
+                        '${stat['count']}',
+                        style: GoogleFonts.inter(
+                          fontSize: 28,
+                          fontWeight: FontWeight.w800,
+                          color: stat['color'] as Color,
+                          height: 1,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    stat['label'] as String,
+                    style: GoogleFonts.inter(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFF475569),
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ),
-        ],
-
-        if (!showPending && !showAssigned) ...[
-          Center(
-            child: Text(
-              'No requests found for the selected filter',
-              style: TextStyle(fontSize: 16, color: const Color(0xFF7E7E7E)),
-            ),
-          ),
-        ],
-      ],
+            );
+          }).toList(),
     );
   }
 
-  void _showAssignDialog(Map<String, dynamic> request) {
+  Widget _buildFilterChip(String label, String value, int count) {
+    final isSelected = _selectedFilter == value;
+    Color color;
+
+    switch (value) {
+      case 'pending':
+        color = const Color(0xFFF59E0B);
+        break;
+      case 'assigned':
+        color = const Color(0xFF10B981);
+        break;
+      case 'rejected':
+        color = const Color(0xFFEF4444);
+        break;
+      default:
+        color = const Color(0xFF3B82F6);
+    }
+
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          _selectedFilter = value;
+        });
+        _animationController.forward(from: 0);
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: BoxDecoration(
+          color: isSelected ? color : Colors.white,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: isSelected ? color : const Color(0xFFE2E8F0),
+            width: isSelected ? 2 : 1,
+          ),
+          boxShadow:
+              isSelected
+                  ? [
+                    BoxShadow(
+                      color: color.withOpacity(0.2),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                  : null,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              label,
+              style: GoogleFonts.inter(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: isSelected ? Colors.white : const Color(0xFF475569),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(
+                color:
+                    isSelected
+                        ? Colors.white.withOpacity(0.25)
+                        : color.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text(
+                '$count',
+                style: GoogleFonts.inter(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: isSelected ? Colors.white : color,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildErrorState() {
+    return Center(
+      child: Container(
+        padding: const EdgeInsets.all(32),
+        margin: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: const BoxDecoration(
+                color: Color(0xFFFEE2E2),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.error_outline_rounded,
+                size: 48,
+                color: Color(0xFFEF4444),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              'Failed to load requests',
+              style: GoogleFonts.inter(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: const Color(0xFF0F172A),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              _errorMessage ?? 'An error occurred',
+              style: GoogleFonts.inter(
+                fontSize: 14,
+                color: const Color(0xFF64748B),
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 24),
+            ElevatedButton.icon(
+              onPressed: _loadRequests,
+              icon: const Icon(Icons.refresh_rounded, size: 18),
+              label: Text(
+                'Try Again',
+                style: GoogleFonts.inter(fontWeight: FontWeight.w600),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF2563EB),
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 14,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                elevation: 0,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildContent(bool isSmallScreen) {
+    final requests = _currentRequests;
+
+    if (requests.isEmpty) {
+      return SliverFillRemaining(child: _buildEmptyState());
+    }
+
+    return SliverPadding(
+      padding: EdgeInsets.all(isSmallScreen ? 20 : 32),
+      sliver: SliverList(
+        delegate: SliverChildBuilderDelegate((context, index) {
+          final request = requests[index];
+          return FadeTransition(
+            opacity: Tween<double>(begin: 0.0, end: 1.0).animate(
+              CurvedAnimation(
+                parent: _animationController,
+                curve: Interval(
+                  (index / requests.length).clamp(0.0, 1.0) * 0.3,
+                  1.0,
+                  curve: Curves.easeOut,
+                ),
+              ),
+            ),
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0, 0.05),
+                end: Offset.zero,
+              ).animate(
+                CurvedAnimation(
+                  parent: _animationController,
+                  curve: Interval(
+                    (index / requests.length).clamp(0.0, 1.0) * 0.3,
+                    1.0,
+                    curve: Curves.easeOut,
+                  ),
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: _buildRequestCard(request),
+              ),
+            ),
+          );
+        }, childCount: requests.length),
+      ),
+    );
+  }
+Widget _buildRequestCard(RequestModel request) {
+  Color statusColor;
+  String statusText;
+  IconData statusIcon;
+
+  if (request.isPending) {
+    statusColor = const Color(0xFFF59E0B);
+    statusText = 'PENDING';
+    statusIcon = Icons.schedule_rounded;
+  } else if (request.isAssigned) {
+    statusColor = const Color(0xFF10B981);
+    statusText = 'ASSIGNED';
+    statusIcon = Icons.check_circle_rounded;
+  } else {
+    statusColor = const Color(0xFFEF4444);
+    statusText = 'REJECTED';
+    statusIcon = Icons.cancel_rounded;
+  }
+
+  return Container(
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: const Color(0xFFE2E8F0)),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(0.03),
+          blurRadius: 10,
+          offset: const Offset(0, 2),
+        ),
+      ],
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Header
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: statusColor.withOpacity(0.08),
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(16),
+              topRight: Radius.circular(16),
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: statusColor,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Icon(statusIcon, size: 16, color: Colors.white),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                statusText,
+                style: GoogleFonts.inter(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: statusColor,
+                  letterSpacing: 0.5,
+                ),
+              ),
+              const Spacer(),
+              if (request.isAssigned)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: statusColor,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.meeting_room_rounded,
+                        size: 14,
+                        color: Colors.white,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Hall ${request.assignedHallNumber ?? 'N/A'}',
+                        style: GoogleFonts.inter(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else 
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: statusColor.withOpacity(0.3)),
+                  ),
+                  child: Text(
+                    request.facultyName,
+                    style: GoogleFonts.inter(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: statusColor,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+
+        // Content
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (!request.isPending) ...[
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.school_rounded,
+                      size: 18,
+                      color: Color(0xFF64748B),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        request.facultyName,
+                        style: GoogleFonts.inter(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFF0F172A),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+              ],
+
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF8B5CF6).withOpacity(0.08),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: const Color(0xFF8B5CF6).withOpacity(0.2),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF8B5CF6),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: const Icon(
+                        Icons.flag_rounded,
+                        size: 14,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Purpose',
+                            style: GoogleFonts.inter(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF64748B),
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            request.purpose,
+                            style: GoogleFonts.inter(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFF0F172A),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // Info Grid
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  _buildInfoChip(
+                    Icons.calendar_today_rounded,
+                    request.dayName,
+                    const Color(0xFF3B82F6),
+                  ),
+                  _buildInfoChip(
+                    Icons.access_time_rounded,
+                    request.formattedTime,
+                    const Color(0xFF06B6D4),
+                  ),
+                  _buildInfoChip(
+                    Icons.category_rounded,
+                    request.hallTypeName,
+                    const Color(0xFFEC4899),
+                  ),
+                  _buildInfoChip(
+                    Icons.people_rounded,
+                    '${request.capacity}',
+                    const Color(0xFF10B981),
+                  ),
+                ],
+              ),
+
+              if (request.isRejected && 
+                  request.rejectionReason != null && 
+                  request.rejectionReason!.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEF4444).withOpacity(0.08),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: const Color(0xFFEF4444).withOpacity(0.2),
+                    ),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEF4444),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: const Icon(
+                          Icons.info_outline_rounded,
+                          size: 14,
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Rejection Reason',
+                              style: GoogleFonts.inter(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFF64748B),
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              request.rejectionReason!,
+                              style: GoogleFonts.inter(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                                color: const Color(0xFF0F172A),
+                                height: 1.4,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+
+              // Actions for pending
+              if (request.isPending) ...[
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => _rejectRequest(request.id),
+                        icon: const Icon(Icons.close_rounded, size: 16),
+                        label: Text(
+                          'Reject',
+                          style: GoogleFonts.inter(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xFFEF4444),
+                          side: const BorderSide(
+                            color: Color(0xFFEF4444),
+                            width: 1.5,
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      flex: 2,
+                      child: ElevatedButton.icon(
+                        onPressed: () => _showAssignDialog(request),
+                        icon: const Icon(Icons.check_rounded, size: 16),
+                        label: Text(
+                          'Assign Hall',
+                          style: GoogleFonts.inter(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF2563EB),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          elevation: 0,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+  Widget _buildEmptyState() {
+    IconData icon;
+    String title;
+    String subtitle;
+
+    switch (_selectedFilter) {
+      case 'pending':
+        icon = Icons.pending_actions_outlined;
+        title = 'No Pending Requests';
+        subtitle = 'Your pending requests will appear here';
+        break;
+      case 'assigned':
+        icon = Icons.check_circle_outline;
+        title = 'No Assigned Requests';
+        subtitle = 'Your approved requests will show here';
+        break;
+      case 'rejected':
+        icon = Icons.cancel_outlined;
+        title = 'No Rejected Requests';
+        subtitle = 'Rejected requests will appear here';
+        break;
+      default:
+        icon = Icons.inbox_outlined;
+        title = 'No Requests Yet';
+        subtitle = 'Create your first hall booking request';
+    }
+
+    return SingleChildScrollView(
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 32.0, horizontal: 24.0),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 400),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(24.0),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16.0),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(20.0),
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFF1F5F9),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      icon,
+                      size: 48.0,
+                      color: const Color(0xFF94A3B8),
+                    ),
+                  ),
+                  const SizedBox(height: 16.0),
+                  Text(
+                    title,
+                    style: GoogleFonts.inter(
+                      fontSize: 18.0,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF0F172A),
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 8.0),
+                  Text(
+                    subtitle,
+                    style: GoogleFonts.inter(
+                      fontSize: 14.0,
+                      color: const Color(0xFF64748B),
+                      height: 1.5,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInfoChip(IconData icon, String text, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.08),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: color.withOpacity(0.2)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: color),
+          const SizedBox(width: 6),
+          Text(
+            text,
+            style: GoogleFonts.inter(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: const Color(0xFF0F172A),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showAssignDialog(RequestModel request) async {
+    _showLoadingDialog();
+    final availableHalls = await _getAvailableHalls(request.id);
+    if (mounted) Navigator.of(context).pop();
+    if (!mounted) return;
+
     showDialog(
       context: context,
-      builder: (context) => AssignHallDialog(
-        faculty: request['faculty'],
-        capacity: request['capacity'],
-        type: request['type'],
-        time: request['time'],
-        day: request['day'],
-        onAssign: (hallNumber) {
-          _assignRequest(request['id'], hallNumber);
-        },
-      ),
+      builder:
+          (context) => CleanAssignDialog(
+            request: request,
+            availableHalls: availableHalls,
+            onAssign: (hallId) {
+              Navigator.of(context).pop();
+              _assignRequestWithHallId(request.id, hallId);
+            },
+          ),
     );
   }
 }

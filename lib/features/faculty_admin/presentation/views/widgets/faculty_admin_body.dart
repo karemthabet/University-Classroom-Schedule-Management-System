@@ -46,377 +46,440 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
       context.read<FacultyAdminsCubit>().getUsers();
     });
   }
+Future<void> _showEditDialog(BuildContext context, UserModel user) async {
+  final formKey = GlobalKey<FormState>();
+  final nameController = TextEditingController(text: user.userName);
+  final passwordController = TextEditingController();
+  String? selectedFacultyName = user.facultyName;
+  bool obscurePassword = true;
+  bool showPasswordRequirements = false;
+  bool hasChanges = false; // ✅ Track if any changes were made
 
-  Future<void> _showEditDialog(BuildContext context, UserModel user) async {
-    final formKey = GlobalKey<FormState>();
-    final nameController = TextEditingController(text: user.userName);
-    final passwordController = TextEditingController();
-    String? selectedFacultyName = user.facultyName;
-    bool obscurePassword = true;
-    bool showPasswordRequirements = false;
+  final Map<String, bool> passwordValidations = {
+    'length': false,
+    'nonAlphanumeric': false,
+    'digit': false,
+    'lowercase': false,
+    'uppercase': false,
+  };
 
-    final Map<String, bool> passwordValidations = {
-      'length': false,
-      'nonAlphanumeric': false,
-      'digit': false,
-      'lowercase': false,
-      'uppercase': false,
-    };
+  void validatePassword(String password) {
+    passwordValidations['length'] = password.length >= 6;
+    passwordValidations['nonAlphanumeric'] = password.contains(
+      RegExp(r'[!@#$%^&*(),.?":{}|<>_\-+=\[\]\\;/`~]'),
+    );
+    passwordValidations['digit'] = password.contains(RegExp(r'\d'));
+    passwordValidations['lowercase'] = password.contains(RegExp(r'[a-z]'));
+    passwordValidations['uppercase'] = password.contains(RegExp(r'[A-Z]'));
+  }
 
-    void validatePassword(String password) {
-      passwordValidations['length'] = password.length >= 6;
-      passwordValidations['nonAlphanumeric'] = password.contains(
-        RegExp(r'[!@#$%^&*(),.?":{}|<>_\-+=\[\]\\;/`~]'),
-      );
-      passwordValidations['digit'] = password.contains(RegExp(r'\d'));
-      passwordValidations['lowercase'] = password.contains(RegExp(r'[a-z]'));
-      passwordValidations['uppercase'] = password.contains(RegExp(r'[A-Z]'));
+  // ✅ Function to check if there are any changes
+  bool checkForChanges() {
+    final nameChanged = nameController.text.trim() != user.userName;
+    final passwordChanged = passwordController.text.isNotEmpty;
+    final facultyChanged = selectedFacultyName != user.facultyName;
+    
+    return nameChanged || passwordChanged || facultyChanged;
+  }
+
+  // ✅ Function to check if password is valid (if entered)
+  bool isPasswordValid() {
+    if (passwordController.text.isEmpty) {
+      return true; // No password change = valid
     }
+    return passwordValidations.values.every((isValid) => isValid);
+  }
 
-    final result = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder:
-          (dialogContext) => StatefulBuilder(
-            builder:
-                (context, setDialogState) => AlertDialog(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  title: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF12527F).withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(8),
+  final result = await showDialog<bool>(
+    context: context,
+    barrierDismissible: false,
+    builder: (dialogContext) => StatefulBuilder(
+      builder: (context, setDialogState) {
+        // ✅ Calculate if save button should be enabled
+        final canSave = checkForChanges() && 
+                       isPasswordValid() && 
+                       (formKey.currentState?.validate() ?? false);
+
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF12527F).withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(
+                  Icons.edit,
+                  color: Color(0xFF12527F),
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                'Edit Admin',
+                style: GoogleFonts.poppins(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 20,
+                ),
+              ),
+            ],
+          ),
+          content: Form(
+            key: formKey,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            child: SingleChildScrollView(
+              child: SizedBox(
+                width: 450,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildDialogTextField(
+                      label: 'User Name',
+                      controller: nameController,
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return 'User name is required';
+                        }
+                        if (value.trim().length < 3) {
+                          return 'User name must be at least 3 characters';
+                        }
+                        return null;
+                      },
+                      onChanged: (value) {
+                        setDialogState(() {
+                          hasChanges = checkForChanges();
+                        });
+                      },
+                    ),
+                    const SizedBox(height: 20),
+                    Text(
+                      'Password',
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFF061023),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextFormField(
+                      controller: passwordController,
+                      obscureText: obscurePassword,
+                      decoration: InputDecoration(
+                        hintText: 'Enter new password (leave empty to keep current)',
+                        hintStyle: GoogleFonts.poppins(
+                          color: const Color(0xFF7E7E7E),
+                          fontSize: 14,
                         ),
-                        child: const Icon(
-                          Icons.edit,
-                          color: Color(0xFF12527F),
-                          size: 24,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(
+                            color: Color(0xFFCECECE),
+                          ),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(
+                            color: Color(0xFFCECECE),
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(
+                            color: Color(0xFF12527F),
+                            width: 2,
+                          ),
+                        ),
+                        errorBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(
+                            color: Colors.red,
+                          ),
+                        ),
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            obscurePassword
+                                ? Icons.visibility_off
+                                : Icons.visibility,
+                            color: const Color(0xFF7E7E7E),
+                          ),
+                          onPressed: () {
+                            setDialogState(() {
+                              obscurePassword = !obscurePassword;
+                            });
+                          },
                         ),
                       ),
-                      const SizedBox(width: 12),
-                      Text(
-                        'Edit Admin',
-                        style: GoogleFonts.poppins(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 20,
+                      validator: (value) {
+                        // ✅ Only validate if password is entered
+                        if (value != null && value.isNotEmpty) {
+                          if (!isPasswordValid()) {
+                            return 'Password does not meet requirements';
+                          }
+                        }
+                        return null;
+                      },
+                      onTap: () => setDialogState(() {
+                        showPasswordRequirements = true;
+                      }),
+                      onChanged: (value) => setDialogState(() {
+                        validatePassword(value);
+                        hasChanges = checkForChanges();
+                      }),
+                    ),
+                    if (showPasswordRequirements) ...[
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF8F9FA),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: const Color(0xFFE0E0E0),
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: passwordValidations.entries.map((entry) {
+                            String text = '';
+                            switch (entry.key) {
+                              case 'length':
+                                text = 'At least 6 characters';
+                                break;
+                              case 'nonAlphanumeric':
+                                text = 'At least one special character (!@#\$%^&*)';
+                                break;
+                              case 'digit':
+                                text = 'At least one digit (0-9)';
+                                break;
+                              case 'lowercase':
+                                text = 'At least one lowercase letter (a-z)';
+                                break;
+                              case 'uppercase':
+                                text = 'At least one uppercase letter (A-Z)';
+                                break;
+                            }
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: Row(
+                                children: [
+                                  AnimatedContainer(
+                                    duration: const Duration(milliseconds: 300),
+                                    width: 18,
+                                    height: 18,
+                                    decoration: BoxDecoration(
+                                      color: entry.value
+                                          ? const Color(0xFF10B981)
+                                          : Colors.transparent,
+                                      border: Border.all(
+                                        color: entry.value
+                                            ? const Color(0xFF10B981)
+                                            : const Color(0xFFCECECE),
+                                        width: 2,
+                                      ),
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    child: entry.value
+                                        ? const Icon(
+                                            Icons.check,
+                                            size: 12,
+                                            color: Colors.white,
+                                          )
+                                        : null,
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      text,
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 13,
+                                        color: entry.value
+                                            ? const Color(0xFF10B981)
+                                            : const Color(0xFF7E7E7E),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }).toList(),
                         ),
                       ),
                     ],
-                  ),
-                  content: Form(
-                    key: formKey,
-                    child: SingleChildScrollView(
-                      child: SizedBox(
-                        width: 450,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _buildDialogTextField(
-                              label: 'User Name',
-                              controller: nameController,
-                              validator: (value) {
-                                if (value == null || value.trim().isEmpty) {
-                                  return 'User name is required';
-                                }
-                                if (value.trim().length < 3) {
-                                  return 'User name must be at least 3 characters';
-                                }
-                                return null;
-                              },
-                            ),
-                            const SizedBox(height: 20),
-                            Text(
-                              'Password',
-                              style: GoogleFonts.poppins(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                color: const Color(0xFF061023),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            TextFormField(
-                              controller: passwordController,
-                              obscureText: obscurePassword,
-                              decoration: InputDecoration(
-                                hintText:
-                                    'Enter new password (leave empty to keep current)',
-                                hintStyle: GoogleFonts.poppins(
-                                  color: const Color(0xFF7E7E7E),
-                                  fontSize: 14,
-                                ),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: const BorderSide(
-                                    color: Color(0xFFCECECE),
-                                  ),
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: const BorderSide(
-                                    color: Color(0xFFCECECE),
-                                  ),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: const BorderSide(
-                                    color: Color(0xFF12527F),
-                                    width: 2,
-                                  ),
-                                ),
-                                errorBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: const BorderSide(
-                                    color: Colors.red,
-                                  ),
-                                ),
-                                suffixIcon: IconButton(
-                                  icon: Icon(
-                                    obscurePassword
-                                        ? Icons.visibility_off
-                                        : Icons.visibility,
-                                    color: const Color(0xFF7E7E7E),
-                                  ),
-                                  onPressed: () {
-                                    setDialogState(() {
-                                      obscurePassword = !obscurePassword;
-                                    });
-                                  },
-                                ),
-                              ),
-                              onTap:
-                                  () => setDialogState(() {
-                                    showPasswordRequirements = true;
-                                  }),
-                              onChanged:
-                                  (value) => setDialogState(() {
-                                    validatePassword(value);
-                                  }),
-                            ),
-                            if (showPasswordRequirements) ...[
-                              const SizedBox(height: 12),
-                              Container(
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFF8F9FA),
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: const Color(0xFFE0E0E0),
-                                  ),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children:
-                                      passwordValidations.entries.map((entry) {
-                                        String text = '';
-                                        switch (entry.key) {
-                                          case 'length':
-                                            text = 'At least 6 characters';
-                                            break;
-                                          case 'nonAlphanumeric':
-                                            text =
-                                                'At least one special character (!@#\$%^&*)';
-                                            break;
-                                          case 'digit':
-                                            text = 'At least one digit (0-9)';
-                                            break;
-                                          case 'lowercase':
-                                            text =
-                                                'At least one lowercase letter (a-z)';
-                                            break;
-                                          case 'uppercase':
-                                            text =
-                                                'At least one uppercase letter (A-Z)';
-                                            break;
-                                        }
-                                        return Padding(
-                                          padding: const EdgeInsets.only(
-                                            bottom: 8,
-                                          ),
-                                          child: Row(
-                                            children: [
-                                              AnimatedContainer(
-                                                duration: const Duration(
-                                                  milliseconds: 300,
-                                                ),
-                                                width: 18,
-                                                height: 18,
-                                                decoration: BoxDecoration(
-                                                  color:
-                                                      entry.value
-                                                          ? const Color(
-                                                            0xFF10B981,
-                                                          )
-                                                          : Colors.transparent,
-                                                  border: Border.all(
-                                                    color:
-                                                        entry.value
-                                                            ? const Color(
-                                                              0xFF10B981,
-                                                            )
-                                                            : const Color(
-                                                              0xFFCECECE,
-                                                            ),
-                                                    width: 2,
-                                                  ),
-                                                  borderRadius:
-                                                      BorderRadius.circular(4),
-                                                ),
-                                                child:
-                                                    entry.value
-                                                        ? const Icon(
-                                                          Icons.check,
-                                                          size: 12,
-                                                          color: Colors.white,
-                                                        )
-                                                        : null,
-                                              ),
-                                              const SizedBox(width: 10),
-                                              Expanded(
-                                                child: Text(
-                                                  text,
-                                                  style: GoogleFonts.poppins(
-                                                    fontSize: 13,
-                                                    color:
-                                                        entry.value
-                                                            ? const Color(
-                                                              0xFF10B981,
-                                                            )
-                                                            : const Color(
-                                                              0xFF7E7E7E,
-                                                            ),
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        );
-                                      }).toList(),
-                                ),
-                              ),
-                            ],
-                            const SizedBox(height: 20),
-                            Text(
-                              'Faculty',
-                              style: GoogleFonts.poppins(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                color: const Color(0xFF061023),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            DropdownButtonFormField<String>(
-                              value: selectedFacultyName,
-                              validator: (value) {
-                                if (value == null || value.isEmpty) {
-                                  return 'Please select a faculty';
-                                }
-                                return null;
-                              },
-                              items:
-                                  _faculties.keys.map((faculty) {
-                                    return DropdownMenuItem<String>(
-                                      value: faculty,
-                                      child: Text(
-                                        faculty,
-                                        style: GoogleFonts.poppins(
-                                          fontSize: 14,
-                                        ),
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    );
-                                  }).toList(),
-                              onChanged: (value) {
-                                setDialogState(() {
-                                  selectedFacultyName = value;
-                                });
-                              },
-                              decoration: InputDecoration(
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: const BorderSide(
-                                    color: Color(0xFFCECECE),
-                                  ),
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: const BorderSide(
-                                    color: Color(0xFFCECECE),
-                                  ),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: const BorderSide(
-                                    color: Color(0xFF12527F),
-                                    width: 2,
-                                  ),
-                                ),
-                              ),
-                              isExpanded: true,
-                            ),
-                          ],
-                        ),
+                    const SizedBox(height: 20),
+                    Text(
+                      'Faculty',
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFF061023),
                       ),
                     ),
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.of(dialogContext).pop(false),
-                      child: Text(
-                        'Cancel',
-                        style: GoogleFonts.poppins(
-                          color: Colors.grey[600],
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                    ElevatedButton(
-                      onPressed: () {
-                        if (!formKey.currentState!.validate()) {
-                          return;
+                    const SizedBox(height: 8),
+                    DropdownButtonFormField<String>(
+                      value: selectedFacultyName,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please select a faculty';
                         }
-                        Navigator.of(dialogContext).pop(true);
+                        return null;
                       },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF12527F),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 12,
-                        ),
-                        shape: RoundedRectangleBorder(
+                      items: _faculties.keys.map((faculty) {
+                        return DropdownMenuItem<String>(
+                          value: faculty,
+                          child: Text(
+                            faculty,
+                            style: GoogleFonts.poppins(fontSize: 14),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        );
+                      }).toList(),
+                      onChanged: (value) {
+                        setDialogState(() {
+                          selectedFacultyName = value;
+                          hasChanges = checkForChanges();
+                        });
+                      },
+                      decoration: InputDecoration(
+                        border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(
+                            color: Color(0xFFCECECE),
+                          ),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(
+                            color: Color(0xFFCECECE),
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(
+                            color: Color(0xFF12527F),
+                            width: 2,
+                          ),
                         ),
                       ),
-                      child: Text(
-                        'Save Changes',
-                        style: GoogleFonts.poppins(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                      isExpanded: true,
                     ),
                   ],
                 ),
+              ),
+            ),
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(
+                'Cancel',
+                style: GoogleFonts.poppins(
+                  color: Colors.grey[600],
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+            ElevatedButton(
+              onPressed: checkForChanges() && isPasswordValid()
+                  ? () {
+                      if (!formKey.currentState!.validate()) {
+                        return;
+                      }
+                      Navigator.of(dialogContext).pop(true);
+                    }
+                  : null, // ✅ Disabled if no changes or invalid password
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF12527F),
+                disabledBackgroundColor: Colors.grey[300], // ✅ Gray when disabled
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 12,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              child: Text(
+                'Save Changes',
+                style: GoogleFonts.poppins(
+                  color: checkForChanges() && isPasswordValid()
+                      ? Colors.white
+                      : Colors.grey[500], // ✅ Gray text when disabled
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    ),
+  );
+
+  if (result == true && mounted) {
+    final updateRequest = UpdateUserRequestModel(
+      userName: nameController.text.trim(),
+      password: passwordController.text,
+      facultyId: _faculties[selectedFacultyName]!,
     );
 
-    if (result == true && mounted) {
-      final updateRequest = UpdateUserRequestModel(
-        userName: nameController.text.trim(),
-        password: passwordController.text,
-        facultyId: _faculties[selectedFacultyName]!,
-      );
-
-      context.read<FacultyAdminsCubit>().updateUser(
-        userId: user.userId,
-        updateUser: updateRequest,
-      );
-    }
+    context.read<FacultyAdminsCubit>().updateUser(
+      userId: user.userId,
+      updateUser: updateRequest,
+    );
   }
+}
 
+// ✅ Don't forget to add onChanged to _buildDialogTextField
+Widget _buildDialogTextField({
+  required String label,
+  required TextEditingController controller,
+  String? Function(String?)? validator,
+  void Function(String)? onChanged, // ✅ Add this parameter
+}) {
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        label,
+        style: GoogleFonts.poppins(
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+          color: const Color(0xFF061023),
+        ),
+      ),
+      const SizedBox(height: 8),
+      TextFormField(
+        controller: controller,
+        validator: validator,
+        onChanged: onChanged, // ✅ Add this
+        decoration: InputDecoration(
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8),
+            borderSide: const BorderSide(color: Color(0xFFCECECE)),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8),
+            borderSide: const BorderSide(color: Color(0xFFCECECE)),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8),
+            borderSide: const BorderSide(
+              color: Color(0xFF12527F),
+              width: 2,
+            ),
+          ),
+          errorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8),
+            borderSide: const BorderSide(color: Colors.red),
+          ),
+        ),
+      ),
+    ],
+  );
+}
   Future<void> _showAddDialog(BuildContext context) async {
     final formKey = GlobalKey<FormState>();
     final nameController = TextEditingController();
@@ -744,6 +807,7 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
                               ),
                               isExpanded: true,
                             ),
+                         
                           ],
                         ),
                       ),
@@ -1012,7 +1076,7 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
     }
   }
 
-  Widget _buildDialogTextField({
+  Widget buildDialogTextField({
     required String label,
     required TextEditingController controller,
     required String? Function(String?) validator,

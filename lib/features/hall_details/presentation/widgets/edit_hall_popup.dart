@@ -66,6 +66,8 @@ class EditHallPopup extends StatelessWidget {
                   children: [
                     Expanded(
                       child: CustomTextFormField(
+                        onChanged: (value) => onCapacityChanged(value),
+                        keyboardType: TextInputType.name,
                         controller: hallNameController,
                         hintText: 'Enter name',
                       ),
@@ -73,6 +75,7 @@ class EditHallPopup extends StatelessWidget {
                     12.w.pw,
                     Expanded(
                       child: AppDropdownField<String>(
+                        enabled: true,
                         backgroundColor: AppColors.white,
                         hintText: 'All Capacity',
                         value: selectedCapacity,
@@ -94,6 +97,7 @@ class EditHallPopup extends StatelessWidget {
                   children: [
                     Expanded(
                       child: AppDropdownField<String>(
+                        enabled: true,
                         backgroundColor: AppColors.white,
                         hintText: 'All types',
                         value: selectedType,
@@ -108,6 +112,7 @@ class EditHallPopup extends StatelessWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: AppDropdownField<String>(
+                        enabled: true,
                         backgroundColor: AppColors.white,
                         hintText: 'Search for faculty',
                         value: selectedFaculty,
@@ -123,6 +128,8 @@ class EditHallPopup extends StatelessWidget {
                 ),
                 16.h.ph,
                 CustomTextFormField(
+                  onChanged: (value) => onCapacityChanged(value),
+                  keyboardType: TextInputType.name,
                   controller: locationController,
                   hintText: 'Location name',
                 ),

@@ -18,157 +18,173 @@ class LoginFooter extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 1200),
         child: Column(
-          crossAxisAlignment:
-              isWide ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+          crossAxisAlignment: isWide
+              ? CrossAxisAlignment.start
+              : CrossAxisAlignment.center,
           children: [
             // الأقسام الأساسية
             isWide
                 ? Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    buildFooterSection(
-                      title: 'MAIN LINKS',
-                      links: [
-                        {
-                          'title': 'Home',
-                          'url': 'https://o6u.edu.eg/default.aspx',
-                        },
-                        {
-                          'title': 'About O6U',
-                          'url':
-                              'https://o6u.edu.eg/dpagesuni.aspx?FactId=0&id=598',
-                        },
-                        {
-                          'title': 'Contact Us',
-                          'url':
-                              'https://o6u.edu.eg/dpagesuni.aspx?FactId=0&id=935',
-                        },
-                      ],
-                    ),
-                    buildFooterSection(
-                      title: 'FACULTIES',
-                      links: [
-                        {
-                          'title': 'Engineering',
-                          'url': AppConstants.engFacultyUrl,
-                        },
-                        {
-                          'title': 'Medicine',
-                          'url': 'https://o6u.edu.eg/Faculties.aspx?FactId=2',
-                        },
-                        {
-                          'title': 'Pharmacy',
-                          'url': 'https://o6u.edu.eg/Faculties.aspx?FactId=10',
-                        },
-                        {
-                          'title': 'Dentistry',
-                          'url': 'https://o6u.edu.eg/Faculties.aspx?FactId=11',
-                        },
-                        {
-                          'title': 'Applied Health',
-                          'url': 'https://o6u.edu.eg/Faculties.aspx?FactId=12',
-                        },
-                      ],
-                    ),
-                    buildFooterSection(
-                      title: '',
-                      links: [
-                        {
-                          'title': 'Languages & Translation',
-                          'url': 'https://o6u.edu.eg/Faculties.aspx?FactId=18',
-                        },
-                        {
-                          'title': 'Physical Therapy',
-                          'url': 'https://o6u.edu.eg/Faculties.aspx?FactId=13',
-                        },
-                        {
-                          'title': 'Information Technology',
-                          'url': 'https://o6u.edu.eg/Faculties.aspx?FactId=14',
-                        },
-                        {
-                          'title': 'Applied Arts',
-                          'url': 'https://o6u.edu.eg/Faculties.aspx?FactId=15',
-                        },
-                        {
-                          'title': 'Media & Mass',
-                          'url': 'https://o6u.edu.eg/Faculties.aspx?FactId=16',
-                        },
-                      ],
-                    ),
-                    buildFooterSection(
-                      title: '',
-                      links: [
-                        {
-                          'title': 'Nursing',
-                          'url': 'https://o6u.edu.eg/Faculties.aspx?FactId=41',
-                        },
-                        {
-                          'title': 'Tourism',
-                          'url': 'https://o6u.edu.eg/Faculties.aspx?FactId=21',
-                        },
-                        {
-                          'title': 'Economics',
-                          'url': 'https://o6u.edu.eg/Faculties.aspx?FactId=17',
-                        },
-                        {
-                          'title': 'Education',
-                          'url': 'https://o6u.edu.eg/Faculties.aspx?FactId=19',
-                        },
-                        {
-                          'title': 'University Center',
-                          'url': 'https://o6u.edu.eg/Faculties.aspx?FactId=40',
-                        },
-                      ],
-                    ),
-                  ],
-                )
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      buildFooterSection(
+                        title: 'MAIN LINKS',
+                        links: [
+                          {
+                            'title': 'Home',
+                            'url': 'https://o6u.edu.eg/default.aspx',
+                          },
+                          {
+                            'title': 'About O6U',
+                            'url':
+                                'https://o6u.edu.eg/dpagesuni.aspx?FactId=0&id=598',
+                          },
+                          {
+                            'title': 'Contact Us',
+                            'url':
+                                'https://o6u.edu.eg/dpagesuni.aspx?FactId=0&id=935',
+                          },
+                        ],
+                      ),
+                      buildFooterSection(
+                        title: 'FACULTIES',
+                        links: [
+                          {
+                            'title': 'Engineering',
+                            'url': AppConstants.engFacultyUrl,
+                          },
+                          {
+                            'title': 'Medicine',
+                            'url': 'https://o6u.edu.eg/Faculties.aspx?FactId=2',
+                          },
+                          {
+                            'title': 'Pharmacy',
+                            'url':
+                                'https://o6u.edu.eg/Faculties.aspx?FactId=10',
+                          },
+                          {
+                            'title': 'Dentistry',
+                            'url':
+                                'https://o6u.edu.eg/Faculties.aspx?FactId=11',
+                          },
+                          {
+                            'title': 'Applied Health',
+                            'url':
+                                'https://o6u.edu.eg/Faculties.aspx?FactId=12',
+                          },
+                        ],
+                      ),
+                      buildFooterSection(
+                        title: '',
+                        links: [
+                          {
+                            'title': 'Languages & Translation',
+                            'url':
+                                'https://o6u.edu.eg/Faculties.aspx?FactId=18',
+                          },
+                          {
+                            'title': 'Physical Therapy',
+                            'url':
+                                'https://o6u.edu.eg/Faculties.aspx?FactId=13',
+                          },
+                          {
+                            'title': 'Information Technology',
+                            'url':
+                                'https://o6u.edu.eg/Faculties.aspx?FactId=14',
+                          },
+                          {
+                            'title': 'Applied Arts',
+                            'url':
+                                'https://o6u.edu.eg/Faculties.aspx?FactId=15',
+                          },
+                          {
+                            'title': 'Media & Mass',
+                            'url':
+                                'https://o6u.edu.eg/Faculties.aspx?FactId=16',
+                          },
+                        ],
+                      ),
+                      buildFooterSection(
+                        title: '',
+                        links: [
+                          {
+                            'title': 'Nursing',
+                            'url':
+                                'https://o6u.edu.eg/Faculties.aspx?FactId=41',
+                          },
+                          {
+                            'title': 'Tourism',
+                            'url':
+                                'https://o6u.edu.eg/Faculties.aspx?FactId=21',
+                          },
+                          {
+                            'title': 'Economics',
+                            'url':
+                                'https://o6u.edu.eg/Faculties.aspx?FactId=17',
+                          },
+                          {
+                            'title': 'Education',
+                            'url':
+                                'https://o6u.edu.eg/Faculties.aspx?FactId=19',
+                          },
+                          {
+                            'title': 'University Center',
+                            'url':
+                                'https://o6u.edu.eg/Faculties.aspx?FactId=40',
+                          },
+                        ],
+                      ),
+                    ],
+                  )
                 : Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    buildFooterSection(
-                      title: 'MAIN LINKS',
-                      links: [
-                        {
-                          'title': 'Home',
-                          'url': 'https://o6u.edu.eg/default.aspx',
-                        },
-                        {
-                          'title': 'About O6U',
-                          'url':
-                              'https://o6u.edu.eg/dpagesuni.aspx?FactId=0&id=598',
-                        },
-                        {
-                          'title': 'Contact Us',
-                          'url':
-                              'https://o6u.edu.eg/dpagesuni.aspx?FactId=0&id=935',
-                        },
-                      ],
-                    ),
-                    const SizedBox(height: 30),
-                    buildFooterSection(
-                      title: 'FACULTIES',
-                      links: [
-                        {
-                          'title': 'Engineering',
-                          'url': AppConstants.engFacultyUrl,
-                        },
-                        {
-                          'title': 'Medicine',
-                          'url': 'https://o6u.edu.eg/Faculties.aspx?FactId=2',
-                        },
-                        {
-                          'title': 'Pharmacy',
-                          'url': 'https://o6u.edu.eg/Faculties.aspx?FactId=10',
-                        },
-                        {
-                          'title': 'Dentistry',
-                          'url': 'https://o6u.edu.eg/Faculties.aspx?FactId=11',
-                        },
-                      ],
-                    ),
-                  ],
-                ),
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      buildFooterSection(
+                        title: 'MAIN LINKS',
+                        links: [
+                          {
+                            'title': 'Home',
+                            'url': 'https://o6u.edu.eg/default.aspx',
+                          },
+                          {
+                            'title': 'About O6U',
+                            'url':
+                                'https://o6u.edu.eg/dpagesuni.aspx?FactId=0&id=598',
+                          },
+                          {
+                            'title': 'Contact Us',
+                            'url':
+                                'https://o6u.edu.eg/dpagesuni.aspx?FactId=0&id=935',
+                          },
+                        ],
+                      ),
+                      const SizedBox(height: 30),
+                      buildFooterSection(
+                        title: 'FACULTIES',
+                        links: [
+                          {
+                            'title': 'Engineering',
+                            'url': AppConstants.engFacultyUrl,
+                          },
+                          {
+                            'title': 'Medicine',
+                            'url': 'https://o6u.edu.eg/Faculties.aspx?FactId=2',
+                          },
+                          {
+                            'title': 'Pharmacy',
+                            'url':
+                                'https://o6u.edu.eg/Faculties.aspx?FactId=10',
+                          },
+                          {
+                            'title': 'Dentistry',
+                            'url':
+                                'https://o6u.edu.eg/Faculties.aspx?FactId=11',
+                          },
+                        ],
+                      ),
+                    ],
+                  ),
 
             const SizedBox(height: 50),
 

@@ -1,68 +1,56 @@
+// features/college_halls/presentation/widgets/halls_grid_view.dart
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:whatsapp/features/college_halls/presentation/widgets/custom_hall_details_card.dart';
+import 'package:whatsapp/features/college_halls/data/models/college_hall.dart';
+import 'package:whatsapp/features/college_halls/presentation/widgets/custom_hall_grid_card.dart';
 import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
 
 class HallsGridView extends StatelessWidget {
-  const HallsGridView({super.key, this.onHallPressed});
+  const HallsGridView({super.key, this.onHallPressed, required this.halls});
+
   final void Function(HallInfo hallInfo)? onHallPressed;
+  final List<CollegeHall> halls;
 
   @override
   Widget build(BuildContext context) {
-    final halls = [
-      HallInfo(
-        hallNumber: 'A101',
-        capacity: '50',
-        type: 'Lecture',
-        faculty: 'Engineering',
-        location: 'Building 2, Floor 1',
-      ),
-      HallInfo(
-        hallNumber: 'B202',
-        capacity: '30',
-        type: 'Lab',
-        faculty: 'Computer Science',
-        location: 'Building 3, Floor 2',
-      ),
-      HallInfo(
-        hallNumber: 'C303',
-        capacity: '80',
-        type: 'Seminar',
-        faculty: 'Medicine',
-        location: 'Building 1, Floor 3',
-      ),
-      HallInfo(
-        hallNumber: 'D404',
-        capacity: '40',
-        type: 'Lecture',
-        faculty: 'Law',
-        location: 'Building 5, Floor 4',
-      ),
-      HallInfo(
-        hallNumber: 'E505',
-        capacity: '60',
-        type: 'Lab',
-        faculty: 'Science',
-        location: 'Building 4, Floor 5',
-      ),
-    ];
+    if (halls.isEmpty) {
+      return const Center(child: Text('No halls available'));
+    }
 
     return GridView.builder(
-      itemCount: halls.length,
       physics: const NeverScrollableScrollPhysics(),
       shrinkWrap: true,
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
+        crossAxisCount:
+            MediaQuery.of(context).size.width > 1200
+                ? 5
+                : MediaQuery.of(context).size.width > 800
+                ? 4
+                : 3, // 3 على الموبايل، 4 على التابلت، 5 على الديسكتوب
         crossAxisSpacing: 16.w,
         mainAxisSpacing: 16.h,
-        childAspectRatio: 1.2,
+        childAspectRatio: 1.1, // أجمل نسبة للكارد الصغير
       ),
+      itemCount: halls.length,
       itemBuilder: (context, index) {
-        return CustomHallDetailsCard(
-          hallInfo: halls[index],
-          onPressed: () {
-           // if (onHallPressed != null) onHallPressed!(halls[index]);
-          },
+        final hall = halls[index];
+        final hallInfo = HallInfo(
+          id: hall.id,
+          hallNumber: hall.number ?? 'N/A',
+          capacity: hall.capacityOfStudy.toString() ?? 'غير محدد',
+          type: hall.hallTypeName ?? 'غير محدد',
+          faculty:
+              hall.primaryFacultyName ??
+              hall.facultyNames.firstOrNull ??
+              'غير محدد',
+          location: 'Building ?, Floor ?',
+        );
+
+        return CustomHallGridCard(
+          hallInfo: hallInfo,
+          onTap: () => onHallPressed?.call(hallInfo),
         );
       },
     );

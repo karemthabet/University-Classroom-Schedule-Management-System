@@ -39,7 +39,7 @@ class CustomFiltersCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(12.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: .05),
+            color: Colors.black.withAlpha(25),
             blurRadius: 6,
             offset: const Offset(0, 3),
           ),
@@ -153,6 +153,7 @@ class CustomFiltersCard extends StatelessWidget {
           Text(label, style: labelStyle),
           6.h.ph,
           AppDropdownField<String>(
+            enabled: true,
             value: null,
             hintText: hint,
             items: items

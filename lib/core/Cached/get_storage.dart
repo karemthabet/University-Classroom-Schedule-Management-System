@@ -64,7 +64,7 @@ class GetStoragePrefs {
   ///   await GetStoragePrefs.setLanguage('ar');
   static Future<void> setLanguage(String lang) async =>
       await write('app_lang', lang);
-   // Save onboarding status
+  // Save onboarding status
   static Future<void> setOnboardingSeen(bool value) async {
     await _box.write('hasSeenOnBoarding', value);
   }
@@ -73,15 +73,13 @@ class GetStoragePrefs {
   static bool hasSeenOnBoarding() {
     return _box.read('hasSeenOnBoarding') ?? false;
   }
-  static Future<void> setRole(String value) async =>
-      await write('role', value);
-      static String? getRole() => read<String>('role');
-    static deleteRole() async => await remove('role');
-    
+
+  static Future<void> setRole(String value) async => await write('role', value);
+  static String? getRole() => read<String>('role');
+  static deleteRole() async => await remove('role');
 
   /// Get app language
   /// Example:
   ///   final lang = GetStoragePrefs.getLanguage(); // ar
   static String? getLanguage() => read<String>('app_lang');
-
 }

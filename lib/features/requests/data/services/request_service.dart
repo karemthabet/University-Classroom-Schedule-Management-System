@@ -1,0 +1,461 @@
+// lib/features/requests/data/services/request_service.dart
+import 'package:dio/dio.dart';
+import 'package:whatsapp/core/Cached/secure_storage.dart';
+import 'package:whatsapp/core/services/api_service.dart';
+import 'package:whatsapp/core/errors/custom_exception.dart';
+import 'package:whatsapp/core/utils/constants/api_constants.dart';
+import 'package:whatsapp/features/request_hall/data/models/hall_request_model.dart';
+import 'package:whatsapp/features/requests/data/models/requeste_model.dart';
+import 'package:whatsapp/features/requests/data/models/available_hall_model.dart';
+import 'package:whatsapp/features/request_hall/data/models/hall_type_model.dart';
+import 'package:whatsapp/features/request_hall/data/models/day_model.dart';
+import 'package:whatsapp/features/request_hall/data/models/time_slot_model.dart';
+
+class RequestsService {
+  final ApiService _apiService;
+
+  RequestsService(this._apiService);
+
+  Future<Map<String, String>> _getAuthHeaders() async {
+    final token = await SecureStorageService.getAccessToken();
+    return {'Authorization': 'Bearer $token'};
+  }
+
+  /// ✅ Validate response for errors (same as your working version)
+  void _validateResponse(dynamic result) {
+    if (result is Map<String, dynamic>) {
+      final hasError = result.containsKey('error');
+      final isDataMissing = !result.containsKey('data') || result['data'] == null;
+
+      if (hasError && isDataMissing) {
+        final errorMessage = result['error'] ?? 'Unknown server error';
+        throw CustomException(
+          message: errorMessage,
+          statusCode: result['status'] as int? ?? result['statusCode'] as int? ?? 400,
+        );
+      }
+    }
+  }
+
+  /// Extract error message from any exception
+  String _extractErrorMessage(dynamic error) {
+    if (error is CustomException) {
+      return error.message;
+    }
+    
+    if (error is Exception) {
+      String errorMsg = error.toString();
+      if (errorMsg.startsWith('Exception: ')) {
+        errorMsg = errorMsg.substring('Exception: '.length);
+      }
+      return errorMsg;
+    }
+    
+    return error.toString();
+  }
+
+  /// Check if error is 404
+  bool _is404Error(dynamic error) {
+    if (error is CustomException) {
+      return error.statusCode == 404;
+    }
+    
+    final errorString = error.toString().toLowerCase();
+    return errorString.contains('404') || errorString.contains('not found');
+  }
+
+  // ==========================================
+  // CREATE REQUEST
+  // ==========================================
+  Future<bool> createHallRequest(HallRequestModel request) async {
+    final token = await SecureStorageService.getAccessToken();
+
+    try {
+      final result = await _apiService.post(
+        'api/Requests/CreateRequest',
+        data: request.toJson(),
+        headers: {'Authorization': 'Bearer $token'},
+      );
+      
+      _validateResponse(result); // ✅ Validate response
+      return true;
+    } catch (e) {
+      throw Exception(_extractErrorMessage(e));
+    }
+  }
+
+  // ==========================================
+  // GET ALL REQUESTS
+  // ==========================================
+  Future<List<RequestModel>> getAllRequests() async {
+    try {
+      final headers = await _getAuthHeaders();
+      final result = await _apiService.get(
+        'api/Requests/GetAllRequests',
+        headers: headers,
+      );
+
+      _validateResponse(result); // ✅ Validate response
+
+      if (result is List) {
+        return result.map((json) => RequestModel.fromJson(json)).toList();
+      }
+      
+      return [];
+    } catch (e) {
+      if (_is404Error(e)) {
+        return [];
+      }
+      throw Exception(_extractErrorMessage(e));
+    }
+  }
+
+  // ==========================================
+  // GET PENDING REQUESTS
+  // ==========================================
+  Future<List<RequestModel>> getPendingRequests() async {
+    try {
+      final headers = await _getAuthHeaders();
+      final result = await _apiService.get(
+        'api/Requests/GetAllPendingRequests',
+        headers: headers,
+      );
+
+      _validateResponse(result); // ✅ Validate response
+
+      if (result is List) {
+        return result.map((json) => RequestModel.fromJson(json)).toList();
+      }
+      
+      return [];
+    } catch (e) {
+      if (_is404Error(e)) {
+        return [];
+      }
+      throw Exception(_extractErrorMessage(e));
+    }
+  }
+
+  // ==========================================
+  // GET APPROVED REQUESTS
+  // ==========================================
+  Future<List<RequestModel>> getApprovedRequests() async {
+    try {
+      final headers = await _getAuthHeaders();
+      final result = await _apiService.get(
+        'api/Requests/GetAllApprovedRequests',
+        headers: headers,
+      );
+
+      _validateResponse(result); // ✅ Validate response
+
+      if (result is List) {
+        return result.map((json) => RequestModel.fromJson(json)).toList();
+      }
+      
+      return [];
+    } catch (e) {
+      if (_is404Error(e)) {
+        return [];
+      }
+      throw Exception(_extractErrorMessage(e));
+    }
+  }
+
+  // ==========================================
+  // GET REJECTED REQUESTS
+  // ==========================================
+  Future<List<RequestModel>> getRejectedRequests() async {
+    try {
+      final headers = await _getAuthHeaders();
+      final result = await _apiService.get(
+        'api/Requests/GetAllRejectedRequests',
+        headers: headers,
+      );
+
+      _validateResponse(result); // ✅ Validate response
+
+      if (result is List) {
+        return result.map((json) => RequestModel.fromJson(json)).toList();
+      }
+      
+      return [];
+    } catch (e) {
+      if (_is404Error(e)) {
+        return [];
+      }
+      throw Exception(_extractErrorMessage(e));
+    }
+  }
+
+  // ==========================================
+  // GET AVAILABLE HALLS
+  // ==========================================
+  Future<List<AvailableHallModel>> getAvailableHallsForRequest(
+      int requestId) async {
+    try {
+      final headers = await _getAuthHeaders();
+      final result = await _apiService.get(
+        'api/Halls/GetAvailableHallsForRequest?requestId=$requestId',
+        headers: headers,
+      );
+
+      _validateResponse(result); // ✅ Validate response
+
+      if (result is List) {
+        return result
+            .map((json) => AvailableHallModel.fromJson(json))
+            .toList();
+      } else {
+        throw Exception('Invalid response format for available halls');
+      }
+    } catch (e) {
+      if (_is404Error(e)) {
+        return [];
+      }
+      throw Exception(_extractErrorMessage(e));
+    }
+  }
+
+  // ==========================================
+ Future<bool> approveRequest({
+  required int requestId,
+  required int hallId,
+}) async {
+  try {
+    print('🚀 Starting approveRequest - requestId: $requestId, hallId: $hallId');
+    
+    // Get token
+    final token = await SecureStorageService.getAccessToken();
+    
+    // Create Dio instance
+    final dio = Dio();
+    
+    // Make the request
+    final response = await dio.patch(
+      '${ApiBase.baseURL}api/Requests/ApproveRequest?hallId=$hallId&requestId=$requestId',
+      data: {},
+      options: Options(
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+        validateStatus: (status) => status != null && status < 500,
+      ),
+    );
+    
+    print('📦 Response status: ${response.statusCode}');
+    print('📦 Response data: ${response.data}');
+    
+    // ✅ Check if response contains error
+    if (response.data is Map<String, dynamic>) {
+      final data = response.data as Map<String, dynamic>;
+      
+      // Check for error field
+      if (data['error'] != null && data['error'].toString().isNotEmpty) {
+        print('❌ Found error in response: ${data['error']}');
+        throw CustomException(
+          message: data['error'].toString(),
+          statusCode: data['statusCode'] as int? ?? response.statusCode ?? 400,
+        );
+      }
+      
+      // Check for statusCode >= 400
+      if (data['statusCode'] != null && data['statusCode'] >= 400) {
+        print('❌ Status code indicates error: ${data['statusCode']}');
+        throw CustomException(
+          message: data['error']?.toString() ?? data['message']?.toString() ?? 'Request failed',
+          statusCode: data['statusCode'] as int,
+        );
+      }
+    }
+    
+    print('✅ approveRequest completed successfully');
+    return true;
+    
+  } on CustomException {
+    print('❌ CustomException caught, rethrowing');
+    rethrow; // ✅ Re-throw CustomException as is
+  } on DioException catch (e) {
+    print('❌ DioException caught: ${e.type}');
+    print('❌ Response: ${e.response?.data}');
+    
+    // Extract error message from response
+    String errorMessage = 'An error occurred';
+    
+    if (e.response?.data is Map<String, dynamic>) {
+      final data = e.response!.data as Map<String, dynamic>;
+      errorMessage = data['error']?.toString() ?? 
+                     data['message']?.toString() ?? 
+                     'Request failed';
+    } else if (e.response?.data is String) {
+      errorMessage = e.response!.data as String;
+    } else if (e.message != null) {
+      errorMessage = e.message!;
+    }
+    
+    throw CustomException(
+      message: errorMessage,
+      statusCode: e.response?.statusCode ?? 400,
+    );
+  } catch (e) {
+    print('❌ Unexpected error: $e');
+    throw CustomException(
+      message: 'An unexpected error occurred: ${e.toString()}',
+      statusCode: 500,
+    );
+  }
+}
+  // REJECT REQUEST ✅
+  // ==========================================
+  Future<bool> rejectRequest(
+    int requestId, {
+    required String rejectionReason,
+  }) async {
+    try {
+      final headers = await _getAuthHeaders();
+      final result = await _apiService.patch(
+        'api/Requests/RejectRequest?requestId=$requestId',
+        data: {'reason': rejectionReason},
+        headers: headers,
+      );
+      
+      _validateResponse(result); // ✅ Validate response
+      
+      return true;
+    } catch (e) {
+      throw Exception(_extractErrorMessage(e));
+    }
+  }
+
+  // ==========================================
+  // UPDATE REQUEST
+  // ==========================================
+  Future<bool> updateRequest({
+    required int requestId,
+    required String purpose,
+    required int hallTypeId,
+    required int dayId,
+    required int timeSlotId,
+    required int capacity,
+  }) async {
+    try {
+      final headers = await _getAuthHeaders();
+      final result = await _apiService.put(
+        'api/Requests/UpdateRequest?requestId=$requestId',
+        data: {
+          'purpose': purpose,
+          'hallTypeId': hallTypeId,
+          'dayId': dayId,
+          'timeSlotId': timeSlotId,
+          'capacity': capacity,
+        },
+        headers: headers,
+      );
+      
+      _validateResponse(result); // ✅ Validate response
+      
+      return true;
+    } catch (e) {
+      throw Exception(_extractErrorMessage(e));
+    }
+  }
+
+  // ==========================================
+  // DELETE REQUEST
+  // ==========================================
+  Future<bool> deleteRequest(int requestId) async {
+    try {
+      final headers = await _getAuthHeaders();
+      final result = await _apiService.delete(
+        'api/Requests/DeleteRequest?requestId=$requestId',
+        headers: headers,
+      );
+      
+      _validateResponse(result); // ✅ Validate response
+      
+      return true;
+    } catch (e) {
+      throw Exception(_extractErrorMessage(e));
+    }
+  }
+
+  // ==========================================
+  // GET ALL TYPES
+  // ==========================================
+  Future<List<HallTypeModel>> getAllTypes() async {
+    try {
+      final headers = await _getAuthHeaders();
+      final result = await _apiService.get(
+        'api/Types/GetAllTypes',
+        headers: headers,
+      );
+
+      _validateResponse(result); // ✅ Validate response
+
+      if (result is List) {
+        return result.map((json) => HallTypeModel.fromJson(json)).toList();
+      } else {
+        throw Exception('Invalid response format for hall types');
+      }
+    } catch (e) {
+      if (_is404Error(e)) {
+        return [];
+      }
+      throw Exception(_extractErrorMessage(e));
+    }
+  }
+
+  // ==========================================
+  // GET ALL DAYS
+  // ==========================================
+  Future<List<DayModel>> getAllDays() async {
+    try {
+      final headers = await _getAuthHeaders();
+      final result = await _apiService.get(
+        'api/Days/GetAllDays',
+        headers: headers,
+      );
+
+      _validateResponse(result); // ✅ Validate response
+
+      if (result is List) {
+        return result.map((json) => DayModel.fromJson(json)).toList();
+      } else {
+        throw Exception('Invalid response format for days');
+      }
+    } catch (e) {
+      if (_is404Error(e)) {
+        return [];
+      }
+      throw Exception(_extractErrorMessage(e));
+    }
+  }
+
+  // ==========================================
+  // GET ALL SLOTS
+  // ==========================================
+  Future<List<TimeSlotModel>> getAllSlots() async {
+    try {
+      final headers = await _getAuthHeaders();
+      final result = await _apiService.get(
+        'api/Slots/GetAllSlots',
+        headers: headers,
+      );
+
+      _validateResponse(result); // ✅ Validate response
+
+      if (result is List) {
+        return result.map((json) => TimeSlotModel.fromJson(json)).toList();
+      } else {
+        throw Exception('Invalid response format for time slots');
+      }
+    } catch (e) {
+      if (_is404Error(e)) {
+        return [];
+      }
+      throw Exception(_extractErrorMessage(e));
+    }
+  }
+}

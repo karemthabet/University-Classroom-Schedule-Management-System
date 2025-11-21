@@ -1,99 +1,519 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:whatsapp/core/utils/colors/app_colors.dart';
-import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
-import 'package:whatsapp/features/create_schedule/presentation/views/widgets/schedules_table.dart';
-import 'package:whatsapp/core/helper/extensions.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:whatsapp/core/helper/app_snack_bar.dart';
+import 'package:whatsapp/core/services/api_service.dart';
+import 'package:whatsapp/core/services/setup_service_locator.dart';
+import 'package:whatsapp/features/create_schedule/data/reservation_service.dart';
 
-class SchedulesBody extends StatelessWidget {
+class SchedulesBody extends StatefulWidget {
   const SchedulesBody({super.key});
 
   @override
+  State<SchedulesBody> createState() => _SchedulesBodyState();
+}
+
+class _SchedulesBodyState extends State<SchedulesBody> {
+  late final ReservationService _reservationService;
+  
+  List<ReservationModel> _reservations = [];
+  bool _isLoading = true;
+
+  final List<String> _days = [
+    'Saturday',
+    'Sunday',
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _reservationService = ReservationService(getIt<ApiService>());
+    _loadReservations();
+  }
+
+  Future<void> _loadReservations() async {
+    setState(() => _isLoading = true);
+
+    try {
+      final reservations = await _reservationService.getAllReservations();
+      
+      if (mounted) {
+        setState(() {
+          _reservations = reservations;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isLoading = false);
+        AppSnackBar.error(context, 'Failed to load reservations');
+      }
+    }
+  }
+
+  Map<String, Map<String, List<ReservationModel>>> _organizeReservations() {
+    final Map<String, Map<String, List<ReservationModel>>> organized = {};
+
+    for (final day in _days) {
+      organized[day] = {};
+    }
+
+    for (final reservation in _reservations) {
+      final day = reservation.dayName;
+      final timeKey = reservation.formattedTime;
+
+      if (organized.containsKey(day)) {
+        if (organized[day]!.containsKey(timeKey)) {
+          organized[day]![timeKey]!.add(reservation);
+        } else {
+          organized[day]![timeKey] = [reservation];
+        }
+      }
+    }
+
+    return organized;
+  }
+
+  Set<String> _getAllTimeSlotsOrdered() {
+    final timeSlots = <String>{};
+    for (final reservation in _reservations) {
+      timeSlots.add(reservation.formattedTime);
+    }
+    
+    final sortedList = timeSlots.toList()..sort((a, b) {
+      final aStart = a.split(' - ')[0];
+      final bStart = b.split(' - ')[0];
+      return aStart.compareTo(bStart);
+    });
+    
+    return sortedList.toSet();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final bool isMobile = MediaQuery.of(context).size.width < 600;
-    final bool isTablet = MediaQuery.of(context).size.width < 1024;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isSmallScreen = screenWidth < 800;
 
-    return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 16.w : 24.w,
-        vertical: isMobile ? 16.h : 24.h,
+    return Scaffold(
+      backgroundColor: Colors.grey[50],
+      body: RefreshIndicator(
+        onRefresh: _loadReservations,
+        color: const Color(0xFF2563EB),
+        child: CustomScrollView(
+          slivers: [
+            // Header
+            SliverToBoxAdapter(
+              child: Container(
+                padding: EdgeInsets.all(isSmallScreen ? 20 : 32),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  border: Border(
+                    bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [Color(0xFF8B5CF6), Color(0xFFA78BFA)],
+                            ),
+                            borderRadius: BorderRadius.circular(12),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFF8B5CF6).withOpacity(0.3),
+                                blurRadius: 12,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: const Icon(
+                            Icons.calendar_view_week_rounded,
+                            color: Colors.white,
+                            size: 28,
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Weekly Schedule',
+                                style: GoogleFonts.inter(
+                                  fontSize: isSmallScreen ? 24 : 32,
+                                  fontWeight: FontWeight.w800,
+                                  color: const Color(0xFF0F172A),
+                                  letterSpacing: -0.5,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'View all hall reservations',
+                                style: GoogleFonts.inter(
+                                  fontSize: 14,
+                                  color: const Color(0xFF64748B),
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Container(
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF1F5F9),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: IconButton(
+                            icon: const Icon(
+                              Icons.refresh_rounded,
+                              color: Color(0xFF475569),
+                            ),
+                            onPressed: _isLoading ? null : _loadReservations,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    // Stats
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            const Color(0xFF8B5CF6).withOpacity(0.1),
+                            const Color(0xFFA78BFA).withOpacity(0.05),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: const Color(0xFF8B5CF6).withOpacity(0.2),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.event_available_rounded,
+                            color: Color(0xFF8B5CF6),
+                            size: 24,
+                          ),
+                          const SizedBox(width: 12),
+                          Text(
+                            'Total Reservations: ',
+                            style: GoogleFonts.inter(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF64748B),
+                            ),
+                          ),
+                          Text(
+                            '${_reservations.length}',
+                            style: GoogleFonts.inter(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                              color: const Color(0xFF8B5CF6),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // Content
+            if (_isLoading)
+              SliverFillRemaining(
+                child: Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const SizedBox(
+                        width: 50,
+                        height: 50,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 3,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            Color(0xFF8B5CF6),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        'Loading schedule...',
+                        style: GoogleFonts.inter(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFF64748B),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            else if (_reservations.isEmpty)
+              SliverFillRemaining(child: _buildEmptyState())
+            else
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.all(isSmallScreen ? 20 : 32),
+                  child: _buildScheduleTable(isSmallScreen),
+                ),
+              ),
+          ],
+        ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return Center(
+      child: Container(
+        padding: const EdgeInsets.all(40),
+        margin: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: const BoxDecoration(
+                color: Color(0xFFF1F5F9),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.calendar_month_outlined,
+                size: 56,
+                color: Color(0xFF94A3B8),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              'No Reservations Yet',
+              style: GoogleFonts.inter(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: const Color(0xFF0F172A),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Create your first reservation to see it here',
+              style: GoogleFonts.inter(
+                fontSize: 14,
+                color: const Color(0xFF64748B),
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildScheduleTable(bool isSmallScreen) {
+    final organizedData = _organizeReservations();
+    final timeSlots = _getAllTimeSlotsOrdered().toList();
+
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 20,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Column(
+          children: [
+            // Header Row
+            _buildTableHeader(timeSlots, isSmallScreen),
+            // Data Rows
+            ..._days.map((day) => _buildTableRow(
+                  day,
+                  timeSlots,
+                  organizedData[day] ?? {},
+                  isSmallScreen,
+                )),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTableHeader(List<String> timeSlots, bool isSmallScreen) {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            const Color(0xFF8B5CF6).withOpacity(0.1),
+            const Color(0xFFA78BFA).withOpacity(0.05),
+          ],
+        ),
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(16),
+          topRight: Radius.circular(16),
+        ),
+      ),
+      child: Row(
         children: [
-          _buildPageTitle(context, isMobile),
-
-          isMobile ? 24.h.ph : 32.h.ph,
-
-          _buildTermTitle(context, isMobile),
-
-          isMobile ? 24.h.ph : 32.h.ph,
-
-          _buildScheduleTableContainer(context, isMobile, isTablet),
+          _buildHeaderCell('Day', isSmallScreen, isFirst: true),
+          ...timeSlots.map((time) => _buildHeaderCell(time, isSmallScreen)),
         ],
       ),
     );
   }
 
-  Widget _buildPageTitle(BuildContext context, bool isMobile) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Schedules',
-          style: isMobile
-              ? AppTextStyles.displayMedium(
-                  context,
-                ).copyWith(color: AppColors.black, fontSize: 24.sp)
-              : AppTextStyles.displayMedium(
-                  context,
-                ).copyWith(color: AppColors.black),
+  Widget _buildHeaderCell(String text, bool isSmallScreen, {bool isFirst = false}) {
+    return Container(
+      width: isSmallScreen ? 100 : 150,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        border: Border(
+          right: const BorderSide(color: Color(0xFFE2E8F0)),
+          bottom: BorderSide(color: const Color(0xFF8B5CF6).withOpacity(0.2)),
         ),
-        isMobile ? 4.h.ph : 8.h.ph,
-        Text(
-          'Complete weekly schedule for all halls',
-          style: isMobile
-              ? AppTextStyles.bodyMedium(context).copyWith(
-                  color: AppColors.greyDark,
-                  fontWeight: FontWeight.w500,
-                )
-              : AppTextStyles.bodyLarge(context).copyWith(
-                  color: AppColors.greyDark,
-                  fontWeight: FontWeight.w500,
-                ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildTermTitle(BuildContext context, bool isMobile) {
-    return Center(
+      ),
       child: Text(
-        'First Term Schedule',
-        style: isMobile
-            ? AppTextStyles.displayMedium(
-                context,
-              ).copyWith(color: AppColors.black, fontSize: 20.sp)
-            : AppTextStyles.displayMedium(
-                context,
-              ).copyWith(color: AppColors.black, fontSize: 24.sp),
+        text,
+        textAlign: TextAlign.center,
+        style: GoogleFonts.inter(
+          fontSize: isSmallScreen ? 12 : 14,
+          fontWeight: FontWeight.w700,
+          color: const Color(0xFF8B5CF6),
+        ),
       ),
     );
   }
 
-  Widget _buildScheduleTableContainer(
-    BuildContext context,
-    bool isMobile,
-    bool isTablet,
+  Widget _buildTableRow(
+    String day,
+    List<String> timeSlots,
+    Map<String, List<ReservationModel>> dayData,
+    bool isSmallScreen,
   ) {
     return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(isMobile ? 12.w : 20.w),
-      decoration: BoxDecoration(
-        color: AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(8.r),
+      decoration: const BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: Color(0xFFE2E8F0)),
+        ),
       ),
-      child: SchedulesTable(isMobile: isMobile, isTablet: isTablet),
+      child: Row(
+        children: [
+          _buildDayCell(day, isSmallScreen),
+          ...timeSlots.map((time) {
+            final reservations = dayData[time] ?? [];
+            return _buildScheduleCell(reservations, isSmallScreen);
+          }),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDayCell(String day, bool isSmallScreen) {
+    return Container(
+      width: isSmallScreen ? 100 : 150,
+      padding: const EdgeInsets.all(16),
+      decoration: const BoxDecoration(
+        color: Color(0xFFF8FAFC),
+        border: Border(
+          right: BorderSide(color: Color(0xFFE2E8F0)),
+        ),
+      ),
+      child: Text(
+        day,
+        textAlign: TextAlign.center,
+        style: GoogleFonts.inter(
+          fontSize: isSmallScreen ? 13 : 15,
+          fontWeight: FontWeight.w700,
+          color: const Color(0xFF0F172A),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildScheduleCell(List<ReservationModel> reservations, bool isSmallScreen) {
+    return Container(
+      width: isSmallScreen ? 100 : 150,
+      padding: const EdgeInsets.all(8),
+      decoration: const BoxDecoration(
+        border: Border(
+          right: BorderSide(color: Color(0xFFE2E8F0)),
+        ),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: reservations.map((reservation) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [
+                    Color(0xFF8B5CF6),
+                    Color(0xFFA78BFA),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(8),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF8B5CF6).withOpacity(0.3),
+                    blurRadius: 4,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Column(
+                children: [
+                  Text(
+                    'Hall ${reservation.hallName}',
+                    style: GoogleFonts.inter(
+                      fontSize: isSmallScreen ? 12 : 13,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  if (!isSmallScreen) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      reservation.userName,
+                      style: GoogleFonts.inter(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.white.withOpacity(0.9),
+                      ),
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          );
+        }).toList(),
+      ),
     );
   }
 }

@@ -7,7 +7,7 @@ class FacultyAdminsCubit extends Cubit<FacultyAdminsState> {
   final FacultyAdminsRepo createAccountRepo;
 
   FacultyAdminsCubit({required this.createAccountRepo})
-      : super(UsersListInitial());
+    : super(UsersListInitial());
 
   Future<void> getUsers() async {
     emit(UsersListLoading());
@@ -43,7 +43,7 @@ Future<void> updateUser({
     result.fold(
       (failure) {
         emit(UsersListOperationFailure(failure.errMessage));
-        // No further action here on failure
+      getUsers();
       },
       (_) {
         emit(UsersListOperationSuccess('User updated successfully'));
@@ -92,15 +92,17 @@ Future<void> updateUser({
           getUsers();
         },
         (_) {
-          final message = isCurrentlyActive 
-              ? 'Account locked successfully' 
+          final message = isCurrentlyActive
+              ? 'Account locked successfully'
               : 'Account unlocked successfully';
           emit(UsersListOperationSuccess(message));
           getUsers();
         },
       );
     } catch (e) {
-      emit(UsersListOperationFailure('Failed to lock account: ${e.toString()}'));
+      emit(
+        UsersListOperationFailure('Failed to lock account: ${e.toString()}'),
+      );
       getUsers();
     }
   }

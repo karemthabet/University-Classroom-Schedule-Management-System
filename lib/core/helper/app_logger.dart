@@ -10,8 +10,6 @@ class AppLogger {
       colors: true,
       printEmojis: true,
     ),
-  
-    
   );
 
   static bool _enabled = true;
@@ -22,7 +20,12 @@ class AppLogger {
   }
 
   /// طباعة لوج عام
-  static void log(String message, {dynamic error, StackTrace? stackTrace, String? tag}) {
+  static void log(
+    String message, {
+    dynamic error,
+    StackTrace? stackTrace,
+    String? tag,
+  }) {
     if (!_enabled) return;
     final logMessage = tag != null ? '[$tag] $message' : message;
     if (error != null) {
@@ -44,13 +47,23 @@ class AppLogger {
     _logger.i(logMessage);
   }
 
-  static void warning(dynamic message, {dynamic error, StackTrace? stackTrace, String? tag}) {
+  static void warning(
+    dynamic message, {
+    dynamic error,
+    StackTrace? stackTrace,
+    String? tag,
+  }) {
     if (!_enabled) return;
     final logMessage = tag != null ? '[$tag] ⚠️ $message' : '⚠️ $message';
     _logger.w(logMessage, error: error, stackTrace: stackTrace);
   }
 
-  static void error(dynamic message, {dynamic error, StackTrace? stackTrace, String? tag}) {
+  static void error(
+    dynamic message, {
+    dynamic error,
+    StackTrace? stackTrace,
+    String? tag,
+  }) {
     if (!_enabled) return;
     final logMessage = tag != null ? '[$tag] ❌ $message' : '❌ $message';
     _logger.e(logMessage, error: error, stackTrace: stackTrace);

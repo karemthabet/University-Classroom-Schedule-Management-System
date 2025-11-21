@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 
 class CustomCard extends StatelessWidget {
   final String title;
   final String description;
-  final IconData icon;
+  final String iconUrl;
   final Color iconColor;
   final VoidCallback onTap;
 
@@ -14,7 +15,7 @@ class CustomCard extends StatelessWidget {
     super.key,
     required this.title,
     required this.description,
-    required this.icon,
+    required this.iconUrl,
     required this.iconColor,
     required this.onTap,
   });
@@ -26,7 +27,7 @@ class CustomCard extends StatelessWidget {
         margin: EdgeInsets.symmetric(horizontal: 8.w),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(12.r),
+          borderRadius: BorderRadius.circular(16.r),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: .1),
@@ -41,20 +42,33 @@ class CustomCard extends StatelessWidget {
             onTap: onTap,
             borderRadius: BorderRadius.circular(12.r),
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
+              padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 22.h),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: iconColor.withValues(alpha: .1),
-                      borderRadius: BorderRadius.circular(8),
+                  Align(
+                    alignment: Alignment.center,
+                    child: Container(
+                      width: 64.w,
+                      height: 64.w,
+                      decoration: BoxDecoration(
+                        color: iconColor.withValues(alpha: .1),
+                        borderRadius: BorderRadius.circular(8.r),
+                      ),
+                      child: Center(
+                        child: SvgPicture.asset(
+                          iconUrl,
+                          colorFilter: ColorFilter.mode(
+                            iconColor,
+                            BlendMode.srcIn,
+                          ),
+                          height: 40.w,
+                          width: 40.w,
+                        ),
+                      ),
                     ),
-                    child: Icon(icon, color: iconColor, size: 24.sp),
                   ),
-                  16.h.ph,
+                  32.h.ph,
                   Text(
                     title,
                     style: GoogleFonts.poppins(

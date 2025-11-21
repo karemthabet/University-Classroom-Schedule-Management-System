@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/core/Cached/get_storage.dart';
 import 'package:whatsapp/core/Cached/secure_storage.dart';
@@ -24,33 +25,38 @@ class Sidebar extends StatefulWidget {
 
 class _SidebarState extends State<Sidebar> {
   final List<SidebarItem> _items = [
-    SidebarItem(icon: Icons.home, title: 'Home', route: Routes.home, index: 0),
     SidebarItem(
-      icon: Icons.school,
+      iconUrl: 'assets/icons/home.svg',
+      title: 'Home',
+      route: Routes.home,
+      index: 0,
+    ),
+    SidebarItem(
+      iconUrl: 'assets/icons/faculty.svg',
       title: 'All Faculties',
       route: '/faculties',
       index: 1,
     ),
     SidebarItem(
-      icon: Icons.apartment,
+      iconUrl: 'assets/icons/type.svg',
       title: 'All Halls',
       route: '/halls',
       index: 2,
     ),
     SidebarItem(
-      icon: Icons.admin_panel_settings,
+      iconUrl: 'assets/icons/user-group.svg',
       title: 'Faculty Admins',
       route: Routes.universityAdmin,
       index: 3,
     ),
     SidebarItem(
-      icon: Icons.request_page,
+      iconUrl: 'assets/icons/document-chart-bar.svg',
       title: 'Requests',
       route: '/requests',
       index: 4,
     ),
     SidebarItem(
-      icon: Icons.dashboard,
+      iconUrl: 'assets/icons/Dashboard.svg',
       title: 'Dashboard',
       route: '/dashboard',
       index: 5,
@@ -115,7 +121,6 @@ class _SidebarState extends State<Sidebar> {
               ),
             ),
           ),
-
           // Log out Button
           Container(
             width: 160.w,
@@ -129,7 +134,6 @@ class _SidebarState extends State<Sidebar> {
               },
               style: TextButton.styleFrom(
                 padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
-                backgroundColor: const Color(0xFF1E2A38),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8.r),
                 ),
@@ -137,7 +141,11 @@ class _SidebarState extends State<Sidebar> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.logout, color: Color(0xFFCCD6E0), size: 20),
+                  SvgPicture.asset(
+                    'assets/icons/logout.svg',
+                    height: 18.w,
+                    width: 18.w,
+                  ),
                   8.w.pw,
                   Text(
                     'Log out',
@@ -169,16 +177,15 @@ class _SidebarState extends State<Sidebar> {
       decoration: BoxDecoration(
         color: isSelected ? const Color(0xFF12527F) : Colors.transparent,
         borderRadius: BorderRadius.circular(8.r),
-        boxShadow:
-            isSelected
-                ? [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.25),
-                    blurRadius: 3,
-                    offset: const Offset(0, 2),
-                  ),
-                ]
-                : null,
+        boxShadow: isSelected
+            ? [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.25),
+                  blurRadius: 3,
+                  offset: const Offset(0, 2),
+                ),
+              ]
+            : null,
       ),
       child: TextButton(
         onPressed: () {
@@ -192,13 +199,14 @@ class _SidebarState extends State<Sidebar> {
         ),
         child: Row(
           children: [
-            Icon(
-              item.icon,
-              color:
-                  isSelected
-                      ? const Color(0xFFF5F6F7)
-                      : const Color(0xFFCCD6E0),
-              size: 22.sp,
+            SvgPicture.asset(
+              item.iconUrl,
+              colorFilter: ColorFilter.mode(
+                isSelected ? const Color(0xFFF5F6F7) : const Color(0xFFCCD6E0),
+                BlendMode.srcIn,
+              ),
+              height: 22.w,
+              width: 22.w,
             ),
             8.w.pw,
             Expanded(
@@ -207,10 +215,9 @@ class _SidebarState extends State<Sidebar> {
                 style: GoogleFonts.poppins(
                   fontWeight: FontWeight.w500,
                   fontSize: 14.sp,
-                  color:
-                      isSelected
-                          ? const Color(0xFFF5F6F7)
-                          : const Color(0xFFCCD6E0),
+                  color: isSelected
+                      ? const Color(0xFFF5F6F7)
+                      : const Color(0xFFCCD6E0),
                 ),
                 overflow: TextOverflow.ellipsis,
               ),
@@ -258,13 +265,13 @@ class _SidebarState extends State<Sidebar> {
 }
 
 class SidebarItem {
-  final IconData icon;
+  final String iconUrl;
   final String title;
   final String route;
   final int index;
 
   SidebarItem({
-    required this.icon,
+    required this.iconUrl,
     required this.title,
     required this.route,
     required this.index,

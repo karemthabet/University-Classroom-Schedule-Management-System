@@ -79,7 +79,7 @@ class _HomeViewBodyState extends State<HomeViewBody> {
                                 height: 1.2.h,
                               ),
                             ),
-                            4.h.ph,
+                            8.h.ph,
                             Text(
                               'OCTOBER 6 UNIVERSITY',
                               style: GoogleFonts.poppins(
@@ -114,7 +114,7 @@ class _HomeViewBodyState extends State<HomeViewBody> {
                         ),
                         20.h.ph,
                         SizedBox(
-                          width: 600,
+                          width: 600.w,
                           child: Text(
                             'Welcome to the university administration portal. Manage faculties, halls and requests efficiently.',
                             style: GoogleFonts.poppins(
@@ -160,7 +160,7 @@ class _HomeViewBodyState extends State<HomeViewBody> {
                         CustomCard(
                           title: 'All Faculties',
                           description: 'View all faculties and their halls',
-                          icon: Icons.account_balance,
+                          iconUrl: 'assets/icons/college.svg',
                           iconColor: const Color(0xFF155DFC),
                           onTap: () {
                             widget.onQuickAccessTap(1);
@@ -170,7 +170,7 @@ class _HomeViewBodyState extends State<HomeViewBody> {
                         CustomCard(
                           title: 'All Halls',
                           description: 'Manage university halls',
-                          icon: Icons.meeting_room,
+                          iconUrl: 'assets/icons/type.svg',
                           iconColor: const Color(0xFF50C878),
                           onTap: () {
                             widget.onQuickAccessTap(2);
@@ -180,7 +180,7 @@ class _HomeViewBodyState extends State<HomeViewBody> {
                         CustomCard(
                           title: 'Faculty Admins',
                           description: 'Manage faculty admin accounts',
-                          icon: Icons.admin_panel_settings,
+                          iconUrl: 'assets/icons/user-group.svg',
                           iconColor: const Color(0xFFB370D4),
                           onTap: () {
                             widget.onQuickAccessTap(3);
@@ -190,7 +190,7 @@ class _HomeViewBodyState extends State<HomeViewBody> {
                         CustomCard(
                           title: 'Requests',
                           description: 'View and manage requests',
-                          icon: Icons.list_alt,
+                          iconUrl: 'assets/icons/document-chart-bar.svg',
                           iconColor: const Color(0xFFFF9F66),
                           onTap: () {
                             widget.onQuickAccessTap(4);

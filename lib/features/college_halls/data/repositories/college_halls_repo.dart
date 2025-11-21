@@ -4,10 +4,10 @@ import 'package:whatsapp/features/college_halls/data/models/college_hall.dart';
 
 abstract class CollegeHallsRepo {
   Future<Either<ServerFailure, List<CollegeHall>>> getAllHalls();
-  
+
   Future<Either<ServerFailure, List<CollegeHall>>>
   getHallsByPrimaryFacultyIdAsync({required int facultyId});
-  
+
   Future<Either<ServerFailure, List<CollegeHall>>>
   getAssignHallsForFacultyIdAsync({required int facultyId});
 
@@ -19,21 +19,21 @@ abstract class CollegeHallsRepo {
     required int facultyId,
     bool isPrimary = true,
   });
-  
+
   Future<Either<ServerFailure, CollegeHall>> createHall({
     required String number,
     required int capacityOfStudy,
     required int hallTypeId,
     required int primaryFacultyId,
   });
-  
+
   Future<Either<ServerFailure, CollegeHall>> updateHall({
     required int id,
-    required String number,
-    required int capacityOfStudy,
-    required int hallTypeId,
-    required int primaryFacultyId,
+    String? number,
+    int? capacityOfStudy,
+    int? hallTypeId,
+    int? primaryFacultyId,
   });
-  
+
   Future<Either<ServerFailure, void>> deleteHall({required int id});
 }

@@ -85,11 +85,11 @@ class HallsCubit extends Cubit<CollegeHallsState> {
   }
 
   Future<bool> updateHall({
-    required int id,
-    required String number,
-    required int capacityOfStudy,
-    required int hallTypeId,
-    required int primaryFacultyId,
+     required int id,
+  String? number,
+  int? capacityOfStudy,
+  int? hallTypeId,
+  int? primaryFacultyId,
   }) async {
     final result = await _repo.updateHall(
       id: id,

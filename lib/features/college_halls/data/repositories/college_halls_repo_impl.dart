@@ -101,10 +101,10 @@ class CollegeHallsRepoImpl extends BaseRepo implements CollegeHallsRepo {
   @override
   Future<Either<ServerFailure, CollegeHall>> updateHall({
     required int id,
-    required String number,
-    required int capacityOfStudy,
-    required int hallTypeId,
-    required int primaryFacultyId,
+  String? number,
+  int? capacityOfStudy,
+  int? hallTypeId,
+  int? primaryFacultyId,
   }) {
     return safeCall<CollegeHall>(() async {
       final response = await apiService.put(

@@ -131,34 +131,49 @@ class _EditHallDialogState extends State<EditHallDialog> {
   Future<void> _updateHall() async {
     if (!_formKey.currentState!.validate()) return;
 
-    if (_selectedHallTypeId == null) {
-      AppSnackBar.warning(context, 'Please select a hall type');
-      return;
-    }
-
-    if (_selectedFacultyName == null) {
-      AppSnackBar.warning(context, 'Please select a faculty');
+    // ✅ التحقق من وجود تغييرات قبل الإرسال
+    if (!_hasChanges) {
+      AppSnackBar.warning(context, 'No changes detected');
       return;
     }
 
     setState(() => _isSubmitting = true);
 
     try {
-      final facultyId = _faculties[_selectedFacultyName]!;
+      // ✅ بناء الـ parameters بناءً على التغييرات فقط
+      final Map<String, dynamic> updates = {};
 
+      // التحقق من كل حقل وإضافته فقط إذا تغير
+      if (_hallNumberController.text.trim() != _originalHallNumber) {
+        updates['number'] = _hallNumberController.text.trim();
+      }
+
+      if (_capacityController.text.trim() != _originalCapacity) {
+        updates['capacityOfStudy'] = int.parse(_capacityController.text.trim());
+      }
+
+      if (_selectedHallTypeId != _originalHallTypeId) {
+        updates['hallTypeId'] = _selectedHallTypeId;
+      }
+
+      if (_selectedFacultyName != _originalFacultyName) {
+        final facultyId = _faculties[_selectedFacultyName]!;
+        updates['primaryFacultyId'] = facultyId;
+      }
+
+      // ✅ استدعاء الـ update مع الحقول المتغيرة فقط
       await context.read<HallsCubit>().updateHall(
         id: widget.hallInfo.id,
-        number: _hallNumberController.text.trim(),
-        capacityOfStudy: int.parse(_capacityController.text.trim()),
-        hallTypeId: _selectedHallTypeId!,
-        primaryFacultyId: facultyId,
+        number: updates['number'],
+        capacityOfStudy: updates['capacityOfStudy'],
+        hallTypeId: updates['hallTypeId'],
+        primaryFacultyId: updates['primaryFacultyId'],
       );
 
       if (mounted) {
         Navigator.pop(context, true);
         AppSnackBar.success(context, 'Hall Updated Successfully');
 
-        // ✅ Reload البيانات بعد التعديل
         if (widget.facultyId != null) {
           context.read<HallsCubit>().getHallsByPrimaryFacultyIdAsync(
             facultyId: widget.facultyId!,

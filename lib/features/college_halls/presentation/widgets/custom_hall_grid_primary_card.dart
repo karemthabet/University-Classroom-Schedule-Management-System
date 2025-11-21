@@ -111,6 +111,11 @@ class _CustomHallGridCardState extends State<CustomHallGridCard> {
       if (mounted) {
         if (success) {
           AppSnackBar.success(context, 'Hall deleted successfully');
+          if (widget.facultyId != null) {
+            context.read<HallsCubit>().getHallsByPrimaryFacultyIdAsync(
+              facultyId: widget.facultyId!,
+            );
+          }
         } else {
           setState(() => _isProcessing = false);
           AppSnackBar.error(context, 'Failed to delete hall');
@@ -158,14 +163,16 @@ class _CustomHallGridCardState extends State<CustomHallGridCard> {
             children: [
               const CircularProgressIndicator(
                 strokeWidth: 2,
-                valueColor: AlwaysStoppedAnimation<Color>(AppColors.primaryBlue),
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  AppColors.primaryBlue,
+                ),
               ),
               12.h.ph,
               Text(
                 'Processing...',
-                style: AppTextStyles.bodySmall(context).copyWith(
-                  color: Colors.grey[600],
-                ),
+                style: AppTextStyles.bodySmall(
+                  context,
+                ).copyWith(color: Colors.grey[600]),
               ),
             ],
           ),

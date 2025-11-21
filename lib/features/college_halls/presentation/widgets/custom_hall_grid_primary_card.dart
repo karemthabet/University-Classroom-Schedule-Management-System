@@ -7,7 +7,7 @@ import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/utils/colors/app_colors.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_cubit.dart';
-import 'package:whatsapp/features/college_halls/presentation/widgets/edit_hall_dialog.dart';
+import 'package:whatsapp/features/college_halls/presentation/widgets/edit_hall_dialog_primary.dart';
 import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
 
 class CustomHallGridCard extends StatefulWidget {
@@ -140,7 +140,7 @@ class _CustomHallGridCardState extends State<CustomHallGridCard> {
       builder:
           (dialogContext) => BlocProvider.value(
             value: context.read<HallsCubit>(),
-            child: EditHallDialog(
+            child: EditHallDialogPrimary(
               hallInfo: widget.hallInfo,
               facultyId: widget.facultyId!,
             ),

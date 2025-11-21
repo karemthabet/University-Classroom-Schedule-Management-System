@@ -13,17 +13,17 @@ import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
 import 'package:whatsapp/features/request_hall/data/models/hall_type_model.dart';
 import 'package:whatsapp/features/requests/data/services/request_service.dart';
 
-class EditHallDialog extends StatefulWidget {
-  const EditHallDialog({super.key, required this.hallInfo, this.facultyId});
+class EditHallDialogPrimary extends StatefulWidget {
+  const EditHallDialogPrimary({super.key, required this.hallInfo, this.facultyId});
 
   final HallInfo hallInfo;
   final int? facultyId;
 
   @override
-  State<EditHallDialog> createState() => _EditHallDialogState();
+  State<EditHallDialogPrimary> createState() => _EditHallDialogPrimaryState();
 }
 
-class _EditHallDialogState extends State<EditHallDialog> {
+class _EditHallDialogPrimaryState extends State<EditHallDialogPrimary> {
   final _formKey = GlobalKey<FormState>();
   final _requestsService = getIt<RequestsService>();
 
@@ -35,7 +35,7 @@ class _EditHallDialogState extends State<EditHallDialog> {
 
   late String _originalHallNumber;
   late String _originalCapacity;
-   int? _originalHallTypeId;
+  int? _originalHallTypeId;
   late String? _originalFacultyName;
 
   List<HallTypeModel> _hallTypes = [];
@@ -99,10 +99,11 @@ class _EditHallDialogState extends State<EditHallDialog> {
   bool get _isFormValid {
     // التحقق من صحة الحقول المطلوبة
     final isHallNumberValid = _hallNumberController.text.trim().isNotEmpty;
-    final isCapacityValid = _capacityController.text.trim().isNotEmpty &&
+    final isCapacityValid =
+        _capacityController.text.trim().isNotEmpty &&
         int.tryParse(_capacityController.text.trim()) != null;
     final isHallTypeValid = _selectedHallTypeId != null;
-    
+
     return isHallNumberValid && isCapacityValid && isHallTypeValid;
   }
 
@@ -374,17 +375,20 @@ class _EditHallDialogState extends State<EditHallDialog> {
                                           decoration: _dropdownDecoration(
                                             'Select Hall Type',
                                           ),
-                                          items: _hallTypes.map<DropdownMenuItem<int>>((type) {
-                                            return DropdownMenuItem<int>(
-                                              value: type.typeId,
-                                              child: Text(
-                                                type.typeName,
-                                                style: GoogleFonts.poppins(
-                                                  fontSize: 14,
-                                                ),
-                                              ),
-                                            );
-                                          }).toList(),
+                                          items:
+                                              _hallTypes.map<
+                                                DropdownMenuItem<int>
+                                              >((type) {
+                                                return DropdownMenuItem<int>(
+                                                  value: type.typeId,
+                                                  child: Text(
+                                                    type.typeName,
+                                                    style: GoogleFonts.poppins(
+                                                      fontSize: 14,
+                                                    ),
+                                                  ),
+                                                );
+                                              }).toList(),
                                           onChanged: (value) {
                                             setState(() {
                                               _selectedHallTypeId = value;
@@ -422,9 +426,9 @@ class _EditHallDialogState extends State<EditHallDialog> {
                                       _isSubmitting
                                           ? null
                                           : (value) {
-                                              _selectedFacultyName = value;
-                                              _onFieldChanged();
-                                            },
+                                            _selectedFacultyName = value;
+                                            _onFieldChanged();
+                                          },
                                   validator: (value) {
                                     if (value == null || value.isEmpty) {
                                       return 'Required';

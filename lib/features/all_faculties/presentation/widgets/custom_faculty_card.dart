@@ -90,35 +90,36 @@ class _CustomFacultyCardState extends State<CustomFacultyCard>
                             ),
                           ),
                           const Spacer(),
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 12.w,
-                              vertical: 6.h,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF12527F).withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(20.r),
-                              border: Border.all(
-                                color: const Color(0xFF12527F).withOpacity(0.25),
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.meeting_room_rounded,
-                                    size: 15.sp, color: const Color(0xFF12527F)),
-                                6.w.pw,
-                                Text(
-                                  '${widget.halls}',
-                                  style: TextStyle(
-                                    fontSize: 13.sp,
-                                    fontWeight: FontWeight.w600,
-                                    color: const Color(0xFF12527F),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                          // Container(
+                          //   padding: EdgeInsets.symmetric(
+                          //     horizontal: 12.w,
+                          //     vertical: 6.h,
+                          //   ),
+                          //   decoration: BoxDecoration(
+                          //     color: const Color(0xFF12527F).withOpacity(0.1),
+                          //     borderRadius: BorderRadius.circular(20.r),
+                          //     border: Border.all(
+                          //       color: const Color(0xFF12527F).withOpacity(0.25),
+                          //     ),
+                          //   ),
+                          //   child: Row(
+                          //     mainAxisSize: MainAxisSize.min,
+                          //     children: [
+                          //       Icon(Icons.meeting_room_rounded,
+                          //           size: 15.sp, color: const Color(0xFF12527F)),
+                          //       6.w.pw,
+                          //       Text(
+                          //         '${widget.halls}',
+                          //         style: TextStyle(
+                          //           fontSize: 13.sp,
+                          //           fontWeight: FontWeight.w600,
+                          //           color: const Color(0xFF12527F),
+                          //         ),
+                          //       ),
+                          //     ],
+                          //   ),
+                          // ),
+                        
                         ],
                       ),
 

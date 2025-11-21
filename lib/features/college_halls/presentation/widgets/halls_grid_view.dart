@@ -4,8 +4,8 @@ import 'package:whatsapp/features/college_halls/data/models/college_hall.dart';
 import 'package:whatsapp/features/college_halls/presentation/widgets/custom_hall_grid_primary_card.dart';
 import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
 
-class HallsGridView extends StatelessWidget {
-  const HallsGridView({
+class HallsGridViewPrimary extends StatelessWidget {
+  const HallsGridViewPrimary({
     super.key,
     this.onHallPressed,
     required this.halls,
@@ -52,7 +52,7 @@ class HallsGridView extends StatelessWidget {
         return CustomHallGridCard(
           hallInfo: hallInfo,
           onTap: () => onHallPressed?.call(hallInfo),
-          facultyId: facultyId, // ✅ تمرير facultyId هنا
+          facultyId: facultyId, 
         );
       },
     );

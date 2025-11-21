@@ -462,7 +462,11 @@ class _PrimaryCollegeHallsViewState extends State<PrimaryCollegeHallsView> {
           ),
         );
       }
-      return HallsGridView(halls: halls, onHallPressed: widget.onView, facultyId: widget.facultyId);
+      return HallsGridViewPrimary(
+        halls: halls,
+        onHallPressed: widget.onView,
+        facultyId: widget.facultyId,
+      );
     }
     return const SizedBox.shrink();
   }

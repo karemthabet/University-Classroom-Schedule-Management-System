@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:whatsapp/core/errors/server_failure.dart';
 import 'package:whatsapp/features/college_halls/data/models/college_hall.dart';
+import 'package:whatsapp/features/faculty_admin/data/models/update_hall.dart';
 
 abstract class CollegeHallsRepo {
   Future<Either<ServerFailure, List<CollegeHall>>> getAllHalls();
@@ -29,10 +30,7 @@ abstract class CollegeHallsRepo {
 
   Future<Either<ServerFailure, CollegeHall>> updateHall({
     required int id,
-    String? number,
-    int? capacityOfStudy,
-    int? hallTypeId,
-    int? primaryFacultyId,
+    required UpdateHallModel updateHall,
   });
 
   Future<Either<ServerFailure, void>> deleteHall({required int id});

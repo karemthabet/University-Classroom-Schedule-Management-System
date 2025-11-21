@@ -4,6 +4,7 @@ import 'package:whatsapp/core/helper/base_repo.dart';
 import 'package:whatsapp/core/services/api_service.dart';
 import 'package:whatsapp/features/college_halls/data/models/college_hall.dart';
 import 'package:whatsapp/features/college_halls/data/repositories/college_halls_repo.dart';
+import 'package:whatsapp/features/faculty_admin/data/models/update_hall.dart';
 
 class CollegeHallsRepoImpl extends BaseRepo implements CollegeHallsRepo {
   final ApiService apiService;
@@ -101,20 +102,12 @@ class CollegeHallsRepoImpl extends BaseRepo implements CollegeHallsRepo {
   @override
   Future<Either<ServerFailure, CollegeHall>> updateHall({
     required int id,
-  String? number,
-  int? capacityOfStudy,
-  int? hallTypeId,
-  int? primaryFacultyId,
+    required UpdateHallModel updateHall
   }) {
     return safeCall<CollegeHall>(() async {
       final response = await apiService.put(
         'api/Halls/UpdateHall?id=$id',
-        data: {
-          'number': number,
-          'capacityOfStudy': capacityOfStudy,
-          'hallTypeId': hallTypeId,
-          'primaryFacultyId': primaryFacultyId,
-        },
+       data: updateHall.toJson(),
       );
 
       if (response is Map<String, dynamic>) {

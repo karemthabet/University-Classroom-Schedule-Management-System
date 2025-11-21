@@ -8,6 +8,7 @@ import 'package:whatsapp/core/services/setup_service_locator.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 import 'package:whatsapp/core/widgets/custom_text_form_field.dart';
 import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_cubit.dart';
+import 'package:whatsapp/features/faculty_admin/data/models/update_hall.dart';
 import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
 import 'package:whatsapp/features/request_hall/data/models/hall_type_model.dart';
 import 'package:whatsapp/features/requests/data/services/request_service.dart';
@@ -26,18 +27,15 @@ class _EditHallDialogState extends State<EditHallDialog> {
   final _formKey = GlobalKey<FormState>();
   final _requestsService = getIt<RequestsService>();
 
-  late final TextEditingController _hallNumberController =
-      TextEditingController(text: widget.hallInfo.hallNumber);
-  late final TextEditingController _capacityController = TextEditingController(
-    text: widget.hallInfo.capacity,
-  );
+  late final TextEditingController _hallNumberController;
+  late final TextEditingController _capacityController;
 
   int? _selectedHallTypeId;
   String? _selectedFacultyName;
 
   late String _originalHallNumber;
   late String _originalCapacity;
-  late int? _originalHallTypeId;
+   int? _originalHallTypeId;
   late String? _originalFacultyName;
 
   List<HallTypeModel> _hallTypes = [];
@@ -65,15 +63,17 @@ class _EditHallDialogState extends State<EditHallDialog> {
   void initState() {
     super.initState();
 
-    // ✅ حفظ القيم الأصلية
+    // تهيئة الـ Controllers
+    _hallNumberController = TextEditingController(
+      text: widget.hallInfo.hallNumber,
+    );
+    _capacityController = TextEditingController(text: widget.hallInfo.capacity);
+
+    // حفظ القيم الأصلية
     _originalHallNumber = widget.hallInfo.hallNumber;
     _originalCapacity = widget.hallInfo.capacity;
 
-    // ✅ تهيئة القيم الأصلية للـ nullable fields
-    _originalHallTypeId = null;
-    _originalFacultyName = null;
-
-    // ✅ تهيئة Faculty Name من widget.facultyId
+    // تهيئة Faculty Name من widget.facultyId
     if (widget.facultyId != null) {
       _selectedFacultyName =
           _faculties.entries
@@ -95,12 +95,21 @@ class _EditHallDialogState extends State<EditHallDialog> {
     super.dispose();
   }
 
+  // ✅ التحقق من صحة النموذج
+  bool get _isFormValid {
+    // التحقق من صحة الحقول المطلوبة
+    final isHallNumberValid = _hallNumberController.text.trim().isNotEmpty;
+    final isCapacityValid = _capacityController.text.trim().isNotEmpty &&
+        int.tryParse(_capacityController.text.trim()) != null;
+    final isHallTypeValid = _selectedHallTypeId != null;
+    
+    return isHallNumberValid && isCapacityValid && isHallTypeValid;
+  }
+
   // ✅ التحقق من وجود تغييرات
   bool get _hasChanges {
-    return _hallNumberController.text.trim() != _originalHallNumber ||
-        _capacityController.text.trim() != _originalCapacity ||
-        _selectedHallTypeId != _originalHallTypeId ||
-        _selectedFacultyName != _originalFacultyName;
+    // نسمح بالحفظ طالما النموذج صالح
+    return _isFormValid;
   }
 
   Future<void> _loadHallTypes() async {
@@ -116,7 +125,7 @@ class _EditHallDialogState extends State<EditHallDialog> {
             orElse: () => types.first,
           );
           _selectedHallTypeId = currentType.typeId;
-          _originalHallTypeId = currentType.typeId; // ✅ حفظ القيمة الأصلية
+          _originalHallTypeId = currentType.typeId;
           _isLoadingTypes = false;
         });
       }
@@ -133,41 +142,58 @@ class _EditHallDialogState extends State<EditHallDialog> {
 
     // ✅ التحقق من وجود تغييرات قبل الإرسال
     if (!_hasChanges) {
-      AppSnackBar.warning(context, 'No changes detected');
+      if (mounted) {
+        AppSnackBar.warning(context, 'No changes detected');
+      }
       return;
     }
 
     setState(() => _isSubmitting = true);
 
     try {
-      // ✅ بناء الـ parameters بناءً على التغييرات فقط
-      final Map<String, dynamic> updates = {};
+      // ✅ بناء الـ UpdateHallModel - بس اللي اتغير
+      String? number;
+      int? capacityOfStudy;
+      int? hallTypeId;
+      int? primaryFacultyId;
 
-      // التحقق من كل حقل وإضافته فقط إذا تغير
       if (_hallNumberController.text.trim() != _originalHallNumber) {
-        updates['number'] = _hallNumberController.text.trim();
+        number = _hallNumberController.text.trim();
       }
 
       if (_capacityController.text.trim() != _originalCapacity) {
-        updates['capacityOfStudy'] = int.parse(_capacityController.text.trim());
+        capacityOfStudy = int.tryParse(_capacityController.text.trim());
       }
 
       if (_selectedHallTypeId != _originalHallTypeId) {
-        updates['hallTypeId'] = _selectedHallTypeId;
+        hallTypeId = _selectedHallTypeId;
       }
 
-      if (_selectedFacultyName != _originalFacultyName) {
-        final facultyId = _faculties[_selectedFacultyName]!;
-        updates['primaryFacultyId'] = facultyId;
+      if (_selectedFacultyName != _originalFacultyName &&
+          _selectedFacultyName != null) {
+        primaryFacultyId = _faculties[_selectedFacultyName];
       }
 
-      // ✅ استدعاء الـ update مع الحقول المتغيرة فقط
+      final updateHallModel = UpdateHallModel(
+        number: number,
+        capacityOfStudy: capacityOfStudy,
+        hallTypeId: hallTypeId,
+        primaryFacultyId: primaryFacultyId,
+      );
+
+      // ✅ التحقق من وجود تغييرات في الـ Model
+      if (!updateHallModel.hasChanges) {
+        if (mounted) {
+          AppSnackBar.warning(context, 'No valid changes to save');
+          setState(() => _isSubmitting = false);
+        }
+        return;
+      }
+
+      // ✅ استدعاء الـ update
       await context.read<HallsCubit>().updateHall(
         id: widget.hallInfo.id,
-        number: updates['number'],
-        capacityOfStudy: updates['capacityOfStudy'],
-        hallTypeId: updates['hallTypeId'],
-        primaryFacultyId: updates['primaryFacultyId'],
+        updateHall: updateHallModel,
       );
 
       if (mounted) {
@@ -185,6 +211,13 @@ class _EditHallDialogState extends State<EditHallDialog> {
         setState(() => _isSubmitting = false);
         AppSnackBar.error(context, 'Failed to update hall: $e');
       }
+    }
+  }
+
+  // ✅ تحديث حالة الحقول عند التغيير
+  void _onFieldChanged() {
+    if (mounted) {
+      setState(() {});
     }
   }
 
@@ -268,9 +301,7 @@ class _EditHallDialogState extends State<EditHallDialog> {
                                 label: 'Hall Number',
                                 isRequired: true,
                                 child: CustomTextFormField(
-                                  onChanged: (value) {
-                                    setState(() {}); // ✅ Update UI عند التغيير
-                                  },
+                                  onChanged: (value) => _onFieldChanged(),
                                   controller: _hallNumberController,
                                   hintText: 'e.g., 102',
                                   keyboardType: TextInputType.text,
@@ -290,9 +321,7 @@ class _EditHallDialogState extends State<EditHallDialog> {
                                 label: 'Capacity',
                                 isRequired: true,
                                 child: CustomTextFormField(
-                                  onChanged: (value) {
-                                    setState(() {}); // ✅ Update UI عند التغيير
-                                  },
+                                  onChanged: (value) => _onFieldChanged(),
                                   controller: _capacityController,
                                   hintText: 'e.g., 50',
                                   keyboardType: TextInputType.number,
@@ -345,31 +374,22 @@ class _EditHallDialogState extends State<EditHallDialog> {
                                           decoration: _dropdownDecoration(
                                             'Select Hall Type',
                                           ),
-                                          items:
-                                              _hallTypes.map((type) {
-                                                return DropdownMenuItem<int>(
-                                                  value: type.typeId,
-                                                  child: Text(
-                                                    type.typeName,
-                                                    style: GoogleFonts.poppins(
-                                                      fontSize: 14,
-                                                    ),
-                                                  ),
-                                                );
-                                              }).toList(),
-                                          onChanged:
-                                              _isSubmitting
-                                                  ? null
-                                                  : (value) {
-                                                    setState(() {
-                                                      _selectedHallTypeId =
-                                                          value;
-                                                    });
-                                                  },
-                                          validator: (value) {
-                                            if (value == null)
-                                              return 'Required';
-                                            return null;
+                                          items: _hallTypes.map<DropdownMenuItem<int>>((type) {
+                                            return DropdownMenuItem<int>(
+                                              value: type.typeId,
+                                              child: Text(
+                                                type.typeName,
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 14,
+                                                ),
+                                              ),
+                                            );
+                                          }).toList(),
+                                          onChanged: (value) {
+                                            setState(() {
+                                              _selectedHallTypeId = value;
+                                              _onFieldChanged();
+                                            });
                                           },
                                         ),
                               ),
@@ -402,10 +422,9 @@ class _EditHallDialogState extends State<EditHallDialog> {
                                       _isSubmitting
                                           ? null
                                           : (value) {
-                                            setState(() {
                                               _selectedFacultyName = value;
-                                            });
-                                          },
+                                              _onFieldChanged();
+                                            },
                                   validator: (value) {
                                     if (value == null || value.isEmpty) {
                                       return 'Required';
@@ -457,7 +476,6 @@ class _EditHallDialogState extends State<EditHallDialog> {
                     16.w.pw,
                     Expanded(
                       child: ElevatedButton.icon(
-                        // ✅ Disable الزرار لو مفيش تغييرات
                         onPressed:
                             (_isSubmitting || !_hasChanges)
                                 ? null

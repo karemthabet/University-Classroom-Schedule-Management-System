@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:whatsapp/features/college_halls/data/repositories/college_halls_repo.dart';
 import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_state.dart';
+import 'package:whatsapp/features/faculty_admin/data/models/update_hall.dart';
 
 class HallsCubit extends Cubit<CollegeHallsState> {
   final CollegeHallsRepo _repo;
@@ -76,29 +77,23 @@ class HallsCubit extends Cubit<CollegeHallsState> {
       hallTypeId: hallTypeId,
       primaryFacultyId: primaryFacultyId,
     );
-    result.fold(
-      (failure) => emit(CollegeHallsFailure(failure.errMessage)),
-      (hall) {
-        emit(CollegeHallsSuccess([hall]));
-      },
-    );
+    result.fold((failure) => emit(CollegeHallsFailure(failure.errMessage)), (
+      hall,
+    ) {
+      emit(CollegeHallsSuccess([hall]));
+    });
   }
 
   Future<bool> updateHall({
-     required int id,
-  String? number,
-  int? capacityOfStudy,
-  int? hallTypeId,
-  int? primaryFacultyId,
+    required int id,
+  required  UpdateHallModel updateHall
+
   }) async {
     final result = await _repo.updateHall(
       id: id,
-      number: number,
-      capacityOfStudy: capacityOfStudy,
-      hallTypeId: hallTypeId,
-      primaryFacultyId: primaryFacultyId,
+     updateHall: updateHall,
     );
-    
+
     return result.fold(
       (failure) {
         emit(CollegeHallsFailure(failure.errMessage));
@@ -111,12 +106,9 @@ class HallsCubit extends Cubit<CollegeHallsState> {
     );
   }
 
-  Future<bool> deleteHall({
-    required int id,
-    required int facultyId,
-  }) async {
+  Future<bool> deleteHall({required int id, required int facultyId}) async {
     final result = await _repo.deleteHall(id: id);
-    
+
     return result.fold(
       (failure) {
         emit(CollegeHallsFailure(failure.errMessage));

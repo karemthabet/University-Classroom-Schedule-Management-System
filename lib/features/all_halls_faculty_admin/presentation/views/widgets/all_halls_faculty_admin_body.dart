@@ -40,12 +40,13 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
   int? _dayId;
   int? _timeSlotId;
   bool? _isAvailable;
-  String? _hallOwnership; 
+  String _hallOwnership = 'primary'; // ✅ Default to primary
 
   @override
   void initState() {
     super.initState();
-    context.read<HallsCubit>().getAllHalls();
+    // ✅ Load primary halls on init
+    _loadPrimaryHalls();
   }
 
   @override
@@ -55,6 +56,17 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
     super.dispose();
   }
 
+  // ✅ Load Primary Halls
+  void _loadPrimaryHalls() {
+    final queryParams = {
+      'FacultyId': widget.facultyId,
+      'Primary': true,
+    };
+    context.read<HallsCubit>().getCollegeHallsWithFilters(
+          queryParams: queryParams,
+        );
+  }
+
   bool get _hasActiveFilters {
     return _minCapacity != null ||
         _maxCapacity != null ||
@@ -62,7 +74,6 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
         _dayId != null ||
         _timeSlotId != null ||
         _isAvailable != null ||
-        _hallOwnership != null ||
         _searchController.text.isNotEmpty;
   }
 
@@ -93,13 +104,12 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
       if (dayId != null) 'DayId': dayId,
       if (timeSlotId != null) 'TimeSlotId': timeSlotId,
       if (isAvailable != null) 'IsAvailable': isAvailable,
-      if (_hallOwnership == 'primary') 'Primary': true,
-      if (_hallOwnership == 'shared') 'Primary': false,
+      'Primary': _hallOwnership == 'primary', // ✅ Always send Primary based on ownership
     };
 
     context.read<HallsCubit>().getCollegeHallsWithFilters(
-      queryParams: queryParams,
-    );
+          queryParams: queryParams,
+        );
   }
 
   void _clearFilters() {
@@ -110,43 +120,33 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
       _dayId = null;
       _timeSlotId = null;
       _isAvailable = null;
-      _hallOwnership = null;
+      _hallOwnership = 'primary'; // ✅ Reset to primary
       _searchController.clear();
     });
 
-    context.read<HallsCubit>().getAllHalls();
+    // ✅ Load primary halls after clear
+    _loadPrimaryHalls();
   }
 
   void _onSearchChanged(String value) {
     if (_searchDebounce?.isActive ?? false) _searchDebounce!.cancel();
 
     _searchDebounce = Timer(const Duration(milliseconds: 500), () {
-      if (value.trim().isEmpty) {
-        if (_hasOtherActiveFilters) {
-          _applyFilters();
-        } else {
-          context.read<HallsCubit>().getHallsByPrimaryFacultyIdAsync(
-            facultyId: widget.facultyId,
-          );
-        }
-      } else {
-        final queryParams = {
-          'FacultyId': widget.facultyId,
-          'Name': value.trim(),
-          if (_minCapacity != null) 'MinCapacity': _minCapacity,
-          if (_maxCapacity != null) 'MaxCapacity': _maxCapacity,
-          if (_hallTypeId != null) 'HallTypeId': _hallTypeId,
-          if (_dayId != null) 'DayId': _dayId,
-          if (_timeSlotId != null) 'TimeSlotId': _timeSlotId,
-          if (_isAvailable != null) 'IsAvailable': _isAvailable,
-          if (_hallOwnership == 'primary') 'Primary': true,
-          if (_hallOwnership == 'shared') 'Primary': false,
-        };
+      final queryParams = {
+        'FacultyId': widget.facultyId,
+        if (value.trim().isNotEmpty) 'Name': value.trim(),
+        if (_minCapacity != null) 'MinCapacity': _minCapacity,
+        if (_maxCapacity != null) 'MaxCapacity': _maxCapacity,
+        if (_hallTypeId != null) 'HallTypeId': _hallTypeId,
+        if (_dayId != null) 'DayId': _dayId,
+        if (_timeSlotId != null) 'TimeSlotId': _timeSlotId,
+        if (_isAvailable != null) 'IsAvailable': _isAvailable,
+        'Primary': _hallOwnership == 'primary', // ✅ Always include Primary
+      };
 
-        context.read<HallsCubit>().getCollegeHallsWithFilters(
-          queryParams: queryParams,
-        );
-      }
+      context.read<HallsCubit>().getCollegeHallsWithFilters(
+            queryParams: queryParams,
+          );
     });
   }
 
@@ -156,8 +156,7 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
         _hallTypeId != null ||
         _dayId != null ||
         _timeSlotId != null ||
-        _isAvailable != null ||
-        _hallOwnership != null;
+        _isAvailable != null;
   }
 
   void _applyFilters() {
@@ -172,12 +171,29 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
   }
 
   void _onHallOwnershipChanged(String? value) {
+    if (value == null) return;
+
     setState(() {
       _hallOwnership = value;
     });
-    
-    // Apply filters immediately when ownership changes
-    _applyFilters();
+
+    // ✅ Apply filters immediately when ownership changes
+    final queryParams = {
+      'FacultyId': widget.facultyId,
+      if (_searchController.text.isNotEmpty)
+        'Name': _searchController.text.trim(),
+      if (_minCapacity != null) 'MinCapacity': _minCapacity,
+      if (_maxCapacity != null) 'MaxCapacity': _maxCapacity,
+      if (_hallTypeId != null) 'HallTypeId': _hallTypeId,
+      if (_dayId != null) 'DayId': _dayId,
+      if (_timeSlotId != null) 'TimeSlotId': _timeSlotId,
+      if (_isAvailable != null) 'IsAvailable': _isAvailable,
+      'Primary': _hallOwnership == 'primary',
+    };
+
+    context.read<HallsCubit>().getCollegeHallsWithFilters(
+          queryParams: queryParams,
+        );
   }
 
   @override
@@ -217,11 +233,13 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
                               builder: (context, state) {
                                 if (state is CollegeHallsSuccess) {
                                   final hallCount = state.halls.length;
+                                  final hallType = _hallOwnership == 'primary'
+                                      ? 'Primary'
+                                      : 'Shared';
                                   return Text(
-                                    '$hallCount Assigned Hall${hallCount != 1 ? 's' : ''} Found',
-                                    style: AppTextStyles.bodyMedium(
-                                      context,
-                                    ).copyWith(color: Colors.grey[600]),
+                                    '$hallCount $hallType Hall${hallCount != 1 ? 's' : ''} Found',
+                                    style: AppTextStyles.bodyMedium(context)
+                                        .copyWith(color: Colors.grey[600]),
                                   );
                                 }
                                 return const SizedBox.shrink();
@@ -263,7 +281,10 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
                     ),
                     12.h.ph,
                     Container(
-                      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 4.h),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 16.w,
+                        vertical: 4.h,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.grey[50],
                         borderRadius: BorderRadius.circular(12.r),
@@ -273,32 +294,20 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
                         child: DropdownButton<String>(
                           value: _hallOwnership,
                           isExpanded: true,
-                          icon: const Icon(Icons.keyboard_arrow_down, color: AppColors.primaryBlue),
-                          hint: Text(
-                            'All Halls (Primary & Shared)',
-                            style: AppTextStyles.bodyMedium(context).copyWith(
-                              color: Colors.grey[600],
-                            ),
+                          icon: const Icon(
+                            Icons.keyboard_arrow_down,
+                            color: AppColors.primaryBlue,
                           ),
                           items: [
-                            DropdownMenuItem<String>(
-                              value: null,
-                              child: Row(
-                                children: [
-                                  Icon(Icons.view_list, size: 20.sp, color: Colors.grey[700]),
-                                  12.w.pw,
-                                  Text(
-                                    'All Halls (Primary & Shared)',
-                                    style: AppTextStyles.bodyMedium(context),
-                                  ),
-                                ],
-                              ),
-                            ),
                             DropdownMenuItem<String>(
                               value: 'primary',
                               child: Row(
                                 children: [
-                                  Icon(Icons.school, size: 20.sp, color: AppColors.primaryBlue),
+                                  Icon(
+                                    Icons.school,
+                                    size: 20.sp,
+                                    color: AppColors.primaryBlue,
+                                  ),
                                   12.w.pw,
                                   Text(
                                     'Primary College Halls',
@@ -311,7 +320,11 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
                               value: 'shared',
                               child: Row(
                                 children: [
-                                  Icon(Icons.share, size: 20.sp, color: Colors.orange),
+                                  Icon(
+                                    Icons.share,
+                                    size: 20.sp,
+                                    color: Colors.orange,
+                                  ),
                                   12.w.pw,
                                   Text(
                                     'Shared Halls',
@@ -350,16 +363,15 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
                   controller: _searchController,
                   hintText: 'Search by hall name or number...',
                   prefixIcon: const Icon(Icons.search, color: Colors.grey),
-                  suffixIcon:
-                      _searchController.text.isNotEmpty
-                          ? IconButton(
-                            onPressed: () {
-                              _searchController.clear();
-                              _onSearchChanged('');
-                            },
-                            icon: const Icon(Icons.clear, color: Colors.grey),
-                          )
-                          : null,
+                  suffixIcon: _searchController.text.isNotEmpty
+                      ? IconButton(
+                          onPressed: () {
+                            _searchController.clear();
+                            _onSearchChanged('');
+                          },
+                          icon: const Icon(Icons.clear, color: Colors.grey),
+                        )
+                      : null,
                   onChanged: _onSearchChanged,
                 ),
               ),
@@ -390,9 +402,8 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
                           children: [
                             Text(
                               'Advanced Filters',
-                              style: AppTextStyles.titleLarge(
-                                context,
-                              ).copyWith(fontWeight: FontWeight.w600),
+                              style: AppTextStyles.titleLarge(context)
+                                  .copyWith(fontWeight: FontWeight.w600),
                             ),
                             if (_hasActiveFilters) ...[
                               8.w.pw,
@@ -472,14 +483,14 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
                                   vertical: 6.h,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.primaryBlue.withOpacity(0.1),
+                                  color:
+                                      AppColors.primaryBlue.withOpacity(0.1),
                                   borderRadius: BorderRadius.circular(20.r),
                                 ),
                                 child: Text(
                                   '${state.halls.length} Halls',
-                                  style: AppTextStyles.bodyMedium(
-                                    context,
-                                  ).copyWith(
+                                  style: AppTextStyles.bodyMedium(context)
+                                      .copyWith(
                                     color: AppColors.primaryBlue,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -518,27 +529,20 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
               16.h.ph,
               Text(
                 'Error Loading Halls',
-                style: AppTextStyles.titleLarge(
-                  context,
-                ).copyWith(fontWeight: FontWeight.w600),
+                style: AppTextStyles.titleLarge(context)
+                    .copyWith(fontWeight: FontWeight.w600),
               ),
               8.h.ph,
               Text(
                 state.errorMessage,
-                style: AppTextStyles.bodyMedium(
-                  context,
-                ).copyWith(color: Colors.grey[600]),
+                style: AppTextStyles.bodyMedium(context)
+                    .copyWith(color: Colors.grey[600]),
                 textAlign: TextAlign.center,
               ),
               24.h.ph,
               GeneralButton(
                 text: 'Retry',
-                onPressed:
-                    () => context
-                        .read<HallsCubit>()
-                        .getAssignHallsForFacultyIdAsync(
-                          facultyId: widget.facultyId,
-                        ),
+                onPressed: _loadPrimaryHalls,
                 width: 120.w,
                 isFullWidth: false,
               ),
@@ -563,25 +567,27 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
                 16.h.ph,
                 Text(
                   'No Halls Found',
-                  style: AppTextStyles.titleLarge(
-                    context,
-                  ).copyWith(fontWeight: FontWeight.w600),
+                  style: AppTextStyles.titleLarge(context)
+                      .copyWith(fontWeight: FontWeight.w600),
                 ),
                 8.h.ph,
                 Text(
                   _hasActiveFilters
                       ? 'Try adjusting your filters'
-                      : 'No halls available in this faculty',
-                  style: AppTextStyles.bodyMedium(
-                    context,
-                  ).copyWith(color: Colors.grey[600]),
+                      : 'No ${_hallOwnership == 'primary' ? 'primary' : 'shared'} halls available',
+                  style: AppTextStyles.bodyMedium(context)
+                      .copyWith(color: Colors.grey[600]),
                 ),
               ],
             ),
           ),
         );
       }
-      return HallsGridViewFacultyAdmin(halls: halls, onHallPressed: (hall){});
+      return HallsGridViewFacultyAdmin(
+        halls: halls,
+        onHallPressed: (hall) {},
+        facultyId: widget.facultyId,
+      );
     }
     return const SizedBox.shrink();
   }

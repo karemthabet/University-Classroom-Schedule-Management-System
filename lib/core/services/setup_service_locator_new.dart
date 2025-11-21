@@ -48,7 +48,7 @@ void setupServiceLocator() {
 
   getIt.registerFactory(() => LoginCubit(getIt<LoginRepo>()));
   getIt.registerFactory(() => AllFacultiesCubit(getIt<AllFacultiesRepo>()));
-  getIt.registerFactory(() => CollegeHallsCubit(getIt<CollegeHallsRepo>()));
+  getIt.registerFactory(() => HallsCubit(getIt<CollegeHallsRepo>()));
   getIt.registerFactory(() => CreateCubit(getIt<FacultyAdminsRepo>()));
   getIt.registerFactory(
     () => FacultyAdminsCubit(createAccountRepo: getIt<FacultyAdminsRepo>()),

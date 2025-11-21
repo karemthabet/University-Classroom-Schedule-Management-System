@@ -28,7 +28,7 @@ class CustomHallGridCard extends StatefulWidget {
 
 class _CustomHallGridCardState extends State<CustomHallGridCard> {
   bool _isHovered = false;
-  bool _isDeleting = false;
+  bool _isProcessing = false;
 
   void _showDeleteConfirmation() {
     showDialog(
@@ -93,41 +93,51 @@ class _CustomHallGridCardState extends State<CustomHallGridCard> {
   }
 
   Future<void> _deleteHall() async {
-    setState(() => _isDeleting = true);
+    if (widget.facultyId == null) {
+      if (mounted) {
+        AppSnackBar.error(context, 'Faculty ID is missing');
+      }
+      return;
+    }
+
+    setState(() => _isProcessing = true);
 
     try {
-      await context.read<CollegeHallsCubit>().deleteHall(
+      final success = await context.read<HallsCubit>().deleteHall(
         id: widget.hallInfo.id,
+        facultyId: widget.facultyId!,
       );
 
       if (mounted) {
-        AppSnackBar.success(context, 'Hall deleted successfully');
-
-        if (widget.facultyId != null) {
-          if (mounted) {
-            context.read<CollegeHallsCubit>().getHallsByPrimaryFacultyIdAsync(
-              facultyId: widget.facultyId!,
-            );
-          }
+        if (success) {
+          AppSnackBar.success(context, 'Hall deleted successfully');
+        } else {
+          setState(() => _isProcessing = false);
+          AppSnackBar.error(context, 'Failed to delete hall');
         }
       }
     } catch (e) {
       if (mounted) {
-        setState(() => _isDeleting = false);
-        AppSnackBar.error(context, 'Failed to delete hall: $e');
+        setState(() => _isProcessing = false);
+        AppSnackBar.error(context, 'Error: ${e.toString()}');
       }
     }
   }
 
   void _showEditDialog() {
+    if (widget.facultyId == null) {
+      AppSnackBar.error(context, 'Faculty ID is missing');
+      return;
+    }
+
     showDialog(
       context: context,
       builder:
           (dialogContext) => BlocProvider.value(
-            value: context.read<CollegeHallsCubit>(),
+            value: context.read<HallsCubit>(),
             child: EditHallDialog(
               hallInfo: widget.hallInfo,
-              facultyId: widget.facultyId,
+              facultyId: widget.facultyId!,
             ),
           ),
     );
@@ -135,7 +145,7 @@ class _CustomHallGridCardState extends State<CustomHallGridCard> {
 
   @override
   Widget build(BuildContext context) {
-    if (_isDeleting) {
+    if (_isProcessing) {
       return Container(
         padding: EdgeInsets.all(20.h),
         decoration: BoxDecoration(
@@ -143,9 +153,21 @@ class _CustomHallGridCardState extends State<CustomHallGridCard> {
           borderRadius: BorderRadius.circular(16.r),
         ),
         child: Center(
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            valueColor: AlwaysStoppedAnimation<Color>(Colors.red[400]!),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const CircularProgressIndicator(
+                strokeWidth: 2,
+                valueColor: AlwaysStoppedAnimation<Color>(AppColors.primaryBlue),
+              ),
+              12.h.ph,
+              Text(
+                'Processing...',
+                style: AppTextStyles.bodySmall(context).copyWith(
+                  color: Colors.grey[600],
+                ),
+              ),
+            ],
           ),
         ),
       );
@@ -246,7 +268,7 @@ class _CustomHallGridCardState extends State<CustomHallGridCard> {
 
               16.h.ph,
 
-              // ✅ Action Buttons في الأسفل
+              // Action Buttons
               Row(
                 children: [
                   // Edit Button

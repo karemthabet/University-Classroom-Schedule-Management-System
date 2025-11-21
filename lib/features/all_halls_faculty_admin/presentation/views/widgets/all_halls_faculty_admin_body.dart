@@ -41,7 +41,7 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
   @override
   void initState() {
     super.initState();
-    context.read<CollegeHallsCubit>().fetchHalls();
+    context.read<HallsCubit>().getAllHalls();
   }
 
   @override
@@ -93,7 +93,7 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
       if (_hallOwnership == 'shared') 'Primary': false,
     };
 
-    context.read<CollegeHallsCubit>().fetchCollegeHallsWithFilters(
+    context.read<HallsCubit>().getCollegeHallsWithFilters(
       queryParams: queryParams,
     );
   }
@@ -110,7 +110,7 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
       _searchController.clear();
     });
 
-    context.read<CollegeHallsCubit>().fetchHalls();
+    context.read<HallsCubit>().getAllHalls();
   }
 
   void _onSearchChanged(String value) {
@@ -121,7 +121,7 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
         if (_hasOtherActiveFilters) {
           _applyFilters();
         } else {
-          context.read<CollegeHallsCubit>().getHallsByPrimaryFacultyIdAsync(
+          context.read<HallsCubit>().getHallsByPrimaryFacultyIdAsync(
             facultyId: widget.facultyId,
           );
         }
@@ -139,7 +139,7 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
           if (_hallOwnership == 'shared') 'Primary': false,
         };
 
-        context.read<CollegeHallsCubit>().fetchCollegeHallsWithFilters(
+        context.read<HallsCubit>().getCollegeHallsWithFilters(
           queryParams: queryParams,
         );
       }
@@ -209,7 +209,7 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            BlocBuilder<CollegeHallsCubit, CollegeHallsState>(
+                            BlocBuilder<HallsCubit, CollegeHallsState>(
                               builder: (context, state) {
                                 if (state is CollegeHallsSuccess) {
                                   final hallCount = state.halls.length;
@@ -436,7 +436,7 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
               32.h.ph,
 
               // ==================== RESULTS ====================
-              BlocBuilder<CollegeHallsCubit, CollegeHallsState>(
+              BlocBuilder<HallsCubit, CollegeHallsState>(
                 builder: (context, state) {
                   return Container(
                     padding: EdgeInsets.all(24.h),
@@ -531,7 +531,7 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
                 text: 'Retry',
                 onPressed:
                     () => context
-                        .read<CollegeHallsCubit>()
+                        .read<HallsCubit>()
                         .getAssignHallsForFacultyIdAsync(
                           facultyId: widget.facultyId,
                         ),

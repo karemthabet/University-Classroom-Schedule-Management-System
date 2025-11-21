@@ -1,16 +1,20 @@
-// features/college_halls/presentation/widgets/halls_grid_view.dart
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:whatsapp/features/college_halls/data/models/college_hall.dart';
-import 'package:whatsapp/features/college_halls/presentation/widgets/custom_hall_grid_card.dart';
+import 'package:whatsapp/features/college_halls/presentation/widgets/custom_hall_grid_primary_card.dart';
 import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
 
 class HallsGridView extends StatelessWidget {
-  const HallsGridView({super.key, this.onHallPressed, required this.halls});
+  const HallsGridView({
+    super.key,
+    this.onHallPressed,
+    required this.halls,
+    this.facultyId,
+  });
 
   final void Function(HallInfo hallInfo)? onHallPressed;
   final List<CollegeHall> halls;
+  final int? facultyId;
 
   @override
   Widget build(BuildContext context) {
@@ -28,29 +32,27 @@ class HallsGridView extends StatelessWidget {
                 ? 5
                 : MediaQuery.of(context).size.width > 800
                 ? 4
-                : 3, // 3 على الموبايل، 4 على التابلت، 5 على الديسكتوب
+                : 3,
         crossAxisSpacing: 16.w,
         mainAxisSpacing: 16.h,
-        childAspectRatio: 1.1, // أجمل نسبة للكارد الصغير
+        childAspectRatio: 1.1,
       ),
       itemCount: halls.length,
       itemBuilder: (context, index) {
         final hall = halls[index];
         final hallInfo = HallInfo(
           id: hall.id,
-          hallNumber: hall.number ?? 'N/A',
-          capacity: hall.capacityOfStudy.toString() ?? 'غير محدد',
-          type: hall.hallTypeName ?? 'غير محدد',
-          faculty:
-              hall.primaryFacultyName ??
-              hall.facultyNames.firstOrNull ??
-              'غير محدد',
+          hallNumber: hall.number,
+          capacity: hall.capacityOfStudy.toString(),
+          type: hall.hallTypeName,
+          faculty: hall.primaryFacultyName,
           location: 'Building ?, Floor ?',
         );
 
         return CustomHallGridCard(
           hallInfo: hallInfo,
           onTap: () => onHallPressed?.call(hallInfo),
+          facultyId: facultyId, // ✅ تمرير facultyId هنا
         );
       },
     );

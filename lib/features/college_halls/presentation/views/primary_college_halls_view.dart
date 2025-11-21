@@ -29,10 +29,10 @@ class PrimaryCollegeHallsView extends StatefulWidget {
 
   @override
   State<PrimaryCollegeHallsView> createState() =>
-      _AssignedCollegeHallsViewState();
+      _PrimaryCollegeHallsViewState();
 }
 
-class _AssignedCollegeHallsViewState extends State<PrimaryCollegeHallsView> {
+class _PrimaryCollegeHallsViewState extends State<PrimaryCollegeHallsView> {
   final TextEditingController _searchController = TextEditingController();
   Timer? _searchDebounce;
 
@@ -46,7 +46,7 @@ class _AssignedCollegeHallsViewState extends State<PrimaryCollegeHallsView> {
   @override
   void initState() {
     super.initState();
-    context.read<CollegeHallsCubit>().getHallsByPrimaryFacultyIdAsync(
+    context.read<HallsCubit>().getHallsByPrimaryFacultyIdAsync(
       facultyId: widget.facultyId,
     );
   }
@@ -68,6 +68,15 @@ class _AssignedCollegeHallsViewState extends State<PrimaryCollegeHallsView> {
         _searchController.text.isNotEmpty;
   }
 
+  bool get _hasOtherActiveFilters {
+    return _minCapacity != null ||
+        _maxCapacity != null ||
+        _hallTypeId != null ||
+        _dayId != null ||
+        _timeSlotId != null ||
+        _isAvailable != null;
+  }
+
   void _onApplyFilters({
     int? minCapacity,
     int? maxCapacity,
@@ -85,20 +94,24 @@ class _AssignedCollegeHallsViewState extends State<PrimaryCollegeHallsView> {
       _isAvailable = isAvailable;
     });
 
+    _applyCurrentFilters();
+  }
+
+  void _applyCurrentFilters() {
     final queryParams = {
       'FacultyId': widget.facultyId,
-      if (_searchController.text.isNotEmpty)
+      'Primary': true,
+      if (_searchController.text.trim().isNotEmpty)
         'Name': _searchController.text.trim(),
-      if (minCapacity != null) 'MinCapacity': minCapacity,
-      if (maxCapacity != null) 'MaxCapacity': maxCapacity,
-      if (hallTypeId != null) 'HallTypeId': hallTypeId,
-      if (dayId != null) 'DayId': dayId,
-      if (timeSlotId != null) 'TimeSlotId': timeSlotId,
-      if (isAvailable != null) 'IsAvailable': isAvailable,
-      'Primary': true, // ✅ أضف السطر ده!
+      if (_minCapacity != null) 'MinCapacity': _minCapacity,
+      if (_maxCapacity != null) 'MaxCapacity': _maxCapacity,
+      if (_hallTypeId != null) 'HallTypeId': _hallTypeId,
+      if (_dayId != null) 'DayId': _dayId,
+      if (_timeSlotId != null) 'TimeSlotId': _timeSlotId,
+      if (_isAvailable != null) 'IsAvailable': _isAvailable,
     };
 
-    context.read<CollegeHallsCubit>().fetchCollegeHallsWithFilters(
+    context.read<HallsCubit>().getCollegeHallsWithFilters(
       queryParams: queryParams,
     );
   }
@@ -114,63 +127,27 @@ class _AssignedCollegeHallsViewState extends State<PrimaryCollegeHallsView> {
       _searchController.clear();
     });
 
-    context.read<CollegeHallsCubit>().getHallsByPrimaryFacultyIdAsync(
+    context.read<HallsCubit>().getHallsByPrimaryFacultyIdAsync(
       facultyId: widget.facultyId,
     );
   }
 
-  // ✅ تحديث البحث ليشتغل صح
   void _onSearchChanged(String value) {
     if (_searchDebounce?.isActive ?? false) _searchDebounce!.cancel();
 
     _searchDebounce = Timer(const Duration(milliseconds: 500), () {
-      if (value.trim().isEmpty) {
-        if (_hasOtherActiveFilters) {
-          _applyFilters(); // ✅ هتاخد Primary: true من _onApplyFilters
-        } else {
-          context.read<CollegeHallsCubit>().getHallsByPrimaryFacultyIdAsync(
-            facultyId: widget.facultyId,
-          );
-        }
-      } else {
-        final queryParams = {
-          'FacultyId': widget.facultyId,
-          'Name': value.trim(),
-          if (_minCapacity != null) 'MinCapacity': _minCapacity,
-          if (_maxCapacity != null) 'MaxCapacity': _maxCapacity,
-          if (_hallTypeId != null) 'HallTypeId': _hallTypeId,
-          if (_dayId != null) 'DayId': _dayId,
-          if (_timeSlotId != null) 'TimeSlotId': _timeSlotId,
-          if (_isAvailable != null) 'IsAvailable': _isAvailable,
-          'Primary': true, // ✅ موجود هنا كمان
-        };
+      final trimmedValue = value.trim();
 
-        context.read<CollegeHallsCubit>().fetchCollegeHallsWithFilters(
-          queryParams: queryParams,
+      if (trimmedValue.isEmpty && !_hasOtherActiveFilters) {
+        // ✅ لو البحث فاضي ومفيش فلاتر، نجيب كل الـ Primary Halls
+        context.read<HallsCubit>().getHallsByPrimaryFacultyIdAsync(
+          facultyId: widget.facultyId,
         );
+      } else {
+        // ✅ لو فيه بحث أو فلاتر، نستخدم GetFilteredHalls
+        _applyCurrentFilters();
       }
     });
-  }
-
-  // ✅ للتحقق من وجود فلاتر غير السيرش
-  bool get _hasOtherActiveFilters {
-    return _minCapacity != null ||
-        _maxCapacity != null ||
-        _hallTypeId != null ||
-        _dayId != null ||
-        _timeSlotId != null ||
-        _isAvailable != null;
-  }
-
-  void _applyFilters() {
-    _onApplyFilters(
-      minCapacity: _minCapacity,
-      maxCapacity: _maxCapacity,
-      hallTypeId: _hallTypeId,
-      dayId: _dayId,
-      timeSlotId: _timeSlotId,
-      isAvailable: _isAvailable,
-    );
   }
 
   @override
@@ -211,7 +188,7 @@ class _AssignedCollegeHallsViewState extends State<PrimaryCollegeHallsView> {
                               style: AppTextStyles.displayMedium(context),
                             ),
                             8.h.ph,
-                            BlocBuilder<CollegeHallsCubit, CollegeHallsState>(
+                            BlocBuilder<HallsCubit, CollegeHallsState>(
                               builder: (context, state) {
                                 if (state is CollegeHallsSuccess) {
                                   final hallCount = state.halls.length;
@@ -344,7 +321,7 @@ class _AssignedCollegeHallsViewState extends State<PrimaryCollegeHallsView> {
               32.h.ph,
 
               // ==================== RESULTS ====================
-              BlocBuilder<CollegeHallsCubit, CollegeHallsState>(
+              BlocBuilder<HallsCubit, CollegeHallsState>(
                 builder: (context, state) {
                   return Container(
                     padding: EdgeInsets.all(24.h),
@@ -439,8 +416,8 @@ class _AssignedCollegeHallsViewState extends State<PrimaryCollegeHallsView> {
                 text: 'Retry',
                 onPressed:
                     () => context
-                        .read<CollegeHallsCubit>()
-                        .getAssignHallsForFacultyIdAsync(
+                        .read<HallsCubit>()
+                        .getHallsByPrimaryFacultyIdAsync(
                           facultyId: widget.facultyId,
                         ),
                 width: 120.w,
@@ -485,7 +462,7 @@ class _AssignedCollegeHallsViewState extends State<PrimaryCollegeHallsView> {
           ),
         );
       }
-      return HallsGridView(halls: halls, onHallPressed: widget.onView);
+      return HallsGridView(halls: halls, onHallPressed: widget.onView, facultyId: widget.facultyId);
     }
     return const SizedBox.shrink();
   }

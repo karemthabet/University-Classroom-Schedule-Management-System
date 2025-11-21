@@ -146,7 +146,7 @@ class _EditHallDialogState extends State<EditHallDialog> {
     try {
       final facultyId = _faculties[_selectedFacultyName]!;
 
-      await context.read<CollegeHallsCubit>().updateHall(
+      await context.read<HallsCubit>().updateHall(
         id: widget.hallInfo.id,
         number: _hallNumberController.text.trim(),
         capacityOfStudy: int.parse(_capacityController.text.trim()),
@@ -160,7 +160,9 @@ class _EditHallDialogState extends State<EditHallDialog> {
 
         // ✅ Reload البيانات بعد التعديل
         if (widget.facultyId != null) {
-          context.read<CollegeHallsCubit>().fetchHalls();
+          context.read<HallsCubit>().getHallsByPrimaryFacultyIdAsync(
+            facultyId: widget.facultyId!,
+          );
         }
       }
     } catch (e) {

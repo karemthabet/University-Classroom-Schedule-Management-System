@@ -46,7 +46,7 @@ class _AssignedCollegeHallsViewState extends State<AssignedCollegeHallsView> {
   @override
   void initState() {
     super.initState();
-    context.read<CollegeHallsCubit>().getAssignHallsForFacultyIdAsync(
+    context.read<HallsCubit>().getAssignHallsForFacultyIdAsync(
       facultyId: widget.facultyId,
     );
   }
@@ -98,7 +98,7 @@ class _AssignedCollegeHallsViewState extends State<AssignedCollegeHallsView> {
     'Primary': false, // ✅ أضف السطر ده!
   };
 
-  context.read<CollegeHallsCubit>().fetchCollegeHallsWithFilters(
+  context.read<HallsCubit>().getCollegeHallsWithFilters(
     queryParams: queryParams,
   );
 }
@@ -113,7 +113,7 @@ class _AssignedCollegeHallsViewState extends State<AssignedCollegeHallsView> {
       _searchController.clear();
     });
 
-    context.read<CollegeHallsCubit>().getAssignHallsForFacultyIdAsync(
+    context.read<HallsCubit>().getAssignHallsForFacultyIdAsync(
       facultyId: widget.facultyId,
     );
   }
@@ -127,7 +127,7 @@ class _AssignedCollegeHallsViewState extends State<AssignedCollegeHallsView> {
       if (_hasOtherActiveFilters) {
         _applyFilters(); // ✅ هتاخد Primary: true من _onApplyFilters
       } else {
-        context.read<CollegeHallsCubit>().getHallsByPrimaryFacultyIdAsync(
+        context.read<HallsCubit>().getHallsByPrimaryFacultyIdAsync(
           facultyId: widget.facultyId,
         );
       }
@@ -144,7 +144,7 @@ class _AssignedCollegeHallsViewState extends State<AssignedCollegeHallsView> {
         'Primary': false, // ✅ موجود هنا كمان
       };
 
-      context.read<CollegeHallsCubit>().fetchCollegeHallsWithFilters(
+      context.read<HallsCubit>().getCollegeHallsWithFilters(
         queryParams: queryParams,
       );
     }
@@ -210,7 +210,7 @@ void _applyFilters() {
                               style: AppTextStyles.displayMedium(context),
                             ),
                             8.h.ph,
-                            BlocBuilder<CollegeHallsCubit, CollegeHallsState>(
+                            BlocBuilder<HallsCubit, CollegeHallsState>(
                               builder: (context, state) {
                                 if (state is CollegeHallsSuccess) {
                                   final hallCount = state.halls.length;
@@ -343,7 +343,7 @@ void _applyFilters() {
               32.h.ph,
 
               // ==================== RESULTS ====================
-              BlocBuilder<CollegeHallsCubit, CollegeHallsState>(
+              BlocBuilder<HallsCubit, CollegeHallsState>(
                 builder: (context, state) {
                   return Container(
                     padding: EdgeInsets.all(24.h),
@@ -438,7 +438,7 @@ void _applyFilters() {
                 text: 'Retry',
                 onPressed:
                     () => context
-                        .read<CollegeHallsCubit>()
+                        .read<HallsCubit>()
                         .getAssignHallsForFacultyIdAsync(
                           facultyId: widget.facultyId,
                         ),

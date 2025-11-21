@@ -88,7 +88,7 @@ class _AllHallsViewState extends State<AllHallsView> {
     });
 
     final queryParams = {
-      'FacultyId': widget.facultyId,
+      //'FacultyId': widget.facultyId,
       if (_searchController.text.isNotEmpty)
         'Name': _searchController.text.trim(),
       if (minCapacity != null) 'MinCapacity': minCapacity,
@@ -97,7 +97,7 @@ class _AllHallsViewState extends State<AllHallsView> {
       if (dayId != null) 'DayId': dayId,
       if (timeSlotId != null) 'TimeSlotId': timeSlotId,
       if (isAvailable != null) 'IsAvailable': isAvailable,
-      'Primary': true,
+      //'Primary': true,
     };
 
     context.read<HallsCubit>().getCollegeHallsWithFilters(
@@ -140,7 +140,7 @@ class _AllHallsViewState extends State<AllHallsView> {
           if (_dayId != null) 'DayId': _dayId,
           if (_timeSlotId != null) 'TimeSlotId': _timeSlotId,
           if (_isAvailable != null) 'IsAvailable': _isAvailable,
-          'Primary': true,
+          //'Primary': true,
         };
 
         context.read<HallsCubit>().getCollegeHallsWithFilters(
@@ -208,7 +208,7 @@ class _AllHallsViewState extends State<AllHallsView> {
                                 if (state is CollegeHallsSuccess) {
                                   final hallCount = state.halls.length;
                                   return Text(
-                                    '$hallCount Assigned Hall${hallCount != 1 ? 's' : ''} Found',
+                                    '$hallCount  Hall${hallCount != 1 ? 's' : ''} Found',
                                     style: AppTextStyles.bodyMedium(
                                       context,
                                     ).copyWith(color: Colors.grey[600]),

@@ -401,7 +401,7 @@ class _EditHallDialogPrimaryState extends State<EditHallDialogPrimary> {
                             24.w.pw,
                             Expanded(
                               child: _buildLabeledField(
-                                label: 'Faculty',
+                                label: 'Primary Faculty',
                                 isRequired: true,
                                 child: DropdownButtonFormField<String>(
                                   value: _selectedFacultyName,
@@ -578,17 +578,7 @@ class _EditHallDialogPrimaryState extends State<EditHallDialogPrimary> {
                 color: const Color(0xFF061023),
               ),
             ),
-            if (isRequired) ...[
-              4.w.pw,
-              Text(
-                '*',
-                style: TextStyle(
-                  color: Colors.red,
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
+           
           ],
         ),
         8.h.ph,

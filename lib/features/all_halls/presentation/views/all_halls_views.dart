@@ -15,6 +15,7 @@ import 'package:whatsapp/core/widgets/general_button.dart';
 import 'package:whatsapp/features/college_halls/data/models/college_hall.dart';
 import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_cubit.dart';
 import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_state.dart';
+import 'package:whatsapp/features/college_halls/presentation/widgets/add_hall_dialog.dart';
 import 'package:whatsapp/features/faculty_admin/data/models/update_hall.dart';
 import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
 import 'package:whatsapp/features/request_hall/data/models/hall_type_model.dart';
@@ -127,8 +128,7 @@ class _AllHallsViewState extends State<AllHallsView> {
         if (_hasOtherActiveFilters) {
           _applyFilters(); //  هتاخد Primary: true من _onApplyFilters
         } else {
-          context.read<HallsCubit>().getAllHalls(
-          );
+          context.read<HallsCubit>().getAllHalls();
         }
       } else {
         final queryParams = {
@@ -180,7 +180,6 @@ class _AllHallsViewState extends State<AllHallsView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // ==================== HEADER ====================
               Container(
                 padding: EdgeInsets.all(24.h),
                 decoration: BoxDecoration(
@@ -188,44 +187,84 @@ class _AllHallsViewState extends State<AllHallsView> {
                   borderRadius: BorderRadius.circular(16.r),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.04),
-                      blurRadius: 10,
-                      offset: const Offset(0, 2),
+                      color: Colors.black.withOpacity(0.06),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
                     ),
                   ],
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            BlocBuilder<HallsCubit, CollegeHallsState>(
-                              builder: (context, state) {
-                                if (state is CollegeHallsSuccess) {
-                                  final hallCount = state.halls.length;
-                                  return Text(
-                                    '$hallCount  Hall${hallCount != 1 ? 's' : ''} Found',
+                    // ✅ Left Side: Title & Description
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                padding: EdgeInsets.all(12.h),
+                                decoration: BoxDecoration(
+                                  color: Colors.blue.shade900.withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(12.r),
+                                ),
+                                child: Icon(
+                                  Icons.hotel,
+                                  color: Colors.blue.shade900,
+                                  size: 28.sp,
+                                ),
+                              ),
+                              16.w.pw,
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'All Halls',
+                                    style: AppTextStyles.displayMedium(
+                                      context,
+                                    ).copyWith(
+                                      color: Colors.blue.shade900,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  4.h.ph,
+                                  Text(
+                                    'Explore all halls',
                                     style: AppTextStyles.bodyMedium(
                                       context,
-                                    ).copyWith(color: Colors.grey[600]),
-                                  );
-                                }
-                                return const SizedBox.shrink();
-                              },
-                            ),
-                          ],
-                        ),
-                      ],
+                                    ).copyWith(color: Colors.grey.shade600),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    16.w.pw,
+                    GeneralButton(
+                      onPressed: () async {
+                        final result = await showDialog<bool>(
+                          context: context,
+                          builder: (context) => const AddHallDialog(),
+                        );
+
+                        if (result == true && mounted) {
+                          context.read<HallsCubit>().getAllHalls();
+                        }
+                      },
+                      text: 'Add New Hall',
+                      icon: const Icon(Icons.add, color: AppColors.white),
+                      isFullWidth: false,
+                      width: 180.w,
                     ),
                   ],
                 ),
               ),
-
-              24.h.ph,
+              16.h.ph,
 
               // ==================== SEARCH ====================
               Container(
@@ -429,11 +468,7 @@ class _AllHallsViewState extends State<AllHallsView> {
               24.h.ph,
               GeneralButton(
                 text: 'Retry',
-                onPressed:
-                    () => context
-                        .read<HallsCubit>()
-                        .getAllHalls(
-                        ),
+                onPressed: () => context.read<HallsCubit>().getAllHalls(),
                 width: 120.w,
                 isFullWidth: false,
               ),
@@ -476,12 +511,14 @@ class _AllHallsViewState extends State<AllHallsView> {
           ),
         );
       }
-      return HallsGridViewPrimaryAllHalls(halls: halls, onHallPressed: widget.onView);
+      return HallsGridViewPrimaryAllHalls(
+        halls: halls,
+        onHallPressed: widget.onView,
+      );
     }
     return const SizedBox.shrink();
   }
 }
-
 
 class HallsGridViewPrimaryAllHalls extends StatelessWidget {
   const HallsGridViewPrimaryAllHalls({
@@ -531,13 +568,12 @@ class HallsGridViewPrimaryAllHalls extends StatelessWidget {
         return CustomHallGridCardAllHalls(
           hallInfo: hallInfo,
           onTap: () => onHallPressed?.call(hallInfo),
-          facultyId: facultyId, 
+          facultyId: facultyId,
         );
       },
     );
   }
 }
-
 
 class CustomHallGridCardAllHalls extends StatefulWidget {
   const CustomHallGridCardAllHalls({
@@ -622,7 +658,6 @@ class _CustomHallGridCardState extends State<CustomHallGridCardAllHalls> {
   }
 
   Future<void> _deleteHall() async {
-
     setState(() => _isProcessing = true);
 
     try {
@@ -635,8 +670,7 @@ class _CustomHallGridCardState extends State<CustomHallGridCardAllHalls> {
         if (success) {
           AppSnackBar.success(context, 'Hall deleted successfully');
           if (widget.facultyId != null) {
-            context.read<HallsCubit>().getAllHalls(
-            );
+            context.read<HallsCubit>().getAllHalls();
           }
         } else {
           setState(() => _isProcessing = false);
@@ -652,7 +686,6 @@ class _CustomHallGridCardState extends State<CustomHallGridCardAllHalls> {
   }
 
   void _showEditDialog() {
-
     showDialog(
       context: context,
       builder:
@@ -845,7 +878,6 @@ class _CustomHallGridCardState extends State<CustomHallGridCardAllHalls> {
               //     ),
               //   ],
               // ),
-           
             ],
           ),
         ),
@@ -910,9 +942,12 @@ class _CustomHallGridCardState extends State<CustomHallGridCardAllHalls> {
   }
 }
 
-
 class EditHallDialogAllHalls extends StatefulWidget {
-  const EditHallDialogAllHalls({super.key, required this.hallInfo, this.facultyId});
+  const EditHallDialogAllHalls({
+    super.key,
+    required this.hallInfo,
+    this.facultyId,
+  });
 
   final HallInfo hallInfo;
   final int? facultyId;
@@ -1096,8 +1131,7 @@ class _EditHallDialogPrimaryState extends State<EditHallDialogAllHalls> {
         AppSnackBar.success(context, 'Hall Updated Successfully');
 
         if (widget.facultyId != null) {
-          context.read<HallsCubit>().getAllHalls(
-          );
+          context.read<HallsCubit>().getAllHalls();
         }
       }
     } catch (e) {
@@ -1490,6 +1524,3 @@ class _EditHallDialogPrimaryState extends State<EditHallDialogAllHalls> {
     );
   }
 }
-
-
-

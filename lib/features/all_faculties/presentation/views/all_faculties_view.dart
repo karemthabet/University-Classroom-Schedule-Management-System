@@ -119,22 +119,22 @@ class _AllFacultiesViewState extends State<AllFacultiesView> {
           ),
 
           16.w.pw,
-          GeneralButton(
-            onPressed: () async {
-              final result = await showDialog<bool>(
-                context: context,
-                builder: (context) => const AddHallDialog(),
-              );
+          // GeneralButton(
+          //   onPressed: () async {
+          //     final result = await showDialog<bool>(
+          //       context: context,
+          //       builder: (context) => const AddHallDialog(),
+          //     );
 
-              if (result == true && mounted) {
-                context.read<AllFacultiesCubit>().fetchAllFaculties();
-              }
-            },
-            text: 'Add New Hall',
-            icon: const Icon(Icons.add, color: AppColors.white),
-            isFullWidth: false,
-            width: 180.w,
-          ),
+          //     if (result == true && mounted) {
+          //       context.read<AllFacultiesCubit>().fetchAllFaculties();
+          //     }
+          //   },
+          //   text: 'Add New Hall',
+          //   icon: const Icon(Icons.add, color: AppColors.white),
+          //   isFullWidth: false,
+          //   width: 180.w,
+          // ),
         ],
       ),
     );

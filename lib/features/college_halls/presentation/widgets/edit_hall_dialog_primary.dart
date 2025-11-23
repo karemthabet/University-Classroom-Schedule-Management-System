@@ -14,7 +14,11 @@ import 'package:whatsapp/features/request_hall/data/models/hall_type_model.dart'
 import 'package:whatsapp/features/requests/data/services/request_service.dart';
 
 class EditHallDialogPrimary extends StatefulWidget {
-  const EditHallDialogPrimary({super.key, required this.hallInfo, this.facultyId});
+  const EditHallDialogPrimary({
+    super.key,
+    required this.hallInfo,
+    this.facultyId,
+  });
 
   final HallInfo hallInfo;
   final int? facultyId;
@@ -192,7 +196,7 @@ class _EditHallDialogPrimaryState extends State<EditHallDialogPrimary> {
       }
 
       // ✅ استدعاء الـ update
-      await context.read<HallsCubit>().updateHall(
+      await context.read<CollegeHallsCubit>().updateHall(
         id: widget.hallInfo.id,
         updateHall: updateHallModel,
       );
@@ -202,7 +206,7 @@ class _EditHallDialogPrimaryState extends State<EditHallDialogPrimary> {
         AppSnackBar.success(context, 'Hall Updated Successfully');
 
         if (widget.facultyId != null) {
-          context.read<HallsCubit>().getHallsByPrimaryFacultyIdAsync(
+          context.read<CollegeHallsCubit>().getHallsByPrimaryFacultyIdAsync(
             facultyId: widget.facultyId!,
           );
         }
@@ -578,7 +582,6 @@ class _EditHallDialogPrimaryState extends State<EditHallDialogPrimary> {
                 color: const Color(0xFF061023),
               ),
             ),
-           
           ],
         ),
         8.h.ph,

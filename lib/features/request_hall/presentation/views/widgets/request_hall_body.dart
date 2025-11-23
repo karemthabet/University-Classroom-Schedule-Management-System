@@ -19,22 +19,32 @@ class RequestHallBody extends StatefulWidget {
 }
 
 class _RequestHallBodyState extends State<RequestHallBody> {
-  // ========== Controllers ========== 
-  final TextEditingController _purposeController = TextEditingController();
+  // ========== Controllers ==========
+  final TextEditingController _doctorNameController = TextEditingController();
+  final TextEditingController _subjectNameController = TextEditingController();
   final TextEditingController _capacityController = TextEditingController();
   late final RequestsService _service;
 
-  // ========== Selected Values ========== 
+  // ========== Purpose Options ==========
+  final List<String> _purposeOptions = [
+    'Midterm',
+    'Final',
+    'Conference',
+    'Study Schedule',
+  ];
+
+  // ========== Selected Values ==========
+  String? _selectedPurpose;
   HallTypeModel? _selectedHallType;
   DayModel? _selectedDay;
   TimeSlotModel? _selectedTimeSlot;
 
-  // ========== Lists من الـ API ========== 
+  // ========== Lists من الـ API ==========
   List<HallTypeModel> _hallTypes = [];
   List<DayModel> _days = [];
   List<TimeSlotModel> _timeSlots = [];
 
-  // ========== Loading States ========== 
+  // ========== Loading States ==========
   bool _isLoading = true;
   bool _hasError = false;
   String _errorMessage = '';
@@ -46,13 +56,14 @@ class _RequestHallBodyState extends State<RequestHallBody> {
   @override
   void initState() {
     super.initState();
-    _service = RequestsService(getIt<ApiService>()); 
+    _service = RequestsService(getIt<ApiService>());
     _loadAllData();
   }
 
   @override
   void dispose() {
-    _purposeController.dispose();
+    _doctorNameController.dispose();
+    _subjectNameController.dispose();
     _capacityController.dispose();
     super.dispose();
   }
@@ -155,8 +166,16 @@ class _RequestHallBodyState extends State<RequestHallBody> {
   }
 
   bool _validateForm() {
-    if (_purposeController.text.trim().isEmpty) {
-      AppSnackBar.warning(context, 'Please enter purpose');
+    if (_selectedPurpose == null || _selectedPurpose!.isEmpty) {
+      AppSnackBar.warning(context, 'Please select purpose');
+      return false;
+    }
+    if (_doctorNameController.text.trim().isEmpty) {
+      AppSnackBar.warning(context, 'Please enter doctor name');
+      return false;
+    }
+    if (_subjectNameController.text.trim().isEmpty) {
+      AppSnackBar.warning(context, 'Please enter subject name');
       return false;
     }
     if (_capacityController.text.trim().isEmpty) {
@@ -190,11 +209,13 @@ class _RequestHallBodyState extends State<RequestHallBody> {
 
     try {
       final request = HallRequestModel(
-        purpose: _purposeController.text.trim(),
+        purpose: _selectedPurpose!,
         hallTypeId: _selectedHallType!.typeId,
         dayId: _selectedDay!.id,
         timeSlotId: _selectedTimeSlot!.id,
         capacity: int.parse(_capacityController.text.trim()),
+        doctorName: _doctorNameController.text.trim(),
+        subjectName: _subjectNameController.text.trim(),
       );
 
       final success = await _service.createHallRequest(request);
@@ -213,16 +234,18 @@ class _RequestHallBodyState extends State<RequestHallBody> {
   }
 
   void _resetForm() {
-    _purposeController.clear();
+    _doctorNameController.clear();
+    _subjectNameController.clear();
     _capacityController.clear();
     setState(() {
+      _selectedPurpose = null;
       _selectedHallType = null;
       _selectedDay = null;
       _selectedTimeSlot = null;
     });
   }
 
-  // ========== حقل النصوص ========== 
+  // ========== حقل النصوص ==========
   Widget _buildTextField({
     required String label,
     required TextEditingController controller,
@@ -235,8 +258,9 @@ class _RequestHallBodyState extends State<RequestHallBody> {
       children: [
         Text(
           label,
-          style: AppTextStyles.titleMedium(context)
-              .copyWith(color: AppColors.black, fontWeight: FontWeight.w600),
+          style: AppTextStyles.titleMedium(
+            context,
+          ).copyWith(color: AppColors.black, fontWeight: FontWeight.w600),
         ),
         SizedBox(height: 8.h),
         Container(
@@ -252,12 +276,19 @@ class _RequestHallBodyState extends State<RequestHallBody> {
             maxLength: maxLength,
             decoration: InputDecoration(
               border: InputBorder.none,
-              contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: 16.w,
+                vertical: 16.h,
+              ),
               hintText: hint,
-              hintStyle: AppTextStyles.bodyMedium(context).copyWith(color: const Color(0xFF7E7E7E)),
+              hintStyle: AppTextStyles.bodyMedium(
+                context,
+              ).copyWith(color: const Color(0xFF7E7E7E)),
               counterText: '',
             ),
-            style: AppTextStyles.bodyMedium(context).copyWith(color: AppColors.black),
+            style: AppTextStyles.bodyMedium(
+              context,
+            ).copyWith(color: AppColors.black),
           ),
         ),
         SizedBox(height: 24.h),
@@ -265,7 +296,64 @@ class _RequestHallBodyState extends State<RequestHallBody> {
     );
   }
 
-  // ========== حقل Dropdown ========== 
+  // ========== حقل Dropdown للـ String (Purpose) ==========
+  Widget _buildPurposeDropdown() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Purpose',
+          style: AppTextStyles.titleMedium(
+            context,
+          ).copyWith(color: AppColors.black, fontWeight: FontWeight.w600),
+        ),
+        SizedBox(height: 8.h),
+        Container(
+          width: 1060.w,
+          height: 56.h,
+          decoration: BoxDecoration(
+            color: const Color(0xFFF2F1F1),
+            border: Border.all(color: const Color(0xFFCECECE)),
+            borderRadius: BorderRadius.circular(8.r),
+          ),
+          child: DropdownButtonFormField<String>(
+            value: _selectedPurpose,
+            onChanged: (value) => setState(() => _selectedPurpose = value),
+            decoration: InputDecoration(
+              border: InputBorder.none,
+              contentPadding: EdgeInsets.symmetric(horizontal: 16.w),
+              hintText: 'Choose Purpose',
+              hintStyle: AppTextStyles.bodyMedium(
+                context,
+              ).copyWith(color: const Color(0xFF7E7E7E)),
+            ),
+            items:
+                _purposeOptions.map((String purpose) {
+                  return DropdownMenuItem<String>(
+                    value: purpose,
+                    child: Text(
+                      purpose,
+                      style: AppTextStyles.bodyMedium(
+                        context,
+                      ).copyWith(color: AppColors.black),
+                    ),
+                  );
+                }).toList(),
+            icon: Padding(
+              padding: EdgeInsets.only(right: 16.w),
+              child: const Icon(
+                Icons.arrow_drop_down,
+                color: Color(0xFF7E7E7E),
+              ),
+            ),
+          ),
+        ),
+        SizedBox(height: 24.h),
+      ],
+    );
+  }
+
+  // ========== حقل Dropdown للموديلات ==========
   Widget _buildDropdown<T>({
     required String label,
     required T? value,
@@ -280,7 +368,9 @@ class _RequestHallBodyState extends State<RequestHallBody> {
       children: [
         Text(
           label,
-          style: AppTextStyles.titleMedium(context).copyWith(color: AppColors.black, fontWeight: FontWeight.w600),
+          style: AppTextStyles.titleMedium(
+            context,
+          ).copyWith(color: AppColors.black, fontWeight: FontWeight.w600),
         ),
         SizedBox(height: 8.h),
         Container(
@@ -291,46 +381,54 @@ class _RequestHallBodyState extends State<RequestHallBody> {
             border: Border.all(color: const Color(0xFFCECECE)),
             borderRadius: BorderRadius.circular(8.r),
           ),
-          child: isLoading
-              ? const Center(
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: AppColors.primaryBlue,
-                  ),
-                )
-              : items.isEmpty
+          child:
+              isLoading
+                  ? const Center(
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppColors.primaryBlue,
+                    ),
+                  )
+                  : items.isEmpty
                   ? Center(
-                      child: Text(
-                        'No data available',
-                        style: AppTextStyles.bodyMedium(context).copyWith(color: const Color(0xFF7E7E7E)),
-                      ),
-                    )
+                    child: Text(
+                      'No data available',
+                      style: AppTextStyles.bodyMedium(
+                        context,
+                      ).copyWith(color: const Color(0xFF7E7E7E)),
+                    ),
+                  )
                   : DropdownButtonFormField<T>(
-                      value: value,
-                      onChanged: onChanged,
-                      decoration: InputDecoration(
-                        border: InputBorder.none,
-                        contentPadding: EdgeInsets.symmetric(horizontal: 16.w),
-                        hintText: hint,
-                        hintStyle: AppTextStyles.bodyMedium(context).copyWith(color: const Color(0xFF7E7E7E)),
-                      ),
-                      items: items.map((T item) {
-                        return DropdownMenuItem<T>(
-                          value: item,
-                          child: Text(
-                            itemLabel(item),
-                            style: AppTextStyles.bodyMedium(context).copyWith(color: AppColors.black),
-                          ),
-                        );
-                      }).toList(),
-                      icon: Padding(
-                        padding: EdgeInsets.only(right: 16.w),
-                        child: const Icon(
-                          Icons.arrow_drop_down,
-                          color: Color(0xFF7E7E7E),
-                        ),
+                    value: value,
+                    onChanged: onChanged,
+                    decoration: InputDecoration(
+                      border: InputBorder.none,
+                      contentPadding: EdgeInsets.symmetric(horizontal: 16.w),
+                      hintText: hint,
+                      hintStyle: AppTextStyles.bodyMedium(
+                        context,
+                      ).copyWith(color: const Color(0xFF7E7E7E)),
+                    ),
+                    items:
+                        items.map((T item) {
+                          return DropdownMenuItem<T>(
+                            value: item,
+                            child: Text(
+                              itemLabel(item),
+                              style: AppTextStyles.bodyMedium(
+                                context,
+                              ).copyWith(color: AppColors.black),
+                            ),
+                          );
+                        }).toList(),
+                    icon: Padding(
+                      padding: EdgeInsets.only(right: 16.w),
+                      child: const Icon(
+                        Icons.arrow_drop_down,
+                        color: Color(0xFF7E7E7E),
                       ),
                     ),
+                  ),
         ),
         SizedBox(height: 24.h),
       ],
@@ -338,9 +436,7 @@ class _RequestHallBodyState extends State<RequestHallBody> {
   }
 
   Widget _buildLoadingState() {
-    return const Center(
-      child: CircularProgressIndicator(),
-    );
+    return const Center(child: CircularProgressIndicator());
   }
 
   Widget _buildErrorState() {
@@ -352,20 +448,19 @@ class _RequestHallBodyState extends State<RequestHallBody> {
           const SizedBox(height: 16),
           Text(
             'Failed to load data',
-            style: AppTextStyles.titleMedium(context).copyWith(
-              color: Colors.red,
-              fontWeight: FontWeight.bold,
-            ),
+            style: AppTextStyles.titleMedium(
+              context,
+            ).copyWith(color: Colors.red, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
           Text(
-            _errorMessage.isNotEmpty 
-                ? _errorMessage 
+            _errorMessage.isNotEmpty
+                ? _errorMessage
                 : 'An error occurred while loading the data',
             textAlign: TextAlign.center,
-            style: AppTextStyles.bodyMedium(context).copyWith(
-              color: Colors.grey[600],
-            ),
+            style: AppTextStyles.bodyMedium(
+              context,
+            ).copyWith(color: Colors.grey[600]),
           ),
           const SizedBox(height: 24),
           ElevatedButton.icon(
@@ -414,7 +509,9 @@ class _RequestHallBodyState extends State<RequestHallBody> {
           SizedBox(height: 12.h),
           Text(
             'Fill in the details below to request a hall from administration',
-            style: AppTextStyles.bodyMedium(context).copyWith(color: const Color(0xFF7E7E7E)),
+            style: AppTextStyles.bodyMedium(
+              context,
+            ).copyWith(color: const Color(0xFF7E7E7E)),
           ),
           SizedBox(height: 32.h),
           Container(
@@ -434,15 +531,26 @@ class _RequestHallBodyState extends State<RequestHallBody> {
             ),
             child: Column(
               children: [
-                // ========== Purpose Field ========== 
+                // ========== Purpose Dropdown ==========
+                _buildPurposeDropdown(),
+
+                // ========== Doctor Name Field ==========
                 _buildTextField(
-                  label: 'Purpose',
-                  controller: _purposeController,
-                  hint: 'Enter the purpose of the hall request',
-                  maxLength: 200,
+                  label: 'Doctor Name',
+                  controller: _doctorNameController,
+                  hint: 'Enter doctor name',
+                  maxLength: 100,
                 ),
 
-                // ========== Capacity Field ========== 
+                // ========== Subject Name Field ==========
+                _buildTextField(
+                  label: 'Subject Name',
+                  controller: _subjectNameController,
+                  hint: 'Enter subject name',
+                  maxLength: 100,
+                ),
+
+                // ========== Capacity Field ==========
                 _buildTextField(
                   label: 'Capacity',
                   controller: _capacityController,
@@ -450,18 +558,19 @@ class _RequestHallBodyState extends State<RequestHallBody> {
                   keyboardType: TextInputType.number,
                 ),
 
-                // ========== Hall Type Dropdown ========== 
+                // ========== Hall Type Dropdown ==========
                 _buildDropdown<HallTypeModel>(
                   label: 'Hall Type',
                   value: _selectedHallType,
                   items: _hallTypes,
                   itemLabel: (type) => type.typeName,
-                  onChanged: (value) => setState(() => _selectedHallType = value),
+                  onChanged:
+                      (value) => setState(() => _selectedHallType = value),
                   hint: 'Choose Hall Type',
                   isLoading: _isLoadingTypes,
                 ),
 
-                // ========== Day Dropdown ========== 
+                // ========== Day Dropdown ==========
                 _buildDropdown<DayModel>(
                   label: 'Day',
                   value: _selectedDay,
@@ -472,13 +581,14 @@ class _RequestHallBodyState extends State<RequestHallBody> {
                   isLoading: _isLoadingDays,
                 ),
 
-                // ========== Time Slot Dropdown ========== 
+                // ========== Time Slot Dropdown ==========
                 _buildDropdown<TimeSlotModel>(
                   label: 'Time Period',
                   value: _selectedTimeSlot,
                   items: _timeSlots,
                   itemLabel: (slot) => slot.displayTime,
-                  onChanged: (value) => setState(() => _selectedTimeSlot = value),
+                  onChanged:
+                      (value) => setState(() => _selectedTimeSlot = value),
                   hint: 'Choose Time Slot',
                   isLoading: _isLoadingSlots,
                 ),
@@ -487,7 +597,7 @@ class _RequestHallBodyState extends State<RequestHallBody> {
           ),
           SizedBox(height: 32.h),
 
-          // ========== Submit Button ========== 
+          // ========== Submit Button ==========
           Center(
             child: Container(
               width: 1060.w,
@@ -505,29 +615,32 @@ class _RequestHallBodyState extends State<RequestHallBody> {
                     ),
                     elevation: 2,
                   ),
-                  child: _isSubmitting
-                      ? SizedBox(
-                          width: 24.w,
-                          height: 24.h,
-                          child: const CircularProgressIndicator(
-                            color: Colors.white,
-                            strokeWidth: 2,
-                          ),
-                        )
-                      : Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(Icons.send, color: Colors.white),
-                            SizedBox(width: 8.w),
-                            Text(
-                              'Send Request',
-                              style: AppTextStyles.bodyLarge(context).copyWith(
-                                color: AppColors.white,
-                                fontWeight: FontWeight.w600,
-                              ),
+                  child:
+                      _isSubmitting
+                          ? SizedBox(
+                            width: 24.w,
+                            height: 24.h,
+                            child: const CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2,
                             ),
-                          ],
-                        ),
+                          )
+                          : Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(Icons.send, color: Colors.white),
+                              SizedBox(width: 8.w),
+                              Text(
+                                'Send Request',
+                                style: AppTextStyles.bodyLarge(
+                                  context,
+                                ).copyWith(
+                                  color: AppColors.white,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
                 ),
               ),
             ),

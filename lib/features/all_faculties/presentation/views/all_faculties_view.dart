@@ -2,13 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
-import 'package:whatsapp/core/utils/colors/app_colors.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
-import 'package:whatsapp/core/widgets/general_button.dart';
 import 'package:whatsapp/features/all_faculties/data/models/all_faculties_model/all_faculties_model.dart';
 import 'package:whatsapp/features/all_faculties/presentation/manager/cubit/all_faculties_cubit.dart';
 import 'package:whatsapp/features/all_faculties/presentation/widgets/custom_faculty_card.dart';
-import 'package:whatsapp/features/college_halls/presentation/widgets/add_hall_dialog.dart';
 
 class AllFacultiesView extends StatefulWidget {
   const AllFacultiesView({super.key, this.onViewFaculty});

@@ -37,7 +37,7 @@ void main() async {
               ),
         ),
         BlocProvider(create: (context) => getIt<AllFacultiesCubit>()),
-        BlocProvider(create: (context) => getIt<HallsCubit>()),
+        BlocProvider(create: (context) => getIt<CollegeHallsCubit>()),
       ],
       child: const MyApp(),
     ),

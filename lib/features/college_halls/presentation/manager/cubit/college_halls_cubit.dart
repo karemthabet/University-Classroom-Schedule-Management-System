@@ -3,10 +3,10 @@ import 'package:whatsapp/features/college_halls/data/repositories/college_halls_
 import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_state.dart';
 import 'package:whatsapp/features/faculty_admin/data/models/update_hall.dart';
 
-class HallsCubit extends Cubit<CollegeHallsState> {
+class CollegeHallsCubit extends Cubit<CollegeHallsState> {
   final CollegeHallsRepo _repo;
 
-  HallsCubit(this._repo) : super(CollegeHallsInitial());
+  CollegeHallsCubit(this._repo) : super(CollegeHallsInitial());
 
   Future<void> getHallsByPrimaryFacultyIdAsync({required int facultyId}) async {
     emit(CollegeHallsLoading());
@@ -86,13 +86,9 @@ class HallsCubit extends Cubit<CollegeHallsState> {
 
   Future<bool> updateHall({
     required int id,
-  required  UpdateHallModel updateHall
-
+    required UpdateHallModel updateHall,
   }) async {
-    final result = await _repo.updateHall(
-      id: id,
-     updateHall: updateHall,
-    );
+    final result = await _repo.updateHall(id: id, updateHall: updateHall);
 
     return result.fold(
       (failure) {

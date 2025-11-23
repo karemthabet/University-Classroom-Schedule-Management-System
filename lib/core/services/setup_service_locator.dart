@@ -27,7 +27,9 @@ void setupServiceLocator() {
   // --- Core services ---
   getIt.registerLazySingleton<Dio>(() => Dio());
   getIt.registerLazySingleton<ApiService>(() => DioConsumer(dio: getIt<Dio>()));
-  getIt.registerLazySingleton<RequestsService>(() => RequestsService( getIt<ApiService>()));
+  getIt.registerLazySingleton<RequestsService>(
+    () => RequestsService(getIt<ApiService>()),
+  );
 
   // --- login services ---
   getIt.registerLazySingleton<LoginRepo>(
@@ -48,7 +50,7 @@ void setupServiceLocator() {
 
   getIt.registerFactory(() => LoginCubit(getIt<LoginRepo>()));
   getIt.registerFactory(() => AllFacultiesCubit(getIt<AllFacultiesRepo>()));
-  getIt.registerFactory(() => HallsCubit(getIt<CollegeHallsRepo>()));
+  getIt.registerFactory(() => CollegeHallsCubit(getIt<CollegeHallsRepo>()));
 }
 
 /// Example:

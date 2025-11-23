@@ -12,9 +12,7 @@ class ReservationService {
 
   Future<Map<String, String>> _getAuthHeaders() async {
     final token = await SecureStorageService.getAccessToken();
-    return {
-      'Authorization': 'Bearer $token',
-    };
+    return {'Authorization': 'Bearer $token'};
   }
 
   /// Helper method to check if error is 404 (not found)
@@ -25,7 +23,7 @@ class ReservationService {
         return true;
       }
     } catch (_) {}
-    
+
     final errorString = error.toString().toLowerCase();
     return errorString.contains('404') || errorString.contains('not found');
   }
@@ -98,6 +96,8 @@ class ReservationService {
     required int hallId,
     required int timeSlotId,
     required int dayId,
+    required String doctorName,
+    required String subjectName,
   }) async {
     try {
       final headers = await _getAuthHeaders();
@@ -107,6 +107,8 @@ class ReservationService {
           'hallId': hallId,
           'timeSlotId': timeSlotId,
           'dayId': dayId,
+          'doctorName': doctorName,
+          'subjectName': subjectName,
         },
         headers: headers,
       );

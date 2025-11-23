@@ -5,6 +5,8 @@ class HallRequestModel {
   final int dayId;
   final int timeSlotId;
   final int capacity;
+  final String doctorName;
+  final String subjectName;
 
   HallRequestModel({
     required this.purpose,
@@ -12,6 +14,8 @@ class HallRequestModel {
     required this.dayId,
     required this.timeSlotId,
     required this.capacity,
+    required this.doctorName,
+    required this.subjectName,
   });
 
   Map<String, dynamic> toJson() {
@@ -21,6 +25,8 @@ class HallRequestModel {
       'dayId': dayId,
       'timeSlotId': timeSlotId,
       'capacity': capacity,
+      'doctorName': doctorName,
+      'subjectName': subjectName,
     };
   }
 }

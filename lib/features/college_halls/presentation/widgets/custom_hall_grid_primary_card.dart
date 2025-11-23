@@ -7,11 +7,13 @@ import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/utils/colors/app_colors.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_cubit.dart';
+import 'package:whatsapp/features/college_halls/presentation/widgets/edir_hall_dialog_assigned.dart';
 import 'package:whatsapp/features/college_halls/presentation/widgets/edit_hall_dialog_primary.dart';
+import 'package:whatsapp/features/create_schedule/presentation/views/schedules_view.dart';
 import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
 
-class CustomHallGridCard extends StatefulWidget {
-  const CustomHallGridCard({
+class CustomHallGridPrimaryCard extends StatefulWidget {
+  const CustomHallGridPrimaryCard({
     super.key,
     required this.hallInfo,
     this.onTap,
@@ -23,10 +25,10 @@ class CustomHallGridCard extends StatefulWidget {
   final int? facultyId;
 
   @override
-  State<CustomHallGridCard> createState() => _CustomHallGridCardState();
+  State<CustomHallGridPrimaryCard> createState() => _CustomHallGridCardState();
 }
 
-class _CustomHallGridCardState extends State<CustomHallGridCard> {
+class _CustomHallGridCardState extends State<CustomHallGridPrimaryCard> {
   bool _isHovered = false;
   bool _isProcessing = false;
 
@@ -36,31 +38,52 @@ class _CustomHallGridCardState extends State<CustomHallGridCard> {
       builder:
           (context) => AlertDialog(
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16.r),
+              borderRadius: BorderRadius.circular(20.r),
             ),
+            contentPadding: EdgeInsets.all(24.w),
             title: Row(
               children: [
-                Icon(
-                  Icons.warning_amber_rounded,
-                  color: Colors.red[400],
-                  size: 28.sp,
+                Container(
+                  padding: EdgeInsets.all(12.w),
+                  decoration: BoxDecoration(
+                    color: Colors.red[50],
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                  child: Icon(
+                    Icons.warning_amber_rounded,
+                    color: Colors.red[600],
+                    size: 28.sp,
+                  ),
                 ),
-                12.w.pw,
-                Text(
-                  'Delete Hall',
-                  style: AppTextStyles.titleLarge(
-                    context,
-                  ).copyWith(fontWeight: FontWeight.bold),
+                16.w.pw,
+                Expanded(
+                  child: Text(
+                    'Delete Hall',
+                    style: AppTextStyles.titleLarge(
+                      context,
+                    ).copyWith(fontWeight: FontWeight.bold, fontSize: 20.sp),
+                  ),
                 ),
               ],
             ),
             content: Text(
               'Are you sure you want to delete Hall ${widget.hallInfo.hallNumber}? This action cannot be undone.',
-              style: AppTextStyles.bodyMedium(context),
+              style: AppTextStyles.bodyMedium(
+                context,
+              ).copyWith(color: Colors.grey[700], height: 1.5),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 24.w,
+                    vertical: 12.h,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10.r),
+                  ),
+                ),
                 child: Text(
                   'Cancel',
                   style: AppTextStyles.bodyMedium(context).copyWith(
@@ -75,10 +98,15 @@ class _CustomHallGridCardState extends State<CustomHallGridCard> {
                   await _deleteHall();
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red[400],
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8.r),
+                  backgroundColor: Colors.red[600],
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 24.w,
+                    vertical: 12.h,
                   ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10.r),
+                  ),
+                  elevation: 0,
                 ),
                 child: Text(
                   'Delete',
@@ -103,7 +131,7 @@ class _CustomHallGridCardState extends State<CustomHallGridCard> {
     setState(() => _isProcessing = true);
 
     try {
-      final success = await context.read<HallsCubit>().deleteHall(
+      final success = await context.read<CollegeHallsCubit>().deleteHall(
         id: widget.hallInfo.id,
         facultyId: widget.facultyId!,
       );
@@ -112,7 +140,7 @@ class _CustomHallGridCardState extends State<CustomHallGridCard> {
         if (success) {
           AppSnackBar.success(context, 'Hall deleted successfully');
           if (widget.facultyId != null) {
-            context.read<HallsCubit>().getHallsByPrimaryFacultyIdAsync(
+            context.read<CollegeHallsCubit>().getHallsByPrimaryFacultyIdAsync(
               facultyId: widget.facultyId!,
             );
           }
@@ -139,7 +167,7 @@ class _CustomHallGridCardState extends State<CustomHallGridCard> {
       context: context,
       builder:
           (dialogContext) => BlocProvider.value(
-            value: context.read<HallsCubit>(),
+            value: context.read<CollegeHallsCubit>(),
             child: EditHallDialogPrimary(
               hallInfo: widget.hallInfo,
               facultyId: widget.facultyId!,
@@ -152,27 +180,34 @@ class _CustomHallGridCardState extends State<CustomHallGridCard> {
   Widget build(BuildContext context) {
     if (_isProcessing) {
       return Container(
-        padding: EdgeInsets.all(20.h),
         decoration: BoxDecoration(
-          color: Colors.grey[100],
-          borderRadius: BorderRadius.circular(16.r),
+          color: Colors.grey[50],
+          borderRadius: BorderRadius.circular(20.r),
+          border: Border.all(color: Colors.grey[200]!),
         ),
         child: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              const CircularProgressIndicator(
-                strokeWidth: 2,
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  AppColors.primaryBlue,
+              SizedBox(
+                width: 40.w,
+                height: 40.h,
+                child: const CircularProgressIndicator(
+                  strokeWidth: 3,
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    AppColors.primaryBlue,
+                  ),
                 ),
               ),
-              12.h.ph,
+              16.h.ph,
               Text(
                 'Processing...',
-                style: AppTextStyles.bodySmall(
-                  context,
-                ).copyWith(color: Colors.grey[600]),
+                style: AppTextStyles.bodyMedium(context).copyWith(
+                  color: Colors.grey[600],
+                  fontWeight: FontWeight.w500,
+                  fontSize: 12.sp,
+                ),
               ),
             ],
           ),
@@ -186,16 +221,15 @@ class _CustomHallGridCardState extends State<CustomHallGridCard> {
       child: GestureDetector(
         onTap: widget.onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: EdgeInsets.all(20.h),
+          duration: const Duration(milliseconds: 250),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(16.r),
+            borderRadius: BorderRadius.circular(20.r),
             border: Border.all(
               color:
                   _isHovered
-                      ? AppColors.primaryBlue.withOpacity(0.3)
-                      : Colors.transparent,
+                      ? AppColors.primaryBlue.withOpacity(0.4)
+                      : Colors.grey[200]!,
               width: 2,
             ),
             boxShadow: [
@@ -203,131 +237,228 @@ class _CustomHallGridCardState extends State<CustomHallGridCard> {
                 color:
                     _isHovered
                         ? AppColors.primaryBlue.withOpacity(0.15)
-                        : Colors.black.withOpacity(0.04),
-                blurRadius: _isHovered ? 20 : 10,
-                offset: Offset(0, _isHovered ? 8 : 4),
+                        : Colors.black.withOpacity(0.05),
+                blurRadius: _isHovered ? 24 : 12,
+                offset: Offset(0, _isHovered ? 10 : 4),
+                spreadRadius: _isHovered ? 2 : 0,
               ),
             ],
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              // Hall Number Badge
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      AppColors.primaryBlue,
-                      AppColors.primaryBlue.withOpacity(0.8),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(12.r),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(18.r),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.meeting_room, color: Colors.white, size: 16.sp),
-                    6.w.pw,
-                    Flexible(
-                      child: Text(
-                        'Hall ${widget.hallInfo.hallNumber}',
-                        style: AppTextStyles.titleMedium(context).copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                          fontSize: 14.sp,
+                    // Header with Gradient
+                    Container(
+                      width: double.infinity,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 16.w,
+                        vertical: 14.h,
+                      ),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            AppColors.primaryBlue,
+                            AppColors.primaryBlue.withOpacity(0.85),
+                          ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
                         ),
-                        overflow: TextOverflow.ellipsis,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.meeting_room_rounded,
+                            color: Colors.white,
+                            size: 18.sp,
+                          ),
+                          8.w.pw,
+                          Flexible(
+                            child: Text(
+                              'Hall ${widget.hallInfo.hallNumber}',
+                              style: AppTextStyles.titleMedium(
+                                context,
+                              ).copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                                fontSize: 14.sp,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    // Content - Flexible to take available space
+                    Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.all(16.w),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Hall Details
+                            _buildInfoRow(
+                              icon: 'assets/icons/users.svg',
+                              label: 'Capacity',
+                              value: widget.hallInfo.capacity,
+                              color: Colors.green[600]!,
+                            ),
+                            12.h.ph,
+                            _buildInfoRow(
+                              icon: 'assets/icons/type.svg',
+                              label: 'Type',
+                              value: widget.hallInfo.type,
+                              color: Colors.orange[600]!,
+                            ),
+                            const Spacer(),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                    // Action Buttons - Fixed at bottom
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 16.h),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          // View Schedule Button
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton(
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => const SchedulesView(),
+                                  ),
+                                );
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primaryBlue,
+                                foregroundColor: Colors.white,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10.r),
+                                ),
+                                padding: EdgeInsets.symmetric(vertical: 11.h),
+                                elevation: 0,
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.calendar_month_rounded,
+                                    size: 16.sp,
+                                  ),
+                                  8.w.pw,
+                                  Text(
+                                    'View Schedule',
+                                    style: AppTextStyles.bodyMedium(
+                                      context,
+                                    ).copyWith(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 12.sp,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          8.h.ph,
+
+                          // Edit and Delete Buttons Row
+                          Row(
+                            children: [
+                              // Edit Button
+                              Expanded(
+                                child: OutlinedButton(
+                                  onPressed: _showEditDialog,
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: Colors.blue[600],
+                                    side: BorderSide(
+                                      color: Colors.blue[300]!,
+                                      width: 1.5,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10.r),
+                                    ),
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: 10.h,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(Icons.edit_rounded, size: 14.sp),
+                                      5.w.pw,
+                                      Text(
+                                        'Edit',
+                                        style: AppTextStyles.bodySmall(
+                                          context,
+                                        ).copyWith(
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 11.sp,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              8.w.pw,
+
+                              // Delete Button
+                              Expanded(
+                                child: OutlinedButton(
+                                  onPressed: _showDeleteConfirmation,
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: Colors.red[600],
+                                    side: BorderSide(
+                                      color: Colors.red[300]!,
+                                      width: 1.5,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10.r),
+                                    ),
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: 10.h,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(Icons.delete_rounded, size: 14.sp),
+                                      5.w.pw,
+                                      Text(
+                                        'Delete',
+                                        style: AppTextStyles.bodySmall(
+                                          context,
+                                        ).copyWith(
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 11.sp,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
                     ),
                   ],
-                ),
-              ),
-
-              16.h.ph,
-
-              // Hall Details
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Capacity
-                  _buildInfoRow(
-                    icon: 'assets/icons/users.svg',
-                    label: 'Capacity',
-                    value: widget.hallInfo.capacity,
-                    color: Colors.green[600]!,
-                  ),
-
-                  12.h.ph,
-
-                  // Type
-                  _buildInfoRow(
-                    icon: 'assets/icons/type.svg',
-                    label: 'Type',
-                    value: widget.hallInfo.type,
-                    color: Colors.orange[600]!,
-                  ),
-                ],
-              ),
-
-              const Spacer(),
-
-              16.h.ph,
-
-              // Action Buttons
-              Row(
-                children: [
-                  // Edit Button
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: _showEditDialog,
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.blue[600],
-                        side: BorderSide(color: Colors.blue[200]!, width: 1.5),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10.r),
-                        ),
-                        padding: EdgeInsets.symmetric(vertical: 10.h),
-                      ),
-                      icon: Icon(Icons.edit, size: 16.sp),
-                      label: Text(
-                        'Edit',
-                        style: AppTextStyles.bodySmall(context).copyWith(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 12.sp,
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  8.w.pw,
-
-                  // Delete Button
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: _showDeleteConfirmation,
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.red[400],
-                        side: BorderSide(color: Colors.red[200]!, width: 1.5),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10.r),
-                        ),
-                        padding: EdgeInsets.symmetric(vertical: 10.h),
-                      ),
-                      icon: Icon(Icons.delete, size: 16.sp),
-                      label: Text(
-                        'Delete',
-                        style: AppTextStyles.bodySmall(context).copyWith(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 12.sp,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -341,52 +472,63 @@ class _CustomHallGridCardState extends State<CustomHallGridCard> {
     required String value,
     required Color color,
   }) {
-    return Row(
-      children: [
-        // Icon Container
-        Container(
-          padding: EdgeInsets.all(8.h),
-          decoration: BoxDecoration(
-            color: color.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(8.r),
+    return Container(
+      padding: EdgeInsets.all(12.w),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.08),
+        borderRadius: BorderRadius.circular(10.r),
+        border: Border.all(color: color.withOpacity(0.2), width: 1),
+      ),
+      child: Row(
+        children: [
+          // Icon Container
+          Container(
+            padding: EdgeInsets.all(8.w),
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.15),
+              borderRadius: BorderRadius.circular(8.r),
+            ),
+            child:
+                icon != null
+                    ? SvgPicture.asset(
+                      icon,
+                      width: 16.w,
+                      height: 16.h,
+                      colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+                    )
+                    : Icon(iconData, size: 16.sp, color: color),
           ),
-          child:
-              icon != null
-                  ? SvgPicture.asset(
-                    icon,
-                    width: 14.w,
-                    height: 14.h,
-                    colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
-                  )
-                  : Icon(iconData, size: 14.sp, color: color),
-        ),
-        12.w.pw,
-        // Text Info
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: AppTextStyles.bodySmall(
-                  context,
-                ).copyWith(color: Colors.grey[600], fontSize: 10.sp),
-              ),
-              2.h.ph,
-              Text(
-                value,
-                style: AppTextStyles.bodyMedium(context).copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black87,
-                  fontSize: 13.sp,
+          12.w.pw,
+          // Text Info
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label,
+                  style: AppTextStyles.bodySmall(context).copyWith(
+                    color: Colors.grey[600],
+                    fontSize: 10.sp,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
-                overflow: TextOverflow.ellipsis,
-                maxLines: 1,
-              ),
-            ],
+                2.h.ph,
+                Text(
+                  value,
+                  style: AppTextStyles.bodyMedium(context).copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: Colors.black87,
+                    fontSize: 13.sp,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

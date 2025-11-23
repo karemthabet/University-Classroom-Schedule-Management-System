@@ -116,7 +116,7 @@ class _AddHallDialogState extends State<AddHallDialog> {
     try {
       final facultyId = _faculties[_selectedFacultyName]!;
 
-      await context.read<HallsCubit>().createHall(
+      await context.read<CollegeHallsCubit>().createHall(
         number: _hallNumberController.text.trim(),
         capacityOfStudy: int.parse(_capacityController.text.trim()),
         hallTypeId: _selectedHallTypeId!,

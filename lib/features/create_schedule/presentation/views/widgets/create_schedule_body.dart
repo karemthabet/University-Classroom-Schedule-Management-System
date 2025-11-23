@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/core/helper/app_snack_bar.dart';
 import 'package:whatsapp/core/services/api_service.dart';
 import 'package:whatsapp/core/services/setup_service_locator.dart';
+import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_cubit.dart';
+import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_state.dart';
 import 'package:whatsapp/features/create_schedule/data/reservation_service.dart';
-import 'package:whatsapp/features/request_hall/data/models/hall_type_model.dart';
 import 'package:whatsapp/features/request_hall/data/models/day_model.dart';
 import 'package:whatsapp/features/request_hall/data/models/time_slot_model.dart';
 
@@ -17,8 +20,9 @@ class CreateScheduleBody extends StatefulWidget {
 
 class _CreateScheduleBodyState extends State<CreateScheduleBody> {
   late final ReservationService _reservationService;
+  final TextEditingController _doctorNameController = TextEditingController();
+  final TextEditingController _subjectNameController = TextEditingController();
 
-  List<HallTypeModel> _hallTypes = [];
   List<DayModel> _days = [];
   List<TimeSlotModel> _timeSlots = [];
 
@@ -26,7 +30,8 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
   int? _selectedDayId;
   int? _selectedTimeSlotId;
 
-  bool _isLoading = true;
+  bool _isLoadingDays = true;
+  bool _isLoadingSlots = true;
   bool _isSubmitting = false;
 
   @override
@@ -34,29 +39,44 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
     super.initState();
     _reservationService = ReservationService(getIt<ApiService>());
     _loadData();
+    _loadPrimaryHalls();
+  }
+
+  void _loadPrimaryHalls() {
+    final queryParams = {'Primary': true};
+    context.read<CollegeHallsCubit>().getCollegeHallsWithFilters(
+      queryParams: queryParams,
+    );
+  }
+
+  @override
+  void dispose() {
+    _doctorNameController.dispose();
+    _subjectNameController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadData() async {
-    setState(() => _isLoading = true);
-
     try {
       final results = await Future.wait([
-        _reservationService.getAllTypes(),
         _reservationService.getAllDays(),
         _reservationService.getAllSlots(),
       ]);
 
       if (mounted) {
         setState(() {
-          _hallTypes = results[0] as List<HallTypeModel>;
-          _days = results[1] as List<DayModel>;
-          _timeSlots = results[2] as List<TimeSlotModel>;
-          _isLoading = false;
+          _days = results[0] as List<DayModel>;
+          _timeSlots = results[1] as List<TimeSlotModel>;
+          _isLoadingDays = false;
+          _isLoadingSlots = false;
         });
       }
     } catch (e) {
       if (mounted) {
-        setState(() => _isLoading = false);
+        setState(() {
+          _isLoadingDays = false;
+          _isLoadingSlots = false;
+        });
         AppSnackBar.error(context, 'Failed to load data');
       }
     }
@@ -72,6 +92,8 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
         hallId: _selectedHallId!,
         timeSlotId: _selectedTimeSlotId!,
         dayId: _selectedDayId!,
+        doctorName: _doctorNameController.text.trim(),
+        subjectName: _subjectNameController.text.trim(),
       );
 
       if (mounted) {
@@ -91,6 +113,14 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
   }
 
   bool _validateForm() {
+    if (_doctorNameController.text.trim().isEmpty) {
+      AppSnackBar.error(context, 'Please enter doctor name');
+      return false;
+    }
+    if (_subjectNameController.text.trim().isEmpty) {
+      AppSnackBar.error(context, 'Please enter subject name');
+      return false;
+    }
     if (_selectedHallId == null) {
       AppSnackBar.error(context, 'Please select a hall');
       return false;
@@ -107,6 +137,8 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
   }
 
   void _clearForm() {
+    _doctorNameController.clear();
+    _subjectNameController.clear();
     setState(() {
       _selectedHallId = null;
       _selectedDayId = null;
@@ -116,33 +148,6 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const SizedBox(
-              width: 50,
-              height: 50,
-              child: CircularProgressIndicator(
-                strokeWidth: 3,
-                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF2563EB)),
-              ),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              'Loading data...',
-              style: GoogleFonts.inter(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: const Color(0xFF64748B),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       body: SingleChildScrollView(
@@ -177,14 +182,26 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        // Doctor & Subject Info Section
+                        _buildSection(
+                          title: 'Course Information',
+                          icon: Icons.school_rounded,
+                          color: const Color(0xFF3B82F6),
+                          child: _buildTextFieldsSection(),
+                        ),
+
+                        const SizedBox(height: 48),
+                        const Divider(height: 1, color: Color(0xFFE2E8F0)),
+                        const SizedBox(height: 48),
+
                         // Hall Selection Section
                         _buildSection(
                           title: 'Select Hall',
                           icon: Icons.meeting_room_rounded,
                           color: const Color(0xFF8B5CF6),
-                          child: _buildHallGrid(),
+                          child: _buildHallsSection(),
                         ),
-                        
+
                         const SizedBox(height: 48),
                         const Divider(height: 1, color: Color(0xFFE2E8F0)),
                         const SizedBox(height: 48),
@@ -196,7 +213,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                           color: const Color(0xFF10B981),
                           child: _buildDayGrid(),
                         ),
-                        
+
                         const SizedBox(height: 48),
                         const Divider(height: 1, color: Color(0xFFE2E8F0)),
                         const SizedBox(height: 48),
@@ -208,7 +225,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                           color: const Color(0xFFF59E0B),
                           child: _buildTimeSlotGrid(),
                         ),
-                        
+
                         const SizedBox(height: 56),
 
                         // Submit Button
@@ -232,11 +249,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF2563EB),
-            Color(0xFF3B82F6),
-            Color(0xFF60A5FA),
-          ],
+          colors: [Color(0xFF2563EB), Color(0xFF3B82F6), Color(0xFF60A5FA)],
         ),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
@@ -277,7 +290,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Book a hall by selecting the hall type, day, and time slot',
+                  'Book a hall by filling course details and selecting hall, day, and time slot',
                   style: GoogleFonts.inter(
                     fontSize: 16,
                     color: Colors.white.withOpacity(0.9),
@@ -309,11 +322,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                 color: color.withOpacity(0.15),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(
-                icon,
-                color: color,
-                size: 24,
-              ),
+              child: Icon(icon, color: color, size: 24),
             ),
             const SizedBox(width: 16),
             Text(
@@ -332,29 +341,293 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
     );
   }
 
-  Widget _buildHallGrid() {
-    if (_hallTypes.isEmpty) {
-      return _buildEmptyState('No halls available');
-    }
+  Widget _buildTextFieldsSection() {
+    return Row(
+      children: [
+        Expanded(
+          child: _buildTextField(
+            label: 'Doctor Name',
+            controller: _doctorNameController,
+            hint: 'Enter doctor name',
+            icon: Icons.person_rounded,
+          ),
+        ),
+        const SizedBox(width: 20),
+        Expanded(
+          child: _buildTextField(
+            label: 'Subject Name',
+            controller: _subjectNameController,
+            hint: 'Enter subject name',
+            icon: Icons.book_rounded,
+          ),
+        ),
+      ],
+    );
+  }
 
-    return Wrap(
-      spacing: 12,
-      runSpacing: 12,
-      children: _hallTypes.map((hall) {
-        final isSelected = _selectedHallId == hall.typeId;
-        return _buildSelectableCard(
-          title: hall.typeName,
-          subtitle: 'Hall Type',
-          isSelected: isSelected,
-          icon: Icons.meeting_room_rounded,
-          color: const Color(0xFF8B5CF6),
-          onTap: () => setState(() => _selectedHallId = hall.typeId),
+  Widget _buildTextField({
+    required String label,
+    required TextEditingController controller,
+    required String hint,
+    required IconData icon,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: GoogleFonts.inter(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: const Color(0xFF475569),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          decoration: BoxDecoration(
+            color: const Color(0xFFF8FAFC),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
+          ),
+          child: TextField(
+            controller: controller,
+            style: GoogleFonts.inter(
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
+              color: const Color(0xFF0F172A),
+            ),
+            decoration: InputDecoration(
+              hintText: hint,
+              hintStyle: GoogleFonts.inter(
+                fontSize: 14,
+                color: const Color(0xFF94A3B8),
+              ),
+              prefixIcon: Icon(icon, color: const Color(0xFF64748B), size: 20),
+              border: InputBorder.none,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 16,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildHallsSection() {
+    return BlocBuilder<CollegeHallsCubit, CollegeHallsState>(
+      builder: (context, state) {
+        if (state is CollegeHallsLoading) {
+          return Container(
+            height: 60,
+            decoration: BoxDecoration(
+              color: const Color(0xFFF8FAFC),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
+            ),
+            child: const Center(
+              child: SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF8B5CF6)),
+                ),
+              ),
+            ),
+          );
+        }
+
+        if (state is CollegeHallsFailure) {
+          return Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFEF2F2),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0xFFFECACA)),
+            ),
+            child: Column(
+              children: [
+                const Icon(
+                  Icons.error_outline_rounded,
+                  color: Color(0xFFEF4444),
+                  size: 32,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  state.errorMessage,
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.inter(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFFDC2626),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ElevatedButton.icon(
+                  onPressed: () {
+                    context.read<CollegeHallsCubit>().getAllHalls();
+                  },
+                  icon: const Icon(Icons.refresh_rounded, size: 16),
+                  label: Text(
+                    'Retry',
+                    style: GoogleFonts.inter(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFEF4444),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+
+        if (state is CollegeHallsSuccess) {
+          if (state.halls.isEmpty) {
+            return Container(
+              height: 60,
+              decoration: BoxDecoration(
+                color: const Color(0xFFF1F5F9),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+              ),
+              child: Center(
+                child: Text(
+                  'No halls available',
+                  style: GoogleFonts.inter(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFF64748B),
+                  ),
+                ),
+              ),
+            );
+          }
+
+          return Container(
+            decoration: BoxDecoration(
+              color: const Color(0xFFF8FAFC),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
+            ),
+            child: DropdownButtonFormField<int>(
+              value: _selectedHallId,
+              onChanged: (value) {
+                SchedulerBinding.instance.addPostFrameCallback((_) {
+                  if (mounted) {
+                    setState(() => _selectedHallId = value);
+                  }
+                });
+              },
+              decoration: InputDecoration(
+                hintText: 'Choose a hall',
+                hintStyle: GoogleFonts.inter(
+                  fontSize: 14,
+                  color: const Color(0xFF94A3B8),
+                ),
+                prefixIcon: const Icon(
+                  Icons.meeting_room_rounded,
+                  color: Color(0xFF8B5CF6),
+                  size: 20,
+                ),
+                border: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 16,
+                ),
+              ),
+              icon: const Padding(
+                padding: EdgeInsets.only(right: 16),
+                child: Icon(
+                  Icons.arrow_drop_down_rounded,
+                  color: Color(0xFF64748B),
+                ),
+              ),
+              style: GoogleFonts.inter(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: const Color(0xFF0F172A),
+              ),
+              dropdownColor: Colors.white,
+              items:
+                  state.halls.map((hall) {
+                    return DropdownMenuItem<int>(
+                      value: hall.id,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF8B5CF6).withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: const Icon(
+                              Icons.meeting_room_rounded,
+                              color: Color(0xFF8B5CF6),
+                              size: 16,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Flexible(
+                            child: Text(
+                              '${hall.hallTypeName} - Hall ${hall.number}',
+                              style: GoogleFonts.inter(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFF0F172A),
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 1,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+            ),
+          );
+        }
+
+        return Container(
+          height: 60,
+          decoration: BoxDecoration(
+            color: const Color(0xFFF1F5F9),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
+          ),
+          child: Center(
+            child: Text(
+              'No halls available',
+              style: GoogleFonts.inter(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: const Color(0xFF64748B),
+              ),
+            ),
+          ),
         );
-      }).toList(),
+      },
     );
   }
 
   Widget _buildDayGrid() {
+    if (_isLoadingDays) {
+      return _buildLoadingState('Loading days...');
+    }
+
     if (_days.isEmpty) {
       return _buildEmptyState('No days available');
     }
@@ -362,21 +635,26 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
     return Wrap(
       spacing: 12,
       runSpacing: 12,
-      children: _days.map((day) {
-        final isSelected = _selectedDayId == day.id;
-        return _buildSelectableCard(
-          title: day.name,
-          subtitle: '',
-          isSelected: isSelected,
-          icon: Icons.calendar_today_rounded,
-          color: const Color(0xFF10B981),
-          onTap: () => setState(() => _selectedDayId = day.id),
-        );
-      }).toList(),
+      children:
+          _days.map((day) {
+            final isSelected = _selectedDayId == day.id;
+            return _buildSelectableCard(
+              title: day.name,
+              subtitle: '',
+              isSelected: isSelected,
+              icon: Icons.calendar_today_rounded,
+              color: const Color(0xFF10B981),
+              onTap: () => setState(() => _selectedDayId = day.id),
+            );
+          }).toList(),
     );
   }
 
   Widget _buildTimeSlotGrid() {
+    if (_isLoadingSlots) {
+      return _buildLoadingState('Loading time slots...');
+    }
+
     if (_timeSlots.isEmpty) {
       return _buildEmptyState('No time slots available');
     }
@@ -384,17 +662,18 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
     return Wrap(
       spacing: 12,
       runSpacing: 12,
-      children: _timeSlots.map((slot) {
-        final isSelected = _selectedTimeSlotId == slot.id;
-        return _buildSelectableCard(
-          title: slot.displayTime,
-          subtitle: '',
-          isSelected: isSelected,
-          icon: Icons.access_time_rounded,
-          color: const Color(0xFFF59E0B),
-          onTap: () => setState(() => _selectedTimeSlotId = slot.id),
-        );
-      }).toList(),
+      children:
+          _timeSlots.map((slot) {
+            final isSelected = _selectedTimeSlotId == slot.id;
+            return _buildSelectableCard(
+              title: slot.displayTime,
+              subtitle: '',
+              isSelected: isSelected,
+              icon: Icons.access_time_rounded,
+              color: const Color(0xFFF59E0B),
+              onTap: () => setState(() => _selectedTimeSlotId = slot.id),
+            );
+          }).toList(),
     );
   }
 
@@ -406,9 +685,17 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
     required Color color,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
-      onTap: onTap,
+    return InkWell(
+      onTap: () {
+        SchedulerBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            onTap();
+          }
+        });
+      },
+      borderRadius: BorderRadius.circular(12),
       child: AnimatedContainer(
+        key: ValueKey('$title-$isSelected'),
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
@@ -418,15 +705,16 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
             color: isSelected ? color : const Color(0xFFE2E8F0),
             width: isSelected ? 2 : 1,
           ),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: color.withOpacity(0.2),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ]
-              : null,
+          boxShadow:
+              isSelected
+                  ? [
+                    BoxShadow(
+                      color: color.withOpacity(0.2),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                  : null,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -470,14 +758,94 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
             ),
             if (isSelected) ...[
               const SizedBox(width: 8),
-              Icon(
-                Icons.check_circle_rounded,
-                color: color,
-                size: 20,
-              ),
+              Icon(Icons.check_circle_rounded, color: color, size: 20),
             ],
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildLoadingState(String message) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(32),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Column(
+        children: [
+          const SizedBox(
+            width: 32,
+            height: 32,
+            child: CircularProgressIndicator(
+              strokeWidth: 3,
+              valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF2563EB)),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            message,
+            style: GoogleFonts.inter(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: const Color(0xFF64748B),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildErrorState(String message, VoidCallback onRetry) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(32),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFEF2F2),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFFECACA)),
+      ),
+      child: Column(
+        children: [
+          const Icon(
+            Icons.error_outline_rounded,
+            size: 48,
+            color: Color(0xFFEF4444),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: GoogleFonts.inter(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: const Color(0xFFDC2626),
+            ),
+          ),
+          const SizedBox(height: 16),
+          ElevatedButton.icon(
+            onPressed: onRetry,
+            icon: const Icon(Icons.refresh_rounded, size: 18),
+            label: Text(
+              'Retry',
+              style: GoogleFonts.inter(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFEF4444),
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -493,11 +861,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
       ),
       child: Column(
         children: [
-          const Icon(
-            Icons.inbox_outlined,
-            size: 48,
-            color: Color(0xFF94A3B8),
-          ),
+          const Icon(Icons.inbox_outlined, size: 48, color: Color(0xFF94A3B8)),
           const SizedBox(height: 12),
           Text(
             message,
@@ -520,11 +884,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
         gradient: const LinearGradient(
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
-          colors: [
-            Color(0xFF2563EB),
-            Color(0xFF3B82F6),
-            Color(0xFF60A5FA),
-          ],
+          colors: [Color(0xFF2563EB), Color(0xFF3B82F6), Color(0xFF60A5FA)],
         ),
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
@@ -546,45 +906,32 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
           ),
           elevation: 0,
         ),
-        child: _isSubmitting
-            ? const SizedBox(
-                width: 28,
-                height: 28,
-                child: CircularProgressIndicator(
-                  strokeWidth: 3,
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                ),
-              )
-            : Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.check_circle_rounded, size: 26),
-                  const SizedBox(width: 12),
-                  Text(
-                    'Create Reservation',
-                    style: GoogleFonts.inter(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.5,
-                    ),
+        child:
+            _isSubmitting
+                ? const SizedBox(
+                  width: 28,
+                  height: 28,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 3,
+                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                   ),
-                ],
-              ),
+                )
+                : Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.check_circle_rounded, size: 26),
+                    const SizedBox(width: 12),
+                    Text(
+                      'Create Reservation',
+                      style: GoogleFonts.inter(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ],
+                ),
       ),
     );
-  }
-
-  String _formatTime(String time) {
-    try {
-      final parts = time.split(':');
-      if (parts.length >= 2) {
-        final hour = int.parse(parts[0]);
-        final minute = parts[1];
-        return '${hour.toString().padLeft(2, '0')}:$minute';
-      }
-      return time;
-    } catch (e) {
-      return time;
-    }
   }
 }

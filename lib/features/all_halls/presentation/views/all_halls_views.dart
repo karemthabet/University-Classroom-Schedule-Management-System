@@ -16,7 +16,7 @@ import 'package:whatsapp/features/college_halls/data/models/college_hall.dart';
 import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_cubit.dart';
 import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_state.dart';
 import 'package:whatsapp/features/college_halls/presentation/widgets/add_hall_dialog.dart';
-import 'package:whatsapp/features/create_schedule/presentation/views/schedules_view.dart';
+import 'package:whatsapp/features/create_schedule/presentation/views/hall_schedule_view.dart';
 import 'package:whatsapp/features/faculty_admin/data/models/update_hall.dart';
 import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
 import 'package:whatsapp/features/request_hall/data/models/hall_type_model.dart';
@@ -834,7 +834,9 @@ class _CustomHallGridCardState extends State<CustomHallGridCardAllHalls> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const SchedulesView(),
+                        builder:
+                            (context) =>
+                                HallScheduleView(hallInfo: widget.hallInfo),
                       ),
                     );
                   },

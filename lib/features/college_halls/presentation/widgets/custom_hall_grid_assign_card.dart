@@ -8,7 +8,7 @@ import 'package:whatsapp/core/utils/colors/app_colors.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_cubit.dart';
 import 'package:whatsapp/features/college_halls/presentation/widgets/edir_hall_dialog_assigned.dart';
-import 'package:whatsapp/features/create_schedule/presentation/views/schedules_view.dart';
+import 'package:whatsapp/features/create_schedule/presentation/views/hall_schedule_view.dart';
 import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
 
 class CustomHallGridAssignCard extends StatefulWidget {
@@ -334,7 +334,10 @@ class _CustomHallGridCardState extends State<CustomHallGridAssignCard> {
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (context) => const SchedulesView(),
+                                    builder:
+                                        (context) => HallScheduleView(
+                                          hallInfo: widget.hallInfo,
+                                        ),
                                   ),
                                 );
                               },

@@ -138,6 +138,27 @@ class ReservationService {
       rethrow;
     }
   }
+
+  // Get reservations by hall ID
+  Future<List<ReservationModel>> getReservationsByHallId(int hallId) async {
+    try {
+      final headers = await _getAuthHeaders();
+      final response = await _apiService.get(
+        'api/Reservation/GetReservationByHallId?Hallid=$hallId',
+        headers: headers,
+      );
+
+      if (response is List) {
+        return response.map((json) => ReservationModel.fromJson(json)).toList();
+      }
+      return [];
+    } catch (e) {
+      if (_is404Error(e)) {
+        return [];
+      }
+      rethrow;
+    }
+  }
 }
 
 // Reservation Model
@@ -154,6 +175,8 @@ class ReservationModel {
   final String dayName;
   final String createdAt;
   final int status;
+  final String doctorName;
+  final String subjectName;
 
   ReservationModel({
     required this.id,
@@ -168,6 +191,8 @@ class ReservationModel {
     required this.dayName,
     required this.createdAt,
     required this.status,
+    required this.doctorName,
+    required this.subjectName,
   });
 
   factory ReservationModel.fromJson(Map<String, dynamic> json) {
@@ -183,6 +208,8 @@ class ReservationModel {
       dayId: json['dayId'] ?? 0,
       dayName: json['dayName'] ?? '',
       createdAt: json['createdAt'] ?? '',
+      doctorName: json['doctorName'] ?? '',
+      subjectName: json['subjectName'] ?? '',
       status: json['status'] ?? 0,
     );
   }

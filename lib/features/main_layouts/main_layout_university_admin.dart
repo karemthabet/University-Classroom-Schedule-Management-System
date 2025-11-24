@@ -6,7 +6,6 @@ import 'package:whatsapp/features/all_faculties/presentation/views/all_faculties
 import 'package:whatsapp/features/all_halls/presentation/views/all_halls_views.dart';
 import 'package:whatsapp/features/college_halls/presentation/views/assigned_college_halls_view.dart';
 import 'package:whatsapp/features/college_halls/presentation/views/primary_college_halls_view.dart';
-import 'package:whatsapp/features/dashboard/data/models/building_model.dart';
 import 'package:whatsapp/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:whatsapp/features/dashboard/presentation/screens/hall_occupancy_by_time_screen.dart';
 import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/faculty_admin_body.dart';
@@ -42,43 +41,31 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutUniversityAdmin> {
         case 0:
           _currentBody = HomeAdminViewBody(onQuickAccessTap: _onQuickAccessTap);
           break;
-        
+
         case 1:
           _currentBody = AllFacultiesView(
-            // ✅ تحديث الـ callback ليستقبل isPrimary
             onViewFaculty: (AllFacultiesModel faculty, bool isPrimary) {
               setState(() {
                 if (isPrimary) {
-                  // Primary Halls View
                   _currentBody = PrimaryCollegeHallsView(
                     facultyName: faculty.name ?? 'Unknown Faculty',
                     facultyId: faculty.id ?? 1,
-                    onView: (hallInfo) {
-                      // setState(() {
-                      //   _currentBody = HallDetailsView(hallInfo: hallInfo);
-                      // });
-                    },
+                    onView: (hallInfo) {},
                   );
                 } else {
-                  // Assigned Halls View
                   _currentBody = AssignedCollegeHallsView(
                     facultyName: faculty.name ?? 'Unknown Faculty',
                     facultyId: faculty.id ?? 1,
-                    onView: (hallInfo) {
-                      // setState(() {
-                      //   _currentBody = HallDetailsView(hallInfo: hallInfo);
-                      // });
-                    },
+                    onView: (hallInfo) {},
                   );
                 }
               });
             },
           );
           break;
-        
+
         case 2:
           _currentBody = AllHallsView(
-            // ✅ تحديث الـ callback ليستقبل isPrimary
             onView: (hallInfo) {
               setState(() {
                 _currentBody = HallDetailsView(hallInfo: hallInfo);
@@ -86,15 +73,15 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutUniversityAdmin> {
             },
           );
           break;
-        
+
         case 3:
           _currentBody = const FacultyAdminViewBody();
           break;
-        
+
         case 4:
           _currentBody = const RequestsViewBody();
           break;
-        
+
         case 5:
           _restoreDashboard();
           break;
@@ -107,10 +94,10 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutUniversityAdmin> {
 
   void _restoreDashboard() {
     _currentBody = DashboardScreen(
-      onPressed: (BuildingModel building) {
+      onBuildingPressed: (String buildingName) {
         setState(() {
           _currentBody = HallOccupancyByTimeScreen(
-            building: building,
+            buildingName: buildingName,
             onBack: () {
               setState(() {
                 _restoreDashboard();

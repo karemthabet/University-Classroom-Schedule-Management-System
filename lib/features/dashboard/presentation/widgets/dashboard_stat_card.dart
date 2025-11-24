@@ -22,12 +22,8 @@ class DashboardStatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double w = MediaQuery.of(context).size.width;
-    final double cardWidth = (w - 48) / 4;
-
     return Container(
-      width: cardWidth.clamp(150.w, 260.w),
-      padding: EdgeInsets.symmetric(horizontal: 19.w, vertical: 14.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
       decoration: BoxDecoration(
         color: cardBackground,
         borderRadius: BorderRadius.circular(14.r),
@@ -40,43 +36,42 @@ class DashboardStatCard extends StatelessWidget {
         ],
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Container(
-                width: 54.w,
-                height: 54.w,
-                decoration: BoxDecoration(
-                  color: accentColor,
-                  borderRadius: BorderRadius.circular(8.r),
-                ),
-                padding: EdgeInsets.all(10.r),
-                child: SvgPicture.asset(
-                  svgAsset,
-                  width: 24.w,
-                  height: 24.w,
-                  fit: BoxFit.contain,
-                ),
-              ),
-              14.w.pw,
-              Expanded(
-                child: Text(
-                  title,
-                  style: AppTextStyles.titleLarge(
-                    context,
-                  ).copyWith(color: const Color(0xff7E7E7E)),
-                ),
-              ),
-            ],
+          Container(
+            width: 54.w,
+            height: 54.w,
+            decoration: BoxDecoration(
+              color: accentColor,
+              borderRadius: BorderRadius.circular(8.r),
+            ),
+            padding: EdgeInsets.all(10.r),
+            child: SvgPicture.asset(
+              svgAsset,
+              width: 24.w,
+              height: 24.w,
+              fit: BoxFit.contain,
+            ),
           ),
-          14.h.ph,
+          12.h.ph,
+          Text(
+            title,
+            style: AppTextStyles.bodyMedium(
+              context,
+            ).copyWith(color: const Color(0xff7E7E7E)),
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          8.h.ph,
           Text(
             value,
             style: AppTextStyles.displayMedium(context).copyWith(
               fontWeight: FontWeight.w700,
               color: const Color(0xff171616),
             ),
+            textAlign: TextAlign.center,
           ),
         ],
       ),
@@ -85,41 +80,89 @@ class DashboardStatCard extends StatelessWidget {
 }
 
 class DashboardSummary extends StatelessWidget {
-  const DashboardSummary({super.key});
+  final int totalFaculties;
+  final int totalHalls;
+  final int approvedRequests;
+  final int pendingRequests;
+  final int rejectedRequests;
+
+  const DashboardSummary({
+    super.key,
+    required this.totalFaculties,
+    required this.totalHalls,
+    required this.approvedRequests,
+    required this.pendingRequests,
+    required this.rejectedRequests,
+  });
+
+  String _formatNumber(int number) {
+    if (number >= 1000) {
+      return '${(number / 1000).toStringAsFixed(1)}k';
+    }
+    return number.toString();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final double screenWidth = MediaQuery.of(context).size.width;
+    // Calculate card width to fit 5 cards with spacing
+    final double totalSpacing = 24.w * 4; // 4 gaps between 5 cards
+    final double horizontalPadding = 32.w; // 16.w * 2
+    final double availableWidth =
+        screenWidth - totalSpacing - horizontalPadding;
+    final double cardWidth = (availableWidth / 5).clamp(140.w, 220.w);
+
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Wrap(
+        spacing: 24.w,
+        runSpacing: 20.h,
+        alignment: WrapAlignment.center,
         children: [
-          const DashboardStatCard(
-            svgAsset: 'assets/icons/college.svg',
-            title: 'Total Faculties',
-            value: '14',
-            accentColor: Color(0xffEFF6FF),
+          SizedBox(
+            width: cardWidth,
+            child: DashboardStatCard(
+              svgAsset: 'assets/icons/college.svg',
+              title: 'Total Faculties',
+              value: _formatNumber(totalFaculties),
+              accentColor: const Color(0xffEFF6FF),
+            ),
           ),
-          24.w.pw,
-          const DashboardStatCard(
-            svgAsset: 'assets/icons/hall.svg',
-            title: 'Total Halls',
-            value: '1,680',
-            accentColor: Color(0xFFF0FDF4),
+          SizedBox(
+            width: cardWidth,
+            child: DashboardStatCard(
+              svgAsset: 'assets/icons/hall.svg',
+              title: 'Total Halls',
+              value: _formatNumber(totalHalls),
+              accentColor: const Color(0xFFF0FDF4),
+            ),
           ),
-          24.w.pw,
-          const DashboardStatCard(
-            svgAsset: 'assets/icons/assigned.svg',
-            title: 'Assigned Requests',
-            value: '7',
-            accentColor: Color(0xFFF0FDF4),
+          SizedBox(
+            width: cardWidth,
+            child: DashboardStatCard(
+              svgAsset: 'assets/icons/assigned.svg',
+              title: 'Approved Requests',
+              value: _formatNumber(approvedRequests),
+              accentColor: const Color(0xFFE8F5E9),
+            ),
           ),
-          24.w.pw,
-          const DashboardStatCard(
-            svgAsset: 'assets/icons/clock.svg',
-            title: 'Pending Requests',
-            value: '6',
-            accentColor: Color(0xFFFFF7ED),
+          SizedBox(
+            width: cardWidth,
+            child: DashboardStatCard(
+              svgAsset: 'assets/icons/clock.svg',
+              title: 'Pending Requests',
+              value: _formatNumber(pendingRequests),
+              accentColor: const Color(0xFFFFF7ED),
+            ),
+          ),
+          SizedBox(
+            width: cardWidth,
+            child: DashboardStatCard(
+              svgAsset: 'assets/icons/trash.svg',
+              title: 'Rejected Requests',
+              value: _formatNumber(rejectedRequests),
+              accentColor: const Color(0xFFFEE2E2),
+            ),
           ),
         ],
       ),

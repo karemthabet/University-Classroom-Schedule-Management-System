@@ -8,6 +8,10 @@ import 'package:whatsapp/features/all_faculties/presentation/manager/cubit/all_f
 import 'package:whatsapp/features/college_halls/data/repositories/college_halls_repo.dart';
 import 'package:whatsapp/features/college_halls/data/repositories/college_halls_repo_impl.dart';
 import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_cubit.dart';
+import 'package:whatsapp/features/dashboard/data/repositories/dashboard_repository.dart';
+import 'package:whatsapp/features/dashboard/data/repositories/dashboard_repository_impl.dart';
+import 'package:whatsapp/features/dashboard/presentation/cubit/building_occupancy_time_cubit.dart';
+import 'package:whatsapp/features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import 'package:whatsapp/features/faculty_admin/data/repositories/faculty_admins_repo.dart';
 import 'package:whatsapp/features/faculty_admin/data/repositories/faculty_admins_repo_impl.dart';
 import 'package:whatsapp/features/login/data/repositories/login_repo.dart';
@@ -47,10 +51,19 @@ void setupServiceLocator() {
   getIt.registerLazySingleton<FacultyAdminsRepo>(
     () => FacultyAdminsRepoImpl(apiService: getIt<ApiService>()),
   );
+  getIt.registerLazySingleton<DashboardRepository>(
+    () => DashboardRepositoryImpl(apiService: getIt<ApiService>()),
+  );
 
   getIt.registerFactory(() => LoginCubit(getIt<LoginRepo>()));
   getIt.registerFactory(() => AllFacultiesCubit(getIt<AllFacultiesRepo>()));
   getIt.registerFactory(() => CollegeHallsCubit(getIt<CollegeHallsRepo>()));
+  getIt.registerFactory(
+    () => DashboardCubit(repository: getIt<DashboardRepository>()),
+  );
+  getIt.registerFactory(
+    () => BuildingOccupancyTimeCubit(repository: getIt<DashboardRepository>()),
+  );
 }
 
 /// Example:

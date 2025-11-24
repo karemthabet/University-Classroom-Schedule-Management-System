@@ -2,9 +2,12 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
+import 'package:whatsapp/features/dashboard/data/models/building_occupancy_model.dart';
 
 class BuildPieChart extends StatelessWidget {
-  const BuildPieChart({super.key});
+  final List<BuildingOccupancyModel> buildings;
+
+  const BuildPieChart({super.key, required this.buildings});
 
   @override
   Widget build(BuildContext context) {
@@ -23,109 +26,71 @@ class BuildPieChart extends StatelessWidget {
       PieChartData(
         sectionsSpace: 1,
         centerSpaceRadius: 0,
-        sections: _data(context).map((section) {
-          return PieChartSectionData(
-            value: section.value,
-            color: section.color,
-            title: section.title,
-            radius: 162.w,
-            titleStyle: section.titleStyle,
-          );
-        }).toList(),
+        sections: _generateSections(context),
       ),
     );
   }
 
-  List<PieChartSectionData> _data(BuildContext context) {
-    return [
-      PieChartSectionData(
-        value: 10,
-        color: const Color(0xFF0D47A1),
-        title: '10%',
-        titleStyle: AppTextStyles.bodySmall(
-          context,
-        ).copyWith(color: Colors.white, fontWeight: FontWeight.bold),
-      ),
-      PieChartSectionData(
-        value: 10,
-        color: const Color(0xFF536DFE),
-        title: '10%',
-        titleStyle: AppTextStyles.bodySmall(
-          context,
-        ).copyWith(color: Colors.white, fontWeight: FontWeight.bold),
-      ),
-      PieChartSectionData(
-        value: 10,
-        color: const Color(0xFF9575CD),
-        title: '10%',
-        titleStyle: AppTextStyles.bodySmall(
-          context,
-        ).copyWith(color: Colors.white, fontWeight: FontWeight.bold),
-      ),
-      PieChartSectionData(
-        value: 20,
-        color: const Color(0xFFAB47BC),
-        title: '20%',
-        titleStyle: AppTextStyles.bodySmall(
-          context,
-        ).copyWith(color: Colors.white, fontWeight: FontWeight.bold),
-      ),
-      PieChartSectionData(
-        value: 20,
-        color: const Color(0xFFFF9800),
-        title: '20%',
-        titleStyle: AppTextStyles.bodySmall(
-          context,
-        ).copyWith(color: Colors.white, fontWeight: FontWeight.bold),
-      ),
-      PieChartSectionData(
-        value: 30,
-        color: const Color(0xFF26A69A),
-        title: '30%',
-        titleStyle: AppTextStyles.bodySmall(
-          context,
-        ).copyWith(color: Colors.white, fontWeight: FontWeight.bold),
-      ),
-      PieChartSectionData(
-        value: 10,
-        color: const Color(0xFFE53935),
-        title: '10%',
-        titleStyle: AppTextStyles.bodySmall(
-          context,
-        ).copyWith(color: Colors.white, fontWeight: FontWeight.bold),
-      ),
-      PieChartSectionData(
-        value: 10,
-        color: const Color(0xFFF06292),
-        title: '10%',
-        titleStyle: AppTextStyles.bodySmall(
-          context,
-        ).copyWith(color: Colors.white, fontWeight: FontWeight.bold),
-      ),
-      PieChartSectionData(
-        value: 10,
-        color: const Color(0xFF00BCD4),
-        title: '10%',
-        titleStyle: AppTextStyles.bodySmall(
-          context,
-        ).copyWith(color: Colors.white, fontWeight: FontWeight.bold),
-      ),
-      PieChartSectionData(
-        value: 10,
-        color: const Color(0xFFFFC107),
-        title: '10%',
-        titleStyle: AppTextStyles.bodySmall(
-          context,
-        ).copyWith(color: Colors.white, fontWeight: FontWeight.bold),
-      ),
-      PieChartSectionData(
-        value: 5,
-        color: const Color(0xFF43A047),
-        title: '5%',
-        titleStyle: AppTextStyles.bodySmall(
-          context,
-        ).copyWith(color: Colors.white, fontWeight: FontWeight.bold),
-      ),
+  List<PieChartSectionData> _generateSections(BuildContext context) {
+    if (buildings.isEmpty) {
+      return [
+        PieChartSectionData(
+          value: 100,
+          color: Colors.grey.shade300,
+          title: 'No Data',
+          radius: 162.w,
+          titleStyle: AppTextStyles.bodySmall(
+            context,
+          ).copyWith(color: Colors.grey.shade600, fontWeight: FontWeight.bold),
+        ),
+      ];
+    }
+
+    final List<Color> colors = [
+      const Color(0xff12527F),
+      const Color(0xff9333EA),
+      const Color(0xff14B8A6),
+      const Color(0xffF59E0B),
+      const Color(0xffEF4444),
+      const Color(0xff8B5CF6),
+      const Color(0xff10B981),
+      const Color(0xff3B82F6),
     ];
+
+    // Calculate total halls to get percentages
+    final totalHalls = buildings.fold<int>(
+      0,
+      (sum, building) => sum + building.totalHalls,
+    );
+
+    if (totalHalls == 0) {
+      return [
+        PieChartSectionData(
+          value: 100,
+          color: Colors.grey.shade300,
+          title: 'No Halls',
+          radius: 162.w,
+          titleStyle: AppTextStyles.bodySmall(
+            context,
+          ).copyWith(color: Colors.grey.shade600, fontWeight: FontWeight.bold),
+        ),
+      ];
+    }
+
+    return buildings.asMap().entries.map((entry) {
+      final index = entry.key;
+      final building = entry.value;
+      final percentage = (building.totalHalls / totalHalls) * 100;
+
+      return PieChartSectionData(
+        value: building.totalHalls.toDouble(),
+        color: colors[index % colors.length],
+        title: percentage >= 5 ? '${percentage.toStringAsFixed(0)}%' : '',
+        radius: 162.w,
+        titleStyle: AppTextStyles.bodySmall(
+          context,
+        ).copyWith(color: Colors.white, fontWeight: FontWeight.bold),
+      );
+    }).toList();
   }
 }

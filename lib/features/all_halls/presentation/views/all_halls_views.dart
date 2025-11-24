@@ -132,7 +132,7 @@ class _AllHallsViewState extends State<AllHallsView> {
         context.read<CollegeHallsCubit>().searchHalls(
           name: trimmedValue,
           isPrimary: null,
-          facultyId: widget.facultyId,
+          // facultyId: widget.facultyId,
         );
       } else if (!_hasOtherActiveFilters) {
         context.read<CollegeHallsCubit>().getAllHalls();

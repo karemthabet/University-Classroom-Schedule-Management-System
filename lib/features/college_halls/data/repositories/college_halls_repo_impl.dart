@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart';
+import 'package:whatsapp/core/errors/custom_exception.dart';
 import 'package:whatsapp/core/errors/server_failure.dart';
 import 'package:whatsapp/core/helper/base_repo.dart';
 import 'package:whatsapp/core/services/api_service.dart';
@@ -15,26 +16,36 @@ class CollegeHallsRepoImpl extends BaseRepo implements CollegeHallsRepo {
   Future<Either<ServerFailure, List<CollegeHall>>>
   getHallsByCollegeWithFilters({required Map<String, dynamic> queryParams}) {
     return safeCall<List<CollegeHall>>(() async {
-      final cleanParams = Map<String, dynamic>.from(queryParams)
-        ..removeWhere((key, value) => value == null);
+      try {
+        final cleanParams = Map<String, dynamic>.from(queryParams)
+          ..removeWhere((key, value) => value == null);
 
-      final response = await apiService.get(
-        'api/Halls/GetFilteredHalls',
-        queryParameters: cleanParams,
-      );
+        final response = await apiService.get(
+          'api/Halls/GetFilteredHalls',
+          queryParameters: cleanParams,
+        );
 
-      if (response is List) {
-        return response
-            .map((hallJson) => CollegeHall.fromJson(hallJson))
-            .toList();
-      } else if (response is Map<String, dynamic>) {
-        if (response.containsKey('statusCode') &&
-            response['statusCode'] == 401) {
-          throw Exception('Unauthorized: ${response['error']}');
+        if (response is List) {
+          if (response.isEmpty) {
+            return [];
+          }
+          return response
+              .map((hallJson) => CollegeHall.fromJson(hallJson))
+              .toList();
+        } else if (response is Map<String, dynamic>) {
+          if (response.containsKey('statusCode') &&
+              response['statusCode'] == 401) {
+            throw Exception('Unauthorized: ${response['error']}');
+          }
+          return [CollegeHall.fromJson(response)];
+        } else {
+          return [];
         }
-        return [CollegeHall.fromJson(response)];
-      } else {
-        throw Exception('Unexpected response type: ${response.runtimeType}');
+      } on CustomException catch (e) {
+        if (e.statusCode == 404) {
+          return [];
+        }
+        rethrow;
       }
     });
   }
@@ -46,31 +57,41 @@ class CollegeHallsRepoImpl extends BaseRepo implements CollegeHallsRepo {
     int? facultyId,
   }) {
     return safeCall<List<CollegeHall>>(() async {
-      final queryParams = <String, dynamic>{'name': name};
-      if (isPrimary != null) {
-        queryParams['Primary'] = isPrimary;
-      }
-      if (facultyId != null) {
-        queryParams['facultyId'] = facultyId;
-      }
-
-      final response = await apiService.get(
-        'api/Halls/SearchHalls',
-        queryParameters: queryParams,
-      );
-
-      if (response is List) {
-        return response
-            .map((hallJson) => CollegeHall.fromJson(hallJson))
-            .toList();
-      } else if (response is Map<String, dynamic>) {
-        if (response.containsKey('statusCode') &&
-            response['statusCode'] == 401) {
-          throw Exception('Unauthorized: ${response['error']}');
+      try {
+        final queryParams = <String, dynamic>{'name': name};
+        if (isPrimary != null) {
+          queryParams['Primary'] = isPrimary;
         }
-        return [CollegeHall.fromJson(response)];
-      } else {
-        throw Exception('Unexpected response type: ${response.runtimeType}');
+        if (facultyId != null) {
+          queryParams['facultyId'] = facultyId;
+        }
+
+        final response = await apiService.get(
+          'api/Halls/SearchHalls',
+          queryParameters: queryParams,
+        );
+
+        if (response is List) {
+          if (response.isEmpty) {
+            return [];
+          }
+          return response
+              .map((hallJson) => CollegeHall.fromJson(hallJson))
+              .toList();
+        } else if (response is Map<String, dynamic>) {
+          if (response.containsKey('statusCode') &&
+              response['statusCode'] == 401) {
+            throw Exception('Unauthorized: ${response['error']}');
+          }
+          return [CollegeHall.fromJson(response)];
+        } else {
+          return [];
+        }
+      } on CustomException catch (e) {
+        if (e.statusCode == 404) {
+          return [];
+        }
+        rethrow;
       }
     });
   }
@@ -124,23 +145,34 @@ class CollegeHallsRepoImpl extends BaseRepo implements CollegeHallsRepo {
   Future<Either<ServerFailure, List<CollegeHall>>>
   getAssignHallsForFacultyIdAsync({required int facultyId}) {
     return safeCall<List<CollegeHall>>(() async {
-      final response = await apiService.get(
-        'api/Halls/GetAssignHallsForFacultyIdAsync',
-        queryParameters: {'facultyId': facultyId},
-      );
+      try {
+        final response = await apiService.get(
+          'api/Halls/GetAssignHallsForFacultyIdAsync',
+          queryParameters: {'facultyId': facultyId},
+        );
 
-      if (response is List) {
-        return response
-            .map((hallJson) => CollegeHall.fromJson(hallJson))
-            .toList();
-      } else if (response is Map<String, dynamic>) {
-        if (response.containsKey('statusCode') &&
-            response['statusCode'] == 401) {
-          throw Exception('Unauthorized: ${response['error']}');
+        if (response is List) {
+          if (response.isEmpty) {
+            return [];
+          }
+          return response
+              .map((hallJson) => CollegeHall.fromJson(hallJson))
+              .toList();
+        } else if (response is Map<String, dynamic>) {
+          if (response.containsKey('statusCode') &&
+              response['statusCode'] == 401) {
+            throw Exception('Unauthorized: ${response['error']}');
+          }
+          return [CollegeHall.fromJson(response)];
+        } else {
+          return [];
         }
-        return [CollegeHall.fromJson(response)];
-      } else {
-        throw Exception('Unexpected response type: ${response.runtimeType}');
+      } on CustomException catch (e) {
+        // ✅ If 404, return empty list instead of throwing
+        if (e.statusCode == 404) {
+          return [];
+        }
+        rethrow;
       }
     });
   }
@@ -149,23 +181,33 @@ class CollegeHallsRepoImpl extends BaseRepo implements CollegeHallsRepo {
   Future<Either<ServerFailure, List<CollegeHall>>>
   getHallsByPrimaryFacultyIdAsync({required int facultyId}) {
     return safeCall<List<CollegeHall>>(() async {
-      final response = await apiService.get(
-        'api/Halls/GetHallsByPrimaryFacultyIdAsync',
-        queryParameters: {'facultyId': facultyId},
-      );
+      try {
+        final response = await apiService.get(
+          'api/Halls/GetHallsByPrimaryFacultyIdAsync',
+          queryParameters: {'facultyId': facultyId},
+        );
 
-      if (response is List) {
-        return response
-            .map((hallJson) => CollegeHall.fromJson(hallJson))
-            .toList();
-      } else if (response is Map<String, dynamic>) {
-        if (response.containsKey('statusCode') &&
-            response['statusCode'] == 401) {
-          throw Exception('Unauthorized: ${response['error']}');
+        if (response is List) {
+          if (response.isEmpty) {
+            return [];
+          }
+          return response
+              .map((hallJson) => CollegeHall.fromJson(hallJson))
+              .toList();
+        } else if (response is Map<String, dynamic>) {
+          if (response.containsKey('statusCode') &&
+              response['statusCode'] == 401) {
+            throw Exception('Unauthorized: ${response['error']}');
+          }
+          return [CollegeHall.fromJson(response)];
+        } else {
+          return [];
         }
-        return [CollegeHall.fromJson(response)];
-      } else {
-        throw Exception('Unexpected response type: ${response.runtimeType}');
+      } on CustomException catch (e) {
+        if (e.statusCode == 404) {
+          return [];
+        }
+        rethrow;
       }
     });
   }
@@ -183,13 +225,16 @@ class CollegeHallsRepoImpl extends BaseRepo implements CollegeHallsRepo {
       final response = await apiService.get('api/Halls/GetAllHalls');
 
       if (response is List) {
+        if (response.isEmpty) {
+          return [];
+        }
         return response
             .map((hallJson) => CollegeHall.fromJson(hallJson))
             .toList();
       } else if (response is Map<String, dynamic>) {
         return [CollegeHall.fromJson(response)];
       } else {
-        throw Exception('Unexpected response type: ${response.runtimeType}');
+        return [];
       }
     });
   }

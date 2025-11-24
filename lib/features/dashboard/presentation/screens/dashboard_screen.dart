@@ -92,6 +92,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   BuildingOccupancySection(
                     buildings: state.buildingOccupancy,
                     selectedDayId: state.selectedDayId,
+                    isLoadingBuildings: state.isLoadingBuildings,
                     onBuildingPressed: widget.onBuildingPressed,
                     onDayChanged: (dayId) {
                       context.read<DashboardCubit>().changeDaySelection(dayId);

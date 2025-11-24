@@ -12,22 +12,26 @@ class DashboardLoaded extends DashboardState {
   final DashboardDataModel dashboardData;
   final List<BuildingOccupancyModel> buildingOccupancy;
   final int selectedDayId;
+  final bool isLoadingBuildings;
 
   DashboardLoaded({
     required this.dashboardData,
     required this.buildingOccupancy,
     this.selectedDayId = 3, // Default to Monday
+    this.isLoadingBuildings = false,
   });
 
   DashboardLoaded copyWith({
     DashboardDataModel? dashboardData,
     List<BuildingOccupancyModel>? buildingOccupancy,
     int? selectedDayId,
+    bool? isLoadingBuildings,
   }) {
     return DashboardLoaded(
       dashboardData: dashboardData ?? this.dashboardData,
       buildingOccupancy: buildingOccupancy ?? this.buildingOccupancy,
       selectedDayId: selectedDayId ?? this.selectedDayId,
+      isLoadingBuildings: isLoadingBuildings ?? this.isLoadingBuildings,
     );
   }
 }

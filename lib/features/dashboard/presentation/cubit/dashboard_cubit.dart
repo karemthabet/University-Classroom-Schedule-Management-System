@@ -31,17 +31,39 @@ class DashboardCubit extends Cubit<DashboardState> {
     final currentState = state;
     if (currentState is DashboardLoaded) {
       try {
-        // Keep the current data while loading new building occupancy
+        // Emit loading state with current data
+        emit(
+          DashboardLoaded(
+            dashboardData: currentState.dashboardData,
+            buildingOccupancy: currentState.buildingOccupancy,
+            selectedDayId: dayId,
+            isLoadingBuildings: true,
+          ),
+        );
+
+        // Fetch new building occupancy data
         final buildingOccupancy = await repository.getBuildingOccupancy(dayId);
 
+        // Emit loaded state with new data
         emit(
-          currentState.copyWith(
+          DashboardLoaded(
+            dashboardData: currentState.dashboardData,
             buildingOccupancy: buildingOccupancy,
             selectedDayId: dayId,
+            isLoadingBuildings: false,
           ),
         );
       } catch (e) {
-        emit(DashboardError(e.toString()));
+        // On error, restore previous state
+        emit(
+          DashboardLoaded(
+            dashboardData: currentState.dashboardData,
+            buildingOccupancy: currentState.buildingOccupancy,
+            selectedDayId: currentState.selectedDayId,
+            isLoadingBuildings: false,
+          ),
+        );
+        // You might want to show a snackbar or error message here
       }
     }
   }

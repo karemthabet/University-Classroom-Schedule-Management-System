@@ -30,5 +30,6 @@ class BuildingOccupancyModel {
   }
 
   // Get occupancy percentage (0-100)
-  double get occupancyPercentage => occupancyRate * 100;
+  // API already returns percentage, no need to multiply
+  double get occupancyPercentage => occupancyRate;
 }

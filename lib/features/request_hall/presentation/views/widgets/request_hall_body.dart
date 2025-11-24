@@ -214,7 +214,7 @@ class _RequestHallBodyState extends State<RequestHallBody> {
         dayId: _selectedDay!.id,
         timeSlotId: _selectedTimeSlot!.id,
         capacity: int.parse(_capacityController.text.trim()),
-        doctorName: _doctorNameController.text.trim(),
+        instName: _doctorNameController.text.trim(),
         subjectName: _subjectNameController.text.trim(),
       );
 

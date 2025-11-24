@@ -136,7 +136,7 @@ class _PrimaryCollegeHallsViewState extends State<PrimaryCollegeHallsView> {
     setState(() {});
     if (_searchDebounce?.isActive ?? false) _searchDebounce!.cancel();
 
-    _searchDebounce = Timer(const Duration(milliseconds: 500), () {
+    _searchDebounce = Timer(const Duration(milliseconds: 600), () {
       final trimmedValue = value.trim();
 
       if (trimmedValue.isNotEmpty) {

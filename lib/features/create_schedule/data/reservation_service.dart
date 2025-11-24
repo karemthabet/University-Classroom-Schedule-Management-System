@@ -96,7 +96,7 @@ class ReservationService {
     required int hallId,
     required int timeSlotId,
     required int dayId,
-    required String doctorName,
+    required String instName,
     required String subjectName,
   }) async {
     try {
@@ -107,14 +107,14 @@ class ReservationService {
           'hallId': hallId,
           'timeSlotId': timeSlotId,
           'dayId': dayId,
-          'doctorName': doctorName,
+          'instName': instName,
           'subjectName': subjectName,
         },
         headers: headers,
       );
       return true;
     } catch (e) {
-      throw Exception('Error creating reservation: $e');
+      rethrow;
     }
   }
 
@@ -175,7 +175,7 @@ class ReservationModel {
   final String dayName;
   final String createdAt;
   final int status;
-  final String doctorName;
+  final String instName;
   final String subjectName;
 
   ReservationModel({
@@ -191,7 +191,7 @@ class ReservationModel {
     required this.dayName,
     required this.createdAt,
     required this.status,
-    required this.doctorName,
+    required this.instName,
     required this.subjectName,
   });
 
@@ -208,7 +208,7 @@ class ReservationModel {
       dayId: json['dayId'] ?? 0,
       dayName: json['dayName'] ?? '',
       createdAt: json['createdAt'] ?? '',
-      doctorName: json['doctorName'] ?? '',
+      instName: json['instName'] ?? '',
       subjectName: json['subjectName'] ?? '',
       status: json['status'] ?? 0,
     );

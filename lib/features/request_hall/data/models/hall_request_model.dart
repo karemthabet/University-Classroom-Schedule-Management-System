@@ -5,7 +5,7 @@ class HallRequestModel {
   final int dayId;
   final int timeSlotId;
   final int capacity;
-  final String doctorName;
+  final String instName;
   final String subjectName;
 
   HallRequestModel({
@@ -14,7 +14,7 @@ class HallRequestModel {
     required this.dayId,
     required this.timeSlotId,
     required this.capacity,
-    required this.doctorName,
+    required this.instName,
     required this.subjectName,
   });
 
@@ -25,7 +25,7 @@ class HallRequestModel {
       'dayId': dayId,
       'timeSlotId': timeSlotId,
       'capacity': capacity,
-      'doctorName': doctorName,
+      'instName': instName,
       'subjectName': subjectName,
     };
   }

@@ -3,6 +3,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/core/helper/app_snack_bar.dart';
+import 'package:whatsapp/core/errors/custom_exception.dart';
 import 'package:whatsapp/core/services/api_service.dart';
 import 'package:whatsapp/core/services/setup_service_locator.dart';
 import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_cubit.dart';
@@ -92,7 +93,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
         hallId: _selectedHallId!,
         timeSlotId: _selectedTimeSlotId!,
         dayId: _selectedDayId!,
-        doctorName: _doctorNameController.text.trim(),
+        instName: _doctorNameController.text.trim(),
         subjectName: _subjectNameController.text.trim(),
       );
 
@@ -103,6 +104,12 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
           AppSnackBar.success(context, 'Reservation created successfully!');
           _clearForm();
         }
+      }
+    } on CustomException catch (e) {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+        // Show specific error message from backend
+        AppSnackBar.error(context, e.message);
       }
     } catch (e) {
       if (mounted) {

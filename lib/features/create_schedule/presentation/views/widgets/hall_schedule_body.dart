@@ -547,7 +547,7 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    if (reservation.doctorName.isNotEmpty) ...[
+                    if (reservation.instName.isNotEmpty) ...[
                       Row(
                         children: [
                           Icon(
@@ -558,7 +558,7 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
                           4.w.pw,
                           Expanded(
                             child: Text(
-                              reservation.doctorName,
+                              reservation.instName,
                               style: GoogleFonts.inter(
                                 fontSize: isSmallScreen ? 10.sp : 11.sp,
                                 fontWeight: FontWeight.w700,
@@ -596,7 +596,7 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
                         ],
                       ),
                     ],
-                    if (reservation.doctorName.isEmpty &&
+                    if (reservation.instName.isEmpty &&
                         reservation.subjectName.isEmpty) ...[
                       Row(
                         children: [

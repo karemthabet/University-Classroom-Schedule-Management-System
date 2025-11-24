@@ -14,7 +14,7 @@ class SchedulesBody extends StatefulWidget {
 
 class _SchedulesBodyState extends State<SchedulesBody> {
   late final ReservationService _reservationService;
-  
+
   List<ReservationModel> _reservations = [];
   bool _isLoading = true;
 
@@ -39,7 +39,7 @@ class _SchedulesBodyState extends State<SchedulesBody> {
 
     try {
       final reservations = await _reservationService.getAllReservations();
-      
+
       if (mounted) {
         setState(() {
           _reservations = reservations;
@@ -82,13 +82,14 @@ class _SchedulesBodyState extends State<SchedulesBody> {
     for (final reservation in _reservations) {
       timeSlots.add(reservation.formattedTime);
     }
-    
-    final sortedList = timeSlots.toList()..sort((a, b) {
-      final aStart = a.split(' - ')[0];
-      final bStart = b.split(' - ')[0];
-      return aStart.compareTo(bStart);
-    });
-    
+
+    final sortedList =
+        timeSlots.toList()..sort((a, b) {
+          final aStart = a.split(' - ')[0];
+          final bStart = b.split(' - ')[0];
+          return aStart.compareTo(bStart);
+        });
+
     return sortedList.toSet();
   }
 
@@ -347,12 +348,14 @@ class _SchedulesBodyState extends State<SchedulesBody> {
             // Header Row
             _buildTableHeader(timeSlots, isSmallScreen),
             // Data Rows
-            ..._days.map((day) => _buildTableRow(
-                  day,
-                  timeSlots,
-                  organizedData[day] ?? {},
-                  isSmallScreen,
-                )),
+            ..._days.map(
+              (day) => _buildTableRow(
+                day,
+                timeSlots,
+                organizedData[day] ?? {},
+                isSmallScreen,
+              ),
+            ),
           ],
         ),
       ),
@@ -382,7 +385,11 @@ class _SchedulesBodyState extends State<SchedulesBody> {
     );
   }
 
-  Widget _buildHeaderCell(String text, bool isSmallScreen, {bool isFirst = false}) {
+  Widget _buildHeaderCell(
+    String text,
+    bool isSmallScreen, {
+    bool isFirst = false,
+  }) {
     return Container(
       width: isSmallScreen ? 100 : 150,
       padding: const EdgeInsets.all(16),
@@ -412,9 +419,7 @@ class _SchedulesBodyState extends State<SchedulesBody> {
   ) {
     return Container(
       decoration: const BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: Color(0xFFE2E8F0)),
-        ),
+        border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0))),
       ),
       child: Row(
         children: [
@@ -434,9 +439,7 @@ class _SchedulesBodyState extends State<SchedulesBody> {
       padding: const EdgeInsets.all(16),
       decoration: const BoxDecoration(
         color: Color(0xFFF8FAFC),
-        border: Border(
-          right: BorderSide(color: Color(0xFFE2E8F0)),
-        ),
+        border: Border(right: BorderSide(color: Color(0xFFE2E8F0))),
       ),
       child: Text(
         day,
@@ -450,69 +453,132 @@ class _SchedulesBodyState extends State<SchedulesBody> {
     );
   }
 
-  Widget _buildScheduleCell(List<ReservationModel> reservations, bool isSmallScreen) {
+  Widget _buildScheduleCell(
+    List<ReservationModel> reservations,
+    bool isSmallScreen,
+  ) {
     return Container(
-      width: isSmallScreen ? 100 : 150,
+      width: isSmallScreen ? 140 : 180,
       padding: const EdgeInsets.all(8),
       decoration: const BoxDecoration(
-        border: Border(
-          right: BorderSide(color: Color(0xFFE2E8F0)),
-        ),
+        border: Border(right: BorderSide(color: Color(0xFFE2E8F0))),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: reservations.map((reservation) {
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [
-                    Color(0xFF8B5CF6),
-                    Color(0xFFA78BFA),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(8),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF8B5CF6).withOpacity(0.3),
-                    blurRadius: 4,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Column(
-                children: [
-                  Text(
-                    'Hall ${reservation.hallName}',
-                    style: GoogleFonts.inter(
-                      fontSize: isSmallScreen ? 12 : 13,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
+        children:
+            reservations.map((reservation) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF8B5CF6), Color(0xFFA78BFA)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
                     ),
-                    textAlign: TextAlign.center,
-                  ),
-                  if (!isSmallScreen) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      reservation.userName,
-                      style: GoogleFonts.inter(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.white.withOpacity(0.9),
+                    borderRadius: BorderRadius.circular(10),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF8B5CF6).withOpacity(0.3),
+                        blurRadius: 4,
+                        offset: const Offset(0, 2),
                       ),
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          );
-        }).toList(),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Hall Name Badge
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.meeting_room_rounded,
+                              color: Colors.white,
+                              size: 12,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              'Hall ${reservation.hallName}',
+                              style: GoogleFonts.inter(
+                                fontSize: isSmallScreen ? 10 : 11,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+
+                      // Subject Name
+                      if (reservation.subjectName.isNotEmpty) ...[
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.menu_book_rounded,
+                              color: Colors.white.withOpacity(0.9),
+                              size: 14,
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                reservation.subjectName,
+                                style: GoogleFonts.inter(
+                                  fontSize: isSmallScreen ? 11 : 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                      ],
+
+                      // Instructor Name
+                      if (reservation.instName.isNotEmpty) ...[
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.person_rounded,
+                              color: Colors.white.withOpacity(0.9),
+                              size: 14,
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                reservation.instName,
+                                style: GoogleFonts.inter(
+                                  fontSize: isSmallScreen ? 10 : 12,
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.white.withOpacity(0.9),
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              );
+            }).toList(),
       ),
     );
   }

@@ -12,6 +12,7 @@ import 'package:whatsapp/features/request_hall/presentation/views/request_status
 import 'package:whatsapp/features/request_hall/presentation/views/widgets/request_hall_body.dart';
 import '../home/presentation/views/widgets/home_admin_view_body.dart';
 import 'package:whatsapp/core/widgets/header.dart';
+import 'package:flutter_svg/svg.dart';
 
 class MainLayoutFacultyAdmin extends StatefulWidget {
   const MainLayoutFacultyAdmin({super.key});
@@ -217,7 +218,6 @@ class _SidebarFacultyAdminState extends State<SidebarFacultyAdmin> {
               },
               style: TextButton.styleFrom(
                 padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
-                backgroundColor: const Color(0xFF1E2A38),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8.r),
                 ),
@@ -225,7 +225,11 @@ class _SidebarFacultyAdminState extends State<SidebarFacultyAdmin> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.logout, color: Color(0xFFCCD6E0), size: 20),
+                  SvgPicture.asset(
+                    'assets/icons/logout.svg',
+                    height: 18.w,
+                    width: 18.w,
+                  ),
                   8.w.pw,
                   Text(
                     'Log out',

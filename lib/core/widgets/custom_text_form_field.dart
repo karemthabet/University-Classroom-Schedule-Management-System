@@ -26,17 +26,21 @@ class CustomTextFormField extends StatelessWidget {
     // 👇 إضافات جديدة
     this.focusNode,
     this.textInputAction,
-    this.onFieldSubmitted, required TextInputType keyboardType, required void Function(String value) onChanged,
+    this.onFieldSubmitted,
+    this.onChanged,
+    this.keyboardType,
   });
 
   /// Basic field behavior
   final TextEditingController? controller;
   final Function(String?)? onSaved;
   final String? Function(String?)? validator;
+  final Function(String)? onChanged;
 
   /// Visual customization
   final String hintText;
   final TextInputType textInputType;
+  final TextInputType? keyboardType;
   final Widget? suffixIcon;
   final Widget? prefixIcon;
   final int maxLines;
@@ -66,7 +70,8 @@ class CustomTextFormField extends StatelessWidget {
       enabled: enabled,
       controller: controller,
       focusNode: focusNode, // 👈 عشان نتحكم بالـ focus
-      keyboardType: textInputType,
+      keyboardType: keyboardType ?? textInputType,
+      onChanged: onChanged,
       textInputAction: textInputAction, // 👈 "next" أو "done"
       onFieldSubmitted:
           onFieldSubmitted, // 👈 لما يضغط المستخدم "next" أو "done"

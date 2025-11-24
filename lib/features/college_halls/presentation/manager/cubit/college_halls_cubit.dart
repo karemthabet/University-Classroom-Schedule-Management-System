@@ -47,15 +47,15 @@ class CollegeHallsCubit extends Cubit<CollegeHallsState> {
 
   Future<void> searchHalls({
     required String name,
-    required int facultyId,
-    bool isPrimary = true,
+    bool? isPrimary,
+    int? facultyId,
   }) async {
     emit(CollegeHallsLoading());
 
     final result = await _repo.searchHalls(
       name: name,
-      facultyId: facultyId,
       isPrimary: isPrimary,
+      facultyId: facultyId,
     );
 
     result.fold(

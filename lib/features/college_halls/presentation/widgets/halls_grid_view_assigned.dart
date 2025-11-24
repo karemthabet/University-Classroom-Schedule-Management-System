@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:whatsapp/core/widgets/empty_state_widget.dart';
 import 'package:whatsapp/features/college_halls/data/models/college_hall.dart';
 import 'package:whatsapp/features/college_halls/presentation/widgets/custom_hall_grid_assign_card.dart';
 import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
@@ -19,31 +20,8 @@ class HallsGridViewAssigned extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (halls.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.meeting_room_outlined,
-              size: 80.sp,
-              color: Colors.grey[400],
-            ),
-            16.h.ph,
-            Text(
-              'No halls available',
-              style: TextStyle(
-                fontSize: 18.sp,
-                fontWeight: FontWeight.w600,
-                color: Colors.grey[600],
-              ),
-            ),
-            8.h.ph,
-            Text(
-              'There are no halls assigned to this faculty yet',
-              style: TextStyle(fontSize: 14.sp, color: Colors.grey[500]),
-            ),
-          ],
-        ),
+      return EmptyStateWidget.noHalls(
+        facultyName: 'this faculty',
       );
     }
 
@@ -98,7 +76,4 @@ class HallsGridViewAssigned extends StatelessWidget {
   }
 }
 
-extension _Spacing on num {
-  Widget get ph => SizedBox(height: toDouble());
-  Widget get pw => SizedBox(width: toDouble());
-}
+// Spacing extension removed as it's now in core/widgets/empty_state_widget.dart

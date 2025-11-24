@@ -42,18 +42,20 @@ class CollegeHallsRepoImpl extends BaseRepo implements CollegeHallsRepo {
   @override
   Future<Either<ServerFailure, List<CollegeHall>>> searchHalls({
     required String name,
-    required int facultyId,
-    bool isPrimary = true,
+    bool? isPrimary,
+    int? facultyId,
   }) {
     return safeCall<List<CollegeHall>>(() async {
-      final queryParams = {
-        'Name': name,
-        'FacultyId': facultyId,
-        'Primary': isPrimary,
-      };
+      final queryParams = <String, dynamic>{'name': name};
+      if (isPrimary != null) {
+        queryParams['Primary'] = isPrimary;
+      }
+      if (facultyId != null) {
+        queryParams['facultyId'] = facultyId;
+      }
 
       final response = await apiService.get(
-        'api/Halls/GetFilteredHalls',
+        'api/Halls/SearchHalls',
         queryParameters: queryParams,
       );
 
@@ -102,12 +104,12 @@ class CollegeHallsRepoImpl extends BaseRepo implements CollegeHallsRepo {
   @override
   Future<Either<ServerFailure, CollegeHall>> updateHall({
     required int id,
-    required UpdateHallModel updateHall
+    required UpdateHallModel updateHall,
   }) {
     return safeCall<CollegeHall>(() async {
       final response = await apiService.put(
         'api/Halls/UpdateHall?id=$id',
-       data: updateHall.toJson(),
+        data: updateHall.toJson(),
       );
 
       if (response is Map<String, dynamic>) {
@@ -179,7 +181,7 @@ class CollegeHallsRepoImpl extends BaseRepo implements CollegeHallsRepo {
   Future<Either<ServerFailure, List<CollegeHall>>> getAllHalls() {
     return safeCall<List<CollegeHall>>(() async {
       final response = await apiService.get('api/Halls/GetAllHalls');
-      
+
       if (response is List) {
         return response
             .map((hallJson) => CollegeHall.fromJson(hallJson))

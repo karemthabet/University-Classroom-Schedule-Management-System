@@ -122,31 +122,22 @@ class _AllHallsViewState extends State<AllHallsView> {
   }
 
   void _onSearchChanged(String value) {
+    setState(() {});
     if (_searchDebounce?.isActive ?? false) _searchDebounce!.cancel();
 
     _searchDebounce = Timer(const Duration(milliseconds: 500), () {
-      if (value.trim().isEmpty) {
-        if (_hasOtherActiveFilters) {
-          _applyFilters(); //  هتاخد Primary: true من _onApplyFilters
-        } else {
-          context.read<CollegeHallsCubit>().getAllHalls();
-        }
-      } else {
-        final queryParams = {
-          'FacultyId': widget.facultyId,
-          'Name': value.trim(),
-          if (_minCapacity != null) 'MinCapacity': _minCapacity,
-          if (_maxCapacity != null) 'MaxCapacity': _maxCapacity,
-          if (_hallTypeId != null) 'HallTypeId': _hallTypeId,
-          if (_dayId != null) 'DayId': _dayId,
-          if (_timeSlotId != null) 'TimeSlotId': _timeSlotId,
-          if (_isAvailable != null) 'IsAvailable': _isAvailable,
-          //'Primary': true,
-        };
+      final trimmedValue = value.trim();
 
-        context.read<CollegeHallsCubit>().getCollegeHallsWithFilters(
-          queryParams: queryParams,
+      if (trimmedValue.isNotEmpty) {
+        context.read<CollegeHallsCubit>().searchHalls(
+          name: trimmedValue,
+          isPrimary: null,
+          facultyId: widget.facultyId,
         );
+      } else if (!_hasOtherActiveFilters) {
+        context.read<CollegeHallsCubit>().getAllHalls();
+      } else {
+        _applyFilters();
       }
     });
   }

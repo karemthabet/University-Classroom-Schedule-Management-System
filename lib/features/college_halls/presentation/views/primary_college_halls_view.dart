@@ -133,18 +133,25 @@ class _PrimaryCollegeHallsViewState extends State<PrimaryCollegeHallsView> {
   }
 
   void _onSearchChanged(String value) {
+    setState(() {});
     if (_searchDebounce?.isActive ?? false) _searchDebounce!.cancel();
 
     _searchDebounce = Timer(const Duration(milliseconds: 500), () {
       final trimmedValue = value.trim();
 
-      if (trimmedValue.isEmpty && !_hasOtherActiveFilters) {
+      if (trimmedValue.isNotEmpty) {
+        context.read<CollegeHallsCubit>().searchHalls(
+          name: trimmedValue,
+          isPrimary: true,
+          facultyId: widget.facultyId,
+        );
+      } else if (!_hasOtherActiveFilters) {
         // ✅ لو البحث فاضي ومفيش فلاتر، نجيب كل الـ Primary Halls
         context.read<CollegeHallsCubit>().getHallsByPrimaryFacultyIdAsync(
           facultyId: widget.facultyId,
         );
       } else {
-        // ✅ لو فيه بحث أو فلاتر، نستخدم GetFilteredHalls
+        // ✅ لو فيه فلاتر تانية، نستخدم GetFilteredHalls
         _applyCurrentFilters();
       }
     });

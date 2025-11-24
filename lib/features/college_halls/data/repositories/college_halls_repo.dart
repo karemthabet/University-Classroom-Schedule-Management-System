@@ -17,8 +17,8 @@ abstract class CollegeHallsRepo {
 
   Future<Either<ServerFailure, List<CollegeHall>>> searchHalls({
     required String name,
-    required int facultyId,
-    bool isPrimary = true,
+    bool? isPrimary,
+    int? facultyId,
   });
 
   Future<Either<ServerFailure, CollegeHall>> createHall({

@@ -94,7 +94,7 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
     });
 
     final queryParams = {
-      'FacultyId': widget.facultyId,
+      //'FacultyId': widget.facultyId,
       if (_searchController.text.isNotEmpty)
         'Name': _searchController.text.trim(),
       if (minCapacity != null) 'MinCapacity': minCapacity,
@@ -130,24 +130,21 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
   }
 
   void _onSearchChanged(String value) {
+    setState(() {});
     if (_searchDebounce?.isActive ?? false) _searchDebounce!.cancel();
 
     _searchDebounce = Timer(const Duration(milliseconds: 500), () {
-      final queryParams = {
-        'FacultyId': widget.facultyId,
-        if (value.trim().isNotEmpty) 'Name': value.trim(),
-        if (_minCapacity != null) 'MinCapacity': _minCapacity,
-        if (_maxCapacity != null) 'MaxCapacity': _maxCapacity,
-        if (_hallTypeId != null) 'HallTypeId': _hallTypeId,
-        if (_dayId != null) 'DayId': _dayId,
-        if (_timeSlotId != null) 'TimeSlotId': _timeSlotId,
-        if (_isAvailable != null) 'IsAvailable': _isAvailable,
-        'Primary': _hallOwnership == 'primary', // ✅ Always include Primary
-      };
+      final trimmedValue = value.trim();
 
-      context.read<CollegeHallsCubit>().getCollegeHallsWithFilters(
-        queryParams: queryParams,
-      );
+      if (trimmedValue.isNotEmpty) {
+        context.read<CollegeHallsCubit>().searchHalls(
+          name: trimmedValue,
+          isPrimary: _hallOwnership == 'primary',
+          //facultyId: widget.facultyId,
+        );
+      } else {
+        _applyFilters();
+      }
     });
   }
 
@@ -180,7 +177,7 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
 
     // ✅ Apply filters immediately when ownership changes
     final queryParams = {
-      'FacultyId': widget.facultyId,
+      // 'FacultyId': widget.facultyId,
       if (_searchController.text.isNotEmpty)
         'Name': _searchController.text.trim(),
       if (_minCapacity != null) 'MinCapacity': _minCapacity,

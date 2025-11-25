@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:whatsapp/core/helper/app_snack_bar.dart';
 import 'package:whatsapp/core/services/api_service.dart';
@@ -252,6 +253,7 @@ class _RequestHallBodyState extends State<RequestHallBody> {
     required String hint,
     TextInputType? keyboardType,
     int? maxLength,
+    List<TextInputFormatter>? inputFormatters,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -274,6 +276,7 @@ class _RequestHallBodyState extends State<RequestHallBody> {
             controller: controller,
             keyboardType: keyboardType,
             maxLength: maxLength,
+            inputFormatters: inputFormatters,
             decoration: InputDecoration(
               border: InputBorder.none,
               contentPadding: EdgeInsets.symmetric(
@@ -556,6 +559,7 @@ class _RequestHallBodyState extends State<RequestHallBody> {
                   controller: _capacityController,
                   hint: 'Enter hall capacity (number of people)',
                   keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 ),
 
                 // ========== Hall Type Dropdown ==========

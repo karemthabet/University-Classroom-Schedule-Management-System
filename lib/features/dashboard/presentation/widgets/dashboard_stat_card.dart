@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
-import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 
 class DashboardStatCard extends StatelessWidget {
   final String svgAsset;
@@ -10,6 +10,7 @@ class DashboardStatCard extends StatelessWidget {
   final String value;
   final Color accentColor;
   final Color cardBackground;
+  final IconData? icon;
 
   const DashboardStatCard({
     super.key,
@@ -18,60 +19,101 @@ class DashboardStatCard extends StatelessWidget {
     required this.value,
     this.accentColor = const Color(0xFFE8F6F0),
     this.cardBackground = Colors.white,
+    this.icon,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+      padding: EdgeInsets.all(20.r),
       decoration: BoxDecoration(
         color: cardBackground,
-        borderRadius: BorderRadius.circular(14.r),
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(color: accentColor.withOpacity(0.3), width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: .04),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
+            color: accentColor.withOpacity(0.1),
+            blurRadius: 20,
+            offset: const Offset(0, 4),
+            spreadRadius: 0,
           ),
         ],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 54.w,
-            height: 54.w,
-            decoration: BoxDecoration(
-              color: accentColor,
-              borderRadius: BorderRadius.circular(8.r),
-            ),
-            padding: EdgeInsets.all(10.r),
-            child: SvgPicture.asset(
-              svgAsset,
-              width: 24.w,
-              height: 24.w,
-              fit: BoxFit.contain,
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                width: 56.w,
+                height: 56.w,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [accentColor, accentColor.withOpacity(0.7)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(12.r),
+                  boxShadow: [
+                    BoxShadow(
+                      color: accentColor.withOpacity(0.3),
+                      blurRadius: 8,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                padding: EdgeInsets.all(12.r),
+                child: SvgPicture.asset(
+                  svgAsset,
+                  width: 28.w,
+                  height: 28.w,
+                  fit: BoxFit.contain,
+                ),
+              ),
+              if (icon != null)
+                Container(
+                  padding: EdgeInsets.all(6.r),
+                  decoration: BoxDecoration(
+                    color: accentColor.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(8.r),
+                  ),
+                  child: Icon(
+                    icon,
+                    size: 16.sp,
+                    color: accentColor.withOpacity(0.8),
+                  ),
+                ),
+            ],
           ),
-          12.h.ph,
+          16.h.ph,
           Text(
             title,
-            style: AppTextStyles.bodyMedium(
-              context,
-            ).copyWith(color: const Color(0xff7E7E7E)),
-            textAlign: TextAlign.center,
+            style: GoogleFonts.inter(
+              fontSize: 13.sp,
+              fontWeight: FontWeight.w600,
+              color: const Color(0xFF64748B),
+              letterSpacing: 0.2,
+            ),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
           8.h.ph,
-          Text(
-            value,
-            style: AppTextStyles.displayMedium(context).copyWith(
-              fontWeight: FontWeight.w700,
-              color: const Color(0xff171616),
-            ),
-            textAlign: TextAlign.center,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                value,
+                style: GoogleFonts.inter(
+                  fontSize: 32.sp,
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFF0F172A),
+                  height: 1,
+                  letterSpacing: -0.5,
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -105,19 +147,24 @@ class DashboardSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
-    // Calculate card width to fit 5 cards with spacing
-    final double totalSpacing = 24.w * 4; // 4 gaps between 5 cards
-    final double horizontalPadding = 32.w; // 16.w * 2
+    final bool isSmallScreen = screenWidth < 1200;
+
+    // Calculate card width
+    final double totalSpacing = 16.w * 4;
+    final double horizontalPadding = 32.w;
     final double availableWidth =
         screenWidth - totalSpacing - horizontalPadding;
-    final double cardWidth = (availableWidth / 5).clamp(140.w, 220.w);
+    final double cardWidth =
+        isSmallScreen
+            ? (availableWidth / 2).clamp(160.w, 280.w)
+            : (availableWidth / 5).clamp(180.w, 240.w);
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
       child: Wrap(
-        spacing: 24.w,
-        runSpacing: 20.h,
-        alignment: WrapAlignment.center,
+        spacing: 16.w,
+        runSpacing: 16.h,
+        alignment: WrapAlignment.start,
         children: [
           SizedBox(
             width: cardWidth,
@@ -125,7 +172,8 @@ class DashboardSummary extends StatelessWidget {
               svgAsset: 'assets/icons/college.svg',
               title: 'Total Faculties',
               value: _formatNumber(totalFaculties),
-              accentColor: const Color(0xffEFF6FF),
+              accentColor: const Color(0xFF3B82F6),
+              icon: Icons.school_rounded,
             ),
           ),
           SizedBox(
@@ -134,7 +182,8 @@ class DashboardSummary extends StatelessWidget {
               svgAsset: 'assets/icons/hall.svg',
               title: 'Total Halls',
               value: _formatNumber(totalHalls),
-              accentColor: const Color(0xFFF0FDF4),
+              accentColor: const Color(0xFF8B5CF6),
+              icon: Icons.meeting_room_rounded,
             ),
           ),
           SizedBox(
@@ -143,7 +192,8 @@ class DashboardSummary extends StatelessWidget {
               svgAsset: 'assets/icons/assigned.svg',
               title: 'Approved Requests',
               value: _formatNumber(approvedRequests),
-              accentColor: const Color(0xFFE8F5E9),
+              accentColor: const Color(0xFF10B981),
+              icon: Icons.verified_rounded,
             ),
           ),
           SizedBox(
@@ -152,7 +202,8 @@ class DashboardSummary extends StatelessWidget {
               svgAsset: 'assets/icons/clock.svg',
               title: 'Pending Requests',
               value: _formatNumber(pendingRequests),
-              accentColor: const Color(0xFFFFF7ED),
+              accentColor: const Color(0xFFF59E0B),
+              icon: Icons.hourglass_empty_rounded,
             ),
           ),
           SizedBox(
@@ -161,7 +212,8 @@ class DashboardSummary extends StatelessWidget {
               svgAsset: 'assets/icons/trash.svg',
               title: 'Rejected Requests',
               value: _formatNumber(rejectedRequests),
-              accentColor: const Color(0xFFFEE2E2),
+              accentColor: const Color(0xFFEF4444),
+              icon: Icons.block_rounded,
             ),
           ),
         ],

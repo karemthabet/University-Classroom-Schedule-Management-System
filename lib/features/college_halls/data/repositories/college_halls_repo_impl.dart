@@ -14,37 +14,40 @@ class CollegeHallsRepoImpl extends BaseRepo implements CollegeHallsRepo {
   CollegeHallsRepoImpl({required this.apiService});
 
   @override
-  Future<Either<ServerFailure, List<CollegeHall>>>
-  getHallsByCollegeWithFilters({required Map<String, dynamic> queryParams}) {
-    return safeCall<List<CollegeHall>>(() async {
+  Future<Either<ServerFailure, PaginatedHallsResponse>>
+  getHallsByCollegeWithFilters({
+    required Map<String, dynamic> queryParams,
+    required int pageNumber,
+    required int pageSize,
+  }) {
+    return safeCall<PaginatedHallsResponse>(() async {
       try {
-        final cleanParams = Map<String, dynamic>.from(queryParams)
-          ..removeWhere((key, value) => value == null);
+        final cleanParams =
+            Map<String, dynamic>.from(queryParams)
+              ..removeWhere((key, value) => value == null)
+              ..addAll({'PageNumber': pageNumber, 'PageSize': pageSize});
 
         final response = await apiService.get(
           'api/Halls/GetFilteredHalls',
           queryParameters: cleanParams,
         );
 
-        if (response is List) {
-          if (response.isEmpty) {
-            return [];
-          }
-          return response
-              .map((hallJson) => CollegeHall.fromJson(hallJson))
-              .toList();
-        } else if (response is Map<String, dynamic>) {
-          if (response.containsKey('statusCode') &&
-              response['statusCode'] == 401) {
-            throw Exception('Unauthorized: ${response['error']}');
-          }
-          return [CollegeHall.fromJson(response)];
+        if (response is Map<String, dynamic>) {
+          return PaginatedHallsResponse.fromJson(response);
         } else {
-          return [];
+          throw Exception('Unexpected response type: ${response.runtimeType}');
         }
       } on CustomException catch (e) {
         if (e.statusCode == 404) {
-          return [];
+          return PaginatedHallsResponse(
+            items: [],
+            pageNumber: pageNumber,
+            pageSize: pageSize,
+            totalCount: 0,
+            totalPages: 0,
+            hasPreviousPage: false,
+            hasNextPage: false,
+          );
         }
         rethrow;
       }
@@ -83,6 +86,12 @@ class CollegeHallsRepoImpl extends BaseRepo implements CollegeHallsRepo {
           if (response.containsKey('statusCode') &&
               response['statusCode'] == 401) {
             throw Exception('Unauthorized: ${response['error']}');
+          }
+          if (response.containsKey('items') && response['items'] is List) {
+            final items = response['items'] as List;
+            return items
+                .map((hallJson) => CollegeHall.fromJson(hallJson))
+                .toList();
           }
           return [CollegeHall.fromJson(response)];
         } else {
@@ -164,6 +173,12 @@ class CollegeHallsRepoImpl extends BaseRepo implements CollegeHallsRepo {
               response['statusCode'] == 401) {
             throw Exception('Unauthorized: ${response['error']}');
           }
+          if (response.containsKey('items') && response['items'] is List) {
+            final items = response['items'] as List;
+            return items
+                .map((hallJson) => CollegeHall.fromJson(hallJson))
+                .toList();
+          }
           return [CollegeHall.fromJson(response)];
         } else {
           return [];
@@ -199,6 +214,12 @@ class CollegeHallsRepoImpl extends BaseRepo implements CollegeHallsRepo {
           if (response.containsKey('statusCode') &&
               response['statusCode'] == 401) {
             throw Exception('Unauthorized: ${response['error']}');
+          }
+          if (response.containsKey('items') && response['items'] is List) {
+            final items = response['items'] as List;
+            return items
+                .map((hallJson) => CollegeHall.fromJson(hallJson))
+                .toList();
           }
           return [CollegeHall.fromJson(response)];
         } else {

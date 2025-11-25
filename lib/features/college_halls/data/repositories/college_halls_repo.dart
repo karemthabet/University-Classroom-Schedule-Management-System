@@ -16,8 +16,12 @@ abstract class CollegeHallsRepo {
   Future<Either<ServerFailure, List<CollegeHall>>>
   getAssignHallsForFacultyIdAsync({required int facultyId});
 
-  Future<Either<ServerFailure, List<CollegeHall>>>
-  getHallsByCollegeWithFilters({required Map<String, dynamic> queryParams});
+  Future<Either<ServerFailure, PaginatedHallsResponse>>
+  getHallsByCollegeWithFilters({
+    required Map<String, dynamic> queryParams,
+    required int pageNumber,
+    required int pageSize,
+  });
 
   Future<Either<ServerFailure, List<CollegeHall>>> searchHalls({
     required String name,

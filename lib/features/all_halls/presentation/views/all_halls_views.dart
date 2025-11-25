@@ -65,9 +65,29 @@ class _AllHallsViewState extends State<AllHallsView> {
       if (state is CollegeHallsPaginationSuccess &&
           state.hasNextPage &&
           !state.isLoadingMore) {
-        context.read<CollegeHallsCubit>().getAllHalls(
-          pageNumber: state.pageNumber + 1,
-        );
+        // Check if filters are active
+        if (_hasActiveFilters) {
+          // Load next page with filters
+          final queryParams = {
+            if (_searchController.text.isNotEmpty)
+              'Name': _searchController.text.trim(),
+            if (_minCapacity != null) 'MinCapacity': _minCapacity,
+            if (_maxCapacity != null) 'MaxCapacity': _maxCapacity,
+            if (_hallTypeId != null) 'HallTypeId': _hallTypeId,
+            if (_dayId != null) 'DayId': _dayId,
+            if (_timeSlotId != null) 'TimeSlotId': _timeSlotId,
+            if (_isAvailable != null) 'IsAvailable': _isAvailable,
+          };
+          context.read<CollegeHallsCubit>().getCollegeHallsWithFilters(
+            queryParams: queryParams,
+            pageNumber: state.pageNumber + 1,
+          );
+        } else {
+          // Load next page without filters
+          context.read<CollegeHallsCubit>().getAllHalls(
+            pageNumber: state.pageNumber + 1,
+          );
+        }
       }
     }
   }

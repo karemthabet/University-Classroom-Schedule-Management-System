@@ -33,17 +33,56 @@ class CollegeHallsCubit extends Cubit<CollegeHallsState> {
 
   Future<void> getCollegeHallsWithFilters({
     required Map<String, dynamic> queryParams,
+    int pageNumber = 1,
+    int pageSize = 10,
   }) async {
-    emit(CollegeHallsLoading());
+    if (pageNumber == 1) {
+      emit(CollegeHallsLoading());
+      _allHalls.clear();
+    } else {
+      // Emit current state with isLoadingMore = true
+      if (state is CollegeHallsPaginationSuccess) {
+        final currentState = state as CollegeHallsPaginationSuccess;
+        emit(
+          CollegeHallsPaginationSuccess(
+            halls: currentState.halls,
+            pageNumber: currentState.pageNumber,
+            totalPages: currentState.totalPages,
+            totalCount: currentState.totalCount,
+            hasNextPage: currentState.hasNextPage,
+            isLoadingMore: true,
+          ),
+        );
+      }
+    }
 
     final result = await _repo.getHallsByCollegeWithFilters(
       queryParams: queryParams,
+      pageNumber: pageNumber,
+      pageSize: pageSize,
     );
 
-    result.fold(
-      (failure) => emit(CollegeHallsFailure(failure.errMessage)),
-      (halls) => emit(CollegeHallsSuccess(halls)),
-    );
+    result.fold((failure) => emit(CollegeHallsFailure(failure.errMessage)), (
+      response,
+    ) {
+      _currentPage = response.pageNumber;
+      if (pageNumber == 1) {
+        _allHalls = response.items;
+      } else {
+        _allHalls.addAll(response.items);
+      }
+
+      emit(
+        CollegeHallsPaginationSuccess(
+          halls: List.from(_allHalls),
+          pageNumber: _currentPage,
+          totalPages: response.totalPages,
+          totalCount: response.totalCount,
+          hasNextPage: response.hasNextPage,
+          isLoadingMore: false,
+        ),
+      );
+    });
   }
 
   String? _lastSearchQuery;

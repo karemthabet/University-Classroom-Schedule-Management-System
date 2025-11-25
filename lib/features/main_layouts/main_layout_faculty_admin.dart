@@ -73,24 +73,62 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutFacultyAdmin> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5F6F7),
-      body: Row(
-        children: [
-          SidebarFacultyAdmin(
-            currentIndex: _currentIndex,
-            onItemSelected: _onItemSelected,
-          ),
-          Expanded(
-            child: Column(
-              children: [
-                Header(onMenuTap: () {}),
-                Expanded(child: _currentBody),
-              ],
+    return PopScope(
+      canPop: false,
+      onPopInvoked: (bool didPop) {
+        if (didPop) return;
+
+        // If not on home screen, go to home
+        if (_currentIndex != 0) {
+          _updateBodyFromIndex(0);
+        } else {
+          // If already on home, show exit dialog
+          _showExitDialog(context);
+        }
+      },
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF5F6F7),
+        body: Row(
+          children: [
+            SidebarFacultyAdmin(
+              currentIndex: _currentIndex,
+              onItemSelected: _onItemSelected,
             ),
-          ),
-        ],
+            Expanded(
+              child: Column(
+                children: [
+                  Header(onMenuTap: () {}),
+                  Expanded(child: _currentBody),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
+    );
+  }
+
+  void _showExitDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder:
+          (context) => AlertDialog(
+            title: const Text('Exit App'),
+            content: const Text('Do you want to exit the application?'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Cancel'),
+              ),
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  // Exit app (you might want to use SystemNavigator.pop() or exit(0))
+                },
+                child: const Text('Exit'),
+              ),
+            ],
+          ),
     );
   }
 }

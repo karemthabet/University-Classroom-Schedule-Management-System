@@ -97,7 +97,7 @@ class _PrimaryCollegeHallsViewState extends State<AssignedCollegeHallsView> {
     _applyCurrentFilters();
   }
 
-  void _applyCurrentFilters() {
+  void _applyCurrentFilters({int pageNumber = 1}) {
     final queryParams = {
       'FacultyId': widget.facultyId,
       'Primary': false,
@@ -113,6 +113,7 @@ class _PrimaryCollegeHallsViewState extends State<AssignedCollegeHallsView> {
 
     context.read<CollegeHallsCubit>().getCollegeHallsWithFilters(
       queryParams: queryParams,
+      pageNumber: pageNumber,
     );
   }
 
@@ -372,6 +373,26 @@ class _PrimaryCollegeHallsViewState extends State<AssignedCollegeHallsView> {
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
+                              )
+                            else if (state is CollegeHallsPaginationSuccess)
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 12.w,
+                                  vertical: 6.h,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.primaryBlue.withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(20.r),
+                                ),
+                                child: Text(
+                                  '${state.totalCount} Halls',
+                                  style: AppTextStyles.bodyMedium(
+                                    context,
+                                  ).copyWith(
+                                    color: AppColors.primaryBlue,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
                               ),
                           ],
                         ),
@@ -437,44 +458,66 @@ class _PrimaryCollegeHallsViewState extends State<AssignedCollegeHallsView> {
     } else if (state is CollegeHallsSuccess) {
       final halls = state.halls;
       if (halls.isEmpty) {
-        return SizedBox(
-          height: 300.h,
-          child: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.meeting_room_outlined,
-                  size: 64.sp,
-                  color: Colors.grey[400],
-                ),
-                16.h.ph,
-                Text(
-                  'No Halls Found',
-                  style: AppTextStyles.titleLarge(
-                    context,
-                  ).copyWith(fontWeight: FontWeight.w600),
-                ),
-                8.h.ph,
-                Text(
-                  _hasActiveFilters
-                      ? 'Try adjusting your filters'
-                      : 'No halls available in this faculty',
-                  style: AppTextStyles.bodyMedium(
-                    context,
-                  ).copyWith(color: Colors.grey[600]),
-                ),
-              ],
-            ),
-          ),
-        );
+        return _buildEmptyState();
       }
       return HallsGridViewAssigned(
         halls: halls,
         onHallPressed: widget.onView,
         facultyId: widget.facultyId,
       );
+    } else if (state is CollegeHallsPaginationSuccess) {
+      final halls = state.halls;
+      if (halls.isEmpty) {
+        return _buildEmptyState();
+      }
+      return Column(
+        children: [
+          HallsGridViewAssigned(
+            halls: halls,
+            onHallPressed: widget.onView,
+            facultyId: widget.facultyId,
+          ),
+          if (state.isLoadingMore) ...[
+            24.h.ph,
+            const Center(child: CircularProgressIndicator()),
+          ],
+        ],
+      );
     }
     return const SizedBox.shrink();
+  }
+
+  Widget _buildEmptyState() {
+    return SizedBox(
+      height: 300.h,
+      child: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.meeting_room_outlined,
+              size: 64.sp,
+              color: Colors.grey[400],
+            ),
+            16.h.ph,
+            Text(
+              'No Halls Found',
+              style: AppTextStyles.titleLarge(
+                context,
+              ).copyWith(fontWeight: FontWeight.w600),
+            ),
+            8.h.ph,
+            Text(
+              _hasActiveFilters
+                  ? 'Try adjusting your filters'
+                  : 'No halls available in this faculty',
+              style: AppTextStyles.bodyMedium(
+                context,
+              ).copyWith(color: Colors.grey[600]),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

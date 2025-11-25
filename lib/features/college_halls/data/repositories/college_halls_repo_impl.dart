@@ -14,6 +14,106 @@ class CollegeHallsRepoImpl extends BaseRepo implements CollegeHallsRepo {
   CollegeHallsRepoImpl({required this.apiService});
 
   @override
+  Future<Either<ServerFailure, PaginatedHallsResponse>> getAllHalls({
+    required int pageNumber,
+    required int pageSize,
+  }) {
+    return safeCall<PaginatedHallsResponse>(() async {
+      final response = await apiService.get(
+        'api/Halls/GetAllHalls',
+        queryParameters: {'PageNumber': pageNumber, 'PageSize': pageSize},
+      );
+
+      if (response is Map<String, dynamic>) {
+        return PaginatedHallsResponse.fromJson(response);
+      } else {
+        throw Exception('Unexpected response type: ${response.runtimeType}');
+      }
+    });
+  }
+
+  @override
+  Future<Either<ServerFailure, PaginatedHallsResponse>>
+  getHallsByPrimaryFacultyIdAsync({
+    required int facultyId,
+    required int pageNumber,
+    required int pageSize,
+  }) {
+    return safeCall<PaginatedHallsResponse>(() async {
+      try {
+        final response = await apiService.get(
+          'api/Halls/GetHallsByPrimaryFacultyIdAsync',
+          queryParameters: {
+            'facultyId': facultyId,
+            'PageNumber': pageNumber,
+            'PageSize': pageSize,
+          },
+        );
+
+        if (response is Map<String, dynamic>) {
+          return PaginatedHallsResponse.fromJson(response);
+        } else {
+          throw Exception('Unexpected response type: ${response.runtimeType}');
+        }
+      } on CustomException catch (e) {
+        if (e.statusCode == 404) {
+          return PaginatedHallsResponse(
+            items: [],
+            pageNumber: pageNumber,
+            pageSize: pageSize,
+            totalCount: 0,
+            totalPages: 0,
+            hasPreviousPage: false,
+            hasNextPage: false,
+          );
+        }
+        rethrow;
+      }
+    });
+  }
+
+  @override
+  Future<Either<ServerFailure, List<CollegeHall>>>
+  getAssignHallsForFacultyIdAsync({required int facultyId}) {
+    return safeCall<List<CollegeHall>>(() async {
+      try {
+        final response = await apiService.get(
+          'api/Halls/GetAssignHallsForFacultyIdAsync',
+          queryParameters: {'facultyId': facultyId},
+        );
+
+        if (response is List) {
+          if (response.isEmpty) {
+            return [];
+          }
+          return response
+              .map((hallJson) => CollegeHall.fromJson(hallJson))
+              .toList();
+        } else if (response is Map<String, dynamic>) {
+          if (response.containsKey('statusCode') &&
+              response['statusCode'] == 401) {
+            throw Exception('Unauthorized: ${response['error']}');
+          }
+          if (response.containsKey('items') && response['items'] is List) {
+            final items = response['items'] as List;
+            return items
+                .map((hallJson) => CollegeHall.fromJson(hallJson))
+                .toList();
+          }
+          return [CollegeHall.fromJson(response)];
+        } else {
+          return [];
+        }
+      } on CustomException catch (e) {
+        if (e.statusCode == 404) {
+          return [];
+        }
+        rethrow;
+      }
+    });
+  }
+
+  @override
   Future<Either<ServerFailure, PaginatedHallsResponse>>
   getHallsByCollegeWithFilters({
     required Map<String, dynamic> queryParams,
@@ -152,111 +252,9 @@ class CollegeHallsRepoImpl extends BaseRepo implements CollegeHallsRepo {
   }
 
   @override
-  Future<Either<ServerFailure, List<CollegeHall>>>
-  getAssignHallsForFacultyIdAsync({required int facultyId}) {
-    return safeCall<List<CollegeHall>>(() async {
-      try {
-        final response = await apiService.get(
-          'api/Halls/GetAssignHallsForFacultyIdAsync',
-          queryParameters: {'facultyId': facultyId},
-        );
-
-        if (response is List) {
-          if (response.isEmpty) {
-            return [];
-          }
-          return response
-              .map((hallJson) => CollegeHall.fromJson(hallJson))
-              .toList();
-        } else if (response is Map<String, dynamic>) {
-          if (response.containsKey('statusCode') &&
-              response['statusCode'] == 401) {
-            throw Exception('Unauthorized: ${response['error']}');
-          }
-          if (response.containsKey('items') && response['items'] is List) {
-            final items = response['items'] as List;
-            return items
-                .map((hallJson) => CollegeHall.fromJson(hallJson))
-                .toList();
-          }
-          return [CollegeHall.fromJson(response)];
-        } else {
-          return [];
-        }
-      } on CustomException catch (e) {
-        // ✅ If 404, return empty list instead of throwing
-        if (e.statusCode == 404) {
-          return [];
-        }
-        rethrow;
-      }
-    });
-  }
-
-  @override
-  Future<Either<ServerFailure, List<CollegeHall>>>
-  getHallsByPrimaryFacultyIdAsync({required int facultyId}) {
-    return safeCall<List<CollegeHall>>(() async {
-      try {
-        final response = await apiService.get(
-          'api/Halls/GetHallsByPrimaryFacultyIdAsync',
-          queryParameters: {'facultyId': facultyId},
-        );
-
-        if (response is List) {
-          if (response.isEmpty) {
-            return [];
-          }
-          return response
-              .map((hallJson) => CollegeHall.fromJson(hallJson))
-              .toList();
-        } else if (response is Map<String, dynamic>) {
-          if (response.containsKey('statusCode') &&
-              response['statusCode'] == 401) {
-            throw Exception('Unauthorized: ${response['error']}');
-          }
-          if (response.containsKey('items') && response['items'] is List) {
-            final items = response['items'] as List;
-            return items
-                .map((hallJson) => CollegeHall.fromJson(hallJson))
-                .toList();
-          }
-          return [CollegeHall.fromJson(response)];
-        } else {
-          return [];
-        }
-      } on CustomException catch (e) {
-        if (e.statusCode == 404) {
-          return [];
-        }
-        rethrow;
-      }
-    });
-  }
-
-  @override
   Future<Either<ServerFailure, void>> deleteHall({required int id}) {
     return safeCall<void>(() async {
       await apiService.delete('api/Halls/DeleteHall/$id');
-    });
-  }
-
-  @override
-  Future<Either<ServerFailure, PaginatedHallsResponse>> getAllHalls({
-    required int pageNumber,
-    required int pageSize,
-  }) {
-    return safeCall<PaginatedHallsResponse>(() async {
-      final response = await apiService.get(
-        'api/Halls/GetAllHalls',
-        queryParameters: {'PageNumber': pageNumber, 'PageSize': pageSize},
-      );
-
-      if (response is Map<String, dynamic>) {
-        return PaginatedHallsResponse.fromJson(response);
-      } else {
-        throw Exception('Unexpected response type: ${response.runtimeType}');
-      }
     });
   }
 }

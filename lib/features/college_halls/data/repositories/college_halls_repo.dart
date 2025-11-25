@@ -10,8 +10,12 @@ abstract class CollegeHallsRepo {
     required int pageSize,
   });
 
-  Future<Either<ServerFailure, List<CollegeHall>>>
-  getHallsByPrimaryFacultyIdAsync({required int facultyId});
+  Future<Either<ServerFailure, PaginatedHallsResponse>>
+  getHallsByPrimaryFacultyIdAsync({
+    required int facultyId,
+    required int pageNumber,
+    required int pageSize,
+  });
 
   Future<Either<ServerFailure, List<CollegeHall>>>
   getAssignHallsForFacultyIdAsync({required int facultyId});

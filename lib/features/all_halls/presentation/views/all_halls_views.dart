@@ -488,6 +488,13 @@ class _AllHallsViewState extends State<AllHallsView> {
   }
 
   Widget _buildStateContent(CollegeHallsState state) {
+    print('🔍 Current state: ${state.runtimeType}');
+    if (state is CollegeHallsPaginationSuccess) {
+      print(
+        '📊 Halls count: ${state.halls.length}, Total: ${state.totalCount}',
+      );
+    }
+
     if (state is CollegeHallsLoading) {
       return SizedBox(
         height: 300.h,
@@ -539,6 +546,7 @@ class _AllHallsViewState extends State<AllHallsView> {
       );
     } else if (state is CollegeHallsPaginationSuccess) {
       final halls = state.halls;
+      print('🎯 Rendering ${halls.length} halls');
       if (halls.isEmpty) {
         return _buildEmptyState();
       }

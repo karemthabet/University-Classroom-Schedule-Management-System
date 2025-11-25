@@ -9,15 +9,56 @@ class CollegeHallsCubit extends Cubit<CollegeHallsState> {
 
   CollegeHallsCubit(this._repo) : super(CollegeHallsInitial());
 
-  Future<void> getHallsByPrimaryFacultyIdAsync({required int facultyId}) async {
-    emit(CollegeHallsLoading());
+  Future<void> getHallsByPrimaryFacultyIdAsync({
+    required int facultyId,
+    int pageNumber = 1,
+    int pageSize = 10,
+  }) async {
+    if (pageNumber == 1) {
+      emit(CollegeHallsLoading());
+      _allHalls.clear();
+    } else {
+      if (state is CollegeHallsPaginationSuccess) {
+        final currentState = state as CollegeHallsPaginationSuccess;
+        emit(
+          CollegeHallsPaginationSuccess(
+            halls: currentState.halls,
+            pageNumber: currentState.pageNumber,
+            totalPages: currentState.totalPages,
+            totalCount: currentState.totalCount,
+            hasNextPage: currentState.hasNextPage,
+            isLoadingMore: true,
+          ),
+        );
+      }
+    }
+
     final result = await _repo.getHallsByPrimaryFacultyIdAsync(
       facultyId: facultyId,
+      pageNumber: pageNumber,
+      pageSize: pageSize,
     );
-    result.fold(
-      (failure) => emit(CollegeHallsFailure(failure.errMessage)),
-      (halls) => emit(CollegeHallsSuccess(halls)),
-    );
+    result.fold((failure) => emit(CollegeHallsFailure(failure.errMessage)), (
+      response,
+    ) {
+      _currentPage = response.pageNumber;
+      if (pageNumber == 1) {
+        _allHalls = response.items;
+      } else {
+        _allHalls.addAll(response.items);
+      }
+
+      emit(
+        CollegeHallsPaginationSuccess(
+          halls: List.from(_allHalls),
+          pageNumber: _currentPage,
+          totalPages: response.totalPages,
+          totalCount: response.totalCount,
+          hasNextPage: response.hasNextPage,
+          isLoadingMore: false,
+        ),
+      );
+    });
   }
 
   Future<void> getAssignHallsForFacultyIdAsync({required int facultyId}) async {

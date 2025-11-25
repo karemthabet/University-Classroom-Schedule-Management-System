@@ -2,9 +2,13 @@ import 'package:dartz/dartz.dart';
 import 'package:whatsapp/core/errors/server_failure.dart';
 import 'package:whatsapp/features/college_halls/data/models/college_hall.dart';
 import 'package:whatsapp/features/faculty_admin/data/models/update_hall.dart';
+import 'package:whatsapp/features/college_halls/data/models/paginated_halls_response.dart';
 
 abstract class CollegeHallsRepo {
-  Future<Either<ServerFailure, List<CollegeHall>>> getAllHalls();
+  Future<Either<ServerFailure, PaginatedHallsResponse>> getAllHalls({
+    required int pageNumber,
+    required int pageSize,
+  });
 
   Future<Either<ServerFailure, List<CollegeHall>>>
   getHallsByPrimaryFacultyIdAsync({required int facultyId});

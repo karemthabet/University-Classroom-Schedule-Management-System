@@ -6,6 +6,7 @@ import 'package:whatsapp/core/services/api_service.dart';
 import 'package:whatsapp/features/college_halls/data/models/college_hall.dart';
 import 'package:whatsapp/features/college_halls/data/repositories/college_halls_repo.dart';
 import 'package:whatsapp/features/faculty_admin/data/models/update_hall.dart';
+import 'package:whatsapp/features/college_halls/data/models/paginated_halls_response.dart';
 
 class CollegeHallsRepoImpl extends BaseRepo implements CollegeHallsRepo {
   final ApiService apiService;
@@ -220,21 +221,20 @@ class CollegeHallsRepoImpl extends BaseRepo implements CollegeHallsRepo {
   }
 
   @override
-  Future<Either<ServerFailure, List<CollegeHall>>> getAllHalls() {
-    return safeCall<List<CollegeHall>>(() async {
-      final response = await apiService.get('api/Halls/GetAllHalls');
+  Future<Either<ServerFailure, PaginatedHallsResponse>> getAllHalls({
+    required int pageNumber,
+    required int pageSize,
+  }) {
+    return safeCall<PaginatedHallsResponse>(() async {
+      final response = await apiService.get(
+        'api/Halls/GetAllHalls',
+        queryParameters: {'PageNumber': pageNumber, 'PageSize': pageSize},
+      );
 
-      if (response is List) {
-        if (response.isEmpty) {
-          return [];
-        }
-        return response
-            .map((hallJson) => CollegeHall.fromJson(hallJson))
-            .toList();
-      } else if (response is Map<String, dynamic>) {
-        return [CollegeHall.fromJson(response)];
+      if (response is Map<String, dynamic>) {
+        return PaginatedHallsResponse.fromJson(response);
       } else {
-        return [];
+        throw Exception('Unexpected response type: ${response.runtimeType}');
       }
     });
   }

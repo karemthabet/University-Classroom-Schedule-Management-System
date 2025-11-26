@@ -42,7 +42,7 @@ class CollegeHallsRepoImpl extends BaseRepo implements CollegeHallsRepo {
     return safeCall<PaginatedHallsResponse>(() async {
       try {
         final response = await apiService.get(
-          'api/Halls/GetHallsByPrimaryFacultyIdAsync',
+          'api/Halls/GetHallsByPrimaryFacultyIdwithPaginationAsync',
           queryParameters: {
             'facultyId': facultyId,
             'PageNumber': pageNumber,
@@ -128,7 +128,8 @@ class CollegeHallsRepoImpl extends BaseRepo implements CollegeHallsRepo {
               ..addAll({'PageNumber': pageNumber, 'PageSize': pageSize});
 
         final response = await apiService.get(
-          'api/Halls/GetFilteredHalls',
+          //GetFilteredHallswithPagination
+          'api/Halls/GetFilteredHallswithPagination',
           queryParameters: cleanParams,
         );
 

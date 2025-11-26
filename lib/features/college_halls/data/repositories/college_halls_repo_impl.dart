@@ -128,7 +128,6 @@ class CollegeHallsRepoImpl extends BaseRepo implements CollegeHallsRepo {
               ..addAll({'PageNumber': pageNumber, 'PageSize': pageSize});
 
         final response = await apiService.get(
-          //GetFilteredHallswithPagination
           'api/Halls/GetFilteredHallswithPagination',
           queryParameters: cleanParams,
         );

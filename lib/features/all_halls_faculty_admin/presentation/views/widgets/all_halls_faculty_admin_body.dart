@@ -44,9 +44,12 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
   bool? _isAvailable;
   String _hallOwnership = 'primary'; // ✅ Default to primary
 
+  final ScrollController _scrollController = ScrollController();
+
   @override
   void initState() {
     super.initState();
+    _scrollController.addListener(_onScroll);
     // ✅ Load primary halls on init
     _loadPrimaryHalls();
   }
@@ -55,14 +58,47 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
   void dispose() {
     _searchController.dispose();
     _searchDebounce?.cancel();
+    _scrollController.dispose();
     super.dispose();
+  }
+
+  void _onScroll() {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent * 0.9) {
+      final state = context.read<CollegeHallsCubit>().state;
+      if (state is CollegeHallsPaginationSuccess &&
+          state.hasNextPage &&
+          !state.isLoadingMore) {
+        _loadNextPage(state.pageNumber + 1);
+      }
+    }
+  }
+
+  void _loadNextPage(int pageNumber) {
+    context.read<CollegeHallsCubit>().getCollegeHallsWithFilters(
+      queryParams: _queryParams,
+      pageNumber: pageNumber,
+    );
+  }
+
+  Map<String, dynamic> get _queryParams {
+    return {
+      if (_searchController.text.isNotEmpty)
+        'Name': _searchController.text.trim(),
+      if (_minCapacity != null) 'MinCapacity': _minCapacity,
+      if (_maxCapacity != null) 'MaxCapacity': _maxCapacity,
+      if (_hallTypeId != null) 'HallTypeId': _hallTypeId,
+      if (_dayId != null) 'DayId': _dayId,
+      if (_timeSlotId != null) 'TimeSlotId': _timeSlotId,
+      if (_isAvailable != null) 'IsAvailable': _isAvailable,
+      'Primary': _hallOwnership == 'primary',
+    };
   }
 
   // ✅ Load Primary Halls
   void _loadPrimaryHalls() {
-    final queryParams = {'Primary': true};
     context.read<CollegeHallsCubit>().getCollegeHallsWithFilters(
-      queryParams: queryParams,
+      queryParams: _queryParams,
     );
   }
 
@@ -93,23 +129,8 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
       _isAvailable = isAvailable;
     });
 
-    final queryParams = {
-      //'FacultyId': widget.facultyId,
-      if (_searchController.text.isNotEmpty)
-        'Name': _searchController.text.trim(),
-      if (minCapacity != null) 'MinCapacity': minCapacity,
-      if (maxCapacity != null) 'MaxCapacity': maxCapacity,
-      if (hallTypeId != null) 'HallTypeId': hallTypeId,
-      if (dayId != null) 'DayId': dayId,
-      if (timeSlotId != null) 'TimeSlotId': timeSlotId,
-      if (isAvailable != null) 'IsAvailable': isAvailable,
-      'Primary':
-          _hallOwnership ==
-          'primary', // ✅ Always send Primary based on ownership
-    };
-
     context.read<CollegeHallsCubit>().getCollegeHallsWithFilters(
-      queryParams: queryParams,
+      queryParams: _queryParams,
     );
   }
 
@@ -176,21 +197,8 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
     });
 
     // ✅ Apply filters immediately when ownership changes
-    final queryParams = {
-      // 'FacultyId': widget.facultyId,
-      if (_searchController.text.isNotEmpty)
-        'Name': _searchController.text.trim(),
-      if (_minCapacity != null) 'MinCapacity': _minCapacity,
-      if (_maxCapacity != null) 'MaxCapacity': _maxCapacity,
-      if (_hallTypeId != null) 'HallTypeId': _hallTypeId,
-      if (_dayId != null) 'DayId': _dayId,
-      if (_timeSlotId != null) 'TimeSlotId': _timeSlotId,
-      if (_isAvailable != null) 'IsAvailable': _isAvailable,
-      'Primary': _hallOwnership == 'primary',
-    };
-
     context.read<CollegeHallsCubit>().getCollegeHallsWithFilters(
-      queryParams: queryParams,
+      queryParams: _queryParams,
     );
   }
 
@@ -199,6 +207,7 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
     return Scaffold(
       backgroundColor: Colors.grey[50],
       body: SingleChildScrollView(
+        controller: _scrollController,
         child: Padding(
           padding: EdgeInsets.all(24.h),
           child: Column(

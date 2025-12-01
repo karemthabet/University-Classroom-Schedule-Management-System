@@ -10,6 +10,8 @@ import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 import 'package:whatsapp/core/widgets/advanced_filters_card.dart';
 import 'package:whatsapp/core/widgets/custom_text_form_field.dart';
 import 'package:whatsapp/core/widgets/general_button.dart';
+import 'package:whatsapp/core/Cached/get_storage.dart';
+import 'package:whatsapp/core/utils/constants/app_constants.dart';
 import 'package:whatsapp/features/all_halls/presentation/views/all_halls_views.dart';
 import 'package:whatsapp/features/college_halls/data/models/college_hall.dart';
 import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_cubit.dart';
@@ -82,6 +84,7 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
   }
 
   Map<String, dynamic> get _queryParams {
+    final facultyId = GetStoragePrefs.read(AppConstants.facultyId);
     return {
       if (_searchController.text.isNotEmpty)
         'Name': _searchController.text.trim(),
@@ -92,6 +95,7 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
       if (_timeSlotId != null) 'TimeSlotId': _timeSlotId,
       if (_isAvailable != null) 'IsAvailable': _isAvailable,
       'Primary': _hallOwnership == 'primary',
+      if (facultyId != null) 'facultyId': facultyId,
     };
   }
 
@@ -158,27 +162,19 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
       final trimmedValue = value.trim();
 
       if (trimmedValue.isNotEmpty) {
+        final facultyId = GetStoragePrefs.read(AppConstants.facultyId);
         context.read<CollegeHallsCubit>().searchHalls(
           name: trimmedValue,
           isPrimary: _hallOwnership == 'primary',
-          //facultyId: widget.facultyId,
+          facultyId: facultyId,
         );
       } else {
-        _applyFilters();
+        applyFilters();
       }
     });
   }
 
-  bool get _hasOtherActiveFilters {
-    return _minCapacity != null ||
-        _maxCapacity != null ||
-        _hallTypeId != null ||
-        _dayId != null ||
-        _timeSlotId != null ||
-        _isAvailable != null;
-  }
-
-  void _applyFilters() {
+  void applyFilters() {
     _onApplyFilters(
       minCapacity: _minCapacity,
       maxCapacity: _maxCapacity,
@@ -189,7 +185,7 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
     );
   }
 
-  void _onHallOwnershipChanged(String? value) {
+  void onHallOwnershipChanged(String? value) {
     if (value == null) return;
 
     setState(() {
@@ -356,7 +352,7 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
                               ),
                             ),
                           ],
-                          onChanged: _onHallOwnershipChanged,
+                          onChanged: onHallOwnershipChanged,
                         ),
                       ),
                     ),
@@ -543,7 +539,7 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
                           ],
                         ),
                         24.h.ph,
-                        _buildStateContent(state),
+                        buildStateContent(state),
                       ],
                     ),
                   );
@@ -556,7 +552,7 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
     );
   }
 
-  Widget _buildStateContent(CollegeHallsState state) {
+  Widget buildStateContent(CollegeHallsState state) {
     if (state is CollegeHallsLoading) {
       return SizedBox(
         height: 300.h,
@@ -761,10 +757,10 @@ class CustomHallGridCardFaculty extends StatefulWidget {
 }
 
 class _CustomHallGridCardState extends State<CustomHallGridCardFaculty> {
-  bool _isHovered = false;
-  bool _isProcessing = false;
+  bool isHovered = false;
+  bool isProcessing = false;
 
-  void _showDeleteConfirmation() {
+  void showDeleteConfirmation() {
     showDialog(
       context: context,
       builder:
@@ -806,7 +802,7 @@ class _CustomHallGridCardState extends State<CustomHallGridCardFaculty> {
               ElevatedButton(
                 onPressed: () async {
                   Navigator.pop(context);
-                  await _deleteHall();
+                  await deleteHall();
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.red[400],
@@ -826,35 +822,36 @@ class _CustomHallGridCardState extends State<CustomHallGridCardFaculty> {
     );
   }
 
-  Future<void> _deleteHall() async {
-    setState(() => _isProcessing = true);
+  Future<void> deleteHall() async {
+    setState(() => isProcessing = true);
 
     try {
       final success = await context.read<CollegeHallsCubit>().deleteHall(
         id: widget.hallInfo.id,
-        facultyId: widget.facultyId!,
+        facultyId:
+            widget.facultyId ??
+            GetStoragePrefs.read(AppConstants.facultyId) ??
+            1,
       );
 
       if (mounted) {
         if (success) {
           AppSnackBar.success(context, 'Hall deleted successfully');
-          if (widget.facultyId != null) {
-            context.read<CollegeHallsCubit>().getAllHalls();
-          }
+          context.read<CollegeHallsCubit>().getAllHalls();
         } else {
-          setState(() => _isProcessing = false);
+          setState(() => isProcessing = false);
           AppSnackBar.error(context, 'Failed to delete hall');
         }
       }
     } catch (e) {
       if (mounted) {
-        setState(() => _isProcessing = false);
+        setState(() => isProcessing = false);
         AppSnackBar.error(context, 'Error: ${e.toString()}');
       }
     }
   }
 
-  void _showEditDialog() {
+  void showEditDialog() {
     showDialog(
       context: context,
       builder:
@@ -862,7 +859,7 @@ class _CustomHallGridCardState extends State<CustomHallGridCardFaculty> {
             value: context.read<CollegeHallsCubit>(),
             child: EditHallDialogAllHalls(
               hallInfo: widget.hallInfo,
-              facultyId: widget.facultyId!,
+              facultyId: widget.facultyId,
             ),
           ),
     );
@@ -870,7 +867,7 @@ class _CustomHallGridCardState extends State<CustomHallGridCardFaculty> {
 
   @override
   Widget build(BuildContext context) {
-    if (_isProcessing) {
+    if (isProcessing) {
       return Container(
         padding: EdgeInsets.all(20.h),
         decoration: BoxDecoration(
@@ -901,8 +898,8 @@ class _CustomHallGridCardState extends State<CustomHallGridCardFaculty> {
     }
 
     return MouseRegion(
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
+      onEnter: (_) => setState(() => isHovered = true),
+      onExit: (_) => setState(() => isHovered = false),
       child: GestureDetector(
         onTap: widget.onTap,
         child: AnimatedContainer(
@@ -913,7 +910,7 @@ class _CustomHallGridCardState extends State<CustomHallGridCardFaculty> {
             borderRadius: BorderRadius.circular(16.r),
             border: Border.all(
               color:
-                  _isHovered
+                  isHovered
                       ? AppColors.primaryBlue.withOpacity(0.3)
                       : Colors.transparent,
               width: 2,
@@ -921,11 +918,11 @@ class _CustomHallGridCardState extends State<CustomHallGridCardFaculty> {
             boxShadow: [
               BoxShadow(
                 color:
-                    _isHovered
+                    isHovered
                         ? AppColors.primaryBlue.withOpacity(0.15)
                         : Colors.black.withOpacity(0.04),
-                blurRadius: _isHovered ? 20 : 10,
-                offset: Offset(0, _isHovered ? 8 : 4),
+                blurRadius: isHovered ? 20 : 10,
+                offset: Offset(0, isHovered ? 8 : 4),
               ),
             ],
           ),
@@ -972,7 +969,7 @@ class _CustomHallGridCardState extends State<CustomHallGridCardFaculty> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Capacity
-                  _buildInfoRow(
+                  buildInfoRow(
                     icon: 'assets/icons/users.svg',
                     label: 'Capacity',
                     value: widget.hallInfo.capacity,
@@ -982,7 +979,7 @@ class _CustomHallGridCardState extends State<CustomHallGridCardFaculty> {
                   12.h.ph,
 
                   // Type
-                  _buildInfoRow(
+                  buildInfoRow(
                     icon: 'assets/icons/type.svg',
                     label: 'Type',
                     value: widget.hallInfo.type,
@@ -1094,7 +1091,7 @@ class _CustomHallGridCardState extends State<CustomHallGridCardFaculty> {
     );
   }
 
-  Widget _buildInfoRow({
+  Widget buildInfoRow({
     String? icon,
     IconData? iconData,
     required String label,

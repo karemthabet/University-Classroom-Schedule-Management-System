@@ -71,6 +71,10 @@ class LoginRepoImpl extends BaseRepo implements LoginRepo {
         loginResponse.profile?.userName,
       );
       await GetStoragePrefs.write(
+        AppConstants.facultyId,
+        loginResponse.profile?.facultyId,
+      );
+      await GetStoragePrefs.write(
         AppConstants.facultyName,
         loginResponse.profile?.facultyName,
       );

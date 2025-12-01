@@ -21,9 +21,8 @@ class LoginResponseModel {
       LoginResponseModel(
         token: json['token'],
         role: json['role'],
-        profile: json['profile'] == null
-            ? null
-            : Profile.fromJson(json['profile']),
+        profile:
+            json['profile'] == null ? null : Profile.fromJson(json['profile']),
       );
 
   Map<String, dynamic> toJson() => {
@@ -38,14 +37,22 @@ class Profile {
   final String? userName;
   final String? facultyName;
   final bool? isActive;
+  final int? facultyId;
 
-  Profile({this.userId, this.userName, this.facultyName, this.isActive});
+  Profile({
+    this.userId,
+    this.userName,
+    this.facultyName,
+    this.isActive,
+    this.facultyId,
+  });
 
   factory Profile.fromJson(Map<String, dynamic> json) => Profile(
     userId: json['userId'],
     userName: json['userName'],
     facultyName: json['facultyName'],
     isActive: json['isActive'],
+    facultyId: json['facultyId'],
   );
 
   Map<String, dynamic> toJson() => {
@@ -53,5 +60,6 @@ class Profile {
     'userName': userName,
     'facultyName': facultyName,
     'isActive': isActive,
+    'facultyId': facultyId,
   };
 }

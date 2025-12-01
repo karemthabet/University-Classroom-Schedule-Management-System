@@ -9,4 +9,5 @@ class AppConstants {
   static const String userName = 'userName';
   static const String facultyName = 'facultyName';
   static const bool isActive = false;
+  static const String facultyId = 'facultyId';
 }

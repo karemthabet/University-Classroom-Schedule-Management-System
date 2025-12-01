@@ -525,10 +525,8 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
 
         return GestureDetector(
           onTap: () async {
-            final result = await showModalBottomSheet<int>(
+            final result = await showDialog<int>(
               context: context,
-              isScrollControlled: true,
-              backgroundColor: Colors.transparent,
               builder:
                   (ctx) => BlocProvider.value(
                     value: context.read<CollegeHallsCubit>(),
@@ -934,139 +932,144 @@ class _HallSelectionSheetState extends State<_HallSelectionSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: MediaQuery.of(context).size.height * 0.7,
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      child: Column(
-        children: [
-          // Header
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Select Hall',
-                  style: GoogleFonts.inter(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: const Color(0xFF0F172A),
-                  ),
-                ),
-                IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(
-                    Icons.close_rounded,
-                    color: Color(0xFF64748B),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const Divider(height: 1, color: Color(0xFFE2E8F0)),
-          // List
-          Expanded(
-            child: BlocBuilder<CollegeHallsCubit, CollegeHallsState>(
-              builder: (context, state) {
-                if (state is CollegeHallsLoading &&
-                    state is! CollegeHallsPaginationSuccess) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-
-                List<CollegeHall> halls = [];
-                bool isLoadingMore = false;
-
-                if (state is CollegeHallsPaginationSuccess) {
-                  halls = state.halls;
-                  isLoadingMore = state.isLoadingMore;
-                } else if (state is CollegeHallsSuccess) {
-                  halls = state.halls;
-                }
-
-                if (halls.isEmpty) {
-                  if (state is CollegeHallsFailure) {
-                    return Center(child: Text(state.errorMessage));
-                  }
-                  return Center(
-                    child: Text(
-                      'No halls found',
-                      style: GoogleFonts.inter(
-                        color: const Color(0xFF64748B),
-                        fontSize: 16,
-                      ),
+    return Dialog(
+      backgroundColor: Colors.white,
+      surfaceTintColor: Colors.white,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      insetPadding: const EdgeInsets.all(24),
+      child: SizedBox(
+        height: MediaQuery.of(context).size.height * 0.7,
+        width: double.infinity,
+        child: Column(
+          children: [
+            // Header
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Select Hall',
+                    style: GoogleFonts.inter(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: const Color(0xFF0F172A),
                     ),
-                  );
-                }
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      color: Color(0xFF64748B),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1, color: Color(0xFFE2E8F0)),
+            // List
+            Expanded(
+              child: BlocBuilder<CollegeHallsCubit, CollegeHallsState>(
+                builder: (context, state) {
+                  if (state is CollegeHallsLoading &&
+                      state is! CollegeHallsPaginationSuccess) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
 
-                return ListView.separated(
-                  controller: _scrollController,
-                  padding: const EdgeInsets.all(16),
-                  itemCount: halls.length + (isLoadingMore ? 1 : 0),
-                  separatorBuilder:
-                      (context, index) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    if (index == halls.length) {
-                      return const Padding(
-                        padding: EdgeInsets.all(16.0),
-                        child: Center(child: CircularProgressIndicator()),
-                      );
+                  List<CollegeHall> halls = [];
+                  bool isLoadingMore = false;
+
+                  if (state is CollegeHallsPaginationSuccess) {
+                    halls = state.halls;
+                    isLoadingMore = state.isLoadingMore;
+                  } else if (state is CollegeHallsSuccess) {
+                    halls = state.halls;
+                  }
+
+                  if (halls.isEmpty) {
+                    if (state is CollegeHallsFailure) {
+                      return Center(child: Text(state.errorMessage));
                     }
-                    final hall = halls[index];
-                    return InkWell(
-                      onTap: () {
-                        Navigator.pop(context, hall.id);
-                      },
-                      borderRadius: BorderRadius.circular(12),
-                      child: Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF8FAFC),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF8B5CF6).withOpacity(0.1),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: const Icon(
-                                Icons.meeting_room_rounded,
-                                color: Color(0xFF8B5CF6),
-                                size: 20,
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: Text(
-                                '${hall.hallTypeName} - Hall ${hall.number}',
-                                style: GoogleFonts.inter(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                  color: const Color(0xFF0F172A),
-                                ),
-                              ),
-                            ),
-                            const Icon(
-                              Icons.arrow_forward_ios_rounded,
-                              size: 16,
-                              color: Color(0xFF94A3B8),
-                            ),
-                          ],
+                    return Center(
+                      child: Text(
+                        'No halls found',
+                        style: GoogleFonts.inter(
+                          color: const Color(0xFF64748B),
+                          fontSize: 16,
                         ),
                       ),
                     );
-                  },
-                );
-              },
+                  }
+
+                  return ListView.separated(
+                    controller: _scrollController,
+                    padding: const EdgeInsets.all(16),
+                    itemCount: halls.length + (isLoadingMore ? 1 : 0),
+                    separatorBuilder:
+                        (context, index) => const SizedBox(height: 12),
+                    itemBuilder: (context, index) {
+                      if (index == halls.length) {
+                        return const Padding(
+                          padding: EdgeInsets.all(16.0),
+                          child: Center(child: CircularProgressIndicator()),
+                        );
+                      }
+                      final hall = halls[index];
+                      return InkWell(
+                        onTap: () {
+                          Navigator.pop(context, hall.id);
+                        },
+                        borderRadius: BorderRadius.circular(12),
+                        child: Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF8FAFC),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: const Color(0xFFE2E8F0)),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: const Color(
+                                    0xFF8B5CF6,
+                                  ).withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: const Icon(
+                                  Icons.meeting_room_rounded,
+                                  color: Color(0xFF8B5CF6),
+                                  size: 20,
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: Text(
+                                  '${hall.hallTypeName} - Hall ${hall.number}',
+                                  style: GoogleFonts.inter(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w600,
+                                    color: const Color(0xFF0F172A),
+                                  ),
+                                ),
+                              ),
+                              const Icon(
+                                Icons.arrow_forward_ios_rounded,
+                                size: 16,
+                                color: Color(0xFF94A3B8),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

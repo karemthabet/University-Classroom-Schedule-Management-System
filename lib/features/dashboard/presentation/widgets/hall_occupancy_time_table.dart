@@ -40,19 +40,28 @@ class HallOccupancyTimeTable extends StatelessWidget {
       );
     }
 
-    // Group data by hall
-    final Map<String, List<HallTimeOccupancyModel>> hallsData = {};
+    // 1. Get all unique Time Slots
+    final Map<int, HallTimeOccupancyModel> uniqueTimeSlots = {};
+    for (var item in hallTimeOccupancy) {
+      if (!uniqueTimeSlots.containsKey(item.timeSlotId)) {
+        uniqueTimeSlots[item.timeSlotId] = item;
+      }
+    }
+    final sortedTimeSlots =
+        uniqueTimeSlots.values.toList()
+          ..sort((a, b) => a.timeSlotId.compareTo(b.timeSlotId));
+
+    // 2. Group data by hall (Map<HallName, Map<TimeSlotId, Model>>)
+    final Map<String, Map<int, HallTimeOccupancyModel>> hallsData = {};
     for (var item in hallTimeOccupancy) {
       if (!hallsData.containsKey(item.hallNumber)) {
-        hallsData[item.hallNumber] = [];
+        hallsData[item.hallNumber] = {};
       }
-      hallsData[item.hallNumber]!.add(item);
+      hallsData[item.hallNumber]![item.timeSlotId] = item;
     }
 
-    // Sort each hall's time slots by timeSlotId
-    hallsData.forEach((key, value) {
-      value.sort((a, b) => a.timeSlotId.compareTo(b.timeSlotId));
-    });
+    // Sort hall names for consistent display
+    final sortedHallNames = hallsData.keys.toList()..sort();
 
     return Container(
       padding: EdgeInsets.all(24.w),
@@ -89,13 +98,18 @@ class HallOccupancyTimeTable extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Header Row
-                _buildHeaderRow(context, hallsData.values.first),
+                _buildHeaderRow(context, sortedTimeSlots),
                 12.h.ph,
                 // Data Rows
-                ...hallsData.entries.map((entry) {
+                ...sortedHallNames.map((hallName) {
                   return Padding(
                     padding: EdgeInsets.only(bottom: 12.h),
-                    child: _buildHallRow(context, entry.key, entry.value),
+                    child: _buildHallRow(
+                      context,
+                      hallName,
+                      hallsData[hallName]!,
+                      sortedTimeSlots,
+                    ),
                   );
                 }),
               ],
@@ -161,7 +175,8 @@ class HallOccupancyTimeTable extends StatelessWidget {
   Widget _buildHallRow(
     BuildContext context,
     String hallName,
-    List<HallTimeOccupancyModel> timeSlots,
+    Map<int, HallTimeOccupancyModel> hallData,
+    List<HallTimeOccupancyModel> allTimeSlots,
   ) {
     return Row(
       children: [
@@ -186,10 +201,13 @@ class HallOccupancyTimeTable extends StatelessWidget {
         ),
         8.w.pw,
         // Occupancy Cells
-        ...timeSlots.map((slot) {
+        ...allTimeSlots.map((slot) {
+          final data = hallData[slot.timeSlotId];
+          final percent = data?.occupancyPercent ?? 0.0;
+
           return Padding(
             padding: EdgeInsets.only(right: 8.w),
-            child: _buildOccupancyCell(context, slot.occupancyPercent),
+            child: _buildOccupancyCell(context, percent),
           );
         }),
       ],

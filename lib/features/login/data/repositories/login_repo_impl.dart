@@ -31,7 +31,6 @@ class LoginRepoImpl extends BaseRepo implements LoginRepo {
         data: loginRequest.toJson(),
       );
 
-      // فحص أخطاء الباك بشكل صحيح
       if (result is Map<String, dynamic>) {
         final error = result['error'];
         final message = result['message'];

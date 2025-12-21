@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:whatsapp/core/Cached/get_storage.dart';
+import 'package:whatsapp/core/utils/constants/app_constants.dart';
 
 class Header extends StatelessWidget {
   final VoidCallback? onMenuTap;
@@ -57,7 +59,8 @@ class Header extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      'Admin User',
+                      GetStoragePrefs.read(AppConstants.userName) ??
+                          'Admin User',
                       style: GoogleFonts.poppins(
                         fontWeight: FontWeight.w500,
                         fontSize: 14,
@@ -66,7 +69,9 @@ class Header extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'University Administrator',
+                      GetStoragePrefs.getRole() == 'UniversityAdmin'
+                          ? 'University Administrator'
+                          : 'Faculty Administrator',
                       style: GoogleFonts.poppins(
                         fontWeight: FontWeight.w400,
                         fontSize: 12,

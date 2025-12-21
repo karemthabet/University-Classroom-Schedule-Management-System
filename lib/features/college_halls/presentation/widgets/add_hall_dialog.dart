@@ -216,11 +216,6 @@ class _AddHallDialogState extends State<AddHallDialog> {
                                 label: 'Hall Number',
                                 isRequired: true,
                                 child: CustomTextFormField(
-                                  onChanged: (value) {
-                                    setState(() {
-                                      _hallNumberController.text = value;
-                                    });
-                                  },
                                   controller: _hallNumberController,
                                   hintText: 'e.g., 102',
                                   keyboardType: TextInputType.text,
@@ -240,11 +235,6 @@ class _AddHallDialogState extends State<AddHallDialog> {
                                 label: 'Capacity',
                                 isRequired: true,
                                 child: CustomTextFormField(
-                                  onChanged: (value) {
-                                    setState(() {
-                                      _capacityController.text = value;
-                                    });
-                                  },
                                   controller: _capacityController,
                                   hintText: 'e.g., 50',
                                   keyboardType: TextInputType.number,

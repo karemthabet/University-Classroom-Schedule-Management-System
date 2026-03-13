@@ -16,6 +16,7 @@ import 'package:whatsapp/features/login/presentation/cubit/login_cubit.dart';
 import 'package:whatsapp/features/login/presentation/cubit/login_state.dart';
 import 'package:whatsapp/features/login/presentation/views/widgets/login_footer.dart';
 import 'package:whatsapp/features/login/presentation/views/widgets/login_header.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class LoginViewBody extends StatefulWidget {
   const LoginViewBody({super.key});
@@ -95,7 +96,9 @@ class _LoginViewBodyState extends State<LoginViewBody> {
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             Text(
-                              'Welcome to October 6 University',
+                              AppLocalizations.of(
+                                context,
+                              )!.welcomeToOctober6University,
                               textAlign: TextAlign.center,
                               style: baseTextStyle.copyWith(
                                 fontWeight: FontWeight.w800,
@@ -105,7 +108,7 @@ class _LoginViewBodyState extends State<LoginViewBody> {
                             ),
                             const SizedBox(height: 10),
                             Text(
-                              'Login to continue',
+                              AppLocalizations.of(context)!.loginToContinue,
                               style: baseTextStyle.copyWith(
                                 fontWeight: FontWeight.w500,
                                 fontSize: 16,
@@ -114,7 +117,7 @@ class _LoginViewBodyState extends State<LoginViewBody> {
                             ),
                             const SizedBox(height: 35),
                             CustomTextFormField(
-                              onChanged: (value) => (){},
+                              onChanged: (value) => () {},
                               keyboardType: TextInputType.emailAddress,
                               controller: emailController,
                               textInputAction: TextInputAction.next,
@@ -122,12 +125,18 @@ class _LoginViewBodyState extends State<LoginViewBody> {
                               onFieldSubmitted: (_) => FocusScope.of(
                                 context,
                               ).requestFocus(passwordFocusNode),
-                              hintText: 'Enter your User Name',
+                              hintText: AppLocalizations.of(
+                                context,
+                              )!.enterYourUserName,
                               validator: (value) {
                                 if (value == null || value.trim().isEmpty) {
-                                  return 'Please enter your User Name';
+                                  return AppLocalizations.of(
+                                    context,
+                                  )!.pleaseEnterYourUserName;
                                 } else if (value.length < 3) {
-                                  return 'User Name must be at least 3 characters';
+                                  return AppLocalizations.of(
+                                    context,
+                                  )!.userNameMustBeAtLeast3Characters;
                                 }
                                 return null;
                               },
@@ -138,13 +147,19 @@ class _LoginViewBodyState extends State<LoginViewBody> {
                               focusNode: passwordFocusNode,
                               textInputAction: TextInputAction.done,
                               onFieldSubmitted: (_) => handleLoginRequest(),
-                              hintText: 'Enter your password',
+                              hintText: AppLocalizations.of(
+                                context,
+                              )!.enterYourPassword,
                               obscureColor: AppColors.black,
                               validator: (value) {
                                 if (value == null || value.trim().isEmpty) {
-                                  return 'Please enter your password';
+                                  return AppLocalizations.of(
+                                    context,
+                                  )!.pleaseEnterYourPassword;
                                 } else if (value.length < 6) {
-                                  return 'Password must be at least 6 characters';
+                                  return AppLocalizations.of(
+                                    context,
+                                  )!.passwordMustBeAtLeast6Characters;
                                 }
                                 return null;
                               },
@@ -156,7 +171,9 @@ class _LoginViewBodyState extends State<LoginViewBody> {
                                 if (state is LoginFailure) {
                                   AppSnackBar.error(
                                     context,
-                                    'Invalid UserName or Password',
+                                    AppLocalizations.of(
+                                      context,
+                                    )!.invalidUsernameOrPassword,
                                   );
                                 } else if (state is LoginSuccess) {
                                   if (context.mounted) {
@@ -186,7 +203,7 @@ class _LoginViewBodyState extends State<LoginViewBody> {
                                   );
                                 }
                                 return GeneralButton(
-                                  text: 'Login',
+                                  text: AppLocalizations.of(context)!.login,
                                   textColor: Colors.white,
                                   backgroundColor: const Color(0xFF174F77),
                                   onPressed: handleLoginRequest,

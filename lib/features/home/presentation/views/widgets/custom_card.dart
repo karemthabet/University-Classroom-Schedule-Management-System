@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class CustomCard extends StatelessWidget {
   final String title;
@@ -97,7 +98,7 @@ class CustomCard extends StatelessWidget {
                   Row(
                     children: [
                       Text(
-                        'View More',
+                        AppLocalizations.of(context)!.viewMore,
                         style: GoogleFonts.poppins(
                           fontSize: 14.sp,
                           fontWeight: FontWeight.w500,

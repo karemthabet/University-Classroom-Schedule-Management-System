@@ -6,9 +6,7 @@ class CreateInitial extends CreateStates {}
 
 class CreateLoading extends CreateStates {}
 
-class CreateSuccess extends CreateStates {
-  
-}
+class CreateSuccess extends CreateStates {}
 
 class CreateFailure extends CreateStates {
   final ServerFailure failure;

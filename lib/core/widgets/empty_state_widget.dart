@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 extension SpacingExtension on num {
   SizedBox get ph => SizedBox(height: toDouble().h);
@@ -26,23 +27,31 @@ class EmptyStateWidget extends StatelessWidget {
     this.action,
   });
 
-  factory EmptyStateWidget.noHalls({String? facultyName, Widget? action}) {
+  factory EmptyStateWidget.noHalls(
+    BuildContext context, {
+    String? facultyName,
+    Widget? action,
+  }) {
     return EmptyStateWidget(
-      title: 'No Halls Available',
+      title: AppLocalizations.of(context)!.noHallsAvailable,
       message: facultyName != null
           ? 'There are no halls assigned to $facultyName yet.'
-          : 'There are no halls available at the moment.',
+          : AppLocalizations.of(context)!.thereAreNoHallsAvailableAtTheMoment,
       icon: Icons.meeting_room_outlined,
       action: action,
     );
   }
 
-  factory EmptyStateWidget.noSearchResults({String? query, Widget? action}) {
+  factory EmptyStateWidget.noSearchResults(
+    BuildContext context, {
+    String? query,
+    Widget? action,
+  }) {
     return EmptyStateWidget(
-      title: 'No Results Found',
+      title: AppLocalizations.of(context)!.noResultsFound,
       message: query != null
           ? 'No halls found matching "$query". Try a different search term.'
-          : 'No results found for your search.',
+          : AppLocalizations.of(context)!.noResultsFoundForYourSearch,
       icon: Icons.search_off_rounded,
       action: action,
     );
@@ -60,7 +69,7 @@ class EmptyStateWidget extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-Icon(
+            Icon(
               icon,
               size: iconSize ?? 80.sp,
               color: iconColor ?? colorScheme.primary.withOpacity(0.3),
@@ -73,7 +82,7 @@ Icon(
                 fontWeight: FontWeight.w600,
                 color: colorScheme.onSurface.withOpacity(0.8),
               ),
-),
+            ),
             const SizedBox(height: 8),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 24.w),
@@ -85,10 +94,7 @@ Icon(
                 ),
               ),
             ),
-            if (action != null) ...[
-              const SizedBox(height: 24),
-              action!,
-            ],
+            if (action != null) ...[const SizedBox(height: 24), action!],
           ],
         ),
       ),

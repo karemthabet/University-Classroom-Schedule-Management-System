@@ -35,7 +35,8 @@ class AvailableHallModel {
       capacityOfStudy: json['capacityOfStudy'] as int,
       hallTypeName: json['hallTypeName'] as String,
       primaryFacultyName: json['primaryFacultyName'] as String? ?? '',
-      facultyNames: (json['facultyNames'] as List<dynamic>?)
+      facultyNames:
+          (json['facultyNames'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??
           [],

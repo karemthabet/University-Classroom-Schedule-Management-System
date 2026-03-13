@@ -25,13 +25,15 @@ class RequestsService {
   void _validateResponse(dynamic result) {
     if (result is Map<String, dynamic>) {
       final hasError = result.containsKey('error');
-      final isDataMissing = !result.containsKey('data') || result['data'] == null;
+      final isDataMissing =
+          !result.containsKey('data') || result['data'] == null;
 
       if (hasError && isDataMissing) {
         final errorMessage = result['error'] ?? 'Unknown server error';
         throw CustomException(
           message: errorMessage,
-          statusCode: result['status'] as int? ?? result['statusCode'] as int? ?? 400,
+          statusCode:
+              result['status'] as int? ?? result['statusCode'] as int? ?? 400,
         );
       }
     }
@@ -42,7 +44,7 @@ class RequestsService {
     if (error is CustomException) {
       return error.message;
     }
-    
+
     if (error is Exception) {
       String errorMsg = error.toString();
       if (errorMsg.startsWith('Exception: ')) {
@@ -50,7 +52,7 @@ class RequestsService {
       }
       return errorMsg;
     }
-    
+
     return error.toString();
   }
 
@@ -59,7 +61,7 @@ class RequestsService {
     if (error is CustomException) {
       return error.statusCode == 404;
     }
-    
+
     final errorString = error.toString().toLowerCase();
     return errorString.contains('404') || errorString.contains('not found');
   }
@@ -76,7 +78,7 @@ class RequestsService {
         data: request.toJson(),
         headers: {'Authorization': 'Bearer $token'},
       );
-      
+
       _validateResponse(result); // ✅ Validate response
       return true;
     } catch (e) {
@@ -100,7 +102,7 @@ class RequestsService {
       if (result is List) {
         return result.map((json) => RequestModel.fromJson(json)).toList();
       }
-      
+
       return [];
     } catch (e) {
       if (_is404Error(e)) {
@@ -126,7 +128,7 @@ class RequestsService {
       if (result is List) {
         return result.map((json) => RequestModel.fromJson(json)).toList();
       }
-      
+
       return [];
     } catch (e) {
       if (_is404Error(e)) {
@@ -152,7 +154,7 @@ class RequestsService {
       if (result is List) {
         return result.map((json) => RequestModel.fromJson(json)).toList();
       }
-      
+
       return [];
     } catch (e) {
       if (_is404Error(e)) {
@@ -178,7 +180,7 @@ class RequestsService {
       if (result is List) {
         return result.map((json) => RequestModel.fromJson(json)).toList();
       }
-      
+
       return [];
     } catch (e) {
       if (_is404Error(e)) {
@@ -192,7 +194,8 @@ class RequestsService {
   // GET AVAILABLE HALLS
   // ==========================================
   Future<List<AvailableHallModel>> getAvailableHallsForRequest(
-      int requestId) async {
+    int requestId,
+  ) async {
     try {
       final headers = await _getAuthHeaders();
       final result = await _apiService.get(
@@ -203,9 +206,7 @@ class RequestsService {
       _validateResponse(result); // ✅ Validate response
 
       if (result is List) {
-        return result
-            .map((json) => AvailableHallModel.fromJson(json))
-            .toList();
+        return result.map((json) => AvailableHallModel.fromJson(json)).toList();
       } else {
         throw Exception('Invalid response format for available halls');
       }
@@ -218,95 +219,102 @@ class RequestsService {
   }
 
   // ==========================================
- Future<bool> approveRequest({
-  required int requestId,
-  required int hallId,
-}) async {
-  try {
-    print('🚀 Starting approveRequest - requestId: $requestId, hallId: $hallId');
-    
-    // Get token
-    final token = await SecureStorageService.getAccessToken();
-    
-    // Create Dio instance
-    final dio = Dio();
-    
-    // Make the request
-    final response = await dio.patch(
-      '${ApiBase.baseURL}api/Requests/ApproveRequest?hallId=$hallId&requestId=$requestId',
-      data: {},
-      options: Options(
-        headers: {
-          'Authorization': 'Bearer $token',
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
-        validateStatus: (status) => status != null && status < 500,
-      ),
-    );
-    
-    print('📦 Response status: ${response.statusCode}');
-    print('📦 Response data: ${response.data}');
-    
-    // ✅ Check if response contains error
-    if (response.data is Map<String, dynamic>) {
-      final data = response.data as Map<String, dynamic>;
-      
-      // Check for error field
-      if (data['error'] != null && data['error'].toString().isNotEmpty) {
-        print('❌ Found error in response: ${data['error']}');
-        throw CustomException(
-          message: data['error'].toString(),
-          statusCode: data['statusCode'] as int? ?? response.statusCode ?? 400,
-        );
+  Future<bool> approveRequest({
+    required int requestId,
+    required int hallId,
+  }) async {
+    try {
+      print(
+        '🚀 Starting approveRequest - requestId: $requestId, hallId: $hallId',
+      );
+
+      // Get token
+      final token = await SecureStorageService.getAccessToken();
+
+      // Create Dio instance
+      final dio = Dio();
+
+      // Make the request
+      final response = await dio.patch(
+        '${ApiBase.baseURL}api/Requests/ApproveRequest?hallId=$hallId&requestId=$requestId',
+        data: {},
+        options: Options(
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+          validateStatus: (status) => status != null && status < 500,
+        ),
+      );
+
+      print('📦 Response status: ${response.statusCode}');
+      print('📦 Response data: ${response.data}');
+
+      // ✅ Check if response contains error
+      if (response.data is Map<String, dynamic>) {
+        final data = response.data as Map<String, dynamic>;
+
+        // Check for error field
+        if (data['error'] != null && data['error'].toString().isNotEmpty) {
+          print('❌ Found error in response: ${data['error']}');
+          throw CustomException(
+            message: data['error'].toString(),
+            statusCode:
+                data['statusCode'] as int? ?? response.statusCode ?? 400,
+          );
+        }
+
+        // Check for statusCode >= 400
+        if (data['statusCode'] != null && data['statusCode'] >= 400) {
+          print('❌ Status code indicates error: ${data['statusCode']}');
+          throw CustomException(
+            message:
+                data['error']?.toString() ??
+                data['message']?.toString() ??
+                'Request failed',
+            statusCode: data['statusCode'] as int,
+          );
+        }
       }
-      
-      // Check for statusCode >= 400
-      if (data['statusCode'] != null && data['statusCode'] >= 400) {
-        print('❌ Status code indicates error: ${data['statusCode']}');
-        throw CustomException(
-          message: data['error']?.toString() ?? data['message']?.toString() ?? 'Request failed',
-          statusCode: data['statusCode'] as int,
-        );
+
+      print('✅ approveRequest completed successfully');
+      return true;
+    } on CustomException {
+      print('❌ CustomException caught, rethrowing');
+      rethrow; // ✅ Re-throw CustomException as is
+    } on DioException catch (e) {
+      print('❌ DioException caught: ${e.type}');
+      print('❌ Response: ${e.response?.data}');
+
+      // Extract error message from response
+      String errorMessage = 'An error occurred';
+
+      if (e.response?.data is Map<String, dynamic>) {
+        final data = e.response!.data as Map<String, dynamic>;
+        errorMessage =
+            data['error']?.toString() ??
+            data['message']?.toString() ??
+            'Request failed';
+      } else if (e.response?.data is String) {
+        errorMessage = e.response!.data as String;
+      } else if (e.message != null) {
+        errorMessage = e.message!;
       }
+
+      throw CustomException(
+        message: errorMessage,
+        statusCode: e.response?.statusCode ?? 400,
+      );
+    } catch (e) {
+      print('❌ Unexpected error: $e');
+      throw CustomException(
+        message: 'An unexpected error occurred: ${e.toString()}',
+        statusCode: 500,
+      );
     }
-    
-    print('✅ approveRequest completed successfully');
-    return true;
-    
-  } on CustomException {
-    print('❌ CustomException caught, rethrowing');
-    rethrow; // ✅ Re-throw CustomException as is
-  } on DioException catch (e) {
-    print('❌ DioException caught: ${e.type}');
-    print('❌ Response: ${e.response?.data}');
-    
-    // Extract error message from response
-    String errorMessage = 'An error occurred';
-    
-    if (e.response?.data is Map<String, dynamic>) {
-      final data = e.response!.data as Map<String, dynamic>;
-      errorMessage = data['error']?.toString() ?? 
-                     data['message']?.toString() ?? 
-                     'Request failed';
-    } else if (e.response?.data is String) {
-      errorMessage = e.response!.data as String;
-    } else if (e.message != null) {
-      errorMessage = e.message!;
-    }
-    
-    throw CustomException(
-      message: errorMessage,
-      statusCode: e.response?.statusCode ?? 400,
-    );
-  } catch (e) {
-    print('❌ Unexpected error: $e');
-    throw CustomException(
-      message: 'An unexpected error occurred: ${e.toString()}',
-      statusCode: 500,
-    );
   }
-}
+
   // REJECT REQUEST ✅
   // ==========================================
   Future<bool> rejectRequest(
@@ -320,9 +328,9 @@ class RequestsService {
         data: {'reason': rejectionReason},
         headers: headers,
       );
-      
+
       _validateResponse(result); // ✅ Validate response
-      
+
       return true;
     } catch (e) {
       throw Exception(_extractErrorMessage(e));
@@ -353,9 +361,9 @@ class RequestsService {
         },
         headers: headers,
       );
-      
+
       _validateResponse(result); // ✅ Validate response
-      
+
       return true;
     } catch (e) {
       throw Exception(_extractErrorMessage(e));
@@ -372,9 +380,9 @@ class RequestsService {
         'api/Requests/DeleteRequest?requestId=$requestId',
         headers: headers,
       );
-      
+
       _validateResponse(result); // ✅ Validate response
-      
+
       return true;
     } catch (e) {
       throw Exception(_extractErrorMessage(e));

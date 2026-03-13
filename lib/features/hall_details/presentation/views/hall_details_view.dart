@@ -9,6 +9,7 @@ import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
 import 'package:whatsapp/features/hall_details/presentation/widgets/custom_hall_table.dart';
 import 'package:whatsapp/features/hall_details/presentation/widgets/delete_hall_popup.dart';
 import 'package:whatsapp/features/hall_details/presentation/widgets/edit_hall_popup.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class HallDetailsView extends StatelessWidget {
   const HallDetailsView({super.key, required this.hallInfo});
@@ -101,7 +102,8 @@ class HallDetailsView extends StatelessWidget {
                             onTypeChanged: (v) {},
                             onFacultyChanged: (v) {},
                             onCapacityChanged: (v) {},
-                            onSave: () => print('Saved'),
+                            onSave: () =>
+                                print(AppLocalizations.of(context)!.saved),
                           ),
                         );
                       },
@@ -128,7 +130,9 @@ class HallDetailsView extends StatelessWidget {
                           context: context,
                           builder: (_) => DeleteHallPopup(
                             hallName: 'Hall 1101',
-                            onDelete: () => print('Hall deleted'),
+                            onDelete: () => print(
+                              AppLocalizations.of(context)!.hallDeleted,
+                            ),
                           ),
                         );
                       },
@@ -162,7 +166,7 @@ class HallDetailsView extends StatelessWidget {
                       Expanded(
                         child: infoRow(
                           'assets/icons/users.svg',
-                          'Capacity',
+                          AppLocalizations.of(context)!.capacity,
                           hallInfo.capacity,
                         ),
                       ),
@@ -170,7 +174,7 @@ class HallDetailsView extends StatelessWidget {
                       Expanded(
                         child: infoRow(
                           'assets/icons/type.svg',
-                          'Type',
+                          AppLocalizations.of(context)!.type,
                           hallInfo.type,
                         ),
                       ),
@@ -178,7 +182,7 @@ class HallDetailsView extends StatelessWidget {
                       Expanded(
                         child: infoRow(
                           'assets/icons/faculty.svg',
-                          'Faculty',
+                          AppLocalizations.of(context)!.faculty,
                           hallInfo.faculty,
                         ),
                       ),
@@ -186,7 +190,7 @@ class HallDetailsView extends StatelessWidget {
                       Expanded(
                         child: infoRow(
                           'assets/icons/location.svg',
-                          'Location',
+                          AppLocalizations.of(context)!.location,
                           hallInfo.location,
                         ),
                       ),

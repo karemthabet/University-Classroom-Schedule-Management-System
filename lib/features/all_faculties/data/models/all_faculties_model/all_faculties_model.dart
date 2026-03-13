@@ -1,7 +1,6 @@
 import 'hall.dart';
 
 class AllFacultiesModel {
-
   int? id;
   String? name;
   String? buildingName;

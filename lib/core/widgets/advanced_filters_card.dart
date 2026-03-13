@@ -10,6 +10,7 @@ import 'package:whatsapp/features/request_hall/data/models/hall_type_model.dart'
 import 'package:whatsapp/features/request_hall/data/models/day_model.dart';
 import 'package:whatsapp/features/request_hall/data/models/time_slot_model.dart';
 import 'package:whatsapp/features/requests/data/services/request_service.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class AdvancedFiltersCard extends StatefulWidget {
   const AdvancedFiltersCard({
@@ -25,7 +26,8 @@ class AdvancedFiltersCard extends StatefulWidget {
     int? dayId,
     int? timeSlotId,
     bool? isAvailable,
-  }) onApplyFilters;
+  })
+  onApplyFilters;
 
   final int facultyId;
 
@@ -112,7 +114,6 @@ class _AdvancedFiltersCardState extends State<AdvancedFiltersCard> {
       timeSlotId: _selectedTimeSlotId,
       isAvailable: _selectedIsAvailable,
     );
-    
   }
 
   @override
@@ -152,7 +153,9 @@ class _AdvancedFiltersCardState extends State<AdvancedFiltersCard> {
                     ),
                     8.w.pw,
                     Text(
-                      _isExpanded ? 'Hide Filters' : 'Show Filters',
+                      _isExpanded
+                          ? AppLocalizations.of(context)!.hideFilters
+                          : AppLocalizations.of(context)!.showFilters,
                       style: AppTextStyles.bodyLarge(context).copyWith(
                         fontWeight: FontWeight.w600,
                         color: AppColors.primaryBlue,
@@ -185,11 +188,10 @@ class _AdvancedFiltersCardState extends State<AdvancedFiltersCard> {
           else ...[
             // ==================== CAPACITY SECTION ====================
             Text(
-              'Capacity Range',
-              style: AppTextStyles.titleMedium(context).copyWith(
-                fontWeight: FontWeight.w600,
-                color: Colors.black87,
-              ),
+              AppLocalizations.of(context)!.capacityRange,
+              style: AppTextStyles.titleMedium(
+                context,
+              ).copyWith(fontWeight: FontWeight.w600, color: Colors.black87),
             ),
             12.h.ph,
             Row(
@@ -198,7 +200,7 @@ class _AdvancedFiltersCardState extends State<AdvancedFiltersCard> {
                   child: CustomTextFormField(
                     onChanged: (value) => _applyFilters(),
                     controller: _minCapacityController,
-                    hintText: 'Min',
+                    hintText: AppLocalizations.of(context)!.min,
                     keyboardType: TextInputType.number,
                     prefixIcon: const Icon(Icons.arrow_upward, size: 18),
                   ),
@@ -206,10 +208,10 @@ class _AdvancedFiltersCardState extends State<AdvancedFiltersCard> {
                 16.w.pw,
                 Expanded(
                   child: CustomTextFormField(
-                                        onChanged: (value) => _applyFilters(),
+                    onChanged: (value) => _applyFilters(),
 
                     controller: _maxCapacityController,
-                    hintText: 'Max',
+                    hintText: AppLocalizations.of(context)!.max,
                     keyboardType: TextInputType.number,
                     prefixIcon: const Icon(Icons.arrow_downward, size: 18),
                   ),
@@ -221,16 +223,20 @@ class _AdvancedFiltersCardState extends State<AdvancedFiltersCard> {
 
             // ==================== HALL TYPE ====================
             _buildDropdownSection(
-              title: 'Hall Type',
+              title: AppLocalizations.of(context)!.hallType,
               icon: Icons.category_outlined,
               value: _selectedHallTypeId,
               items: [
-                const DropdownMenuItem<int?>(
-                    value: null, child: Text('All Types')),
-                ..._hallTypes.map((type) => DropdownMenuItem<int?>(
-                      value: type.typeId,
-                      child: Text(type.typeName),
-                    )),
+                DropdownMenuItem<int?>(
+                  value: null,
+                  child: Text(AppLocalizations.of(context)!.allTypes),
+                ),
+                ..._hallTypes.map(
+                  (type) => DropdownMenuItem<int?>(
+                    value: type.typeId,
+                    child: Text(type.typeName),
+                  ),
+                ),
               ],
               onChanged: (value) => setState(() => _selectedHallTypeId = value),
             ),
@@ -242,33 +248,42 @@ class _AdvancedFiltersCardState extends State<AdvancedFiltersCard> {
               children: [
                 Expanded(
                   child: _buildDropdownSection(
-                    title: 'Day',
+                    title: AppLocalizations.of(context)!.day,
                     icon: Icons.calendar_today_outlined,
                     value: _selectedDayId,
                     items: [
-                      const DropdownMenuItem<int?>(
-                          value: null, child: Text('All Days')),
-                      ..._days.map((day) => DropdownMenuItem<int?>(
-                            value: day.id,
-                            child: Text(day.name),
-                          )),
+                      DropdownMenuItem<int?>(
+                        value: null,
+                        child: Text(AppLocalizations.of(context)!.allDays),
+                      ),
+                      ..._days.map(
+                        (day) => DropdownMenuItem<int?>(
+                          value: day.id,
+                          child: Text(day.name),
+                        ),
+                      ),
                     ],
-                    onChanged: (value) => setState(() => _selectedDayId = value),
+                    onChanged: (value) =>
+                        setState(() => _selectedDayId = value),
                   ),
                 ),
                 16.w.pw,
                 Expanded(
                   child: _buildDropdownSection(
-                    title: 'Time Slot',
+                    title: AppLocalizations.of(context)!.timeSlot,
                     icon: Icons.access_time_outlined,
                     value: _selectedTimeSlotId,
                     items: [
-                      const DropdownMenuItem<int?>(
-                          value: null, child: Text('All Slots')),
-                      ..._timeSlots.map((slot) => DropdownMenuItem<int?>(
-                            value: slot.id,
-                            child: Text(slot.displayTime),
-                          )),
+                      DropdownMenuItem<int?>(
+                        value: null,
+                        child: Text(AppLocalizations.of(context)!.allSlots),
+                      ),
+                      ..._timeSlots.map(
+                        (slot) => DropdownMenuItem<int?>(
+                          value: slot.id,
+                          child: Text(slot.displayTime),
+                        ),
+                      ),
                     ],
                     onChanged: (value) =>
                         setState(() => _selectedTimeSlotId = value),
@@ -281,34 +296,41 @@ class _AdvancedFiltersCardState extends State<AdvancedFiltersCard> {
 
             // ==================== AVAILABILITY ====================
             _buildDropdownSection(
-              title: 'Availability',
+              title: AppLocalizations.of(context)!.availability,
               icon: Icons.check_circle_outline,
               value: _selectedIsAvailable,
               items: [
-                const DropdownMenuItem<bool?>(
-                    value: null, child: Text('All Status')),
-                const DropdownMenuItem<bool?>(
+                DropdownMenuItem<bool?>(
+                  value: null,
+                  child: Text(AppLocalizations.of(context)!.allStatus),
+                ),
+                DropdownMenuItem<bool?>(
                   value: true,
                   child: Row(
                     children: [
-                      Icon(Icons.check_circle, color: Colors.green, size: 16),
-                      SizedBox(width: 8),
-                      Text('Available'),
+                      const Icon(
+                        Icons.check_circle,
+                        color: Colors.green,
+                        size: 16,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(AppLocalizations.of(context)!.available),
                     ],
                   ),
                 ),
-                const DropdownMenuItem<bool?>(
+                DropdownMenuItem<bool?>(
                   value: false,
                   child: Row(
                     children: [
-                      Icon(Icons.cancel, color: Colors.red, size: 16),
-                      SizedBox(width: 8),
-                      Text('Occupied'),
+                      const Icon(Icons.cancel, color: Colors.red, size: 16),
+                      const SizedBox(width: 8),
+                      Text(AppLocalizations.of(context)!.occupied),
                     ],
                   ),
                 ),
               ],
-              onChanged: (value) => setState(() => _selectedIsAvailable = value),
+              onChanged: (value) =>
+                  setState(() => _selectedIsAvailable = value),
             ),
 
             32.h.ph,
@@ -319,11 +341,10 @@ class _AdvancedFiltersCardState extends State<AdvancedFiltersCard> {
                 Expanded(
                   child: GeneralButton(
                     onPressed: _applyFilters,
-                    text: 'Apply Filters',
+                    text: AppLocalizations.of(context)!.applyFilters,
                     icon: const Icon(Icons.filter_alt, color: Colors.white),
                   ),
                 ),
-                
               ],
             ),
           ],
@@ -348,10 +369,9 @@ class _AdvancedFiltersCardState extends State<AdvancedFiltersCard> {
             8.w.pw,
             Text(
               title,
-              style: AppTextStyles.bodyLarge(context).copyWith(
-                fontWeight: FontWeight.w600,
-                color: Colors.black87,
-              ),
+              style: AppTextStyles.bodyLarge(
+                context,
+              ).copyWith(fontWeight: FontWeight.w600, color: Colors.black87),
             ),
           ],
         ),
@@ -371,9 +391,9 @@ class _AdvancedFiltersCardState extends State<AdvancedFiltersCard> {
                 Icons.keyboard_arrow_down,
                 color: AppColors.primaryBlue,
               ),
-              style: AppTextStyles.bodyMedium(context).copyWith(
-                color: Colors.black87,
-              ),
+              style: AppTextStyles.bodyMedium(
+                context,
+              ).copyWith(color: Colors.black87),
               dropdownColor: Colors.white,
               borderRadius: BorderRadius.circular(12.r),
               items: items,

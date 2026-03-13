@@ -13,6 +13,7 @@ import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/build
 import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/build_loading_state.dart';
 import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/build_status_badge.dart';
 import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/no_results_widget.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class FacultyAdminViewBody extends StatefulWidget {
   const FacultyAdminViewBody({super.key});
@@ -22,21 +23,21 @@ class FacultyAdminViewBody extends StatefulWidget {
 }
 
 class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
-  static const Map<String, int> _faculties = {
-    'Faculty of Medicine and Surgery': 1,
-    'Faculty of Dentistry': 2,
-    'Faculty of Pharmacy': 3,
-    'Faculty of Physical Therapy': 4,
-    'Faculty of Applied Health Sciences Technology': 5,
-    'Faculty of Nursing': 6,
-    'Faculty of Engineering': 7,
-    'Faculty of Information Systems and Computer Science': 8,
-    'Faculty of Applied Arts': 9,
-    'Faculty of Economics': 10,
-    'Faculty of Languages and Translation': 11,
-    'Faculty of Media and Communication Arts': 12,
-    'Faculty of Education': 13,
-    'Faculty of Tourism and Hotels': 14,
+  Map<String, int> get _faculties => {
+    AppLocalizations.of(context)!.facultyOfMedicineAndSurgery: 1,
+    AppLocalizations.of(context)!.facultyOfDentistry: 2,
+    AppLocalizations.of(context)!.facultyOfPharmacy: 3,
+    AppLocalizations.of(context)!.facultyOfPhysicalTherapy: 4,
+    AppLocalizations.of(context)!.facultyOfAppliedHealthSciencesTechnology: 5,
+    AppLocalizations.of(context)!.facultyOfNursing: 6,
+    AppLocalizations.of(context)!.facultyOfEngineering: 7,
+    AppLocalizations.of(context)!.facultyOfInformationSystemsAndComputerSc: 8,
+    AppLocalizations.of(context)!.facultyOfAppliedArts: 9,
+    AppLocalizations.of(context)!.facultyOfEconomics: 10,
+    AppLocalizations.of(context)!.facultyOfLanguagesAndTranslation: 11,
+    AppLocalizations.of(context)!.facultyOfMediaAndCommunicationArts: 12,
+    AppLocalizations.of(context)!.facultyOfEducation: 13,
+    AppLocalizations.of(context)!.facultyOfTourismAndHotels: 14,
   };
 
   @override
@@ -94,359 +95,332 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
     final result = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder:
-          (dialogContext) => StatefulBuilder(
-            builder: (context, setDialogState) {
-              // ✅ Calculate if save button should be enabled
-              final canSave =
-                  checkForChanges() &&
-                  isPasswordValid() &&
-                  (formKey.currentState?.validate() ?? false);
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          // ✅ Calculate if save button should be enabled
+          final canSave =
+              checkForChanges() &&
+              isPasswordValid() &&
+              (formKey.currentState?.validate() ?? false);
 
-              return AlertDialog(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+          return AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            title: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF12527F).withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(
+                    Icons.edit,
+                    color: Color(0xFF12527F),
+                    size: 24,
+                  ),
                 ),
-                title: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF12527F).withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Icon(
-                        Icons.edit,
-                        color: Color(0xFF12527F),
-                        size: 24,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Text(
-                      'Edit Admin',
-                      style: GoogleFonts.poppins(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 20,
-                      ),
-                    ),
-                  ],
+                const SizedBox(width: 12),
+                Text(
+                  AppLocalizations.of(context)!.editAdmin,
+                  style: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 20,
+                  ),
                 ),
-                content: Form(
-                  key: formKey,
-                  autovalidateMode: AutovalidateMode.onUserInteraction,
-                  child: SingleChildScrollView(
-                    child: SizedBox(
-                      width: 450,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _buildDialogTextField(
-                            label: 'User Name',
-                            controller: nameController,
-                            validator: (value) {
-                              if (value == null || value.trim().isEmpty) {
-                                return 'User name is required';
-                              }
-                              if (value.trim().length < 3) {
-                                return 'User name must be at least 3 characters';
-                              }
-                              return null;
-                            },
-                            onChanged: (value) {
+              ],
+            ),
+            content: Form(
+              key: formKey,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              child: SingleChildScrollView(
+                child: SizedBox(
+                  width: 450,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildDialogTextField(
+                        label: AppLocalizations.of(context)!.userName,
+                        controller: nameController,
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return AppLocalizations.of(context)!.userNameIsRequired;
+                          }
+                          if (value.trim().length < 3) {
+                            return 'User name must be at least 3 characters';
+                          }
+                          return null;
+                        },
+                        onChanged: (value) {
+                          setDialogState(() {
+                            hasChanges = checkForChanges();
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        AppLocalizations.of(context)!.password,
+                        style: GoogleFonts.poppins(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: const Color(0xFF061023),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      TextFormField(
+                        controller: passwordController,
+                        obscureText: obscurePassword,
+                        decoration: InputDecoration(
+                          hintText: AppLocalizations.of(
+                            context,
+                          )!.enterNewPasswordLeaveEmptyToKeepCurrent,
+                          hintStyle: GoogleFonts.poppins(
+                            color: const Color(0xFF7E7E7E),
+                            fontSize: 14,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFCECECE),
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFCECECE),
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(
+                              color: Color(0xFF12527F),
+                              width: 2,
+                            ),
+                          ),
+                          errorBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(color: Colors.red),
+                          ),
+                          suffixIcon: IconButton(
+                            icon: Icon(
+                              obscurePassword
+                                  ? Icons.visibility_off
+                                  : Icons.visibility,
+                              color: const Color(0xFF7E7E7E),
+                            ),
+                            onPressed: () {
                               setDialogState(() {
-                                hasChanges = checkForChanges();
+                                obscurePassword = !obscurePassword;
                               });
                             },
                           ),
-                          const SizedBox(height: 20),
-                          Text(
-                            'Password',
-                            style: GoogleFonts.poppins(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                              color: const Color(0xFF061023),
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          TextFormField(
-                            controller: passwordController,
-                            obscureText: obscurePassword,
-                            decoration: InputDecoration(
-                              hintText:
-                                  'Enter new password (leave empty to keep current)',
-                              hintStyle: GoogleFonts.poppins(
-                                color: const Color(0xFF7E7E7E),
-                                fontSize: 14,
-                              ),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8),
-                                borderSide: const BorderSide(
-                                  color: Color(0xFFCECECE),
-                                ),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8),
-                                borderSide: const BorderSide(
-                                  color: Color(0xFFCECECE),
-                                ),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8),
-                                borderSide: const BorderSide(
-                                  color: Color(0xFF12527F),
-                                  width: 2,
-                                ),
-                              ),
-                              errorBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8),
-                                borderSide: const BorderSide(color: Colors.red),
-                              ),
-                              suffixIcon: IconButton(
-                                icon: Icon(
-                                  obscurePassword
-                                      ? Icons.visibility_off
-                                      : Icons.visibility,
-                                  color: const Color(0xFF7E7E7E),
-                                ),
-                                onPressed: () {
-                                  setDialogState(() {
-                                    obscurePassword = !obscurePassword;
-                                  });
-                                },
-                              ),
-                            ),
-                            validator: (value) {
-                              // ✅ Only validate if password is entered
-                              if (value != null && value.isNotEmpty) {
-                                if (!isPasswordValid()) {
-                                  return 'Password does not meet requirements';
-                                }
-                              }
-                              return null;
-                            },
-                            onTap:
-                                () => setDialogState(() {
-                                  showPasswordRequirements = true;
-                                }),
-                            onChanged:
-                                (value) => setDialogState(() {
-                                  validatePassword(value);
-                                  hasChanges = checkForChanges();
-                                }),
-                          ),
-                          if (showPasswordRequirements) ...[
-                            const SizedBox(height: 12),
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF8F9FA),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: const Color(0xFFE0E0E0),
-                                ),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children:
-                                    passwordValidations.entries.map((entry) {
-                                      String text = '';
-                                      switch (entry.key) {
-                                        case 'length':
-                                          text = 'At least 6 characters';
-                                          break;
-                                        case 'nonAlphanumeric':
-                                          text =
-                                              'At least one special character (!@#\$%^&*)';
-                                          break;
-                                        case 'digit':
-                                          text = 'At least one digit (0-9)';
-                                          break;
-                                        case 'lowercase':
-                                          text =
-                                              'At least one lowercase letter (a-z)';
-                                          break;
-                                        case 'uppercase':
-                                          text =
-                                              'At least one uppercase letter (A-Z)';
-                                          break;
-                                      }
-                                      return Padding(
-                                        padding: const EdgeInsets.only(
-                                          bottom: 8,
-                                        ),
-                                        child: Row(
-                                          children: [
-                                            AnimatedContainer(
-                                              duration: const Duration(
-                                                milliseconds: 300,
-                                              ),
-                                              width: 18,
-                                              height: 18,
-                                              decoration: BoxDecoration(
-                                                color:
-                                                    entry.value
-                                                        ? const Color(
-                                                          0xFF10B981,
-                                                        )
-                                                        : Colors.transparent,
-                                                border: Border.all(
-                                                  color:
-                                                      entry.value
-                                                          ? const Color(
-                                                            0xFF10B981,
-                                                          )
-                                                          : const Color(
-                                                            0xFFCECECE,
-                                                          ),
-                                                  width: 2,
-                                                ),
-                                                borderRadius:
-                                                    BorderRadius.circular(4),
-                                              ),
-                                              child:
-                                                  entry.value
-                                                      ? const Icon(
-                                                        Icons.check,
-                                                        size: 12,
-                                                        color: Colors.white,
-                                                      )
-                                                      : null,
-                                            ),
-                                            const SizedBox(width: 10),
-                                            Expanded(
-                                              child: Text(
-                                                text,
-                                                style: GoogleFonts.poppins(
-                                                  fontSize: 13,
-                                                  color:
-                                                      entry.value
-                                                          ? const Color(
-                                                            0xFF10B981,
-                                                          )
-                                                          : const Color(
-                                                            0xFF7E7E7E,
-                                                          ),
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      );
-                                    }).toList(),
-                              ),
-                            ),
-                          ],
-                          const SizedBox(height: 20),
-                          Text(
-                            'Faculty',
-                            style: GoogleFonts.poppins(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                              color: const Color(0xFF061023),
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          DropdownButtonFormField<String>(
-                            value: selectedFacultyName,
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return 'Please select a faculty';
-                              }
-                              return null;
-                            },
-                            items:
-                                _faculties.keys.map((faculty) {
-                                  return DropdownMenuItem<String>(
-                                    value: faculty,
-                                    child: Text(
-                                      faculty,
-                                      style: GoogleFonts.poppins(fontSize: 14),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  );
-                                }).toList(),
-                            onChanged: (value) {
-                              setDialogState(() {
-                                selectedFacultyName = value!;
-                                hasChanges = checkForChanges();
-                              });
-                            },
-                            decoration: InputDecoration(
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8),
-                                borderSide: const BorderSide(
-                                  color: Color(0xFFCECECE),
-                                ),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8),
-                                borderSide: const BorderSide(
-                                  color: Color(0xFFCECECE),
-                                ),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8),
-                                borderSide: const BorderSide(
-                                  color: Color(0xFF12527F),
-                                  width: 2,
-                                ),
-                              ),
-                            ),
-                            isExpanded: true,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.of(dialogContext).pop(false),
-                    child: Text(
-                      'Cancel',
-                      style: GoogleFonts.poppins(
-                        color: Colors.grey[600],
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                  ElevatedButton(
-                    onPressed:
-                        checkForChanges() && isPasswordValid()
-                            ? () {
-                              if (!formKey.currentState!.validate()) {
-                                return;
-                              }
-                              Navigator.of(dialogContext).pop(true);
+                        ),
+                        validator: (value) {
+                          // ✅ Only validate if password is entered
+                          if (value != null && value.isNotEmpty) {
+                            if (!isPasswordValid()) {
+                              return AppLocalizations.of(context)!.passwordDoesNotMeetRequirements;
                             }
-                            : null, // ✅ Disabled if no changes or invalid password
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF12527F),
-                      disabledBackgroundColor:
-                          Colors.grey[300], // ✅ Gray when disabled
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 12,
+                          }
+                          return null;
+                        },
+                        onTap: () => setDialogState(() {
+                          showPasswordRequirements = true;
+                        }),
+                        onChanged: (value) => setDialogState(() {
+                          validatePassword(value);
+                          hasChanges = checkForChanges();
+                        }),
                       ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
+                      if (showPasswordRequirements) ...[
+                        const SizedBox(height: 12),
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF8F9FA),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: const Color(0xFFE0E0E0)),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: passwordValidations.entries.map((entry) {
+                              String text = '';
+                              switch (entry.key) {
+                                case 'length':
+                                  text = AppLocalizations.of(context)!.atLeast6Characters;
+                                  break;
+                                case 'nonAlphanumeric':
+                                  text =
+                                      'At least one special character (!@#\$%^&*)';
+                                  break;
+                                case 'digit':
+                                  text = AppLocalizations.of(context)!.atLeastOneDigit09;
+                                  break;
+                                case 'lowercase':
+                                  text = AppLocalizations.of(context)!.atLeastOneLowercaseLetterAz;
+                                  break;
+                                case 'uppercase':
+                                  text = AppLocalizations.of(context)!.atLeastOneUppercaseLetterAz;
+                                  break;
+                              }
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: Row(
+                                  children: [
+                                    AnimatedContainer(
+                                      duration: const Duration(
+                                        milliseconds: 300,
+                                      ),
+                                      width: 18,
+                                      height: 18,
+                                      decoration: BoxDecoration(
+                                        color: entry.value
+                                            ? const Color(0xFF10B981)
+                                            : Colors.transparent,
+                                        border: Border.all(
+                                          color: entry.value
+                                              ? const Color(0xFF10B981)
+                                              : const Color(0xFFCECECE),
+                                          width: 2,
+                                        ),
+                                        borderRadius: BorderRadius.circular(4),
+                                      ),
+                                      child: entry.value
+                                          ? const Icon(
+                                              Icons.check,
+                                              size: 12,
+                                              color: Colors.white,
+                                            )
+                                          : null,
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(
+                                        text,
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 13,
+                                          color: entry.value
+                                              ? const Color(0xFF10B981)
+                                              : const Color(0xFF7E7E7E),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 20),
+                      Text(
+                        AppLocalizations.of(context)!.faculty,
+                        style: GoogleFonts.poppins(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: const Color(0xFF061023),
+                        ),
                       ),
-                    ),
-                    child: Text(
-                      'Save Changes',
-                      style: GoogleFonts.poppins(
-                        color:
-                            checkForChanges() && isPasswordValid()
-                                ? Colors.white
-                                : Colors.grey[500], // ✅ Gray text when disabled
-                        fontWeight: FontWeight.w600,
+                      const SizedBox(height: 8),
+                      DropdownButtonFormField<String>(
+                        initialValue: selectedFacultyName,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return AppLocalizations.of(context)!.pleaseSelectAFaculty;
+                          }
+                          return null;
+                        },
+                        items: _faculties.keys.map((faculty) {
+                          return DropdownMenuItem<String>(
+                            value: faculty,
+                            child: Text(
+                              faculty,
+                              style: GoogleFonts.poppins(fontSize: 14),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          );
+                        }).toList(),
+                        onChanged: (value) {
+                          setDialogState(() {
+                            selectedFacultyName = value!;
+                            hasChanges = checkForChanges();
+                          });
+                        },
+                        decoration: InputDecoration(
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFCECECE),
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFCECECE),
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(
+                              color: Color(0xFF12527F),
+                              width: 2,
+                            ),
+                          ),
+                        ),
+                        isExpanded: true,
                       ),
-                    ),
+                    ],
                   ),
-                ],
-              );
-            },
-          ),
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: Text(
+                  AppLocalizations.of(context)!.cancel,
+                  style: GoogleFonts.poppins(
+                    color: Colors.grey[600],
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+              ElevatedButton(
+                onPressed: checkForChanges() && isPasswordValid()
+                    ? () {
+                        if (!formKey.currentState!.validate()) {
+                          return;
+                        }
+                        Navigator.of(dialogContext).pop(true);
+                      }
+                    : null, // ✅ Disabled if no changes or invalid password
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF12527F),
+                  disabledBackgroundColor:
+                      Colors.grey[300], // ✅ Gray when disabled
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 12,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                child: Text(
+                  AppLocalizations.of(context)!.saveChanges,
+                  style: GoogleFonts.poppins(
+                    color: checkForChanges() && isPasswordValid()
+                        ? Colors.white
+                        : Colors.grey[500], // ✅ Gray text when disabled
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
     );
 
     if (result == true && mounted) {
@@ -542,344 +516,311 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
     final result = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder:
-          (dialogContext) => StatefulBuilder(
-            builder:
-                (context, setDialogState) => AlertDialog(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  title: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF12527F).withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(8),
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF12527F).withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(
+                  Icons.person_add,
+                  color: Color(0xFF12527F),
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                AppLocalizations.of(context)!.addNewAdmin,
+                style: GoogleFonts.poppins(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 20,
+                ),
+              ),
+            ],
+          ),
+          content: Form(
+            key: formKey,
+            child: SingleChildScrollView(
+              child: SizedBox(
+                width: 450,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildDialogTextField(
+                      label: AppLocalizations.of(context)!.userName,
+                      controller: nameController,
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return AppLocalizations.of(context)!.userNameIsRequired;
+                        }
+                        if (value.trim().length < 3) {
+                          return 'User name must be at least 3 characters';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 20),
+                    Text(
+                      AppLocalizations.of(context)!.password,
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFF061023),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextFormField(
+                      controller: passwordController,
+                      obscureText: obscurePassword,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return AppLocalizations.of(context)!.passwordIsRequired;
+                        }
+                        if (!isPasswordValid()) {
+                          return AppLocalizations.of(context)!.passwordDoesNotMeetRequirements;
+                        }
+                        return null;
+                      },
+                      decoration: InputDecoration(
+                        hintText: AppLocalizations.of(context)!.enterPassword,
+                        hintStyle: GoogleFonts.poppins(
+                          color: const Color(0xFF7E7E7E),
+                          fontSize: 14,
                         ),
-                        child: const Icon(
-                          Icons.person_add,
-                          color: Color(0xFF12527F),
-                          size: 24,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(
+                            color: Color(0xFFCECECE),
+                          ),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(
+                            color: Color(0xFFCECECE),
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(
+                            color: Color(0xFF12527F),
+                            width: 2,
+                          ),
+                        ),
+                        errorBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(color: Colors.red),
+                        ),
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            obscurePassword
+                                ? Icons.visibility_off
+                                : Icons.visibility,
+                            color: const Color(0xFF7E7E7E),
+                          ),
+                          onPressed: () {
+                            setDialogState(() {
+                              obscurePassword = !obscurePassword;
+                            });
+                          },
                         ),
                       ),
-                      const SizedBox(width: 12),
-                      Text(
-                        'Add New Admin',
-                        style: GoogleFonts.poppins(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 20,
+                      onTap: () => setDialogState(() {
+                        showPasswordRequirements = true;
+                      }),
+                      onChanged: (value) => setDialogState(() {
+                        validatePassword(value);
+                      }),
+                    ),
+                    if (showPasswordRequirements) ...[
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF8F9FA),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: const Color(0xFFE0E0E0)),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: passwordValidations.entries.map((entry) {
+                            String text = '';
+                            switch (entry.key) {
+                              case 'length':
+                                text = AppLocalizations.of(context)!.atLeast6Characters;
+                                break;
+                              case 'nonAlphanumeric':
+                                text =
+                                    'At least one special character (!@#\$%^&*)';
+                                break;
+                              case 'digit':
+                                text = AppLocalizations.of(context)!.atLeastOneDigit09;
+                                break;
+                              case 'lowercase':
+                                text = AppLocalizations.of(context)!.atLeastOneLowercaseLetterAz;
+                                break;
+                              case 'uppercase':
+                                text = AppLocalizations.of(context)!.atLeastOneUppercaseLetterAz;
+                                break;
+                            }
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: Row(
+                                children: [
+                                  AnimatedContainer(
+                                    duration: const Duration(milliseconds: 300),
+                                    width: 18,
+                                    height: 18,
+                                    decoration: BoxDecoration(
+                                      color: entry.value
+                                          ? const Color(0xFF10B981)
+                                          : Colors.transparent,
+                                      border: Border.all(
+                                        color: entry.value
+                                            ? const Color(0xFF10B981)
+                                            : const Color(0xFFCECECE),
+                                        width: 2,
+                                      ),
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    child: entry.value
+                                        ? const Icon(
+                                            Icons.check,
+                                            size: 12,
+                                            color: Colors.white,
+                                          )
+                                        : null,
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      text,
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 13,
+                                        color: entry.value
+                                            ? const Color(0xFF10B981)
+                                            : const Color(0xFF7E7E7E),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }).toList(),
                         ),
                       ),
                     ],
-                  ),
-                  content: Form(
-                    key: formKey,
-                    child: SingleChildScrollView(
-                      child: SizedBox(
-                        width: 450,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _buildDialogTextField(
-                              label: 'User Name',
-                              controller: nameController,
-                              validator: (value) {
-                                if (value == null || value.trim().isEmpty) {
-                                  return 'User name is required';
-                                }
-                                if (value.trim().length < 3) {
-                                  return 'User name must be at least 3 characters';
-                                }
-                                return null;
-                              },
-                            ),
-                            const SizedBox(height: 20),
-                            Text(
-                              'Password',
-                              style: GoogleFonts.poppins(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                color: const Color(0xFF061023),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            TextFormField(
-                              controller: passwordController,
-                              obscureText: obscurePassword,
-                              validator: (value) {
-                                if (value == null || value.isEmpty) {
-                                  return 'Password is required';
-                                }
-                                if (!isPasswordValid()) {
-                                  return 'Password does not meet requirements';
-                                }
-                                return null;
-                              },
-                              decoration: InputDecoration(
-                                hintText: 'Enter password',
-                                hintStyle: GoogleFonts.poppins(
-                                  color: const Color(0xFF7E7E7E),
-                                  fontSize: 14,
-                                ),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: const BorderSide(
-                                    color: Color(0xFFCECECE),
-                                  ),
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: const BorderSide(
-                                    color: Color(0xFFCECECE),
-                                  ),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: const BorderSide(
-                                    color: Color(0xFF12527F),
-                                    width: 2,
-                                  ),
-                                ),
-                                errorBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: const BorderSide(
-                                    color: Colors.red,
-                                  ),
-                                ),
-                                suffixIcon: IconButton(
-                                  icon: Icon(
-                                    obscurePassword
-                                        ? Icons.visibility_off
-                                        : Icons.visibility,
-                                    color: const Color(0xFF7E7E7E),
-                                  ),
-                                  onPressed: () {
-                                    setDialogState(() {
-                                      obscurePassword = !obscurePassword;
-                                    });
-                                  },
-                                ),
-                              ),
-                              onTap:
-                                  () => setDialogState(() {
-                                    showPasswordRequirements = true;
-                                  }),
-                              onChanged:
-                                  (value) => setDialogState(() {
-                                    validatePassword(value);
-                                  }),
-                            ),
-                            if (showPasswordRequirements) ...[
-                              const SizedBox(height: 12),
-                              Container(
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFF8F9FA),
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: const Color(0xFFE0E0E0),
-                                  ),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children:
-                                      passwordValidations.entries.map((entry) {
-                                        String text = '';
-                                        switch (entry.key) {
-                                          case 'length':
-                                            text = 'At least 6 characters';
-                                            break;
-                                          case 'nonAlphanumeric':
-                                            text =
-                                                'At least one special character (!@#\$%^&*)';
-                                            break;
-                                          case 'digit':
-                                            text = 'At least one digit (0-9)';
-                                            break;
-                                          case 'lowercase':
-                                            text =
-                                                'At least one lowercase letter (a-z)';
-                                            break;
-                                          case 'uppercase':
-                                            text =
-                                                'At least one uppercase letter (A-Z)';
-                                            break;
-                                        }
-                                        return Padding(
-                                          padding: const EdgeInsets.only(
-                                            bottom: 8,
-                                          ),
-                                          child: Row(
-                                            children: [
-                                              AnimatedContainer(
-                                                duration: const Duration(
-                                                  milliseconds: 300,
-                                                ),
-                                                width: 18,
-                                                height: 18,
-                                                decoration: BoxDecoration(
-                                                  color:
-                                                      entry.value
-                                                          ? const Color(
-                                                            0xFF10B981,
-                                                          )
-                                                          : Colors.transparent,
-                                                  border: Border.all(
-                                                    color:
-                                                        entry.value
-                                                            ? const Color(
-                                                              0xFF10B981,
-                                                            )
-                                                            : const Color(
-                                                              0xFFCECECE,
-                                                            ),
-                                                    width: 2,
-                                                  ),
-                                                  borderRadius:
-                                                      BorderRadius.circular(4),
-                                                ),
-                                                child:
-                                                    entry.value
-                                                        ? const Icon(
-                                                          Icons.check,
-                                                          size: 12,
-                                                          color: Colors.white,
-                                                        )
-                                                        : null,
-                                              ),
-                                              const SizedBox(width: 10),
-                                              Expanded(
-                                                child: Text(
-                                                  text,
-                                                  style: GoogleFonts.poppins(
-                                                    fontSize: 13,
-                                                    color:
-                                                        entry.value
-                                                            ? const Color(
-                                                              0xFF10B981,
-                                                            )
-                                                            : const Color(
-                                                              0xFF7E7E7E,
-                                                            ),
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        );
-                                      }).toList(),
-                                ),
-                              ),
-                            ],
-                            const SizedBox(height: 20),
-                            Text(
-                              'Faculty',
-                              style: GoogleFonts.poppins(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                color: const Color(0xFF061023),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            DropdownButtonFormField<String>(
-                              value: selectedFacultyName,
-                              validator: (value) {
-                                if (value == null || value.isEmpty) {
-                                  return 'Please select a faculty';
-                                }
-                                return null;
-                              },
-                              items:
-                                  _faculties.keys.map((faculty) {
-                                    return DropdownMenuItem<String>(
-                                      value: faculty,
-                                      child: Text(
-                                        faculty,
-                                        style: GoogleFonts.poppins(
-                                          fontSize: 14,
-                                        ),
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    );
-                                  }).toList(),
-                              onChanged: (value) {
-                                setDialogState(() {
-                                  selectedFacultyName = value;
-                                });
-                              },
-                              decoration: InputDecoration(
-                                hintText: 'Select Faculty',
-                                hintStyle: GoogleFonts.poppins(
-                                  color: const Color(0xFF7E7E7E),
-                                  fontSize: 14,
-                                ),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: const BorderSide(
-                                    color: Color(0xFFCECECE),
-                                  ),
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: const BorderSide(
-                                    color: Color(0xFFCECECE),
-                                  ),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: const BorderSide(
-                                    color: Color(0xFF12527F),
-                                    width: 2,
-                                  ),
-                                ),
-                              ),
-                              isExpanded: true,
-                            ),
-                          ],
-                        ),
+                    const SizedBox(height: 20),
+                    Text(
+                      AppLocalizations.of(context)!.faculty,
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFF061023),
                       ),
                     ),
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.of(dialogContext).pop(false),
-                      child: Text(
-                        'Cancel',
-                        style: GoogleFonts.poppins(
-                          color: Colors.grey[600],
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                    ElevatedButton(
-                      onPressed: () {
-                        if (!formKey.currentState!.validate()) {
-                          return;
+                    const SizedBox(height: 8),
+                    DropdownButtonFormField<String>(
+                      initialValue: selectedFacultyName,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return AppLocalizations.of(context)!.pleaseSelectAFaculty;
                         }
-                        Navigator.of(dialogContext).pop(true);
+                        return null;
                       },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF12527F),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 12,
+                      items: _faculties.keys.map((faculty) {
+                        return DropdownMenuItem<String>(
+                          value: faculty,
+                          child: Text(
+                            faculty,
+                            style: GoogleFonts.poppins(fontSize: 14),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        );
+                      }).toList(),
+                      onChanged: (value) {
+                        setDialogState(() {
+                          selectedFacultyName = value;
+                        });
+                      },
+                      decoration: InputDecoration(
+                        hintText: AppLocalizations.of(context)!.selectFaculty,
+                        hintStyle: GoogleFonts.poppins(
+                          color: const Color(0xFF7E7E7E),
+                          fontSize: 14,
                         ),
-                        shape: RoundedRectangleBorder(
+                        border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(
+                            color: Color(0xFFCECECE),
+                          ),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(
+                            color: Color(0xFFCECECE),
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(
+                            color: Color(0xFF12527F),
+                            width: 2,
+                          ),
                         ),
                       ),
-                      child: Text(
-                        'Create Account',
-                        style: GoogleFonts.poppins(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                      isExpanded: true,
                     ),
                   ],
                 ),
+              ),
+            ),
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(
+                AppLocalizations.of(context)!.cancel,
+                style: GoogleFonts.poppins(
+                  color: Colors.grey[600],
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                if (!formKey.currentState!.validate()) {
+                  return;
+                }
+                Navigator.of(dialogContext).pop(true);
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF12527F),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 12,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              child: Text(
+                AppLocalizations.of(context)!.createAccount,
+                style: GoogleFonts.poppins(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
 
     if (result == true && mounted) {
@@ -901,115 +842,109 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
   ) async {
     final result = await showDialog<bool>(
       context: context,
-      builder:
-          (dialogContext) => AlertDialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            title: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.red.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(
-                    Icons.delete_outline,
-                    color: Colors.red,
-                    size: 24,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Text(
-                  'Delete Admin',
-                  style: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 20,
-                  ),
-                ),
-              ],
-            ),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Are you sure you want to delete this admin?',
-                  style: GoogleFonts.poppins(fontSize: 15),
-                ),
-                const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.grey[100],
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'User: ${user.userName}',
-                        style: GoogleFonts.poppins(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Faculty: ${user.facultyName}',
-                        style: GoogleFonts.poppins(
-                          fontSize: 13,
-                          color: Colors.grey[700],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  'This action cannot be undone.',
-                  style: GoogleFonts.poppins(
-                    fontSize: 13,
-                    color: Colors.red,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(false),
-                child: Text(
-                  'Cancel',
-                  style: GoogleFonts.poppins(
-                    color: Colors.grey[600],
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.red.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
               ),
-              ElevatedButton(
-                onPressed: () => Navigator.of(dialogContext).pop(true),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 12,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-                child: Text(
-                  'Delete',
-                  style: GoogleFonts.poppins(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+              child: const Icon(
+                Icons.delete_outline,
+                color: Colors.red,
+                size: 24,
               ),
-            ],
+            ),
+            const SizedBox(width: 12),
+            Text(
+              AppLocalizations.of(context)!.deleteAdmin,
+              style: GoogleFonts.poppins(
+                fontWeight: FontWeight.w600,
+                fontSize: 20,
+              ),
+            ),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              AppLocalizations.of(context)!.areYouSureYouWantToDeleteThisAdmin,
+              style: GoogleFonts.poppins(fontSize: 15),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.grey[100],
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'User: ${user.userName}',
+                    style: GoogleFonts.poppins(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Faculty: ${user.facultyName}',
+                    style: GoogleFonts.poppins(
+                      fontSize: 13,
+                      color: Colors.grey[700],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              AppLocalizations.of(context)!.thisActionCannotBeUndone,
+              style: GoogleFonts.poppins(
+                fontSize: 13,
+                color: Colors.red,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(
+              AppLocalizations.of(context)!.cancel,
+              style: GoogleFonts.poppins(
+                color: Colors.grey[600],
+                fontWeight: FontWeight.w500,
+              ),
+            ),
           ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            child: Text(
+              AppLocalizations.of(context)!.delete,
+              style: GoogleFonts.poppins(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
 
     if (result == true && mounted) {
@@ -1023,77 +958,69 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
   ) async {
     final result = await showDialog<bool>(
       context: context,
-      builder:
-          (dialogContext) => AlertDialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            title: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: (user.isActive ? Colors.orange : Colors.green)
-                        .withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Icon(
-                    user.isActive
-                        ? Icons.lock_outline
-                        : Icons.lock_open_outlined,
-                    color: user.isActive ? Colors.orange : Colors.green,
-                    size: 24,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Text(
-                  user.isActive ? 'Lock Account' : 'Unlock Account',
-                  style: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 20,
-                  ),
-                ),
-              ],
-            ),
-            content: Text(
-              user.isActive
-                  ? 'Are you sure you want to lock ${user.userName}\'s account? They will not be able to access the system.'
-                  : 'Are you sure you want to unlock ${user.userName}\'s account? They will regain access to the system.',
-              style: GoogleFonts.poppins(fontSize: 15),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(false),
-                child: Text(
-                  'Cancel',
-                  style: GoogleFonts.poppins(
-                    color: Colors.grey[600],
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: (user.isActive ? Colors.orange : Colors.green)
+                    .withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
               ),
-              ElevatedButton(
-                onPressed: () => Navigator.of(dialogContext).pop(true),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: user.isActive ? Colors.orange : Colors.green,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 12,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-                child: Text(
-                  user.isActive ? 'Lock' : 'Unlock',
-                  style: GoogleFonts.poppins(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+              child: Icon(
+                user.isActive ? Icons.lock_outline : Icons.lock_open_outlined,
+                color: user.isActive ? Colors.orange : Colors.green,
+                size: 24,
               ),
-            ],
+            ),
+            const SizedBox(width: 12),
+            Text(
+              user.isActive ? AppLocalizations.of(context)!.lockAccount : AppLocalizations.of(context)!.unlockAccount,
+              style: GoogleFonts.poppins(
+                fontWeight: FontWeight.w600,
+                fontSize: 20,
+              ),
+            ),
+          ],
+        ),
+        content: Text(
+          user.isActive
+              ? 'Are you sure you want to lock ${user.userName}\'s account? They will not be able to access the system.'
+              : 'Are you sure you want to unlock ${user.userName}\'s account? They will regain access to the system.',
+          style: GoogleFonts.poppins(fontSize: 15),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(
+              AppLocalizations.of(context)!.cancel,
+              style: GoogleFonts.poppins(
+                color: Colors.grey[600],
+                fontWeight: FontWeight.w500,
+              ),
+            ),
           ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: user.isActive ? Colors.orange : Colors.green,
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            child: Text(
+              user.isActive ? AppLocalizations.of(context)!.lock : AppLocalizations.of(context)!.unlock,
+              style: GoogleFonts.poppins(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
 
     if (result == true && mounted) {
@@ -1182,7 +1109,7 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
                         if (state is CreateSuccess) {
                           AppSnackBar.success(
                             context,
-                            'Admin account created successfully',
+                            AppLocalizations.of(context)!.adminAccountCreatedSuccessfully,
                           );
                           // Force reload with delay
                           Future.delayed(const Duration(milliseconds: 500), () {
@@ -1199,7 +1126,7 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
                   child: BlocBuilder<FacultyAdminsCubit, FacultyAdminsState>(
                     builder: (context, state) {
                       if (state is UsersListLoading) {
-                        return buildLoadingState();
+                        return buildLoadingState(context);
                       } else if (state is UsersListError) {
                         return _buildErrorState(state.message);
                       } else if (state is UsersListLoaded) {
@@ -1236,7 +1163,7 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          'Processing...',
+                          AppLocalizations.of(context)!.processing,
                           style: GoogleFonts.poppins(
                             fontSize: 16,
                             fontWeight: FontWeight.w500,
@@ -1264,7 +1191,7 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Faculty Admin Accounts',
+                AppLocalizations.of(context)!.facultyAdminAccounts,
                 style: GoogleFonts.poppins(
                   fontSize: 28,
                   fontWeight: FontWeight.w600,
@@ -1273,7 +1200,7 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Create and manage faculty administrator accounts',
+                AppLocalizations.of(context)!.createAndManageFacultyAdministratorAccou,
                 style: GoogleFonts.poppins(
                   fontSize: 16,
                   fontWeight: FontWeight.w400,
@@ -1288,7 +1215,7 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
           onPressed: () => _showAddDialog(context),
           icon: const Icon(Icons.add, size: 20),
           label: Text(
-            'Add Admin',
+            AppLocalizations.of(context)!.addAdmin,
             style: GoogleFonts.poppins(
               fontWeight: FontWeight.w600,
               fontSize: 15,
@@ -1323,7 +1250,7 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
           ),
           const SizedBox(height: 24),
           Text(
-            'Error Loading Admins',
+            AppLocalizations.of(context)!.errorLoadingAdmins,
             style: GoogleFonts.poppins(
               fontSize: 20,
               fontWeight: FontWeight.w600,
@@ -1345,7 +1272,7 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
               context.read<FacultyAdminsCubit>().getUsers();
             },
             icon: const Icon(Icons.refresh),
-            label: const Text('Retry'),
+            label: Text(AppLocalizations.of(context)!.retry),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF12527F),
               foregroundColor: Colors.white,
@@ -1442,7 +1369,7 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
             ),
           ),
           const SizedBox(width: 16),
-          buildStatusBadge(user.isActive),
+          buildStatusBadge(context, user.isActive),
           const SizedBox(width: 12),
           buildActionButtons(user),
         ],
@@ -1469,7 +1396,7 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
               ),
               const SizedBox(width: 8),
               Text(
-                '${users.length} ${users.length == 1 ? 'Admin' : 'Admins'}',
+                '${users.length} ${users.length == 1 ? AppLocalizations.of(context)!.admin : AppLocalizations.of(context)!.admins}',
                 style: GoogleFonts.poppins(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -1502,21 +1429,21 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
         buildActionButton(
           icon: Icons.edit_outlined,
           color: const Color(0xFF12527F),
-          tooltip: 'Edit',
+          tooltip: AppLocalizations.of(context)!.edit,
           onPressed: () => _showEditDialog(context, user),
         ),
         const SizedBox(width: 4),
         buildActionButton(
           icon: user.isActive ? Icons.lock_outline : Icons.lock_open_outlined,
           color: user.isActive ? Colors.orange : Colors.green,
-          tooltip: user.isActive ? 'Lock Account' : 'Unlock Account',
+          tooltip: user.isActive ? AppLocalizations.of(context)!.lockAccount : AppLocalizations.of(context)!.unlockAccount,
           onPressed: () => _showLockConfirmation(context, user),
         ),
         const SizedBox(width: 4),
         buildActionButton(
           icon: Icons.delete_outline,
           color: Colors.red,
-          tooltip: 'Delete',
+          tooltip: AppLocalizations.of(context)!.delete,
           onPressed: () => _showDeleteConfirmation(context, user),
         ),
       ],

@@ -25,7 +25,7 @@ void main() async {
   globalToken = await SecureStorageService.getAccessToken();
   globalRole = GetStoragePrefs.getRole();
 
-  log('global token  is = $globalToken');
+  log('global token is = $globalToken');
   runApp(
     MultiBlocProvider(
       providers: [
@@ -33,10 +33,8 @@ void main() async {
           create: (context) => CreateCubit(getIt<FacultyAdminsRepo>()),
         ),
         BlocProvider(
-          create:
-              (context) => FacultyAdminsCubit(
-                createAccountRepo: getIt<FacultyAdminsRepo>(),
-              ),
+          create: (context) =>
+              FacultyAdminsCubit(createAccountRepo: getIt<FacultyAdminsRepo>()),
         ),
         BlocProvider(create: (context) => getIt<AllFacultiesCubit>()),
         BlocProvider(create: (context) => getIt<CollegeHallsCubit>()),

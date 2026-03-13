@@ -2,17 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:whatsapp/core/utils/colors/app_colors.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class HallDetailsTable extends StatelessWidget {
   HallDetailsTable({super.key});
 
-  final List<String> days = [
-    'Saturday',
-    'Sunday',
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
+  List<String> getDays(BuildContext context) => [
+    AppLocalizations.of(context)!.saturday,
+    AppLocalizations.of(context)!.sunday,
+    AppLocalizations.of(context)!.monday,
+    AppLocalizations.of(context)!.tuesday,
+    AppLocalizations.of(context)!.wednesday,
+    AppLocalizations.of(context)!.thursday,
   ];
 
   final List<String> periods = [
@@ -23,17 +24,20 @@ class HallDetailsTable extends StatelessWidget {
     '12:30 - 01:20',
   ];
 
-  final Map<String, Map<int, String>> schedule = {
-    'Saturday': {
+  Map<String, Map<int, String>> getSchedule(BuildContext context) => {
+    AppLocalizations.of(context)!.saturday: {
       0: 'Mathematics I\nDr. Ali',
       2: 'Mathematics I\nDr. Ali',
       3: 'Mathematics I\nDr. Ali',
     },
-    'Sunday': {1: 'Mathematics I\nDr. Ali'},
-    'Monday': {1: 'Mathematics I\nDr. Ali', 4: 'Mathematics I\nDr. Ali'},
-    'Tuesday': {},
-    'Wednesday': {},
-    'Thursday': {},
+    AppLocalizations.of(context)!.sunday: {1: 'Mathematics I\nDr. Ali'},
+    AppLocalizations.of(context)!.monday: {
+      1: 'Mathematics I\nDr. Ali',
+      4: 'Mathematics I\nDr. Ali',
+    },
+    AppLocalizations.of(context)!.tuesday: {},
+    AppLocalizations.of(context)!.wednesday: {},
+    AppLocalizations.of(context)!.thursday: {},
   };
 
   @override
@@ -66,7 +70,7 @@ class HallDetailsTable extends StatelessWidget {
                 ),
               ],
             ),
-            ...days.map((day) {
+            ...getDays(context).map((day) {
               return TableRow(
                 children: [
                   Container(
@@ -74,7 +78,7 @@ class HallDetailsTable extends StatelessWidget {
                     child: Text(day, style: AppTextStyles.titleLarge(context)),
                   ),
                   ...List.generate(periods.length, (index) {
-                    final cellText = schedule[day]?[index] ?? '';
+                    final cellText = getSchedule(context)[day]?[index] ?? '';
                     return Padding(
                       padding: EdgeInsets.all(12.h),
                       child: Container(

@@ -24,8 +24,8 @@ class _FacultyAdminViewState extends State<FacultyAdminView> {
             onItemSelected: (index) {
               setState(() => _selectedIndex = index);
             },
+            // Removed onLocaleChange parameter
           ),
-
           Expanded(
             child: Column(
               children: [

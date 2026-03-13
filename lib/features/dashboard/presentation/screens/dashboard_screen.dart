@@ -7,6 +7,7 @@ import 'package:whatsapp/features/dashboard/presentation/cubit/dashboard_cubit.d
 import 'package:whatsapp/features/dashboard/presentation/cubit/dashboard_state.dart';
 import 'package:whatsapp/features/dashboard/presentation/widgets/building_occupancy_section.dart';
 import 'package:whatsapp/features/dashboard/presentation/widgets/dashboard_stat_card.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key, required this.onBuildingPressed});
@@ -40,7 +41,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 const Icon(Icons.error_outline, size: 48, color: Colors.red),
                 16.h.ph,
                 Text(
-                  'Error loading dashboard',
+                  AppLocalizations.of(context)!.errorLoadingDashboard,
                   style: AppTextStyles.titleLarge(context),
                 ),
                 8.h.ph,
@@ -54,7 +55,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   onPressed: () {
                     context.read<DashboardCubit>().loadDashboardData();
                   },
-                  child: const Text('Retry'),
+                  child: Text(AppLocalizations.of(context)!.retry),
                 ),
               ],
             ),
@@ -70,12 +71,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 children: [
                   48.h.ph,
                   Text(
-                    'Dashboard',
+                    AppLocalizations.of(context)!.dashboard,
                     style: AppTextStyles.displayMedium(context),
                   ),
                   12.h.ph,
                   Text(
-                    'An Overview of University Hall Management System Statistics',
+                    AppLocalizations.of(
+                      context,
+                    )!.anOverviewOfUniversityHallManagementSyst,
                     style: AppTextStyles.bodyLarge(
                       context,
                     ).copyWith(color: const Color(0xff7E7E7E)),

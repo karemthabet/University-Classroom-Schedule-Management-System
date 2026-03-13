@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:whatsapp/core/utils/colors/app_colors.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class CustomCard extends StatelessWidget {
   final String title;
@@ -85,14 +86,14 @@ class CustomCard extends StatelessWidget {
                 Row(
                   children: [
                     Text(
-                      'View More',
+                      AppLocalizations.of(context)!.viewMore,
                       style: AppTextStyles.bodyMedium(context).copyWith(
                         fontWeight: FontWeight.w500,
                         color: AppColors.primaryBlue,
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Icon(
+                    const Icon(
                       Icons.arrow_forward,
                       size: 16,
                       color: AppColors.primaryBlue,

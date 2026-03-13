@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class AssignedRequestCard extends StatelessWidget {
   final String faculty;
@@ -107,28 +108,28 @@ class AssignedRequestCard extends StatelessWidget {
                           children: [
                             _buildDetailItem(
                               icon: Icons.people_outline,
-                              label: 'Capacity:',
+                              label: AppLocalizations.of(context)!.capacity1,
                               value: capacity.toString(),
                               iconSize: 40,
                             ),
                             const SizedBox(width: 102),
                             _buildDetailItem(
                               icon: Icons.door_front_door_outlined,
-                              label: 'Type:',
+                              label: AppLocalizations.of(context)!.type,
                               value: type,
                               iconSize: 40,
                             ),
                             const SizedBox(width: 102),
                             _buildDetailItem(
                               icon: Icons.access_time_outlined,
-                              label: 'Time:',
+                              label: AppLocalizations.of(context)!.time,
                               value: time,
                               iconSize: 40,
                             ),
                             const SizedBox(width: 102),
                             _buildDetailItem(
                               icon: Icons.calendar_today_outlined,
-                              label: 'Day:',
+                              label: AppLocalizations.of(context)!.day,
                               value: day,
                               iconSize: 40,
                             ),
@@ -144,7 +145,7 @@ class AssignedRequestCard extends StatelessWidget {
                       child: Row(
                         children: [
                           Text(
-                            'Assigned Hall:',
+                            AppLocalizations.of(context)!.assignedHall,
                             style: GoogleFonts.poppins(
                               fontSize: 20,
                               fontWeight: FontWeight.w500,

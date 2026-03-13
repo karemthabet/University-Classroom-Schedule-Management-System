@@ -4,6 +4,7 @@ import 'package:whatsapp/core/widgets/empty_state_widget.dart';
 import 'package:whatsapp/features/college_halls/data/models/college_hall.dart';
 import 'package:whatsapp/features/college_halls/presentation/widgets/custom_hall_grid_assign_card.dart';
 import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class HallsGridViewAssigned extends StatelessWidget {
   const HallsGridViewAssigned({
@@ -20,9 +21,7 @@ class HallsGridViewAssigned extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (halls.isEmpty) {
-      return EmptyStateWidget.noHalls(
-        facultyName: 'this faculty',
-      );
+      return EmptyStateWidget.noHalls(context, facultyName: 'this faculty');
     }
 
     return GridView.builder(
@@ -44,7 +43,7 @@ class HallsGridViewAssigned extends StatelessWidget {
           capacity: hall.capacityOfStudy.toString(),
           type: hall.hallTypeName,
           faculty: hall.primaryFacultyName,
-          location: 'Building ?, Floor ?',
+          location: AppLocalizations.of(context)!.buildingFloor,
         );
 
         return CustomHallGridAssignCard(

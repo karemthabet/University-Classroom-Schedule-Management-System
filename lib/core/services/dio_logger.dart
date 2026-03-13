@@ -43,7 +43,9 @@ class DioLogger extends Interceptor {
       if (data is List) {
         AppLogger.info('📦 Data: List with ${data.length} items');
       } else if (data is Map) {
-        AppLogger.info('📦 Data: Map with ${data.keys.length} keys: ${data.keys.join(', ')}');
+        AppLogger.info(
+          '📦 Data: Map with ${data.keys.length} keys: ${data.keys.join(', ')}',
+        );
       } else {
         AppLogger.info('📦 Data type: ${data.runtimeType}');
       }
@@ -61,7 +63,7 @@ class DioLogger extends Interceptor {
     AppLogger.error('🚨 Message: ${err.message}');
     if (err.response != null) {
       AppLogger.error('📊 Status: ${err.response?.statusCode}');
-      
+
       // طباعة معلومات مختصرة عن الخطأ بدلاً من البيانات الكاملة
       final errorData = err.response?.data;
       if (errorData is Map && errorData.containsKey('message')) {
@@ -74,5 +76,5 @@ class DioLogger extends Interceptor {
     }
     AppLogger.log('──────────────────────────────────────────────\n');
     handler.next(err);
-}
+  }
 }

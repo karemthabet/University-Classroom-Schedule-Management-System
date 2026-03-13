@@ -10,6 +10,7 @@ import 'package:whatsapp/features/college_halls/presentation/manager/cubit/colle
 import 'package:whatsapp/features/college_halls/presentation/widgets/edir_hall_dialog_assigned.dart';
 import 'package:whatsapp/features/create_schedule/presentation/views/hall_schedule_view.dart';
 import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class CustomHallGridAssignCard extends StatefulWidget {
   const CustomHallGridAssignCard({
@@ -34,95 +35,90 @@ class _CustomHallGridCardState extends State<CustomHallGridAssignCard> {
   void _showDeleteConfirmation() {
     showDialog(
       context: context,
-      builder:
-          (context) => AlertDialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20.r),
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20.r),
+        ),
+        contentPadding: EdgeInsets.all(24.w),
+        title: Row(
+          children: [
+            Container(
+              padding: EdgeInsets.all(12.w),
+              decoration: BoxDecoration(
+                color: Colors.red[50],
+                borderRadius: BorderRadius.circular(12.r),
+              ),
+              child: Icon(
+                Icons.warning_amber_rounded,
+                color: Colors.red[600],
+                size: 28.sp,
+              ),
             ),
-            contentPadding: EdgeInsets.all(24.w),
-            title: Row(
-              children: [
-                Container(
-                  padding: EdgeInsets.all(12.w),
-                  decoration: BoxDecoration(
-                    color: Colors.red[50],
-                    borderRadius: BorderRadius.circular(12.r),
-                  ),
-                  child: Icon(
-                    Icons.warning_amber_rounded,
-                    color: Colors.red[600],
-                    size: 28.sp,
-                  ),
-                ),
-                16.w.pw,
-                Expanded(
-                  child: Text(
-                    'Delete Hall',
-                    style: AppTextStyles.titleLarge(
-                      context,
-                    ).copyWith(fontWeight: FontWeight.bold, fontSize: 20.sp),
-                  ),
-                ),
-              ],
+            16.w.pw,
+            Expanded(
+              child: Text(
+                AppLocalizations.of(context)!.deleteHall,
+                style: AppTextStyles.titleLarge(
+                  context,
+                ).copyWith(fontWeight: FontWeight.bold, fontSize: 20.sp),
+              ),
             ),
-            content: Text(
-              'Are you sure you want to delete Hall ${widget.hallInfo.hallNumber}? This action cannot be undone.',
+          ],
+        ),
+        content: Text(
+          'Are you sure you want to delete Hall ${widget.hallInfo.hallNumber}? This action cannot be undone.',
+          style: AppTextStyles.bodyMedium(
+            context,
+          ).copyWith(color: Colors.grey[700], height: 1.5),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            style: TextButton.styleFrom(
+              padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10.r),
+              ),
+            ),
+            child: Text(
+              AppLocalizations.of(context)!.cancel,
               style: AppTextStyles.bodyMedium(
                 context,
-              ).copyWith(color: Colors.grey[700], height: 1.5),
+              ).copyWith(color: Colors.grey[600], fontWeight: FontWeight.w600),
             ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                style: TextButton.styleFrom(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 24.w,
-                    vertical: 12.h,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10.r),
-                  ),
-                ),
-                child: Text(
-                  'Cancel',
-                  style: AppTextStyles.bodyMedium(context).copyWith(
-                    color: Colors.grey[600],
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              ElevatedButton(
-                onPressed: () async {
-                  Navigator.pop(context);
-                  await _deleteHall();
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red[600],
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 24.w,
-                    vertical: 12.h,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10.r),
-                  ),
-                  elevation: 0,
-                ),
-                child: Text(
-                  'Delete',
-                  style: AppTextStyles.bodyMedium(
-                    context,
-                  ).copyWith(color: Colors.white, fontWeight: FontWeight.w600),
-                ),
-              ),
-            ],
           ),
+          ElevatedButton(
+            onPressed: () async {
+              Navigator.pop(context);
+              await _deleteHall();
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red[600],
+              padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10.r),
+              ),
+              elevation: 0,
+            ),
+            child: Text(
+              AppLocalizations.of(context)!.delete,
+              style: AppTextStyles.bodyMedium(
+                context,
+              ).copyWith(color: Colors.white, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
   Future<void> _deleteHall() async {
     if (widget.facultyId == null) {
       if (mounted) {
-        AppSnackBar.error(context, 'Faculty ID is missing');
+        AppSnackBar.error(
+          context,
+          AppLocalizations.of(context)!.facultyIdIsMissing,
+        );
       }
       return;
     }
@@ -137,7 +133,10 @@ class _CustomHallGridCardState extends State<CustomHallGridAssignCard> {
 
       if (mounted) {
         if (success) {
-          AppSnackBar.success(context, 'Hall deleted successfully');
+          AppSnackBar.success(
+            context,
+            AppLocalizations.of(context)!.hallDeletedSuccessfully,
+          );
           if (widget.facultyId != null) {
             context.read<CollegeHallsCubit>().getAssignHallsForFacultyIdAsync(
               facultyId: widget.facultyId!,
@@ -145,7 +144,10 @@ class _CustomHallGridCardState extends State<CustomHallGridAssignCard> {
           }
         } else {
           setState(() => _isProcessing = false);
-          AppSnackBar.error(context, 'Failed to delete hall');
+          AppSnackBar.error(
+            context,
+            AppLocalizations.of(context)!.failedToDeleteHall,
+          );
         }
       }
     } catch (e) {
@@ -158,20 +160,22 @@ class _CustomHallGridCardState extends State<CustomHallGridAssignCard> {
 
   void _showEditDialog() {
     if (widget.facultyId == null) {
-      AppSnackBar.error(context, 'Faculty ID is missing');
+      AppSnackBar.error(
+        context,
+        AppLocalizations.of(context)!.facultyIdIsMissing,
+      );
       return;
     }
 
     showDialog(
       context: context,
-      builder:
-          (dialogContext) => BlocProvider.value(
-            value: context.read<CollegeHallsCubit>(),
-            child: EditHallDialogAssign(
-              hallInfo: widget.hallInfo,
-              facultyId: widget.facultyId!,
-            ),
-          ),
+      builder: (dialogContext) => BlocProvider.value(
+        value: context.read<CollegeHallsCubit>(),
+        child: EditHallDialogAssign(
+          hallInfo: widget.hallInfo,
+          facultyId: widget.facultyId!,
+        ),
+      ),
     );
   }
 
@@ -201,7 +205,7 @@ class _CustomHallGridCardState extends State<CustomHallGridAssignCard> {
               ),
               16.h.ph,
               Text(
-                'Processing...',
+                AppLocalizations.of(context)!.processing,
                 style: AppTextStyles.bodyMedium(context).copyWith(
                   color: Colors.grey[600],
                   fontWeight: FontWeight.w500,
@@ -225,18 +229,16 @@ class _CustomHallGridCardState extends State<CustomHallGridAssignCard> {
             color: Colors.white,
             borderRadius: BorderRadius.circular(20.r),
             border: Border.all(
-              color:
-                  _isHovered
-                      ? AppColors.primaryBlue.withOpacity(0.4)
-                      : Colors.grey[200]!,
+              color: _isHovered
+                  ? AppColors.primaryBlue.withOpacity(0.4)
+                  : Colors.grey[200]!,
               width: 2,
             ),
             boxShadow: [
               BoxShadow(
-                color:
-                    _isHovered
-                        ? AppColors.primaryBlue.withOpacity(0.15)
-                        : Colors.black.withOpacity(0.05),
+                color: _isHovered
+                    ? AppColors.primaryBlue.withOpacity(0.15)
+                    : Colors.black.withOpacity(0.05),
                 blurRadius: _isHovered ? 24 : 12,
                 offset: Offset(0, _isHovered ? 10 : 4),
                 spreadRadius: _isHovered ? 2 : 0,
@@ -279,13 +281,12 @@ class _CustomHallGridCardState extends State<CustomHallGridAssignCard> {
                           Flexible(
                             child: Text(
                               'Hall ${widget.hallInfo.hallNumber}',
-                              style: AppTextStyles.titleMedium(
-                                context,
-                              ).copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                                fontSize: 14.sp,
-                              ),
+                              style: AppTextStyles.titleMedium(context)
+                                  .copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                    fontSize: 14.sp,
+                                  ),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
@@ -303,14 +304,14 @@ class _CustomHallGridCardState extends State<CustomHallGridAssignCard> {
                             // Hall Details
                             _buildInfoRow(
                               icon: 'assets/icons/users.svg',
-                              label: 'Capacity',
+                              label: AppLocalizations.of(context)!.capacity,
                               value: widget.hallInfo.capacity,
                               color: Colors.green[600]!,
                             ),
                             12.h.ph,
                             _buildInfoRow(
                               icon: 'assets/icons/type.svg',
-                              label: 'Type',
+                              label: AppLocalizations.of(context)!.type,
                               value: widget.hallInfo.type,
                               color: Colors.orange[600]!,
                             ),
@@ -334,10 +335,9 @@ class _CustomHallGridCardState extends State<CustomHallGridAssignCard> {
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder:
-                                        (context) => HallScheduleView(
-                                          hallInfo: widget.hallInfo,
-                                        ),
+                                    builder: (context) => HallScheduleView(
+                                      hallInfo: widget.hallInfo,
+                                    ),
                                   ),
                                 );
                               },
@@ -360,14 +360,13 @@ class _CustomHallGridCardState extends State<CustomHallGridAssignCard> {
                                   ),
                                   8.w.pw,
                                   Text(
-                                    'View Schedule',
-                                    style: AppTextStyles.bodyMedium(
-                                      context,
-                                    ).copyWith(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 12.sp,
-                                      color: Colors.white,
-                                    ),
+                                    AppLocalizations.of(context)!.viewSchedule,
+                                    style: AppTextStyles.bodyMedium(context)
+                                        .copyWith(
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 12.sp,
+                                          color: Colors.white,
+                                        ),
                                   ),
                                 ],
                               ),
@@ -402,13 +401,12 @@ class _CustomHallGridCardState extends State<CustomHallGridAssignCard> {
                                       Icon(Icons.edit_rounded, size: 14.sp),
                                       5.w.pw,
                                       Text(
-                                        'Edit',
-                                        style: AppTextStyles.bodySmall(
-                                          context,
-                                        ).copyWith(
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 11.sp,
-                                        ),
+                                        AppLocalizations.of(context)!.edit,
+                                        style: AppTextStyles.bodySmall(context)
+                                            .copyWith(
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 11.sp,
+                                            ),
                                       ),
                                     ],
                                   ),
@@ -440,13 +438,12 @@ class _CustomHallGridCardState extends State<CustomHallGridAssignCard> {
                                       Icon(Icons.delete_rounded, size: 14.sp),
                                       5.w.pw,
                                       Text(
-                                        'Delete',
-                                        style: AppTextStyles.bodySmall(
-                                          context,
-                                        ).copyWith(
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 11.sp,
-                                        ),
+                                        AppLocalizations.of(context)!.delete,
+                                        style: AppTextStyles.bodySmall(context)
+                                            .copyWith(
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 11.sp,
+                                            ),
                                       ),
                                     ],
                                   ),
@@ -490,15 +487,14 @@ class _CustomHallGridCardState extends State<CustomHallGridAssignCard> {
               color: color.withOpacity(0.15),
               borderRadius: BorderRadius.circular(8.r),
             ),
-            child:
-                icon != null
-                    ? SvgPicture.asset(
-                      icon,
-                      width: 16.w,
-                      height: 16.h,
-                      colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
-                    )
-                    : Icon(iconData, size: 16.sp, color: color),
+            child: icon != null
+                ? SvgPicture.asset(
+                    icon,
+                    width: 16.w,
+                    height: 16.h,
+                    colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+                  )
+                : Icon(iconData, size: 16.sp, color: color),
           ),
           12.w.pw,
           // Text Info

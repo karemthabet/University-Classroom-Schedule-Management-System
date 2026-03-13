@@ -6,17 +6,19 @@ import 'package:whatsapp/core/Cached/get_storage.dart';
 import 'package:whatsapp/core/Cached/secure_storage.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import '../utils/routers/routes_name.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
+import 'package:whatsapp/my_app.dart';
 
 class SidebarAdmin extends StatefulWidget {
   final int currentIndex;
   final Function(int) onItemSelected;
-  final int requestCount; // Add request count parameter
+  final int requestCount;
 
   const SidebarAdmin({
     super.key,
     required this.currentIndex,
     required this.onItemSelected,
-    this.requestCount = 0, // Default to 0
+    this.requestCount = 0,
   });
 
   @override
@@ -24,44 +26,78 @@ class SidebarAdmin extends StatefulWidget {
 }
 
 class _SidebarAdminState extends State<SidebarAdmin> {
-  final List<SidebarItem> _items = [
+  List<SidebarItem> get _items => [
     SidebarItem(
       iconUrl: 'assets/icons/home.svg',
-      title: 'Home',
+      title: AppLocalizations.of(context)!.home,
       route: Routes.home,
       index: 0,
     ),
     SidebarItem(
       iconUrl: 'assets/icons/faculty.svg',
-      title: 'All Faculties',
+      title: AppLocalizations.of(context)!.allFaculties,
       route: '/faculties',
       index: 1,
     ),
     SidebarItem(
       iconUrl: 'assets/icons/type.svg',
-      title: 'All Halls',
+      title: AppLocalizations.of(context)!.allHalls,
       route: '/halls',
       index: 2,
     ),
     SidebarItem(
       iconUrl: 'assets/icons/user-group.svg',
-      title: 'Faculty Admins',
+      title: AppLocalizations.of(context)!.facultyAdmins,
       route: Routes.universityAdmin,
       index: 3,
     ),
     SidebarItem(
       iconUrl: 'assets/icons/document-chart-bar.svg',
-      title: 'Requests',
+      title: AppLocalizations.of(context)!.requests,
       route: '/requests',
       index: 4,
     ),
     SidebarItem(
       iconUrl: 'assets/icons/Dashboard.svg',
-      title: 'Dashboard',
+      title: AppLocalizations.of(context)!.dashboard,
       route: '/dashboard',
       index: 5,
     ),
   ];
+
+  void _changeLanguage(Locale newLocale) {
+    MyApp.setLocale(context, newLocale);
+  }
+
+  void _showLanguageDialog() {
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: Text(AppLocalizations.of(context)!.selectLanguage),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                title: Text(AppLocalizations.of(context)!.english),
+                onTap: () {
+                  _changeLanguage(const Locale('en'));
+                  Navigator.pop(dialogContext);
+                },
+              ),
+              ListTile(
+                title: Text(AppLocalizations.of(context)!.arabic),
+                onTap: () {
+                  _changeLanguage(const Locale('ar'));
+                  Navigator.pop(dialogContext);
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -71,6 +107,7 @@ class _SidebarAdminState extends State<SidebarAdmin> {
       color: const Color(0xFF28658F),
       child: Column(
         children: [
+          // شعار الجامعة
           Container(
             width: 140.w,
             height: 110.h,
@@ -108,20 +145,53 @@ class _SidebarAdminState extends State<SidebarAdmin> {
             ),
           ),
           80.h.ph,
+          // العناصر الرئيسية
           Expanded(
             child: SizedBox(
               width: 160.w,
               child: ListView.builder(
                 padding: EdgeInsets.zero,
                 itemCount: _items.length,
-                itemBuilder: (context, index) {
-                  final item = _items[index];
-                  return _buildSidebarItem(item);
-                },
+                itemBuilder: (context, index) =>
+                    _buildSidebarItem(_items[index]),
               ),
             ),
           ),
-          // Log out Button
+          // أيقونة اللغة
+          Container(
+            width: 160.w,
+            height: 40.h,
+            margin: EdgeInsets.only(bottom: 16.h),
+            child: TextButton(
+              onPressed: _showLanguageDialog, // Call the dialog method
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8.r),
+                ),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.language,
+                    size: 22.w,
+                    color: const Color.fromARGB(185, 255, 255, 255),
+                  ),
+                  8.w.pw,
+                  Text(
+                    AppLocalizations.of(context)!.language,
+                    style: GoogleFonts.rethinkSans(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 13.sp,
+                      color: const Color(0xFFCCD6E0),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          //Log out
           Container(
             width: 160.w,
             height: 40.h,
@@ -148,7 +218,7 @@ class _SidebarAdminState extends State<SidebarAdmin> {
                   ),
                   8.w.pw,
                   Text(
-                    'Log out',
+                    AppLocalizations.of(context)!.logOut,
                     style: GoogleFonts.rethinkSans(
                       fontWeight: FontWeight.w500,
                       fontSize: 13.sp,
@@ -164,10 +234,9 @@ class _SidebarAdminState extends State<SidebarAdmin> {
     );
   }
 
-  // Sidebar item widget
+  // Sidebar
   Widget _buildSidebarItem(SidebarItem item) {
     final isSelected = widget.currentIndex == item.index;
-
     return Container(
       width: 160.w,
       height: 48.h,
@@ -186,9 +255,7 @@ class _SidebarAdminState extends State<SidebarAdmin> {
             : null,
       ),
       child: TextButton(
-        onPressed: () {
-          widget.onItemSelected(item.index);
-        },
+        onPressed: () => widget.onItemSelected(item.index),
         style: TextButton.styleFrom(
           padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
           shape: RoundedRectangleBorder(

@@ -1,8 +1,46 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
+import 'package:whatsapp/my_app.dart';
 
 class LoginHeader extends StatelessWidget {
-  const LoginHeader({super.key, required Null Function() onMenuTap});
+  final VoidCallback onMenuTap;
+
+  const LoginHeader({super.key, required this.onMenuTap});
+
+  void _changeLanguage(BuildContext context, Locale newLocale) {
+    MyApp.setLocale(context, newLocale);
+  }
+
+  void _showLanguageDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: Text(AppLocalizations.of(context)!.selectLanguage),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                title: Text(AppLocalizations.of(context)!.english),
+                onTap: () {
+                  _changeLanguage(context, const Locale('en'));
+                  Navigator.pop(dialogContext);
+                },
+              ),
+              ListTile(
+                title: Text(AppLocalizations.of(context)!.arabic),
+                onTap: () {
+                  _changeLanguage(context, const Locale('ar'));
+                  Navigator.pop(dialogContext);
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -12,6 +50,7 @@ class LoginHeader extends StatelessWidget {
       height: 100,
       padding: const EdgeInsets.symmetric(horizontal: 120),
       alignment: Alignment.center,
+
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -30,7 +69,7 @@ class LoginHeader extends StatelessWidget {
                 ),
               ),
               Text(
-                'OCTOBER 6 UNIVERSITY',
+                AppLocalizations.of(context)!.october6University,
                 style: baseTextStyle.copyWith(
                   color: Colors.white,
                   fontWeight: FontWeight.w600,
@@ -41,6 +80,30 @@ class LoginHeader extends StatelessWidget {
             ],
           ),
           const Spacer(),
+          TextButton(
+            onPressed: () => _showLanguageDialog(context),
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.language, size: 22, color: Colors.white),
+                const SizedBox(width: 8),
+                Text(
+                  AppLocalizations.of(context)!.language,
+                  style: GoogleFonts.rethinkSans(
+                    fontWeight: FontWeight.w500,
+                    fontSize: 14,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

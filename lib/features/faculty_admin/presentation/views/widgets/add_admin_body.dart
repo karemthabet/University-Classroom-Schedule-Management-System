@@ -9,6 +9,7 @@ import 'package:whatsapp/features/faculty_admin/presentation/cubit/create_state.
 import 'package:whatsapp/features/faculty_admin/presentation/cubit/faculty_admins_cubit.dart';
 import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/build_image_section.dart';
 import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/build_text_field.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class AddAdminViewBody extends StatefulWidget {
   const AddAdminViewBody({
@@ -41,21 +42,21 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
     'uniqueChars': false,
   };
 
-  final Map<String, int> _faculties = {
-    'Faculty of Medicine and Surgery': 1,
-    'Faculty of Dentistry': 2,
-    'Faculty of Pharmacy': 3,
-    'Faculty of Physical Therapy': 4,
-    'Faculty of Applied Health Sciences Technology': 5,
-    'Faculty of Nursing': 6,
-    'Faculty of Engineering': 7,
-    'Faculty of Information Systems and Computer Science': 8,
-    'Faculty of Applied Arts': 9,
-    'Faculty of Economics': 10,
-    'Faculty of Languages and Translation': 11,
-    'Faculty of Media and Communication Arts': 12,
-    'Faculty of Education': 13,
-    'Faculty of Tourism and Hotels': 14,
+  Map<String, int> get _faculties => {
+    AppLocalizations.of(context)!.facultyOfMedicineAndSurgery: 1,
+    AppLocalizations.of(context)!.facultyOfDentistry: 2,
+    AppLocalizations.of(context)!.facultyOfPharmacy: 3,
+    AppLocalizations.of(context)!.facultyOfPhysicalTherapy: 4,
+    AppLocalizations.of(context)!.facultyOfAppliedHealthSciencesTechnology: 5,
+    AppLocalizations.of(context)!.facultyOfNursing: 6,
+    AppLocalizations.of(context)!.facultyOfEngineering: 7,
+    AppLocalizations.of(context)!.facultyOfInformationSystemsAndComputerSc: 8,
+    AppLocalizations.of(context)!.facultyOfAppliedArts: 9,
+    AppLocalizations.of(context)!.facultyOfEconomics: 10,
+    AppLocalizations.of(context)!.facultyOfLanguagesAndTranslation: 11,
+    AppLocalizations.of(context)!.facultyOfMediaAndCommunicationArts: 12,
+    AppLocalizations.of(context)!.facultyOfEducation: 13,
+    AppLocalizations.of(context)!.facultyOfTourismAndHotels: 14,
   };
 
   @override
@@ -92,15 +93,15 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
 
   String? _validatePassword(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Password is required';
+      return AppLocalizations.of(context)!.passwordIsRequired;
     }
 
     if (!_isPasswordValid()) {
-      return 'Password does not meet all requirements';
+      return AppLocalizations.of(context)!.passwordDoesNotMeetAllRequirements;
     }
 
     if (value.length > 50) {
-      return 'Password must not exceed 50 characters';
+      return AppLocalizations.of(context)!.passwordMustNotExceed50Characters;
     }
 
     return null;
@@ -112,12 +113,18 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
     });
 
     if (!_formKey.currentState!.validate()) {
-      AppSnackBar.warning(context, 'Please fill all required fields correctly');
+      AppSnackBar.warning(
+        context,
+        AppLocalizations.of(context)!.pleaseFillAllRequiredFieldsCorrectly,
+      );
       return;
     }
 
     if (_selectedFacultyName == null) {
-      AppSnackBar.error(context, 'Please select a faculty');
+      AppSnackBar.error(
+        context,
+        AppLocalizations.of(context)!.pleaseSelectAFaculty,
+      );
       return;
     }
 
@@ -141,7 +148,7 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
         if (state is CreateSuccess) {
           AppSnackBar.success(
             context,
-            'Admin account created successfully!',
+            AppLocalizations.of(context)!.adminAccountCreatedSuccessfully1,
             duration: const Duration(seconds: 3),
           );
 
@@ -183,7 +190,10 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
 
     return Row(
       children: [
-        Text('Faculty Admin Account', style: textStyle),
+        Text(
+          AppLocalizations.of(context)!.facultyAdminAccount,
+          style: textStyle,
+        ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
           child: Text('/', style: textStyle),
@@ -193,7 +203,7 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
           child: GestureDetector(
             onTap: () => Navigator.pop(context),
             child: Text(
-              'Add New Admin',
+              AppLocalizations.of(context)!.addNewAdmin,
               style: textStyle.copyWith(
                 color: const Color(0xFF12527F),
                 decoration: TextDecoration.underline,
@@ -236,7 +246,7 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
         const SizedBox(width: 12),
         Expanded(
           child: Text(
-            'Create New Faculty Admin',
+            AppLocalizations.of(context)!.createNewFacultyAdmin,
             style: GoogleFonts.poppins(
               fontSize: 24,
               fontWeight: FontWeight.w500,
@@ -275,21 +285,25 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
 
   Widget _buildUserNameField() {
     return buildTextField(
-      label: 'User Name',
-      hintText: 'Enter user name',
+      label: AppLocalizations.of(context)!.userName,
+      hintText: AppLocalizations.of(context)!.enterUserName,
       controller: _userNameController,
       validator: (value) {
         if (value == null || value.trim().isEmpty) {
-          return 'User name is required';
+          return AppLocalizations.of(context)!.userNameIsRequired;
         }
         if (value.trim().length < 3) {
           return 'User name must be at least 3 characters';
         }
         if (value.trim().length > 50) {
-          return 'User name must not exceed 50 characters';
+          return AppLocalizations.of(
+            context,
+          )!.userNameMustNotExceed50Characters;
         }
         if (value != value.trim()) {
-          return 'User name cannot start or end with spaces';
+          return AppLocalizations.of(
+            context,
+          )!.userNameCannotStartOrEndWithSpaces;
         }
         return null;
       },
@@ -301,7 +315,7 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Password',
+          AppLocalizations.of(context)!.password,
           style: GoogleFonts.poppins(
             fontSize: 20,
             fontWeight: FontWeight.w500,
@@ -315,7 +329,7 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
           obscureText: _obscurePassword,
           validator: _validatePassword,
           decoration: InputDecoration(
-            hintText: 'Enter password',
+            hintText: AppLocalizations.of(context)!.enterPassword,
             hintStyle: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.w400,
@@ -384,7 +398,7 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
               ),
               const SizedBox(width: 8),
               Text(
-                'Password Requirements',
+                AppLocalizations.of(context)!.passwordRequirements,
                 style: GoogleFonts.poppins(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -395,7 +409,7 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
           ),
           const SizedBox(height: 12),
           _buildRequirementItem(
-            'At least 6 characters',
+            AppLocalizations.of(context)!.atLeast6Characters,
             _passwordValidations['length']!,
           ),
           _buildRequirementItem(
@@ -403,15 +417,15 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
             _passwordValidations['nonAlphanumeric']!,
           ),
           _buildRequirementItem(
-            'At least one digit (0-9)',
+            AppLocalizations.of(context)!.atLeastOneDigit09,
             _passwordValidations['digit']!,
           ),
           _buildRequirementItem(
-            'At least one lowercase letter (a-z)',
+            AppLocalizations.of(context)!.atLeastOneLowercaseLetterAz,
             _passwordValidations['lowercase']!,
           ),
           _buildRequirementItem(
-            'At least one uppercase letter (A-Z)',
+            AppLocalizations.of(context)!.atLeastOneUppercaseLetterAz,
             _passwordValidations['uppercase']!,
           ),
         ],
@@ -465,7 +479,7 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Faculty',
+          AppLocalizations.of(context)!.faculty,
           style: GoogleFonts.poppins(
             fontSize: 20,
             fontWeight: FontWeight.w500,
@@ -474,9 +488,9 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
         ),
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
-          value: _selectedFacultyName,
+          initialValue: _selectedFacultyName,
           hint: Text(
-            'Select Faculty',
+            AppLocalizations.of(context)!.selectFaculty,
             style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.w400,
@@ -503,7 +517,7 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
           },
           validator: (value) {
             if (value == null || value.isEmpty) {
-              return 'Please select a faculty';
+              return AppLocalizations.of(context)!.pleaseSelectAFaculty;
             }
             return null;
           },
@@ -564,7 +578,7 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
             child: isLoading
                 ? const CustomLoadingIndicator(color: Colors.white)
                 : Text(
-                    'Create Account',
+                    AppLocalizations.of(context)!.createAccount,
                     style: GoogleFonts.poppins(
                       color: const Color(0xFFF5F6F7),
                       fontWeight: FontWeight.w600,

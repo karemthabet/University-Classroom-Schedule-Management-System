@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/delete_admin_dialog.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class FacultyAdminCard extends StatelessWidget {
   final String name;
@@ -127,11 +128,11 @@ class FacultyAdminCard extends StatelessWidget {
               // Removed the username column completely
               _buildInfoColumn(
                 icon: Icons.school_outlined,
-                title: 'University',
+                title: AppLocalizations.of(context)!.university,
                 value: university,
               ),
 
-              _buildStatusColumn(),
+              _buildStatusColumn(context),
             ],
           ),
         ],
@@ -175,7 +176,7 @@ class FacultyAdminCard extends StatelessWidget {
     );
   }
 
-  Widget _buildStatusColumn() {
+  Widget _buildStatusColumn(BuildContext context) {
     return Row(
       children: [
         Container(
@@ -191,7 +192,7 @@ class FacultyAdminCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'State',
+              AppLocalizations.of(context)!.state,
               style: GoogleFonts.poppins(
                 fontSize: 20,
                 fontWeight: FontWeight.w500,
@@ -200,7 +201,9 @@ class FacultyAdminCard extends StatelessWidget {
               ),
             ),
             Text(
-              isActive ? 'Active' : 'Inactive',
+              isActive
+                  ? AppLocalizations.of(context)!.active
+                  : AppLocalizations.of(context)!.inactive,
               style: GoogleFonts.poppins(
                 fontSize: 20,
                 fontWeight: FontWeight.w400,

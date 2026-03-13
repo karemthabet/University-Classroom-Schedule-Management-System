@@ -115,24 +115,21 @@ class FacultyAdminsRepoImpl extends BaseRepo implements FacultyAdminsRepo {
     return token;
   }
 
-void _validateResponse(dynamic result) {
-  if (result is Map<String, dynamic>) {
-    final hasError = result.containsKey('error') ;
-    final isDataMissing = !result.containsKey('data') || result['data'] == null;
+  void _validateResponse(dynamic result) {
+    if (result is Map<String, dynamic>) {
+      final hasError = result.containsKey('error');
+      final isDataMissing =
+          !result.containsKey('data') || result['data'] == null;
 
-    if (hasError && isDataMissing) {
-      final errorMessage = result['error'] ?? 'Unknown server error';
-      throw CustomException(
-        message: errorMessage,
-        statusCode: result['status'] as int? ?? 400,
-      );
+      if (hasError && isDataMissing) {
+        final errorMessage = result['error'] ?? 'Unknown server error';
+        throw CustomException(
+          message: errorMessage,
+          statusCode: result['status'] as int? ?? 400,
+        );
+      }
     }
-
-   
   }
-}
-
-
 
   List<UserModel> _parseUsersResponse(dynamic result) {
     try {

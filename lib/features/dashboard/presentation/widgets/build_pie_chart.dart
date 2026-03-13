@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 import 'package:whatsapp/features/dashboard/data/models/building_occupancy_model.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class BuildPieChart extends StatelessWidget {
   final List<BuildingOccupancyModel> buildings;
@@ -37,7 +38,7 @@ class BuildPieChart extends StatelessWidget {
         PieChartSectionData(
           value: 100,
           color: Colors.grey.shade300,
-          title: 'No Data',
+          title: AppLocalizations.of(context)!.noData,
           radius: 162.w,
           titleStyle: AppTextStyles.bodySmall(
             context,
@@ -68,7 +69,7 @@ class BuildPieChart extends StatelessWidget {
         PieChartSectionData(
           value: 100,
           color: Colors.grey.shade300,
-          title: 'No Halls',
+          title: AppLocalizations.of(context)!.noHalls,
           radius: 162.w,
           titleStyle: AppTextStyles.bodySmall(
             context,

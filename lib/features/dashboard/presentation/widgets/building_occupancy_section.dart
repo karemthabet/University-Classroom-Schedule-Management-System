@@ -7,6 +7,7 @@ import 'package:whatsapp/core/widgets/app_drop_down_field.dart';
 import 'package:whatsapp/features/dashboard/data/models/building_occupancy_model.dart';
 import 'package:whatsapp/features/dashboard/presentation/widgets/build_pie_chart.dart';
 import 'package:whatsapp/features/dashboard/presentation/widgets/building_occupancy_card.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class BuildingOccupancySection extends StatefulWidget {
   final void Function(String buildingName)? onBuildingPressed;
@@ -30,14 +31,14 @@ class BuildingOccupancySection extends StatefulWidget {
 }
 
 class _BuildingOccupancySectionState extends State<BuildingOccupancySection> {
-  final Map<int, String> dayNames = {
-    1: 'Saturday',
-    2: 'Sunday',
-    3: 'Monday',
-    4: 'Tuesday',
-    5: 'Wednesday',
-    6: 'Thursday',
-    7: 'Friday',
+  Map<int, String> getDayNames(BuildContext context) => {
+    1: AppLocalizations.of(context)!.saturday,
+    2: AppLocalizations.of(context)!.sunday,
+    3: AppLocalizations.of(context)!.monday,
+    4: AppLocalizations.of(context)!.tuesday,
+    5: AppLocalizations.of(context)!.wednesday,
+    6: AppLocalizations.of(context)!.thursday,
+    7: AppLocalizations.of(context)!.friday,
   };
 
   final List<Color> buildingColors = [
@@ -85,14 +86,16 @@ class _BuildingOccupancySectionState extends State<BuildingOccupancySection> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Building Occupancy Rate',
+                        AppLocalizations.of(context)!.buildingOccupancyRate,
                         style: AppTextStyles.titleMedium(
                           context,
                         ).copyWith(fontWeight: FontWeight.w600),
                       ),
                       8.h.ph,
                       Text(
-                        'Click on a building to view detailed hall occupancy by time',
+                        AppLocalizations.of(
+                          context,
+                        )!.clickOnABuildingToViewDetailedHallOccupa,
                         style: AppTextStyles.bodyMedium(
                           context,
                         ).copyWith(color: AppColors.greyDark),
@@ -107,7 +110,7 @@ class _BuildingOccupancySectionState extends State<BuildingOccupancySection> {
                     enabled: !widget.isLoadingBuildings,
                     backgroundColor: Colors.white,
                     value: widget.selectedDayId,
-                    hintText: 'Select Day',
+                    hintText: AppLocalizations.of(context)!.selectDay,
                     hintStyle: AppTextStyles.bodyMedium(
                       context,
                     ).copyWith(color: AppColors.greyDark),
@@ -115,18 +118,17 @@ class _BuildingOccupancySectionState extends State<BuildingOccupancySection> {
                       horizontal: 14.w,
                       vertical: 12.h,
                     ),
-                    items:
-                        dayNames.entries.map((entry) {
-                          return DropdownMenuItem<int>(
-                            value: entry.key,
-                            child: Text(
-                              entry.value,
-                              style: AppTextStyles.bodyMedium(
-                                context,
-                              ).copyWith(color: Colors.black),
-                            ),
-                          );
-                        }).toList(),
+                    items: getDayNames(context).entries.map((entry) {
+                      return DropdownMenuItem<int>(
+                        value: entry.key,
+                        child: Text(
+                          entry.value,
+                          style: AppTextStyles.bodyMedium(
+                            context,
+                          ).copyWith(color: Colors.black),
+                        ),
+                      );
+                    }).toList(),
                     onChanged: (value) {
                       if (value != null && widget.onDayChanged != null) {
                         widget.onDayChanged!(value);
@@ -152,7 +154,9 @@ class _BuildingOccupancySectionState extends State<BuildingOccupancySection> {
                       ),
                       16.h.ph,
                       Text(
-                        'No building data available for this day',
+                        AppLocalizations.of(
+                          context,
+                        )!.noBuildingDataAvailableForThisDay,
                         style: AppTextStyles.titleLarge(
                           context,
                         ).copyWith(color: AppColors.greyDark),
@@ -175,7 +179,7 @@ class _BuildingOccupancySectionState extends State<BuildingOccupancySection> {
                             BuildPieChart(buildings: widget.buildings),
                             24.h.ph,
                             Text(
-                              'Total Distribution',
+                              AppLocalizations.of(context)!.totalDistribution,
                               style: AppTextStyles.titleMedium(
                                 context,
                               ).copyWith(fontWeight: FontWeight.w600),
@@ -200,16 +204,15 @@ class _BuildingOccupancySectionState extends State<BuildingOccupancySection> {
                           builder: (context, constraints) {
                             final cardWidth = 230.w;
                             final spacing = 16.w;
-                            final maxColumns = ((constraints.maxWidth +
-                                        spacing) /
-                                    (cardWidth + spacing))
-                                .floor()
-                                .clamp(1, 2);
+                            final maxColumns =
+                                ((constraints.maxWidth + spacing) /
+                                        (cardWidth + spacing))
+                                    .floor()
+                                    .clamp(1, 2);
 
-                            final actualCardWidth =
-                                maxColumns == 1
-                                    ? constraints.maxWidth
-                                    : (constraints.maxWidth - spacing) / 2;
+                            final actualCardWidth = maxColumns == 1
+                                ? constraints.maxWidth
+                                : (constraints.maxWidth - spacing) / 2;
 
                             return Wrap(
                               spacing: spacing,

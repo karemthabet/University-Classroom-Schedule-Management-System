@@ -8,6 +8,7 @@ import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 import 'package:whatsapp/features/dashboard/presentation/cubit/building_occupancy_time_cubit.dart';
 import 'package:whatsapp/features/dashboard/presentation/cubit/dashboard_state.dart';
 import 'package:whatsapp/features/dashboard/presentation/widgets/hall_occupancy_time_table.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class HallOccupancyByTimeScreen extends StatefulWidget {
   const HallOccupancyByTimeScreen({
@@ -43,10 +44,15 @@ class _HallOccupancyByTimeScreenState extends State<HallOccupancyByTimeScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             48.h.ph,
-            Text('Dashboard', style: AppTextStyles.displayMedium(context)),
+            Text(
+              AppLocalizations.of(context)!.dashboard,
+              style: AppTextStyles.displayMedium(context),
+            ),
             12.h.ph,
             Text(
-              'An Overview of University Hall Management System Statistics',
+              AppLocalizations.of(
+                context,
+              )!.anOverviewOfUniversityHallManagementSyst,
               style: AppTextStyles.bodyLarge(
                 context,
               ).copyWith(color: const Color(0xff7E7E7E)),
@@ -72,7 +78,7 @@ class _HallOccupancyByTimeScreenState extends State<HallOccupancyByTimeScreen> {
                       ),
                       12.w.pw,
                       Text(
-                        'Back to Buildings',
+                        AppLocalizations.of(context)!.backToBuildings,
                         style: AppTextStyles.titleLarge(context),
                       ),
                     ],
@@ -105,7 +111,9 @@ class _HallOccupancyByTimeScreenState extends State<HallOccupancyByTimeScreen> {
                           ),
                           16.h.ph,
                           Text(
-                            'Error loading building data',
+                            AppLocalizations.of(
+                              context,
+                            )!.errorLoadingBuildingData,
                             style: AppTextStyles.titleLarge(context),
                           ),
                           8.h.ph,
@@ -123,7 +131,7 @@ class _HallOccupancyByTimeScreenState extends State<HallOccupancyByTimeScreen> {
                                     widget.buildingName,
                                   );
                             },
-                            child: const Text('Retry'),
+                            child: Text(AppLocalizations.of(context)!.retry),
                           ),
                         ],
                       ),

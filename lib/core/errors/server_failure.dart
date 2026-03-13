@@ -87,18 +87,18 @@ class ServerFailure extends Failure {
     if (map['error'] != null && map['error'].toString().isNotEmpty) {
       return map['error'].toString();
     }
-    
+
     // Check for 'message' field
     if (map['message'] != null && map['message'].toString().isNotEmpty) {
       return map['message'].toString();
     }
-    
+
     // Check for 'errors' object
     final errorsMessage = _extractFromErrors(map['errors']);
     if (errorsMessage != null) {
       return errorsMessage;
     }
-    
+
     return 'Unknown server error';
   }
 

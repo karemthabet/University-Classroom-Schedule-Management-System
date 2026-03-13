@@ -4,6 +4,7 @@ import 'package:whatsapp/core/utils/colors/app_colors.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/features/faculty_admin_role/presentation/views/widgets/faculty_admin_role_customcard.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class FacultyAdminroleBody extends StatefulWidget {
   final Function(int) onQuickAccessTap;
@@ -74,7 +75,7 @@ class _FacultyAdminBodyState extends State<FacultyAdminroleBody> {
                             ),
                             4.h.ph,
                             Text(
-                              'OCTOBER 6 UNIVERSITY',
+                              AppLocalizations.of(context)!.october6University,
                               style: AppTextStyles.bodyMedium(context).copyWith(
                                 color: AppColors.white,
                                 fontWeight: FontWeight.w500,
@@ -96,7 +97,9 @@ class _FacultyAdminBodyState extends State<FacultyAdminroleBody> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Faculty Hall Management System',
+                          AppLocalizations.of(
+                            context,
+                          )!.facultyHallManagementSystem,
                           style: AppTextStyles.displayMedium(context).copyWith(
                             color: AppColors.white,
                             fontWeight: FontWeight.w700,
@@ -107,7 +110,9 @@ class _FacultyAdminBodyState extends State<FacultyAdminroleBody> {
                         SizedBox(
                           width: 600.w,
                           child: Text(
-                            'Welcome to the Faculty of Engineering administration portal. Manage your halls, schedules, and requests efficiently.',
+                            AppLocalizations.of(
+                              context,
+                            )!.welcomeToTheFacultyOfEngineeringAdminist,
                             style: AppTextStyles.bodyLarge(context).copyWith(
                               color: AppColors.white.withOpacity(0.9),
                               fontWeight: FontWeight.w400,
@@ -130,7 +135,7 @@ class _FacultyAdminBodyState extends State<FacultyAdminroleBody> {
                 Padding(
                   padding: EdgeInsets.only(left: 8.w, bottom: 24.h),
                   child: Text(
-                    'Quick Access',
+                    AppLocalizations.of(context)!.quickAccess,
                     style: AppTextStyles.titleLarge(context).copyWith(
                       fontWeight: FontWeight.w600,
                       color: AppColors.black,
@@ -147,27 +152,30 @@ class _FacultyAdminBodyState extends State<FacultyAdminroleBody> {
                       return Column(
                         children: [
                           _buildCustomCard(
-                            title: 'All Halls',
-                            description:
-                                'Manage and view all faculty halls and their availability',
+                            title: AppLocalizations.of(context)!.allHalls,
+                            description: AppLocalizations.of(
+                              context,
+                            )!.manageAndViewAllFacultyHallsAndTheirAvai,
                             icon: Icons.meeting_room,
                             iconColor: AppColors.success,
                             index: 1,
                           ),
                           16.h.ph,
                           _buildCustomCard(
-                            title: 'Create Schedule',
-                            description:
-                                'Create new schedules for faculty halls and classes',
+                            title: AppLocalizations.of(context)!.createSchedule,
+                            description: AppLocalizations.of(
+                              context,
+                            )!.createNewSchedulesForFacultyHallsAndClas,
                             icon: Icons.schedule,
                             iconColor: const Color(0xFF155DFC),
                             index: 2,
                           ),
                           16.h.ph,
                           _buildCustomCard(
-                            title: 'Request Hall',
-                            description:
-                                'Submit requests for hall reservations and usage',
+                            title: AppLocalizations.of(context)!.requestHall,
+                            description: AppLocalizations.of(
+                              context,
+                            )!.submitRequestsForHallReservationsAndUsag,
                             icon: Icons.request_quote,
                             iconColor: AppColors.warning,
                             index: 4,
@@ -181,9 +189,10 @@ class _FacultyAdminBodyState extends State<FacultyAdminroleBody> {
                             children: [
                               Expanded(
                                 child: _buildCustomCard(
-                                  title: 'All Halls',
-                                  description:
-                                      'Manage and view all faculty halls and their availability',
+                                  title: AppLocalizations.of(context)!.allHalls,
+                                  description: AppLocalizations.of(
+                                    context,
+                                  )!.manageAndViewAllFacultyHallsAndTheirAvai,
                                   icon: Icons.meeting_room,
                                   iconColor: AppColors.success,
                                   index: 1,
@@ -192,9 +201,12 @@ class _FacultyAdminBodyState extends State<FacultyAdminroleBody> {
                               16.w.pw,
                               Expanded(
                                 child: _buildCustomCard(
-                                  title: 'Create Schedule',
-                                  description:
-                                      'Create new schedules for faculty halls and classes',
+                                  title: AppLocalizations.of(
+                                    context,
+                                  )!.createSchedule,
+                                  description: AppLocalizations.of(
+                                    context,
+                                  )!.createNewSchedulesForFacultyHallsAndClas,
                                   icon: Icons.schedule,
                                   iconColor: const Color(0xFF155DFC),
                                   index: 2,
@@ -207,9 +219,12 @@ class _FacultyAdminBodyState extends State<FacultyAdminroleBody> {
                             children: [
                               Expanded(
                                 child: _buildCustomCard(
-                                  title: 'Request Hall',
-                                  description:
-                                      'Submit requests for hall reservations and usage',
+                                  title: AppLocalizations.of(
+                                    context,
+                                  )!.requestHall,
+                                  description: AppLocalizations.of(
+                                    context,
+                                  )!.submitRequestsForHallReservationsAndUsag,
                                   icon: Icons.request_quote,
                                   iconColor: AppColors.warning,
                                   index: 4,
@@ -225,25 +240,28 @@ class _FacultyAdminBodyState extends State<FacultyAdminroleBody> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           _buildCustomCard(
-                            title: 'All Halls',
-                            description:
-                                'Manage and view all faculty halls and their availability',
+                            title: AppLocalizations.of(context)!.allHalls,
+                            description: AppLocalizations.of(
+                              context,
+                            )!.manageAndViewAllFacultyHallsAndTheirAvai,
                             icon: Icons.meeting_room,
                             iconColor: AppColors.success,
                             index: 1,
                           ),
                           _buildCustomCard(
-                            title: 'Create Schedule',
-                            description:
-                                'Create new schedules for faculty halls and classes',
+                            title: AppLocalizations.of(context)!.createSchedule,
+                            description: AppLocalizations.of(
+                              context,
+                            )!.createNewSchedulesForFacultyHallsAndClas,
                             icon: Icons.schedule,
                             iconColor: const Color(0xFF155DFC),
                             index: 2,
                           ),
                           _buildCustomCard(
-                            title: 'Request Hall',
-                            description:
-                                'Submit requests for hall reservations and usage',
+                            title: AppLocalizations.of(context)!.requestHall,
+                            description: AppLocalizations.of(
+                              context,
+                            )!.submitRequestsForHallReservationsAndUsag,
                             icon: Icons.request_quote,
                             iconColor: AppColors.warning,
                             index: 4,

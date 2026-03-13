@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 import 'package:whatsapp/features/dashboard/data/models/hall_time_occupancy_model.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class HallOccupancyTimeTable extends StatelessWidget {
   final String buildingName;
@@ -29,7 +30,9 @@ class HallOccupancyTimeTable extends StatelessWidget {
               ),
               16.h.ph,
               Text(
-                'No hall data available for this building',
+                AppLocalizations.of(
+                  context,
+                )!.noHallDataAvailableForThisBuilding,
                 style: AppTextStyles.titleLarge(
                   context,
                 ).copyWith(color: Colors.grey.shade600),
@@ -47,9 +50,8 @@ class HallOccupancyTimeTable extends StatelessWidget {
         uniqueTimeSlots[item.timeSlotId] = item;
       }
     }
-    final sortedTimeSlots =
-        uniqueTimeSlots.values.toList()
-          ..sort((a, b) => a.timeSlotId.compareTo(b.timeSlotId));
+    final sortedTimeSlots = uniqueTimeSlots.values.toList()
+      ..sort((a, b) => a.timeSlotId.compareTo(b.timeSlotId));
 
     // 2. Group data by hall (Map<HallName, Map<TimeSlotId, Model>>)
     final Map<String, Map<int, HallTimeOccupancyModel>> hallsData = {};
@@ -86,7 +88,9 @@ class HallOccupancyTimeTable extends StatelessWidget {
           ),
           12.h.ph,
           Text(
-            'Weekly occupancy percentage for each hall across different time slots',
+            AppLocalizations.of(
+              context,
+            )!.weeklyOccupancyPercentageForEachHallAcro,
             style: AppTextStyles.bodyLarge(
               context,
             ).copyWith(color: const Color(0xff7E7E7E)),
@@ -137,7 +141,7 @@ class HallOccupancyTimeTable extends StatelessWidget {
             borderRadius: BorderRadius.circular(8.r),
           ),
           child: Text(
-            'Hall',
+            AppLocalizations.of(context)!.hall,
             style: AppTextStyles.bodyMedium(
               context,
             ).copyWith(color: Colors.white, fontWeight: FontWeight.bold),
@@ -261,7 +265,7 @@ class HallOccupancyTimeTable extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Occupancy Legend:',
+            AppLocalizations.of(context)!.occupancyLegend,
             style: AppTextStyles.bodyMedium(
               context,
             ).copyWith(fontWeight: FontWeight.bold),
@@ -273,25 +277,25 @@ class HallOccupancyTimeTable extends StatelessWidget {
             children: [
               _buildLegendItem(
                 context,
-                'Available (0%)',
+                AppLocalizations.of(context)!.available0,
                 const Color(0xffE8F5E9),
                 const Color(0xff2E7D32),
               ),
               _buildLegendItem(
                 context,
-                'Low (1-49%)',
+                AppLocalizations.of(context)!.low149,
                 const Color(0xffFFF3E0),
                 const Color(0xffE65100),
               ),
               _buildLegendItem(
                 context,
-                'Medium (50-79%)',
+                AppLocalizations.of(context)!.medium5079,
                 const Color(0xffFFEBEE),
                 const Color(0xffC62828),
               ),
               _buildLegendItem(
                 context,
-                'High (80-100%)',
+                AppLocalizations.of(context)!.high80100,
                 const Color(0xffB71C1C),
                 Colors.white,
               ),

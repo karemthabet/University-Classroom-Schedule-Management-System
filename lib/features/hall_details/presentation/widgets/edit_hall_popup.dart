@@ -5,6 +5,7 @@ import 'package:whatsapp/core/utils/colors/app_colors.dart';
 import 'package:whatsapp/core/widgets/app_drop_down_field.dart';
 import 'package:whatsapp/core/widgets/general_button.dart';
 import 'package:whatsapp/core/widgets/custom_text_form_field.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class EditHallPopup extends StatelessWidget {
   final TextEditingController hallNameController;
@@ -49,7 +50,7 @@ class EditHallPopup extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Edit Hall',
+                      AppLocalizations.of(context)!.editHall,
                       style: TextStyle(
                         fontSize: 16.sp,
                         fontWeight: FontWeight.w600,
@@ -69,7 +70,7 @@ class EditHallPopup extends StatelessWidget {
                         onChanged: (value) => onCapacityChanged(value),
                         keyboardType: TextInputType.name,
                         controller: hallNameController,
-                        hintText: 'Enter name',
+                        hintText: AppLocalizations.of(context)!.enterName,
                       ),
                     ),
                     12.w.pw,
@@ -77,7 +78,7 @@ class EditHallPopup extends StatelessWidget {
                       child: AppDropdownField<String>(
                         enabled: true,
                         backgroundColor: AppColors.white,
-                        hintText: 'All Capacity',
+                        hintText: AppLocalizations.of(context)!.allCapacity,
                         value: selectedCapacity,
                         items: ['50', '100', '200']
                             .map(
@@ -101,11 +102,19 @@ class EditHallPopup extends StatelessWidget {
                         backgroundColor: AppColors.white,
                         hintText: 'All types',
                         value: selectedType,
-                        items: ['Lecture', 'Lab', 'Seminar']
-                            .map(
-                              (t) => DropdownMenuItem(value: t, child: Text(t)),
-                            )
-                            .toList(),
+                        items:
+                            [
+                                  AppLocalizations.of(context)!.lecture,
+                                  AppLocalizations.of(context)!.lab,
+                                  AppLocalizations.of(context)!.seminar,
+                                ]
+                                .map(
+                                  (t) => DropdownMenuItem(
+                                    value: t,
+                                    child: Text(t),
+                                  ),
+                                )
+                                .toList(),
                         onChanged: onTypeChanged,
                       ),
                     ),
@@ -114,13 +123,23 @@ class EditHallPopup extends StatelessWidget {
                       child: AppDropdownField<String>(
                         enabled: true,
                         backgroundColor: AppColors.white,
-                        hintText: 'Search for faculty',
+                        hintText: AppLocalizations.of(
+                          context,
+                        )!.searchForFaculty,
                         value: selectedFaculty,
-                        items: ['Science', 'Engineering', 'Medicine']
-                            .map(
-                              (f) => DropdownMenuItem(value: f, child: Text(f)),
-                            )
-                            .toList(),
+                        items:
+                            [
+                                  AppLocalizations.of(context)!.science,
+                                  AppLocalizations.of(context)!.engineering,
+                                  AppLocalizations.of(context)!.medicine,
+                                ]
+                                .map(
+                                  (f) => DropdownMenuItem(
+                                    value: f,
+                                    child: Text(f),
+                                  ),
+                                )
+                                .toList(),
                         onChanged: onFacultyChanged,
                       ),
                     ),
@@ -131,7 +150,7 @@ class EditHallPopup extends StatelessWidget {
                   onChanged: (value) => onCapacityChanged(value),
                   keyboardType: TextInputType.name,
                   controller: locationController,
-                  hintText: 'Location name',
+                  hintText: AppLocalizations.of(context)!.locationName,
                 ),
                 24.h.ph,
                 Row(
@@ -139,7 +158,7 @@ class EditHallPopup extends StatelessWidget {
                   children: [
                     Expanded(
                       child: GeneralButton(
-                        text: 'Cancel',
+                        text: AppLocalizations.of(context)!.cancel,
                         backgroundColor: const Color(0xffF3F3F3),
                         textColor: Colors.black,
                         onPressed: () => Navigator.pop(context),
@@ -148,7 +167,7 @@ class EditHallPopup extends StatelessWidget {
                     12.w.pw,
                     Expanded(
                       child: GeneralButton(
-                        text: 'Save Changes',
+                        text: AppLocalizations.of(context)!.saveChanges,
                         backgroundColor: AppColors.primaryBlue,
                         onPressed: () {
                           Navigator.pop(context);

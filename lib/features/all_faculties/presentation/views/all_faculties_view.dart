@@ -6,6 +6,7 @@ import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 import 'package:whatsapp/features/all_faculties/data/models/all_faculties_model/all_faculties_model.dart';
 import 'package:whatsapp/features/all_faculties/presentation/manager/cubit/all_faculties_cubit.dart';
 import 'package:whatsapp/features/all_faculties/presentation/widgets/custom_faculty_card.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class AllFacultiesView extends StatefulWidget {
   const AllFacultiesView({super.key, this.onViewFaculty});
@@ -94,7 +95,7 @@ class _AllFacultiesViewState extends State<AllFacultiesView> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'All Faculties',
+                          AppLocalizations.of(context)!.allFaculties,
                           style: AppTextStyles.displayMedium(context).copyWith(
                             color: Colors.blue.shade900,
                             fontWeight: FontWeight.w700,
@@ -102,7 +103,9 @@ class _AllFacultiesViewState extends State<AllFacultiesView> {
                         ),
                         4.h.ph,
                         Text(
-                          'Explore all faculties and their lecture halls',
+                          AppLocalizations.of(
+                            context,
+                          )!.exploreAllFacultiesAndTheirLectureHalls,
                           style: AppTextStyles.bodyMedium(
                             context,
                           ).copyWith(color: Colors.grey.shade600),
@@ -127,7 +130,7 @@ class _AllFacultiesViewState extends State<AllFacultiesView> {
           //       context.read<AllFacultiesCubit>().fetchAllFaculties();
           //     }
           //   },
-          //   text: 'Add New Hall',
+          //   text: AppLocalizations.of(context)!.addNewHall,
           //   icon: const Icon(Icons.add, color: AppColors.white),
           //   isFullWidth: false,
           //   width: 180.w,
@@ -163,7 +166,7 @@ class _AllFacultiesViewState extends State<AllFacultiesView> {
           ),
           24.h.ph,
           Text(
-            'Loading Faculties...',
+            AppLocalizations.of(context)!.loadingFaculties,
             style: AppTextStyles.bodyLarge(context).copyWith(
               color: Colors.grey.shade600,
               fontWeight: FontWeight.w500,
@@ -207,7 +210,7 @@ class _AllFacultiesViewState extends State<AllFacultiesView> {
             ),
             24.h.ph,
             Text(
-              'Something went wrong',
+              AppLocalizations.of(context)!.somethingWentWrong,
               style: AppTextStyles.titleLarge(context).copyWith(
                 color: Colors.grey.shade800,
                 fontWeight: FontWeight.w600,
@@ -227,7 +230,7 @@ class _AllFacultiesViewState extends State<AllFacultiesView> {
                 context.read<AllFacultiesCubit>().fetchAllFaculties();
               },
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Try Again'),
+              label: Text(AppLocalizations.of(context)!.tryAgain),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.blue.shade700,
                 foregroundColor: Colors.white,
@@ -247,12 +250,11 @@ class _AllFacultiesViewState extends State<AllFacultiesView> {
   Widget _buildSuccessState(AllFacultiesStateSuccess state) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final crossAxisCount =
-            constraints.maxWidth > 800
-                ? 3
-                : constraints.maxWidth > 600
-                ? 2
-                : 1;
+        final crossAxisCount = constraints.maxWidth > 800
+            ? 3
+            : constraints.maxWidth > 600
+            ? 2
+            : 1;
 
         return GridView.builder(
           physics: const BouncingScrollPhysics(),
@@ -268,9 +270,11 @@ class _AllFacultiesViewState extends State<AllFacultiesView> {
             return CustomFacultyCard(
               primaryHallsCount: faculty.primaryHallsCount as int,
               assignedHallsCount: faculty.hallsCount as int,
-              buildingName: faculty.buildingName ?? 'No Building',
+              buildingName:
+                  faculty.buildingName ??
+                  AppLocalizations.of(context)!.noBuilding,
               halls: faculty.halls?.length ?? 0,
-              name: faculty.name ?? 'No Name',
+              name: faculty.name ?? AppLocalizations.of(context)!.noName,
               onViewPrimaryHalls: () {
                 if (widget.onViewFaculty != null) {
                   widget.onViewFaculty!(faculty, true);
@@ -321,7 +325,7 @@ class _AllFacultiesViewState extends State<AllFacultiesView> {
             ),
             24.h.ph,
             Text(
-              'No Faculties Available',
+              AppLocalizations.of(context)!.noFacultiesAvailable,
               style: AppTextStyles.titleLarge(context).copyWith(
                 color: Colors.grey.shade700,
                 fontWeight: FontWeight.w600,
@@ -329,7 +333,7 @@ class _AllFacultiesViewState extends State<AllFacultiesView> {
             ),
             12.h.ph,
             Text(
-              'Faculties will appear here once added',
+              AppLocalizations.of(context)!.facultiesWillAppearHereOnceAdded,
               style: AppTextStyles.bodyMedium(
                 context,
               ).copyWith(color: Colors.grey.shade500),

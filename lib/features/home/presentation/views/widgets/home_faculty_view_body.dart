@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 
 import 'custom_card.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class HomeFacultyViewBody extends StatefulWidget {
   final Function(int) onQuickAccessTap;
@@ -81,7 +82,7 @@ class _HomeFacultyViewBodyState extends State<HomeFacultyViewBody> {
                             ),
                             4.h.ph,
                             Text(
-                              'OCTOBER 6 UNIVERSITY',
+                              AppLocalizations.of(context)!.october6University,
                               style: GoogleFonts.poppins(
                                 fontSize: 12.sp,
                                 fontWeight: FontWeight.w500,
@@ -104,7 +105,9 @@ class _HomeFacultyViewBodyState extends State<HomeFacultyViewBody> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'University Hall Management System',
+                          AppLocalizations.of(
+                            context,
+                          )!.universityHallManagementSystem,
                           style: GoogleFonts.poppins(
                             fontSize: 28.sp,
                             fontWeight: FontWeight.w700,
@@ -116,7 +119,9 @@ class _HomeFacultyViewBodyState extends State<HomeFacultyViewBody> {
                         SizedBox(
                           width: 600,
                           child: Text(
-                            'Welcome to the faculty admin portal .',
+                            AppLocalizations.of(
+                              context,
+                            )!.welcomeToTheFacultyAdminPortal,
                             style: GoogleFonts.poppins(
                               fontSize: 16.sp,
                               fontWeight: FontWeight.w400,
@@ -143,7 +148,7 @@ class _HomeFacultyViewBodyState extends State<HomeFacultyViewBody> {
                   Padding(
                     padding: EdgeInsets.only(left: 8.w, bottom: 24.h),
                     child: Text(
-                      'Quick Access',
+                      AppLocalizations.of(context)!.quickAccess,
                       style: GoogleFonts.poppins(
                         fontWeight: FontWeight.w600,
                         fontSize: 24.sp,
@@ -158,8 +163,10 @@ class _HomeFacultyViewBodyState extends State<HomeFacultyViewBody> {
                     child: Row(
                       children: [
                         CustomCard(
-                          title: 'All Halls',
-                          description: 'View all halls',
+                          title: AppLocalizations.of(context)!.allHalls,
+                          description: AppLocalizations.of(
+                            context,
+                          )!.viewAllHalls,
                           iconUrl: 'assets/icons/hall.svg',
                           iconColor: const Color(0xFFFF9F66),
                           onTap: () {
@@ -167,8 +174,10 @@ class _HomeFacultyViewBodyState extends State<HomeFacultyViewBody> {
                           },
                         ),
                         CustomCard(
-                          title: 'College Schedules',
-                          description: 'Add new schedule',
+                          title: AppLocalizations.of(context)!.collegeSchedules,
+                          description: AppLocalizations.of(
+                            context,
+                          )!.addNewSchedule,
                           iconUrl: 'assets/icons/calendar-days.svg',
                           iconColor: const Color(0xFFFF9F66),
                           onTap: () {
@@ -177,8 +186,10 @@ class _HomeFacultyViewBodyState extends State<HomeFacultyViewBody> {
                         ),
 
                         CustomCard(
-                          title: 'Requests',
-                          description: 'View and manage requests',
+                          title: AppLocalizations.of(context)!.requests,
+                          description: AppLocalizations.of(
+                            context,
+                          )!.viewAndManageRequests,
                           iconColor: const Color(0xFFFF9F66),
                           onTap: () {
                             widget.onQuickAccessTap(4);
@@ -186,8 +197,10 @@ class _HomeFacultyViewBodyState extends State<HomeFacultyViewBody> {
                           iconUrl: 'assets/icons/document-chart-bar.svg',
                         ),
                         CustomCard(
-                          title: 'Requests Status',
-                          description: 'View requests status',
+                          title: AppLocalizations.of(context)!.requestsStatus,
+                          description: AppLocalizations.of(
+                            context,
+                          )!.viewRequestsStatus,
                           iconUrl: 'assets/icons/document-chart-bar.svg',
                           iconColor: const Color(0xFFFF9F66),
                           onTap: () {

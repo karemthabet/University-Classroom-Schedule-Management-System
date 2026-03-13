@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:whatsapp/features/faculty_admin/data/models/update_user_request_model.dart';
 import 'package:whatsapp/features/faculty_admin/data/repositories/faculty_admins_repo.dart';
 import 'package:whatsapp/features/faculty_admin/presentation/cubit/faculty_admins_state.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class FacultyAdminsCubit extends Cubit<FacultyAdminsState> {
   final FacultyAdminsRepo createAccountRepo;
@@ -28,35 +29,32 @@ class FacultyAdminsCubit extends Cubit<FacultyAdminsState> {
     }
   }
 
-Future<void> updateUser({
-  required String userId,
-  required UpdateUserRequestModel updateUser,
-}) async {
-  emit(UsersListProcessing());
+  Future<void> updateUser({
+    required String userId,
+    required UpdateUserRequestModel updateUser,
+  }) async {
+    emit(UsersListProcessing());
 
-  try {
-    final result = await createAccountRepo.updateUser(
-      userId: userId,
-      updateUser: updateUser,
-    );
+    try {
+      final result = await createAccountRepo.updateUser(
+        userId: userId,
+        updateUser: updateUser,
+      );
 
-    result.fold(
-      (failure) {
-        emit(UsersListOperationFailure(failure.errMessage));
-      getUsers();
-      },
-      (_) {
-        emit(UsersListOperationSuccess('User updated successfully'));
-        getUsers(); // Reload users after success
-      },
-    );
-  } catch (e) {
-    emit(UsersListOperationFailure('Failed to update user: ${e.toString()}'));
-    // Do not reload users on failure, stop further actions
+      result.fold(
+        (failure) {
+          emit(UsersListOperationFailure(failure.errMessage));
+          getUsers();
+        },
+        (_) {
+          emit(UsersListOperationSuccess('User updated successfully'));
+          getUsers();
+        },
+      );
+    } catch (e) {
+      emit(UsersListOperationFailure('Failed to update user: ${e.toString()}'));
+    }
   }
-}
-
-
 
   Future<void> deleteUser(String userId) async {
     emit(UsersListProcessing());

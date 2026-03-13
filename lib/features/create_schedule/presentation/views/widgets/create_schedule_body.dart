@@ -12,6 +12,7 @@ import 'package:whatsapp/features/create_schedule/data/reservation_service.dart'
 import 'package:whatsapp/features/college_halls/data/models/college_hall.dart';
 import 'package:whatsapp/features/request_hall/data/models/day_model.dart';
 import 'package:whatsapp/features/request_hall/data/models/time_slot_model.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class CreateScheduleBody extends StatefulWidget {
   const CreateScheduleBody({super.key});
@@ -36,16 +37,29 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
   bool _isLoadingSlots = true;
   bool _isSubmitting = false;
 
+  // Store localized strings
+  late String _primaryFilterKey;
+
   @override
   void initState() {
     super.initState();
     _reservationService = ReservationService(getIt<ApiService>());
+    // Don't load data here - wait for didChangeDependencies
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Initialize localized strings
+    _primaryFilterKey = AppLocalizations.of(context)!.primary;
+
+    // Load data now that localization is ready
     _loadData();
     _loadPrimaryHalls();
   }
 
   void _loadPrimaryHalls() {
-    final queryParams = {'Primary': true};
+    final queryParams = {_primaryFilterKey: true};
     context.read<CollegeHallsCubit>().getCollegeHallsWithFilters(
       queryParams: queryParams,
     );
@@ -79,7 +93,10 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
           _isLoadingDays = false;
           _isLoadingSlots = false;
         });
-        AppSnackBar.error(context, 'Failed to load data');
+        AppSnackBar.error(
+          context,
+          AppLocalizations.of(context)!.failedToLoadData,
+        );
       }
     }
   }
@@ -102,7 +119,10 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
         setState(() => _isSubmitting = false);
 
         if (success) {
-          AppSnackBar.success(context, 'Reservation created successfully!');
+          AppSnackBar.success(
+            context,
+            AppLocalizations.of(context)!.reservationCreatedSuccessfully,
+          );
           _clearForm();
         }
       }
@@ -115,30 +135,48 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
     } catch (e) {
       if (mounted) {
         setState(() => _isSubmitting = false);
-        AppSnackBar.error(context, 'Failed to create reservation');
+        AppSnackBar.error(
+          context,
+          AppLocalizations.of(context)!.failedToCreateReservation,
+        );
       }
     }
   }
 
   bool _validateForm() {
     if (_doctorNameController.text.trim().isEmpty) {
-      AppSnackBar.error(context, 'Please enter doctor name');
+      AppSnackBar.error(
+        context,
+        AppLocalizations.of(context)!.pleaseEnterDoctorName,
+      );
       return false;
     }
     if (_subjectNameController.text.trim().isEmpty) {
-      AppSnackBar.error(context, 'Please enter subject name');
+      AppSnackBar.error(
+        context,
+        AppLocalizations.of(context)!.pleaseEnterSubjectName,
+      );
       return false;
     }
     if (_selectedHallId == null) {
-      AppSnackBar.error(context, 'Please select a hall');
+      AppSnackBar.error(
+        context,
+        AppLocalizations.of(context)!.pleaseSelectAHall,
+      );
       return false;
     }
     if (_selectedDayId == null) {
-      AppSnackBar.error(context, 'Please select a day');
+      AppSnackBar.error(
+        context,
+        AppLocalizations.of(context)!.pleaseSelectADay,
+      );
       return false;
     }
     if (_selectedTimeSlotId == null) {
-      AppSnackBar.error(context, 'Please select a time slot');
+      AppSnackBar.error(
+        context,
+        AppLocalizations.of(context)!.pleaseSelectATimeSlot,
+      );
       return false;
     }
     return true;
@@ -192,7 +230,9 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                       children: [
                         // Doctor & Subject Info Section
                         _buildSection(
-                          title: 'Course Information',
+                          title: AppLocalizations.of(
+                            context,
+                          )!.courseInformation,
                           icon: Icons.school_rounded,
                           color: const Color(0xFF3B82F6),
                           child: _buildTextFieldsSection(),
@@ -204,7 +244,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
 
                         // Hall Selection Section
                         _buildSection(
-                          title: 'Select Hall',
+                          title: AppLocalizations.of(context)!.selectHall,
                           icon: Icons.meeting_room_rounded,
                           color: const Color(0xFF8B5CF6),
                           child: _buildHallsSection(),
@@ -216,7 +256,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
 
                         // Day Selection Section
                         _buildSection(
-                          title: 'Select Day',
+                          title: AppLocalizations.of(context)!.selectDay,
                           icon: Icons.calendar_today_rounded,
                           color: const Color(0xFF10B981),
                           child: _buildDayGrid(),
@@ -228,7 +268,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
 
                         // Time Slot Selection Section
                         _buildSection(
-                          title: 'Select Time Slot',
+                          title: AppLocalizations.of(context)!.selectTimeSlot,
                           icon: Icons.access_time_rounded,
                           color: const Color(0xFFF59E0B),
                           child: _buildTimeSlotGrid(),
@@ -288,7 +328,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Create New Reservation',
+                  AppLocalizations.of(context)!.createNewReservation,
                   style: GoogleFonts.inter(
                     fontSize: 32,
                     fontWeight: FontWeight.w800,
@@ -298,7 +338,9 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Book a hall by filling course details and selecting hall, day, and time slot',
+                  AppLocalizations.of(
+                    context,
+                  )!.bookAHallByFillingCourseDetailsAndSelect,
                   style: GoogleFonts.inter(
                     fontSize: 16,
                     color: Colors.white.withOpacity(0.9),
@@ -354,18 +396,18 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
       children: [
         Expanded(
           child: _buildTextField(
-            label: 'Doctor Name',
+            label: AppLocalizations.of(context)!.doctorName,
             controller: _doctorNameController,
-            hint: 'Enter doctor name',
+            hint: AppLocalizations.of(context)!.enterDoctorName,
             icon: Icons.person_rounded,
           ),
         ),
         const SizedBox(width: 20),
         Expanded(
           child: _buildTextField(
-            label: 'Subject Name',
+            label: AppLocalizations.of(context)!.subjectName,
             controller: _subjectNameController,
-            hint: 'Enter subject name',
+            hint: AppLocalizations.of(context)!.enterSubjectName,
             icon: Icons.book_rounded,
           ),
         ),
@@ -480,7 +522,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                   },
                   icon: const Icon(Icons.refresh_rounded, size: 16),
                   label: Text(
-                    'Retry',
+                    AppLocalizations.of(context)!.retry,
                     style: GoogleFonts.inter(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -510,7 +552,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
           halls = state.halls;
         }
 
-        String selectedHallText = 'Choose a hall';
+        String selectedHallText = AppLocalizations.of(context)!.chooseAHall;
         if (_selectedHallId != null) {
           try {
             final selectedHall = halls.firstWhere(
@@ -519,7 +561,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
             selectedHallText =
                 '${selectedHall.hallTypeName} - Hall ${selectedHall.number}';
           } catch (e) {
-            // Handle case where selected hall is not in the list (shouldn't happen if logic is correct)
+            // Handle case where selected hall is not in the list
           }
         }
 
@@ -527,11 +569,10 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
           onTap: () async {
             final result = await showDialog<int>(
               context: context,
-              builder:
-                  (ctx) => BlocProvider.value(
-                    value: context.read<CollegeHallsCubit>(),
-                    child: const _HallSelectionSheet(),
-                  ),
+              builder: (ctx) => BlocProvider.value(
+                value: context.read<CollegeHallsCubit>(),
+                child: _HallSelectionSheet(primaryFilterKey: _primaryFilterKey),
+              ),
             );
             if (result != null && mounted) {
               setState(() => _selectedHallId = result);
@@ -559,10 +600,9 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                     style: GoogleFonts.inter(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
-                      color:
-                          _selectedHallId != null
-                              ? const Color(0xFF0F172A)
-                              : const Color(0xFF94A3B8),
+                      color: _selectedHallId != null
+                          ? const Color(0xFF0F172A)
+                          : const Color(0xFF94A3B8),
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -581,55 +621,55 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
 
   Widget _buildDayGrid() {
     if (_isLoadingDays) {
-      return _buildLoadingState('Loading days...');
+      return _buildLoadingState(AppLocalizations.of(context)!.loadingDays);
     }
 
     if (_days.isEmpty) {
-      return _buildEmptyState('No days available');
+      return _buildEmptyState(AppLocalizations.of(context)!.noDaysAvailable);
     }
 
     return Wrap(
       spacing: 12,
       runSpacing: 12,
-      children:
-          _days.map((day) {
-            final isSelected = _selectedDayId == day.id;
-            return _buildSelectableCard(
-              title: day.name,
-              subtitle: '',
-              isSelected: isSelected,
-              icon: Icons.calendar_today_rounded,
-              color: const Color(0xFF10B981),
-              onTap: () => setState(() => _selectedDayId = day.id),
-            );
-          }).toList(),
+      children: _days.map((day) {
+        final isSelected = _selectedDayId == day.id;
+        return _buildSelectableCard(
+          title: day.name,
+          subtitle: '',
+          isSelected: isSelected,
+          icon: Icons.calendar_today_rounded,
+          color: const Color(0xFF10B981),
+          onTap: () => setState(() => _selectedDayId = day.id),
+        );
+      }).toList(),
     );
   }
 
   Widget _buildTimeSlotGrid() {
     if (_isLoadingSlots) {
-      return _buildLoadingState('Loading time slots...');
+      return _buildLoadingState(AppLocalizations.of(context)!.loadingTimeSlots);
     }
 
     if (_timeSlots.isEmpty) {
-      return _buildEmptyState('No time slots available');
+      return _buildEmptyState(
+        AppLocalizations.of(context)!.noTimeSlotsAvailable,
+      );
     }
 
     return Wrap(
       spacing: 12,
       runSpacing: 12,
-      children:
-          _timeSlots.map((slot) {
-            final isSelected = _selectedTimeSlotId == slot.id;
-            return _buildSelectableCard(
-              title: slot.displayTime,
-              subtitle: '',
-              isSelected: isSelected,
-              icon: Icons.access_time_rounded,
-              color: const Color(0xFFF59E0B),
-              onTap: () => setState(() => _selectedTimeSlotId = slot.id),
-            );
-          }).toList(),
+      children: _timeSlots.map((slot) {
+        final isSelected = _selectedTimeSlotId == slot.id;
+        return _buildSelectableCard(
+          title: slot.displayTime,
+          subtitle: '',
+          isSelected: isSelected,
+          icon: Icons.access_time_rounded,
+          color: const Color(0xFFF59E0B),
+          onTap: () => setState(() => _selectedTimeSlotId = slot.id),
+        );
+      }).toList(),
     );
   }
 
@@ -661,16 +701,15 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
             color: isSelected ? color : const Color(0xFFE2E8F0),
             width: isSelected ? 2 : 1,
           ),
-          boxShadow:
-              isSelected
-                  ? [
-                    BoxShadow(
-                      color: color.withOpacity(0.2),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ]
-                  : null,
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: color.withOpacity(0.2),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
+              : null,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -786,7 +825,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
             onPressed: onRetry,
             icon: const Icon(Icons.refresh_rounded, size: 18),
             label: Text(
-              'Retry',
+              AppLocalizations.of(context)!.retry,
               style: GoogleFonts.inter(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
@@ -862,38 +901,39 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
           ),
           elevation: 0,
         ),
-        child:
-            _isSubmitting
-                ? const SizedBox(
-                  width: 28,
-                  height: 28,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 3,
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                  ),
-                )
-                : Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(Icons.check_circle_rounded, size: 26),
-                    const SizedBox(width: 12),
-                    Text(
-                      'Create Reservation',
-                      style: GoogleFonts.inter(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                  ],
+        child: _isSubmitting
+            ? const SizedBox(
+                width: 28,
+                height: 28,
+                child: CircularProgressIndicator(
+                  strokeWidth: 3,
+                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                 ),
+              )
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.check_circle_rounded, size: 26),
+                  const SizedBox(width: 12),
+                  Text(
+                    AppLocalizations.of(context)!.createReservation,
+                    style: GoogleFonts.inter(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                ],
+              ),
       ),
     );
   }
 }
 
 class _HallSelectionSheet extends StatefulWidget {
-  const _HallSelectionSheet();
+  final String primaryFilterKey;
+
+  const _HallSelectionSheet({required this.primaryFilterKey});
 
   @override
   State<_HallSelectionSheet> createState() => _HallSelectionSheetState();
@@ -923,7 +963,7 @@ class _HallSelectionSheetState extends State<_HallSelectionSheet> {
           state.hasNextPage &&
           !state.isLoadingMore) {
         cubit.getCollegeHallsWithFilters(
-          queryParams: {'Primary': true},
+          queryParams: {widget.primaryFilterKey: true},
           pageNumber: state.pageNumber + 1,
         );
       }
@@ -949,7 +989,7 @@ class _HallSelectionSheetState extends State<_HallSelectionSheet> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Select Hall',
+                    AppLocalizations.of(context)!.selectHall,
                     style: GoogleFonts.inter(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -1005,8 +1045,8 @@ class _HallSelectionSheetState extends State<_HallSelectionSheet> {
                     controller: _scrollController,
                     padding: const EdgeInsets.all(16),
                     itemCount: halls.length + (isLoadingMore ? 1 : 0),
-                    separatorBuilder:
-                        (context, index) => const SizedBox(height: 12),
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(height: 12),
                     itemBuilder: (context, index) {
                       if (index == halls.length) {
                         return const Padding(

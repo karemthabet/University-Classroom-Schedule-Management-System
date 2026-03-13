@@ -122,10 +122,9 @@ class CollegeHallsRepoImpl extends BaseRepo implements CollegeHallsRepo {
   }) {
     return safeCall<PaginatedHallsResponse>(() async {
       try {
-        final cleanParams =
-            Map<String, dynamic>.from(queryParams)
-              ..removeWhere((key, value) => value == null)
-              ..addAll({'PageNumber': pageNumber, 'PageSize': pageSize});
+        final cleanParams = Map<String, dynamic>.from(queryParams)
+          ..removeWhere((key, value) => value == null)
+          ..addAll({'PageNumber': pageNumber, 'PageSize': pageSize});
 
         final response = await apiService.get(
           'api/Halls/GetFilteredHallswithPagination',

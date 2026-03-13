@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class PasswordField extends StatefulWidget {
   const PasswordField({
@@ -6,7 +7,7 @@ class PasswordField extends StatefulWidget {
     this.controller,
     this.onSaved,
     this.validator,
-    this.hintText = 'Password',
+    this.hintText,
     this.textInputType = TextInputType.text,
     this.focusNode,
     this.obscureColor = Colors.grey,
@@ -23,7 +24,7 @@ class PasswordField extends StatefulWidget {
   final TextEditingController? controller;
   final Function(String?)? onSaved;
   final String? Function(String?)? validator;
-  final String hintText;
+  final String? hintText;
   final TextInputType textInputType;
   final FocusNode? focusNode;
   final Color obscureColor;
@@ -63,7 +64,7 @@ class _PasswordFieldState extends State<PasswordField> {
             fontSize: 14,
           ),
       decoration: InputDecoration(
-        hintText: widget.hintText,
+        hintText: widget.hintText ?? AppLocalizations.of(context)!.password,
         hintStyle:
             widget.hintStyle ??
             theme.textTheme.bodyMedium?.copyWith(
@@ -102,7 +103,7 @@ class _PasswordFieldState extends State<PasswordField> {
           widget.validator ??
           (value) {
             if (value == null || value.isEmpty) {
-              return 'Please enter ${widget.hintText}';
+              return 'Please enter ${widget.hintText ?? AppLocalizations.of(context)!.password}';
             }
             return null;
           },

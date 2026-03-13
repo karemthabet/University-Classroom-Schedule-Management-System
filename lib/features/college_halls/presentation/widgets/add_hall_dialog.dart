@@ -11,6 +11,7 @@ import 'package:whatsapp/core/widgets/custom_text_form_field.dart';
 import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_cubit.dart';
 import 'package:whatsapp/features/request_hall/data/models/hall_type_model.dart';
 import 'package:whatsapp/features/requests/data/services/request_service.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class AddHallDialog extends StatefulWidget {
   const AddHallDialog({
@@ -40,36 +41,45 @@ class _AddHallDialogState extends State<AddHallDialog> {
   bool _isLoadingTypes = false;
   bool _isSubmitting = false;
 
-  static const Map<String, int> _faculties = {
-    'Faculty of Medicine and Surgery': 1,
-    'Faculty of Dentistry': 2,
-    'Faculty of Pharmacy': 3,
-    'Faculty of Physical Therapy': 4,
-    'Faculty of Applied Health Sciences Technology': 5,
-    'Faculty of Nursing': 6,
-    'Faculty of Engineering': 7,
-    'Faculty of Information Systems and Computer Science': 8,
-    'Faculty of Applied Arts': 9,
-    'Faculty of Economics': 10,
-    'Faculty of Languages and Translation': 11,
-    'Faculty of Media and Communication Arts': 12,
-    'Faculty of Education': 13,
-    'Faculty of Tourism and Hotels': 14,
+  Map<String, int> get _faculties => {
+    AppLocalizations.of(context)!.facultyOfMedicineAndSurgery: 1,
+    AppLocalizations.of(context)!.facultyOfDentistry: 2,
+    AppLocalizations.of(context)!.facultyOfPharmacy: 3,
+    AppLocalizations.of(context)!.facultyOfPhysicalTherapy: 4,
+    AppLocalizations.of(context)!.facultyOfAppliedHealthSciencesTechnology: 5,
+    AppLocalizations.of(context)!.facultyOfNursing: 6,
+    AppLocalizations.of(context)!.facultyOfEngineering: 7,
+    AppLocalizations.of(context)!.facultyOfInformationSystemsAndComputerSc: 8,
+    AppLocalizations.of(context)!.facultyOfAppliedArts: 9,
+    AppLocalizations.of(context)!.facultyOfEconomics: 10,
+    AppLocalizations.of(context)!.facultyOfLanguagesAndTranslation: 11,
+    AppLocalizations.of(context)!.facultyOfMediaAndCommunicationArts: 12,
+    AppLocalizations.of(context)!.facultyOfEducation: 13,
+    AppLocalizations.of(context)!.facultyOfTourismAndHotels: 14,
   };
+
+  bool _isInit = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_isInit) {
+      if (widget.facultyId != null) {
+        _selectedFacultyName = _faculties.entries
+            .firstWhere(
+              (entry) => entry.value == widget.facultyId,
+              orElse: () => const MapEntry('', 0),
+            )
+            .key;
+        if (_selectedFacultyName!.isEmpty) _selectedFacultyName = null;
+      }
+      _isInit = true;
+    }
+  }
 
   @override
   void initState() {
     super.initState();
-    if (widget.facultyId != null) {
-      _selectedFacultyName =
-          _faculties.entries
-              .firstWhere(
-                (entry) => entry.value == widget.facultyId,
-                orElse: () => const MapEntry('', 0),
-              )
-              .key;
-      if (_selectedFacultyName!.isEmpty) _selectedFacultyName = null;
-    }
     _loadHallTypes();
   }
 
@@ -102,12 +112,18 @@ class _AddHallDialogState extends State<AddHallDialog> {
     if (!_formKey.currentState!.validate()) return;
 
     if (_selectedHallTypeId == null) {
-      AppSnackBar.warning(context, 'Please select a hall type');
+      AppSnackBar.warning(
+        context,
+        AppLocalizations.of(context)!.pleaseSelectAHallType,
+      );
       return;
     }
 
     if (_selectedFacultyName == null) {
-      AppSnackBar.warning(context, 'Please select a faculty');
+      AppSnackBar.warning(
+        context,
+        AppLocalizations.of(context)!.pleaseSelectAFaculty,
+      );
       return;
     }
 
@@ -126,7 +142,10 @@ class _AddHallDialogState extends State<AddHallDialog> {
       if (mounted) {
         // ✅ نرجع true عشان نعرف إن العملية نجحت
         Navigator.pop(context, true);
-        AppSnackBar.success(context, 'Hall Added Successfully');
+        AppSnackBar.success(
+          context,
+          AppLocalizations.of(context)!.hallAddedSuccessfully,
+        );
       }
     } catch (e) {
       if (mounted) {
@@ -173,7 +192,7 @@ class _AddHallDialogState extends State<AddHallDialog> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Add New Hall',
+                            AppLocalizations.of(context)!.addNewHall,
                             style: AppTextStyles.bodySmall(context).copyWith(
                               fontWeight: FontWeight.w700,
                               color: const Color(0xFF061023),
@@ -181,7 +200,7 @@ class _AddHallDialogState extends State<AddHallDialog> {
                           ),
                           4.h.ph,
                           Text(
-                            'Fill in the details below',
+                            AppLocalizations.of(context)!.fillInTheDetailsBelow,
                             style: AppTextStyles.bodyMedium(
                               context,
                             ).copyWith(color: Colors.grey.shade600),
@@ -191,10 +210,9 @@ class _AddHallDialogState extends State<AddHallDialog> {
                     ),
                     IconButton(
                       icon: const Icon(Icons.close, color: Colors.grey),
-                      onPressed:
-                          _isSubmitting
-                              ? null
-                              : () => Navigator.pop(context, null),
+                      onPressed: _isSubmitting
+                          ? null
+                          : () => Navigator.pop(context, null),
                     ),
                   ],
                 ),
@@ -213,7 +231,7 @@ class _AddHallDialogState extends State<AddHallDialog> {
                           children: [
                             Expanded(
                               child: _buildLabeledField(
-                                label: 'Hall Number',
+                                label: AppLocalizations.of(context)!.hallNumber,
                                 isRequired: true,
                                 child: CustomTextFormField(
                                   controller: _hallNumberController,
@@ -222,7 +240,9 @@ class _AddHallDialogState extends State<AddHallDialog> {
                                   enabled: !_isSubmitting,
                                   validator: (value) {
                                     if (value == null || value.trim().isEmpty) {
-                                      return 'Required';
+                                      return AppLocalizations.of(
+                                        context,
+                                      )!.required;
                                     }
                                     return null;
                                   },
@@ -232,7 +252,7 @@ class _AddHallDialogState extends State<AddHallDialog> {
                             24.w.pw,
                             Expanded(
                               child: _buildLabeledField(
-                                label: 'Capacity',
+                                label: AppLocalizations.of(context)!.capacity,
                                 isRequired: true,
                                 child: CustomTextFormField(
                                   controller: _capacityController,
@@ -241,11 +261,15 @@ class _AddHallDialogState extends State<AddHallDialog> {
                                   enabled: !_isSubmitting,
                                   validator: (value) {
                                     if (value == null || value.trim().isEmpty) {
-                                      return 'Required';
+                                      return AppLocalizations.of(
+                                        context,
+                                      )!.required;
                                     }
                                     final capacity = int.tryParse(value.trim());
                                     if (capacity == null || capacity <= 0) {
-                                      return 'Invalid';
+                                      return AppLocalizations.of(
+                                        context,
+                                      )!.invalid;
                                     }
                                     return null;
                                   },
@@ -260,97 +284,98 @@ class _AddHallDialogState extends State<AddHallDialog> {
                           children: [
                             Expanded(
                               child: _buildLabeledField(
-                                label: 'Hall Type',
+                                label: AppLocalizations.of(context)!.hallType,
                                 isRequired: true,
-                                child:
-                                    _isLoadingTypes
-                                        ? Container(
-                                          height: 56.h,
-                                          decoration: BoxDecoration(
-                                            color: Colors.grey[100],
-                                            borderRadius: BorderRadius.circular(
-                                              12.r,
-                                            ),
-                                            border: Border.all(
-                                              color: Colors.grey[300]!,
-                                            ),
+                                child: _isLoadingTypes
+                                    ? Container(
+                                        height: 56.h,
+                                        decoration: BoxDecoration(
+                                          color: Colors.grey[100],
+                                          borderRadius: BorderRadius.circular(
+                                            12.r,
                                           ),
-                                          child: const Center(
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2,
-                                            ),
+                                          border: Border.all(
+                                            color: Colors.grey[300]!,
                                           ),
-                                        )
-                                        : DropdownButtonFormField<int>(
-                                          value: _selectedHallTypeId,
-                                          isExpanded: true,
-                                          decoration: _dropdownDecoration(
-                                            'Select Hall Type',
-                                          ),
-                                          items:
-                                              _hallTypes.map((type) {
-                                                return DropdownMenuItem<int>(
-                                                  value: type.typeId,
-                                                  child: Text(
-                                                    type.typeName,
-                                                    style: GoogleFonts.poppins(
-                                                      fontSize: 14,
-                                                    ),
-                                                  ),
-                                                );
-                                              }).toList(),
-                                          onChanged:
-                                              _isSubmitting
-                                                  ? null
-                                                  : (value) {
-                                                    setState(() {
-                                                      _selectedHallTypeId =
-                                                          value;
-                                                    });
-                                                  },
-                                          validator: (value) {
-                                            if (value == null)
-                                              return 'Required';
-                                            return null;
-                                          },
                                         ),
+                                        child: const Center(
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                          ),
+                                        ),
+                                      )
+                                    : DropdownButtonFormField<int>(
+                                        initialValue: _selectedHallTypeId,
+                                        isExpanded: true,
+                                        decoration: _dropdownDecoration(
+                                          AppLocalizations.of(
+                                            context,
+                                          )!.selectHallType,
+                                        ),
+                                        items: _hallTypes.map((type) {
+                                          return DropdownMenuItem<int>(
+                                            value: type.typeId,
+                                            child: Text(
+                                              type.typeName,
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 14,
+                                              ),
+                                            ),
+                                          );
+                                        }).toList(),
+                                        onChanged: _isSubmitting
+                                            ? null
+                                            : (value) {
+                                                setState(() {
+                                                  _selectedHallTypeId = value;
+                                                });
+                                              },
+                                        validator: (value) {
+                                          if (value == null) {
+                                            return AppLocalizations.of(
+                                              context,
+                                            )!.required;
+                                          }
+                                          return null;
+                                        },
+                                      ),
                               ),
                             ),
                             24.w.pw,
                             Expanded(
                               child: _buildLabeledField(
-                                label: 'Faculty',
+                                label: AppLocalizations.of(context)!.faculty,
                                 isRequired: true,
                                 child: DropdownButtonFormField<String>(
-                                  value: _selectedFacultyName,
+                                  initialValue: _selectedFacultyName,
                                   isExpanded: true,
                                   decoration: _dropdownDecoration(
-                                    'Select Faculty',
+                                    AppLocalizations.of(context)!.selectFaculty,
                                   ),
-                                  items:
-                                      _faculties.keys.map((faculty) {
-                                        return DropdownMenuItem<String>(
-                                          value: faculty,
-                                          child: Text(
-                                            faculty,
-                                            style: GoogleFonts.poppins(
-                                              fontSize: 14,
-                                            ),
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        );
-                                      }).toList(),
-                                  onChanged:
-                                      _isSubmitting
-                                          ? null
-                                          : (value) {
-                                            setState(() {
-                                              _selectedFacultyName = value;
-                                            });
-                                          },
+                                  items: _faculties.keys.map((faculty) {
+                                    return DropdownMenuItem<String>(
+                                      value: faculty,
+                                      child: Text(
+                                        faculty,
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 14,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    );
+                                  }).toList(),
+                                  onChanged: _isSubmitting
+                                      ? null
+                                      : (value) {
+                                          setState(() {
+                                            _selectedFacultyName = value;
+                                          });
+                                        },
                                   validator: (value) {
                                     if (value == null || value.isEmpty) {
-                                      return 'Required';
+                                      return AppLocalizations.of(
+                                        context,
+                                      )!.required;
                                     }
                                     return null;
                                   },
@@ -373,10 +398,9 @@ class _AddHallDialogState extends State<AddHallDialog> {
                   children: [
                     Expanded(
                       child: OutlinedButton(
-                        onPressed:
-                            _isSubmitting
-                                ? null
-                                : () => Navigator.pop(context, null),
+                        onPressed: _isSubmitting
+                            ? null
+                            : () => Navigator.pop(context, null),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: Colors.grey.shade700,
                           side: BorderSide(
@@ -389,7 +413,7 @@ class _AddHallDialogState extends State<AddHallDialog> {
                           padding: EdgeInsets.symmetric(vertical: 16.h),
                         ),
                         child: Text(
-                          'Cancel',
+                          AppLocalizations.of(context)!.cancel,
                           style: AppTextStyles.bodyLarge(
                             context,
                           ).copyWith(fontWeight: FontWeight.w600),
@@ -410,21 +434,22 @@ class _AddHallDialogState extends State<AddHallDialog> {
                           ),
                           padding: EdgeInsets.symmetric(vertical: 16.h),
                         ),
-                        icon:
-                            _isSubmitting
-                                ? SizedBox(
-                                  width: 20.w,
-                                  height: 20.h,
-                                  child: const CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                      Colors.white,
-                                    ),
+                        icon: _isSubmitting
+                            ? SizedBox(
+                                width: 20.w,
+                                height: 20.h,
+                                child: const CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    Colors.white,
                                   ),
-                                )
-                                : Icon(Icons.check, size: 20.sp),
+                                ),
+                              )
+                            : Icon(Icons.check, size: 20.sp),
                         label: Text(
-                          _isSubmitting ? 'Adding...' : 'Add Hall',
+                          _isSubmitting
+                              ? AppLocalizations.of(context)!.adding
+                              : AppLocalizations.of(context)!.addHall,
                           style: AppTextStyles.bodyLarge(context).copyWith(
                             fontWeight: FontWeight.w600,
                             color: Colors.white,

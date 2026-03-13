@@ -4,6 +4,7 @@ import 'package:whatsapp/features/requests/presentation/views/widgets/detail_ite
 import 'package:whatsapp/features/requests/presentation/views/widgets/dialog_action_buttons.dart';
 import 'package:whatsapp/features/requests/presentation/views/widgets/dialog_header.dart';
 import 'package:whatsapp/features/requests/presentation/views/widgets/hall_selection_dialog.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class AssignHallDialog extends StatefulWidget {
   final String faculty;
@@ -47,7 +48,7 @@ class _AssignHallDialogState extends State<AssignHallDialog> {
         child: Stack(
           children: [
             DialogHeader(
-              title: 'Assign Hall to Request',
+              title: AppLocalizations.of(context)!.assignHallToRequest,
               onClose: () => Navigator.of(context).pop(),
             ),
 
@@ -80,7 +81,7 @@ class _AssignHallDialogState extends State<AssignHallDialog> {
                         children: [
                           DetailItemWidget(
                             icon: Icons.people_outline,
-                            label: 'Capacity:',
+                            label: AppLocalizations.of(context)!.capacity1,
                             value: '${widget.capacity}',
                             iconSize: 40,
                             labelSize: 16,
@@ -88,7 +89,7 @@ class _AssignHallDialogState extends State<AssignHallDialog> {
                           ),
                           DetailItemWidget(
                             icon: Icons.door_front_door_outlined,
-                            label: 'Type:',
+                            label: AppLocalizations.of(context)!.type,
                             value: widget.type,
                             iconSize: 40,
                             labelSize: 16,
@@ -106,7 +107,7 @@ class _AssignHallDialogState extends State<AssignHallDialog> {
                         children: [
                           DetailItemWidget(
                             icon: Icons.access_time_outlined,
-                            label: 'Time:',
+                            label: AppLocalizations.of(context)!.time,
                             value: widget.time,
                             iconSize: 40,
                             labelSize: 16,
@@ -114,7 +115,7 @@ class _AssignHallDialogState extends State<AssignHallDialog> {
                           ),
                           DetailItemWidget(
                             icon: Icons.calendar_today_outlined,
-                            label: 'Day:',
+                            label: AppLocalizations.of(context)!.day,
                             value: widget.day,
                             iconSize: 40,
                             labelSize: 16,
@@ -135,7 +136,7 @@ class _AssignHallDialogState extends State<AssignHallDialog> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Hall',
+                    AppLocalizations.of(context)!.hall,
                     style: GoogleFonts.poppins(
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
@@ -161,7 +162,9 @@ class _AssignHallDialogState extends State<AssignHallDialog> {
                             Text(
                               _selectedHall != null
                                   ? 'Hall $_selectedHall Capacity (${_getHallCapacity(_selectedHall!)})'
-                                  : 'Search for faculty',
+                                  : AppLocalizations.of(
+                                      context,
+                                    )!.searchForFaculty,
                               style: GoogleFonts.poppins(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w500,

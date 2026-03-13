@@ -9,6 +9,7 @@ import 'package:whatsapp/core/utils/colors/app_colors.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 import 'package:whatsapp/features/create_schedule/data/reservation_service.dart';
 import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class HallScheduleBody extends StatefulWidget {
   const HallScheduleBody({super.key, required this.hallInfo});
@@ -25,13 +26,13 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
   List<ReservationModel> _reservations = [];
   bool _isLoading = true;
 
-  final List<String> _days = [
-    'Saturday',
-    'Sunday',
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
+  List<String> get _days => [
+    AppLocalizations.of(context)!.saturday,
+    AppLocalizations.of(context)!.sunday,
+    AppLocalizations.of(context)!.monday,
+    AppLocalizations.of(context)!.tuesday,
+    AppLocalizations.of(context)!.wednesday,
+    AppLocalizations.of(context)!.thursday,
   ];
 
   // Fixed time slots from API
@@ -69,7 +70,10 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
     } catch (e) {
       if (mounted) {
         setState(() => _isLoading = false);
-        AppSnackBar.error(context, 'Failed to load hall schedule');
+        AppSnackBar.error(
+          context,
+          AppLocalizations.of(context)!.failedToLoadHallSchedule,
+        );
       }
     }
   }
@@ -205,13 +209,13 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
                       children: [
                         _buildInfoChip(
                           icon: Icons.people_rounded,
-                          label: 'Capacity',
+                          label: AppLocalizations.of(context)!.capacity,
                           value: widget.hallInfo.capacity,
                         ),
                         12.w.pw,
                         _buildInfoChip(
                           icon: Icons.event_available_rounded,
-                          label: 'Reservations',
+                          label: AppLocalizations.of(context)!.reservations,
                           value: '${_reservations.length}',
                         ),
                       ],
@@ -240,7 +244,7 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
                       ),
                       20.h.ph,
                       Text(
-                        'Loading schedule...',
+                        AppLocalizations.of(context)!.loadingSchedule,
                         style: GoogleFonts.inter(
                           fontSize: 16.sp,
                           fontWeight: FontWeight.w600,
@@ -365,7 +369,7 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
                   child: Row(
                     children: [
                       Text(
-                        'Weekly Schedule',
+                        AppLocalizations.of(context)!.weeklySchedule,
                         style: GoogleFonts.inter(
                           fontSize: 18.sp,
                           fontWeight: FontWeight.w700,
@@ -387,10 +391,9 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
                 // Table
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
-                  physics:
-                      canFit
-                          ? const NeverScrollableScrollPhysics()
-                          : const BouncingScrollPhysics(),
+                  physics: canFit
+                      ? const NeverScrollableScrollPhysics()
+                      : const BouncingScrollPhysics(),
                   child: Column(
                     children: [
                       // Header Row
@@ -431,7 +434,12 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
       ),
       child: Row(
         children: [
-          _buildHeaderCell('Day', dayWidth, isSmallScreen, isFirst: true),
+          _buildHeaderCell(
+            AppLocalizations.of(context)!.day,
+            dayWidth,
+            isSmallScreen,
+            isFirst: true,
+          ),
           ..._timeSlots.map(
             (slot) => _buildHeaderCell(slot['time']!, slotWidth, isSmallScreen),
           ),
@@ -524,116 +532,115 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
           right: BorderSide(color: Colors.grey[200]!.withOpacity(0.5)),
         ),
       ),
-      child:
-          reservation != null
-              ? Container(
-                padding: EdgeInsets.all(8.w),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [AppColors.primaryBlue, Color(0xFF6366F1)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+      child: reservation != null
+          ? Container(
+              padding: EdgeInsets.all(8.w),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [AppColors.primaryBlue, Color(0xFF6366F1)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(12.r),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.primaryBlue.withOpacity(0.25),
+                    blurRadius: 8,
+                    offset: const Offset(0, 4),
                   ),
-                  borderRadius: BorderRadius.circular(12.r),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.primaryBlue.withOpacity(0.25),
-                      blurRadius: 8,
-                      offset: const Offset(0, 4),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (reservation.instName.isNotEmpty) ...[
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.person_rounded,
+                          size: 14.sp,
+                          color: Colors.white,
+                        ),
+                        4.w.pw,
+                        Expanded(
+                          child: Text(
+                            reservation.instName,
+                            style: GoogleFonts.inter(
+                              fontSize: isSmallScreen ? 10.sp : 11.sp,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                    4.h.ph,
+                  ],
+                  if (reservation.subjectName.isNotEmpty) ...[
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.book_rounded,
+                          size: 14.sp,
+                          color: Colors.white.withOpacity(0.9),
+                        ),
+                        4.w.pw,
+                        Expanded(
+                          child: Text(
+                            reservation.subjectName,
+                            style: GoogleFonts.inter(
+                              fontSize: isSmallScreen ? 9.sp : 10.sp,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white.withOpacity(0.95),
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (reservation.instName.isNotEmpty) ...[
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.person_rounded,
-                            size: 14.sp,
-                            color: Colors.white,
-                          ),
-                          4.w.pw,
-                          Expanded(
-                            child: Text(
-                              reservation.instName,
-                              style: GoogleFonts.inter(
-                                fontSize: isSmallScreen ? 10.sp : 11.sp,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                  if (reservation.instName.isEmpty &&
+                      reservation.subjectName.isEmpty) ...[
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.person_rounded,
+                          size: 14.sp,
+                          color: Colors.white,
+                        ),
+                        4.w.pw,
+                        Expanded(
+                          child: Text(
+                            reservation.userName,
+                            style: GoogleFonts.inter(
+                              fontSize: isSmallScreen ? 10.sp : 11.sp,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
                             ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                        ],
-                      ),
-                      4.h.ph,
-                    ],
-                    if (reservation.subjectName.isNotEmpty) ...[
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.book_rounded,
-                            size: 14.sp,
-                            color: Colors.white.withOpacity(0.9),
-                          ),
-                          4.w.pw,
-                          Expanded(
-                            child: Text(
-                              reservation.subjectName,
-                              style: GoogleFonts.inter(
-                                fontSize: isSmallScreen ? 9.sp : 10.sp,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white.withOpacity(0.95),
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                    if (reservation.instName.isEmpty &&
-                        reservation.subjectName.isEmpty) ...[
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.person_rounded,
-                            size: 14.sp,
-                            color: Colors.white,
-                          ),
-                          4.w.pw,
-                          Expanded(
-                            child: Text(
-                              reservation.userName,
-                              style: GoogleFonts.inter(
-                                fontSize: isSmallScreen ? 10.sp : 11.sp,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                        ),
+                      ],
+                    ),
                   ],
-                ),
-              )
-              : Center(
-                child: Container(
-                  width: 24.w,
-                  height: 4.h,
-                  decoration: BoxDecoration(
-                    color: Colors.grey[200],
-                    borderRadius: BorderRadius.circular(2.r),
-                  ),
+                ],
+              ),
+            )
+          : Center(
+              child: Container(
+                width: 24.w,
+                height: 4.h,
+                decoration: BoxDecoration(
+                  color: Colors.grey[200],
+                  borderRadius: BorderRadius.circular(2.r),
                 ),
               ),
+            ),
     );
   }
 }

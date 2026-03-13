@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class NoResultsWidget extends StatelessWidget {
   const NoResultsWidget({super.key});
@@ -8,7 +9,7 @@ class NoResultsWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Text(
-        'No Result Found',
+        AppLocalizations.of(context)!.noResultFound,
         style: GoogleFonts.poppins(
           fontSize: 32,
           fontWeight: FontWeight.w500,

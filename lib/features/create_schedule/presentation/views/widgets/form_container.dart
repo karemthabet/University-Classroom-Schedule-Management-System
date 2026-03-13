@@ -6,6 +6,7 @@ import 'package:whatsapp/features/create_schedule/presentation/views/widgets/cus
 import 'package:whatsapp/features/create_schedule/presentation/views/widgets/custom_drop_down.dart';
 import 'package:whatsapp/features/create_schedule/presentation/views/widgets/create_schedule_button.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class FormContainer extends StatelessWidget {
   final TextEditingController subjectController;
@@ -68,8 +69,8 @@ class FormContainer extends StatelessWidget {
       child: Column(
         children: [
           CustomInputField(
-            label: 'Subject Name',
-            hintText: 'Enter subject name',
+            label: AppLocalizations.of(context)!.subjectName,
+            hintText: AppLocalizations.of(context)!.enterSubjectName,
             controller: subjectController,
           ),
           32.h.ph,
@@ -78,9 +79,9 @@ class FormContainer extends StatelessWidget {
               Expanded(
                 child: _buildDropdownField(
                   context: context,
-                  label: 'Capacity',
+                  label: AppLocalizations.of(context)!.capacity,
                   value: selectedCapacity,
-                  hintText: 'Select capacity',
+                  hintText: AppLocalizations.of(context)!.selectCapacity,
                   items: capacities,
                   onChanged: onCapacityChanged,
                 ),
@@ -89,9 +90,9 @@ class FormContainer extends StatelessWidget {
               Expanded(
                 child: _buildDropdownField(
                   context: context,
-                  label: 'Types',
+                  label: AppLocalizations.of(context)!.types,
                   value: selectedType,
-                  hintText: 'Select type',
+                  hintText: AppLocalizations.of(context)!.selectType,
                   items: types,
                   onChanged: onTypeChanged,
                 ),
@@ -104,7 +105,7 @@ class FormContainer extends StatelessWidget {
               Expanded(
                 child: _buildDropdownField(
                   context: context,
-                  label: 'Day',
+                  label: AppLocalizations.of(context)!.day,
                   value: selectedDay,
                   hintText: 'Select day',
                   items: days,
@@ -115,9 +116,9 @@ class FormContainer extends StatelessWidget {
               Expanded(
                 child: _buildDropdownField(
                   context: context,
-                  label: 'Time Period',
+                  label: AppLocalizations.of(context)!.timePeriod,
                   value: selectedTime,
-                  hintText: 'Select time period',
+                  hintText: AppLocalizations.of(context)!.selectTimePeriod,
                   items: times,
                   onChanged: onTimeChanged,
                 ),
@@ -127,7 +128,7 @@ class FormContainer extends StatelessWidget {
           32.h.ph,
           _buildDropdownField(
             context: context,
-            label: 'Select Available Hall',
+            label: AppLocalizations.of(context)!.selectAvailableHall,
             value: selectedHall,
             hintText: 'Select hall',
             items: halls,
@@ -138,8 +139,8 @@ class FormContainer extends StatelessWidget {
             children: [
               Expanded(
                 child: CustomInputField(
-                  label: 'Course Name',
-                  hintText: 'Enter course name',
+                  label: AppLocalizations.of(context)!.courseName,
+                  hintText: AppLocalizations.of(context)!.enterCourseName,
                   controller: courseNameController,
                 ),
               ),
@@ -147,9 +148,9 @@ class FormContainer extends StatelessWidget {
               Expanded(
                 child: _buildDropdownField(
                   context: context,
-                  label: 'Instructor Name',
+                  label: AppLocalizations.of(context)!.instructorName,
                   value: selectedInstructor,
-                  hintText: 'Select instructor',
+                  hintText: AppLocalizations.of(context)!.selectInstructor,
                   items: instructors,
                   onChanged: onInstructorChanged,
                 ),
@@ -159,7 +160,7 @@ class FormContainer extends StatelessWidget {
           48.h.ph,
           CreateScheduleButton(
             onPressed: onAddSchedule,
-            buttonText: 'Add To Schedule',
+            buttonText: AppLocalizations.of(context)!.addToSchedule,
           ),
         ],
       ),

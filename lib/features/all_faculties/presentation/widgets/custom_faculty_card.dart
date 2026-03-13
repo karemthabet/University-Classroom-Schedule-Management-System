@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 // ✅ الكارد ما يحتاج تعديل، هو بالفعل بيستدعي onViewPrimaryHalls و onViewAssignedHalls بشكل منفصل
 class CustomFacultyCard extends StatefulWidget {
@@ -45,10 +46,7 @@ class _CustomFacultyCardState extends State<CustomFacultyCard>
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(18.r),
-            border: Border.all(
-              color: Colors.grey.shade200,
-              width: 1.2,
-            ),
+            border: Border.all(color: Colors.grey.shade200, width: 1.2),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withOpacity(_isHovered ? 0.1 : 0.04),
@@ -74,7 +72,9 @@ class _CustomFacultyCardState extends State<CustomFacultyCard>
                               borderRadius: BorderRadius.circular(14.r),
                               boxShadow: [
                                 BoxShadow(
-                                  color: const Color(0xFF12527F).withOpacity(0.3),
+                                  color: const Color(
+                                    0xFF12527F,
+                                  ).withOpacity(0.3),
                                   blurRadius: 10,
                                   offset: const Offset(0, 4),
                                 ),
@@ -90,6 +90,7 @@ class _CustomFacultyCardState extends State<CustomFacultyCard>
                             ),
                           ),
                           const Spacer(),
+
                           // Container(
                           //   padding: EdgeInsets.symmetric(
                           //     horizontal: 12.w,
@@ -119,7 +120,6 @@ class _CustomFacultyCardState extends State<CustomFacultyCard>
                           //     ],
                           //   ),
                           // ),
-                        
                         ],
                       ),
 
@@ -143,8 +143,11 @@ class _CustomFacultyCardState extends State<CustomFacultyCard>
                       // المبنى
                       Row(
                         children: [
-                          Icon(Icons.business_rounded,
-                              size: 16.sp, color: Colors.grey.shade600),
+                          Icon(
+                            Icons.business_rounded,
+                            size: 16.sp,
+                            color: Colors.grey.shade600,
+                          ),
                           8.w.pw,
                           Expanded(
                             child: Text(
@@ -208,7 +211,7 @@ class _CustomFacultyCardState extends State<CustomFacultyCard>
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            'View Primary Halls',
+                            AppLocalizations.of(context)!.viewPrimaryHalls,
                             style: TextStyle(
                               fontSize: 14.sp,
                               fontWeight: FontWeight.w600,
@@ -225,7 +228,7 @@ class _CustomFacultyCardState extends State<CustomFacultyCard>
                         ],
                       ),
                     ),
-                    
+
                     // ✅ زر Assigned Halls
                     ElevatedButton(
                       onPressed: widget.onViewAssignedHalls,
@@ -246,7 +249,7 @@ class _CustomFacultyCardState extends State<CustomFacultyCard>
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            'View Assigned Halls',
+                            AppLocalizations.of(context)!.viewAssignedHalls,
                             style: TextStyle(
                               fontSize: 14.sp,
                               fontWeight: FontWeight.w600,

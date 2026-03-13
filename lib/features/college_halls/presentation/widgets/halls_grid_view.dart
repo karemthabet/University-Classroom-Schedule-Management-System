@@ -4,6 +4,7 @@ import 'package:whatsapp/core/widgets/empty_state_widget.dart';
 import 'package:whatsapp/features/college_halls/data/models/college_hall.dart';
 import 'package:whatsapp/features/college_halls/presentation/widgets/custom_hall_grid_primary_card.dart';
 import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class HallsGridViewPrimary extends StatelessWidget {
   const HallsGridViewPrimary({
@@ -21,6 +22,7 @@ class HallsGridViewPrimary extends StatelessWidget {
   Widget build(BuildContext context) {
     if (halls.isEmpty) {
       return EmptyStateWidget.noHalls(
+        context,
         facultyName: facultyId != null ? 'this faculty' : null,
       );
     }
@@ -44,7 +46,7 @@ class HallsGridViewPrimary extends StatelessWidget {
           capacity: hall.capacityOfStudy.toString(),
           type: hall.hallTypeName,
           faculty: hall.primaryFacultyName,
-          location: 'Building ?, Floor ?',
+          location: AppLocalizations.of(context)!.buildingFloor,
         );
 
         return CustomHallGridPrimaryCard(

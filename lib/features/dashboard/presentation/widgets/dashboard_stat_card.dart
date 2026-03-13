@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class DashboardStatCard extends StatelessWidget {
   final String svgAsset;
@@ -154,10 +155,9 @@ class DashboardSummary extends StatelessWidget {
     final double horizontalPadding = 32.w;
     final double availableWidth =
         screenWidth - totalSpacing - horizontalPadding;
-    final double cardWidth =
-        isSmallScreen
-            ? (availableWidth / 2).clamp(160.w, 280.w)
-            : (availableWidth / 5).clamp(180.w, 240.w);
+    final double cardWidth = isSmallScreen
+        ? (availableWidth / 2).clamp(160.w, 280.w)
+        : (availableWidth / 5).clamp(180.w, 240.w);
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
@@ -170,7 +170,7 @@ class DashboardSummary extends StatelessWidget {
             width: cardWidth,
             child: DashboardStatCard(
               svgAsset: 'assets/icons/college.svg',
-              title: 'Total Faculties',
+              title: AppLocalizations.of(context)!.totalFaculties,
               value: _formatNumber(totalFaculties),
               accentColor: const Color(0xFF3B82F6),
               icon: Icons.school_rounded,
@@ -180,7 +180,7 @@ class DashboardSummary extends StatelessWidget {
             width: cardWidth,
             child: DashboardStatCard(
               svgAsset: 'assets/icons/hall.svg',
-              title: 'Total Halls',
+              title: AppLocalizations.of(context)!.totalHalls,
               value: _formatNumber(totalHalls),
               accentColor: const Color(0xFF8B5CF6),
               icon: Icons.meeting_room_rounded,
@@ -190,7 +190,7 @@ class DashboardSummary extends StatelessWidget {
             width: cardWidth,
             child: DashboardStatCard(
               svgAsset: 'assets/icons/assigned.svg',
-              title: 'Approved Requests',
+              title: AppLocalizations.of(context)!.approvedRequests,
               value: _formatNumber(approvedRequests),
               accentColor: const Color(0xFF10B981),
               icon: Icons.verified_rounded,
@@ -200,7 +200,7 @@ class DashboardSummary extends StatelessWidget {
             width: cardWidth,
             child: DashboardStatCard(
               svgAsset: 'assets/icons/clock.svg',
-              title: 'Pending Requests',
+              title: AppLocalizations.of(context)!.pendingRequests,
               value: _formatNumber(pendingRequests),
               accentColor: const Color(0xFFF59E0B),
               icon: Icons.hourglass_empty_rounded,
@@ -210,7 +210,7 @@ class DashboardSummary extends StatelessWidget {
             width: cardWidth,
             child: DashboardStatCard(
               svgAsset: 'assets/icons/trash.svg',
-              title: 'Rejected Requests',
+              title: AppLocalizations.of(context)!.rejectedRequests,
               value: _formatNumber(rejectedRequests),
               accentColor: const Color(0xFFEF4444),
               icon: Icons.block_rounded,

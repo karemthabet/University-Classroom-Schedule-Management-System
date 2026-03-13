@@ -4,6 +4,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 import 'package:whatsapp/core/widgets/app_drop_down_field.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class CustomFiltersCard extends StatelessWidget {
   final List<String>? faculties;
@@ -51,7 +52,7 @@ class CustomFiltersCard extends StatelessWidget {
             children: [
               SvgPicture.asset('assets/icons/Subtract.svg'),
               12.w.pw,
-              Text('Filters', style: labelStyle),
+              Text(AppLocalizations.of(context)!.filters, style: labelStyle),
             ],
           ),
           16.h.ph,
@@ -63,23 +64,23 @@ class CustomFiltersCard extends StatelessWidget {
                   context,
                   label: 'Faculties',
                   items: faculties ?? [],
-                  hint: 'All Faculties',
+                  hint: AppLocalizations.of(context)!.allFaculties,
                 ),
                 const Spacer(flex: 2),
               ] else
                 const SizedBox.shrink(),
               _buildFixedWidthDropdown(
                 context,
-                label: 'Capacity',
+                label: AppLocalizations.of(context)!.capacity,
                 items: capacities,
-                hint: 'All Capacity',
+                hint: AppLocalizations.of(context)!.allCapacity,
               ),
               const Spacer(flex: 2),
               _buildFixedWidthDropdown(
                 context,
-                label: 'Types',
+                label: AppLocalizations.of(context)!.types,
                 items: types,
-                hint: 'All Types',
+                hint: AppLocalizations.of(context)!.allTypes,
               ),
 
               if (showFaculties)
@@ -88,9 +89,9 @@ class CustomFiltersCard extends StatelessWidget {
                 const Spacer(flex: 2),
                 _buildFixedWidthDropdown(
                   context,
-                  label: 'State',
+                  label: AppLocalizations.of(context)!.state,
                   items: states,
-                  hint: 'All State',
+                  hint: AppLocalizations.of(context)!.allState,
                 ),
               ],
               const Spacer(flex: 1),
@@ -104,25 +105,25 @@ class CustomFiltersCard extends StatelessWidget {
               if (showFaculties) ...[
                 _buildFixedWidthDropdown(
                   context,
-                  label: 'State',
+                  label: AppLocalizations.of(context)!.state,
                   items: states,
-                  hint: 'All State',
+                  hint: AppLocalizations.of(context)!.allState,
                 ),
                 const Spacer(flex: 2),
               ] else
                 const SizedBox.shrink(),
               _buildFixedWidthDropdown(
                 context,
-                label: 'Day',
+                label: AppLocalizations.of(context)!.day,
                 items: days,
-                hint: 'All Days',
+                hint: AppLocalizations.of(context)!.allDays,
               ),
               const Spacer(flex: 2),
               _buildFixedWidthDropdown(
                 context,
-                label: 'Time Period',
+                label: AppLocalizations.of(context)!.timePeriod,
                 items: periods,
-                hint: 'All Times',
+                hint: AppLocalizations.of(context)!.allTimes,
               ),
               if (!showFaculties)
                 const Spacer(flex: 6)

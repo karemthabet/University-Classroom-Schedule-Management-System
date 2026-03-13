@@ -21,8 +21,9 @@ class LoginResponseModel {
       LoginResponseModel(
         token: json['token'],
         role: json['role'],
-        profile:
-            json['profile'] == null ? null : Profile.fromJson(json['profile']),
+        profile: json['profile'] == null
+            ? null
+            : Profile.fromJson(json['profile']),
       );
 
   Map<String, dynamic> toJson() => {

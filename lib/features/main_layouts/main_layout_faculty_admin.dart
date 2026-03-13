@@ -13,6 +13,8 @@ import 'package:whatsapp/features/request_hall/presentation/views/widgets/reques
 import '../home/presentation/views/widgets/home_admin_view_body.dart';
 import 'package:whatsapp/core/widgets/header.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
+import 'package:whatsapp/my_app.dart';
 
 class MainLayoutFacultyAdmin extends StatefulWidget {
   const MainLayoutFacultyAdmin({super.key});
@@ -111,24 +113,23 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutFacultyAdmin> {
   void _showExitDialog(BuildContext context) {
     showDialog(
       context: context,
-      builder:
-          (context) => AlertDialog(
-            title: const Text('Exit App'),
-            content: const Text('Do you want to exit the application?'),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Cancel'),
-              ),
-              TextButton(
-                onPressed: () {
-                  Navigator.of(context).pop();
-                  // Exit app (you might want to use SystemNavigator.pop() or exit(0))
-                },
-                child: const Text('Exit'),
-              ),
-            ],
+      builder: (context) => AlertDialog(
+        title: const Text('Exit App'),
+        content: const Text('Do you want to exit the application?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
           ),
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+              // Exit app (you might want to use SystemNavigator.pop() or exit(0))
+            },
+            child: const Text('Exit'),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -136,13 +137,13 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutFacultyAdmin> {
 class SidebarFacultyAdmin extends StatefulWidget {
   final int currentIndex;
   final Function(int) onItemSelected;
-  final int requestCount; // Add request count parameter
+  final int requestCount;
 
   const SidebarFacultyAdmin({
     super.key,
     required this.currentIndex,
     required this.onItemSelected,
-    this.requestCount = 0, // Default to 0
+    this.requestCount = 0,
   });
 
   @override
@@ -150,42 +151,104 @@ class SidebarFacultyAdmin extends StatefulWidget {
 }
 
 class _SidebarFacultyAdminState extends State<SidebarFacultyAdmin> {
-  final List<SidebarItem> _items = [
-    SidebarItem(icon: Icons.home, title: 'Home', route: Routes.home, index: 0),
-    SidebarItem(
-      icon: Icons.apartment,
-      title: 'All Halls',
-      route: '/Halls',
-      index: 1,
-    ),
-    SidebarItem(
-      icon: Icons.calendar_today,
-      title: 'Create Schedule',
-      route: '/create schedule',
-      index: 2,
-    ),
-    // SidebarItem(
-    //   icon: Icons.calendar_today,
-    //   title: 'Schedules',
-    //   route: '/schedules',
-    //   index: 3,
-    // ),
-    SidebarItem(
-      icon: Icons.request_page,
-      title: 'Requests',
-      route: '/requests',
-      index: 4,
-    ),
-    SidebarItem(
-      icon: Icons.request_page_outlined,
-      title: 'Request Status',
-      route: '/request status',
-      index: 5,
-    ),
-  ];
+  late List<SidebarItem> _items;
+
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Initialize items with localization
+    _items = [
+      SidebarItem(
+        icon: Icons.home,
+        title: AppLocalizations.of(context)!.home,
+        route: Routes.home,
+        index: 0,
+      ),
+      SidebarItem(
+        icon: Icons.apartment,
+        title: AppLocalizations.of(context)!.allHalls,
+        route: '/Halls',
+        index: 1,
+      ),
+      SidebarItem(
+        icon: Icons.calendar_today,
+        title: AppLocalizations.of(context)!.createSchedule,
+        route: '/create schedule',
+        index: 2,
+      ),
+      // SidebarItem(
+      //   icon: Icons.calendar_today,
+      //   title: 'Schedules',
+      //   route: '/schedules',
+      //   index: 3,
+      // ),
+      SidebarItem(
+        icon: Icons.request_page,
+        title: AppLocalizations.of(context)!.requestHall,
+        route: '/requests',
+        index: 4,
+      ),
+      SidebarItem(
+        icon: Icons.request_page_outlined,
+        title: AppLocalizations.of(context)!.requestStatuse,
+        route: '/request status',
+        index: 5,
+      ),
+    ];
+  }
+
+  void _changeLanguage(Locale newLocale) {
+    MyApp.setLocale(context, newLocale);
+  }
+
+  void _showLanguageDialog() {
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: Text(AppLocalizations.of(context)!.selectLanguage),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                title: Text(AppLocalizations.of(context)!.english),
+                onTap: () {
+                  _changeLanguage(const Locale('en'));
+                  Navigator.pop(dialogContext);
+                },
+              ),
+              ListTile(
+                title: Text(AppLocalizations.of(context)!.arabic),
+                onTap: () {
+                  _changeLanguage(const Locale('ar'));
+                  Navigator.pop(dialogContext);
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    if (_items == null) {
+      return Container(
+        width: 180.w,
+        height: MediaQuery.of(context).size.height,
+        color: const Color(0xFF28658F),
+        child: const Center(
+          child: CircularProgressIndicator(color: Colors.white),
+        ),
+      );
+    }
+
     return Container(
       width: 180.w,
       height: MediaQuery.of(context).size.height,
@@ -207,6 +270,7 @@ class _SidebarFacultyAdminState extends State<SidebarFacultyAdmin> {
                   fit: BoxFit.contain,
                 ),
                 8.h.ph,
+
                 Text(
                   'جامعة 6 أكتوبر',
                   style: GoogleFonts.cairo(
@@ -216,6 +280,7 @@ class _SidebarFacultyAdminState extends State<SidebarFacultyAdmin> {
                   ),
                   textAlign: TextAlign.center,
                 ),
+
                 Text(
                   'OCTOBER 6 UNIVERSITY',
                   style: GoogleFonts.poppins(
@@ -228,7 +293,11 @@ class _SidebarFacultyAdminState extends State<SidebarFacultyAdmin> {
               ],
             ),
           ),
+
+          // =========================================================================
           80.h.ph,
+
+          // Menu items
           Expanded(
             child: SizedBox(
               width: 160.w,
@@ -242,6 +311,41 @@ class _SidebarFacultyAdminState extends State<SidebarFacultyAdmin> {
               ),
             ),
           ),
+
+          Container(
+            width: 160.w,
+            height: 40.h,
+            margin: EdgeInsets.only(bottom: 16.h),
+            child: TextButton(
+              onPressed: _showLanguageDialog,
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8.r),
+                ),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.language,
+                    size: 22.w,
+                    color: const Color.fromARGB(185, 255, 255, 255),
+                  ),
+                  8.w.pw,
+                  Text(
+                    AppLocalizations.of(context)!.language,
+                    style: GoogleFonts.rethinkSans(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 13.sp,
+                      color: const Color(0xFFCCD6E0),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          // =================================
 
           // Log out Button
           Container(
@@ -270,7 +374,7 @@ class _SidebarFacultyAdminState extends State<SidebarFacultyAdmin> {
                   ),
                   8.w.pw,
                   Text(
-                    'Log out',
+                    AppLocalizations.of(context)!.logOut,
                     style: GoogleFonts.rethinkSans(
                       fontWeight: FontWeight.w500,
                       fontSize: 13.sp,
@@ -297,16 +401,15 @@ class _SidebarFacultyAdminState extends State<SidebarFacultyAdmin> {
       decoration: BoxDecoration(
         color: isSelected ? const Color(0xFF12527F) : Colors.transparent,
         borderRadius: BorderRadius.circular(8.r),
-        boxShadow:
-            isSelected
-                ? [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.25),
-                    blurRadius: 3,
-                    offset: const Offset(0, 2),
-                  ),
-                ]
-                : null,
+        boxShadow: isSelected
+            ? [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.25),
+                  blurRadius: 3,
+                  offset: const Offset(0, 2),
+                ),
+              ]
+            : null,
       ),
       child: TextButton(
         onPressed: () {
@@ -322,10 +425,9 @@ class _SidebarFacultyAdminState extends State<SidebarFacultyAdmin> {
           children: [
             Icon(
               item.icon,
-              color:
-                  isSelected
-                      ? const Color(0xFFF5F6F7)
-                      : const Color(0xFFCCD6E0),
+              color: isSelected
+                  ? const Color(0xFFF5F6F7)
+                  : const Color(0xFFCCD6E0),
               size: 22.sp,
             ),
             8.w.pw,
@@ -335,10 +437,9 @@ class _SidebarFacultyAdminState extends State<SidebarFacultyAdmin> {
                 style: GoogleFonts.poppins(
                   fontWeight: FontWeight.w500,
                   fontSize: 14.sp,
-                  color:
-                      isSelected
-                          ? const Color(0xFFF5F6F7)
-                          : const Color(0xFFCCD6E0),
+                  color: isSelected
+                      ? const Color(0xFFF5F6F7)
+                      : const Color(0xFFCCD6E0),
                 ),
                 overflow: TextOverflow.ellipsis,
               ),

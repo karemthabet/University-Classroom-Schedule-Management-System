@@ -3,10 +3,7 @@ class HallTypeModel {
   final int typeId;
   final String typeName;
 
-  HallTypeModel({
-    required this.typeId,
-    required this.typeName,
-  });
+  HallTypeModel({required this.typeId, required this.typeName});
 
   factory HallTypeModel.fromJson(Map<String, dynamic> json) {
     return HallTypeModel(
@@ -16,9 +13,6 @@ class HallTypeModel {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'typeId': typeId,
-      'typeName': typeName,
-    };
+    return {'typeId': typeId, 'typeName': typeName};
   }
 }

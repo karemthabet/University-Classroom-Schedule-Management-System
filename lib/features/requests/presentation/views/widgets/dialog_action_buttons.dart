@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class DialogActionButtons extends StatelessWidget {
   final VoidCallback onCancel;
@@ -33,7 +34,7 @@ class DialogActionButtons extends StatelessWidget {
                 ),
               ),
               child: Text(
-                'Cancel',
+                AppLocalizations.of(context)!.cancel,
                 style: GoogleFonts.poppins(
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
@@ -55,7 +56,7 @@ class DialogActionButtons extends StatelessWidget {
                 ),
               ),
               child: Text(
-                'Assign & Notify',
+                AppLocalizations.of(context)!.assignNotify,
                 style: GoogleFonts.poppins(
                   fontSize: 16,
                   fontWeight: FontWeight.w500,

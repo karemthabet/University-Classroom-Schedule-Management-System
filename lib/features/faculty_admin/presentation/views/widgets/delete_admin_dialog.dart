@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class DeleteAdminDialog extends StatefulWidget {
   final String adminName;
@@ -66,7 +67,7 @@ class _DeleteAdminDialogState extends State<DeleteAdminDialog> {
               left: 16,
               top: 22,
               child: Text(
-                'Delete Faculty Admin',
+                AppLocalizations.of(context)!.deleteFacultyAdmin,
                 style: baseTextStyle.copyWith(
                   fontSize: 20,
                   fontWeight: FontWeight.w500,
@@ -111,7 +112,7 @@ class _DeleteAdminDialogState extends State<DeleteAdminDialog> {
                         ),
                       ),
                       child: Text(
-                        'Cancel',
+                        AppLocalizations.of(context)!.cancel,
                         style: baseTextStyle.copyWith(
                           fontSize: 16,
                           fontWeight: FontWeight.w500,
@@ -133,7 +134,7 @@ class _DeleteAdminDialogState extends State<DeleteAdminDialog> {
                         ),
                       ),
                       child: Text(
-                        'Delete Account',
+                        AppLocalizations.of(context)!.deleteAccount,
                         style: baseTextStyle.copyWith(
                           fontSize: 16,
                           fontWeight: FontWeight.w500,

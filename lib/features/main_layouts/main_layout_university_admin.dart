@@ -140,6 +140,7 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutUniversityAdmin> {
               currentIndex: _currentIndex,
               onItemSelected: _onItemSelected,
               requestCount: _requestCount,
+              // Removed onLocaleChange parameter
             ),
             Expanded(
               child: Column(
@@ -158,24 +159,23 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutUniversityAdmin> {
   void _showExitDialog(BuildContext context) {
     showDialog(
       context: context,
-      builder:
-          (context) => AlertDialog(
-            title: const Text('Exit App'),
-            content: const Text('Do you want to exit the application?'),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Cancel'),
-              ),
-              TextButton(
-                onPressed: () {
-                  Navigator.of(context).pop();
-                  // Exit app
-                },
-                child: const Text('Exit'),
-              ),
-            ],
+      builder: (context) => AlertDialog(
+        title: const Text('Exit App'),
+        content: const Text('Do you want to exit the application?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
           ),
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+              // Exit app
+            },
+            child: const Text('Exit'),
+          ),
+        ],
+      ),
     );
   }
 }

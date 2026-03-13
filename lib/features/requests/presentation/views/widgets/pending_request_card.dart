@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class PendingRequestCard extends StatelessWidget {
   final String faculty;
@@ -110,28 +111,28 @@ class PendingRequestCard extends StatelessWidget {
                           children: [
                             _buildDetailItem(
                               icon: Icons.people_outline,
-                              label: 'Capacity:',
+                              label: AppLocalizations.of(context)!.capacity1,
                               value: capacity.toString(),
                               iconSize: 40,
                             ),
                             const SizedBox(width: 102),
                             _buildDetailItem(
                               icon: Icons.door_front_door_outlined,
-                              label: 'Type:',
+                              label: AppLocalizations.of(context)!.type,
                               value: type,
                               iconSize: 40,
                             ),
                             const SizedBox(width: 102),
                             _buildDetailItem(
                               icon: Icons.access_time_outlined,
-                              label: 'Time:',
+                              label: AppLocalizations.of(context)!.time,
                               value: time,
                               iconSize: 40,
                             ),
                             const SizedBox(width: 102),
                             _buildDetailItem(
                               icon: Icons.calendar_today_outlined,
-                              label: 'Day:',
+                              label: AppLocalizations.of(context)!.day,
                               value: day,
                               iconSize: 40,
                             ),
@@ -169,7 +170,9 @@ class PendingRequestCard extends StatelessWidget {
                                       ),
                                       const SizedBox(width: 4),
                                       Text(
-                                        'Assign Hall',
+                                        AppLocalizations.of(
+                                          context,
+                                        )!.assignHall,
                                         style: GoogleFonts.poppins(
                                           fontSize: 16,
                                           fontWeight: FontWeight.w500,
@@ -201,7 +204,7 @@ class PendingRequestCard extends StatelessWidget {
                                   onTap: onCancel,
                                   child: Center(
                                     child: Text(
-                                      'Cancel',
+                                      AppLocalizations.of(context)!.cancel,
                                       style: GoogleFonts.poppins(
                                         fontSize: 16,
                                         fontWeight: FontWeight.w500,

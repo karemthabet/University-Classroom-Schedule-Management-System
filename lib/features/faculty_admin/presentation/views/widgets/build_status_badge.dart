@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
-Widget buildStatusBadge(bool isActive) {
+Widget buildStatusBadge(BuildContext context, bool isActive) {
   return Container(
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
     decoration: BoxDecoration(
@@ -28,7 +29,9 @@ Widget buildStatusBadge(bool isActive) {
         ),
         const SizedBox(width: 6),
         Text(
-          isActive ? 'Active' : 'Locked',
+          isActive
+              ? AppLocalizations.of(context)!.active
+              : AppLocalizations.of(context)!.locked,
           style: GoogleFonts.poppins(
             fontSize: 13,
             color: isActive ? Colors.green[700] : Colors.red[700],

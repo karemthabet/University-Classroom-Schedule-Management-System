@@ -78,40 +78,43 @@ class DioConsumer implements ApiService {
     return finalHeaders;
   }
 
-void _checkResponseForErrors(dynamic data, int? statusCode) {
-  print('Checking response for errors. Status: $statusCode, Data: $data');
-  
-  if (data is Map<String, dynamic>) {
-    // Check if response has 'error' field and status code is 4xx/5xx
-    if ((data['error'] != null && data['error'].toString().isNotEmpty) ||
-        (statusCode != null && statusCode >= 400)) {
-      throw CustomException(
-        message: data['error']?.toString() ?? 'Request failed with status $statusCode',
-        statusCode: statusCode ?? data['statusCode'] ?? 400,
-      );
+  void _checkResponseForErrors(dynamic data, int? statusCode) {
+    print('Checking response for errors. Status: $statusCode, Data: $data');
+
+    if (data is Map<String, dynamic>) {
+      // Check if response has 'error' field and status code is 4xx/5xx
+      if ((data['error'] != null && data['error'].toString().isNotEmpty) ||
+          (statusCode != null && statusCode >= 400)) {
+        throw CustomException(
+          message:
+              data['error']?.toString() ??
+              'Request failed with status $statusCode',
+          statusCode: statusCode ?? data['statusCode'] ?? 400,
+        );
+      }
+
+      // Check if 'statusCode' in response indicates error (400-499)
+      if (data['statusCode'] != null &&
+          data['statusCode'] >= 400 &&
+          data['statusCode'] < 500) {
+        throw CustomException(
+          message:
+              data['error']?.toString() ??
+              data['message']?.toString() ??
+              'Request failed with status ${data['statusCode']}',
+          statusCode: data['statusCode'],
+        );
+      }
     }
-    
-    // Check if 'statusCode' in response indicates error (400-499)
-    if (data['statusCode'] != null && 
-        data['statusCode'] >= 400 && 
-        data['statusCode'] < 500) {
+
+    // If status code is in error range but no error in response body
+    if (statusCode != null && statusCode >= 400) {
       throw CustomException(
-        message: data['error']?.toString() ?? 
-                data['message']?.toString() ?? 
-                'Request failed with status ${data['statusCode']}',
-        statusCode: data['statusCode'],
+        message: 'Request failed with status $statusCode',
+        statusCode: statusCode,
       );
     }
   }
-  
-  // If status code is in error range but no error in response body
-  if (statusCode != null && statusCode >= 400) {
-    throw CustomException(
-      message: 'Request failed with status $statusCode',
-      statusCode: statusCode,
-    );
-  }
-}
 
   /// ✅ GET
   @override
@@ -205,41 +208,42 @@ void _checkResponseForErrors(dynamic data, int? statusCode) {
 
   /// ✅ PATCH - THE MOST IMPORTANT ONE FOR YOUR CASE
   @override
-@override
-Future patch(
-  String endPoint, {
-  required Map<String, dynamic> data,
-  Map<String, dynamic>? headers,
-  bool isFormData = false,
-  bool withToken = true,
-}) async {
-  try {
-    print('🔄 PATCH Request to: $endPoint');
-    print('📤 Request data: $data');
-    
-    final response = await dio.patch(
-      endPoint,
-      data: isFormData ? FormData.fromMap(data) : data,
-      options: Options(
-        headers: await _buildHeaders(headers, withToken),
-        validateStatus: (status) => status! < 500, // تأكد من أن هذا موجود
-      ),
-    );
+  @override
+  Future patch(
+    String endPoint, {
+    required Map<String, dynamic> data,
+    Map<String, dynamic>? headers,
+    bool isFormData = false,
+    bool withToken = true,
+  }) async {
+    try {
+      print('🔄 PATCH Request to: $endPoint');
+      print('📤 Request data: $data');
 
-    print('✅ PATCH Response status: ${response.statusCode}');
-    print('📥 Response data: ${response.data}');
-    print('Response headers: ${response.headers}');
-    
-    _retryCount = 0;
-    _checkResponseForErrors(response.data, response.statusCode);
-    
-    return response.data;
-  } catch (e, stackTrace) {
-    print('❌ Error in PATCH $endPoint: $e');
-    print('Stack trace: $stackTrace');
-    rethrow;
+      final response = await dio.patch(
+        endPoint,
+        data: isFormData ? FormData.fromMap(data) : data,
+        options: Options(
+          headers: await _buildHeaders(headers, withToken),
+          validateStatus: (status) => status! < 500, // تأكد من أن هذا موجود
+        ),
+      );
+
+      print('✅ PATCH Response status: ${response.statusCode}');
+      print('📥 Response data: ${response.data}');
+      print('Response headers: ${response.headers}');
+
+      _retryCount = 0;
+      _checkResponseForErrors(response.data, response.statusCode);
+
+      return response.data;
+    } catch (e, stackTrace) {
+      print('❌ Error in PATCH $endPoint: $e');
+      print('Stack trace: $stackTrace');
+      rethrow;
+    }
   }
-}
+
   /// ✅ DELETE
   @override
   Future delete(

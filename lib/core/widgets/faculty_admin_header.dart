@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class Header extends StatelessWidget {
   final VoidCallback? onMenuTap;
@@ -34,7 +35,7 @@ class Header extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'OCTOBER 6 UNIVERSITY',
+                  AppLocalizations.of(context)!.october6University,
                   style: GoogleFonts.poppins(
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
@@ -57,7 +58,7 @@ class Header extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      'Admin User',
+                      AppLocalizations.of(context)!.adminUser,
                       style: GoogleFonts.poppins(
                         fontWeight: FontWeight.w500,
                         fontSize: 16,
@@ -66,7 +67,7 @@ class Header extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'Faculty Administrator',
+                      AppLocalizations.of(context)!.facultyAdministrator,
                       style: GoogleFonts.poppins(
                         fontWeight: FontWeight.w400,
                         fontSize: 16,

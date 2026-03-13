@@ -18,6 +18,7 @@ import 'package:whatsapp/features/college_halls/presentation/manager/cubit/colle
 import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_state.dart';
 import 'package:whatsapp/features/create_schedule/presentation/views/hall_schedule_view.dart';
 import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class AllHallsFacultyAdminView extends StatefulWidget {
   const AllHallsFacultyAdminView({
@@ -48,11 +49,25 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
 
   final ScrollController _scrollController = ScrollController();
 
+  // Store localized strings to avoid calling AppLocalizations in getters
+  late String _primaryFilterKey;
+  late String _nameFilterKey;
+
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
-    // ✅ Load primary halls on init
+    // Don't load halls here - wait for didChangeDependencies
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Initialize localized strings
+    _primaryFilterKey = AppLocalizations.of(context)!.primary;
+    _nameFilterKey = AppLocalizations.of(context)!.name1;
+
+    // ✅ Load primary halls now that localization is ready
     _loadPrimaryHalls();
   }
 
@@ -78,23 +93,24 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
 
   void _loadNextPage(int pageNumber) {
     context.read<CollegeHallsCubit>().getCollegeHallsWithFilters(
-      queryParams: _queryParams,
+      queryParams: _getQueryParams(),
       pageNumber: pageNumber,
     );
   }
 
-  Map<String, dynamic> get _queryParams {
+  // Changed from getter to method to avoid calling AppLocalizations during build
+  Map<String, dynamic> _getQueryParams() {
     final facultyId = GetStoragePrefs.read(AppConstants.facultyId);
     return {
       if (_searchController.text.isNotEmpty)
-        'Name': _searchController.text.trim(),
+        _nameFilterKey: _searchController.text.trim(),
       if (_minCapacity != null) 'MinCapacity': _minCapacity,
       if (_maxCapacity != null) 'MaxCapacity': _maxCapacity,
       if (_hallTypeId != null) 'HallTypeId': _hallTypeId,
       if (_dayId != null) 'DayId': _dayId,
       if (_timeSlotId != null) 'TimeSlotId': _timeSlotId,
       if (_isAvailable != null) 'IsAvailable': _isAvailable,
-      'Primary': _hallOwnership == 'primary',
+      _primaryFilterKey: _hallOwnership == 'primary',
       if (facultyId != null) 'facultyId': facultyId,
     };
   }
@@ -102,7 +118,7 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
   // ✅ Load Primary Halls
   void _loadPrimaryHalls() {
     context.read<CollegeHallsCubit>().getCollegeHallsWithFilters(
-      queryParams: _queryParams,
+      queryParams: _getQueryParams(),
     );
   }
 
@@ -134,7 +150,7 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
     });
 
     context.read<CollegeHallsCubit>().getCollegeHallsWithFilters(
-      queryParams: _queryParams,
+      queryParams: _getQueryParams(),
     );
   }
 
@@ -194,7 +210,7 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
 
     // ✅ Apply filters immediately when ownership changes
     context.read<CollegeHallsCubit>().getCollegeHallsWithFilters(
-      queryParams: _queryParams,
+      queryParams: _getQueryParams(),
     );
   }
 
@@ -236,10 +252,9 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
                               builder: (context, state) {
                                 if (state is CollegeHallsSuccess) {
                                   final hallCount = state.halls.length;
-                                  final hallType =
-                                      _hallOwnership == 'primary'
-                                          ? 'Primary'
-                                          : 'Shared';
+                                  final hallType = _hallOwnership == 'primary'
+                                      ? AppLocalizations.of(context)!.primary
+                                      : AppLocalizations.of(context)!.shared;
                                   return Text(
                                     '$hallCount $hallType Hall${hallCount != 1 ? 's' : ''} Found',
                                     style: AppTextStyles.bodyMedium(
@@ -249,10 +264,9 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
                                 } else if (state
                                     is CollegeHallsPaginationSuccess) {
                                   final hallCount = state.totalCount;
-                                  final hallType =
-                                      _hallOwnership == 'primary'
-                                          ? 'Primary'
-                                          : 'Shared';
+                                  final hallType = _hallOwnership == 'primary'
+                                      ? AppLocalizations.of(context)!.primary
+                                      : AppLocalizations.of(context)!.shared;
                                   return Text(
                                     '$hallCount $hallType Hall${hallCount != 1 ? 's' : ''} Found',
                                     style: AppTextStyles.bodyMedium(
@@ -291,7 +305,7 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Hall Ownership',
+                      AppLocalizations.of(context)!.hallOwnership,
                       style: AppTextStyles.titleMedium(context).copyWith(
                         fontWeight: FontWeight.w600,
                         color: Colors.grey[800],
@@ -328,7 +342,9 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
                                   ),
                                   12.w.pw,
                                   Text(
-                                    'Primary College Halls',
+                                    AppLocalizations.of(
+                                      context,
+                                    )!.primaryCollegeHalls,
                                     style: AppTextStyles.bodyMedium(context),
                                   ),
                                 ],
@@ -345,7 +361,7 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
                                   ),
                                   12.w.pw,
                                   Text(
-                                    'Shared Halls',
+                                    AppLocalizations.of(context)!.sharedHalls,
                                     style: AppTextStyles.bodyMedium(context),
                                   ),
                                 ],
@@ -379,18 +395,19 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
                 child: CustomTextFormField(
                   keyboardType: TextInputType.text,
                   controller: _searchController,
-                  hintText: 'Search by hall name or number...',
+                  hintText: AppLocalizations.of(
+                    context,
+                  )!.searchByHallNameOrNumber,
                   prefixIcon: const Icon(Icons.search, color: Colors.grey),
-                  suffixIcon:
-                      _searchController.text.isNotEmpty
-                          ? IconButton(
-                            onPressed: () {
-                              _searchController.clear();
-                              _onSearchChanged('');
-                            },
-                            icon: const Icon(Icons.clear, color: Colors.grey),
-                          )
-                          : null,
+                  suffixIcon: _searchController.text.isNotEmpty
+                      ? IconButton(
+                          onPressed: () {
+                            _searchController.clear();
+                            _onSearchChanged('');
+                          },
+                          icon: const Icon(Icons.clear, color: Colors.grey),
+                        )
+                      : null,
                   onChanged: _onSearchChanged,
                 ),
               ),
@@ -420,7 +437,7 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
                         Row(
                           children: [
                             Text(
-                              'Advanced Filters',
+                              AppLocalizations.of(context)!.advancedFilters,
                               style: AppTextStyles.titleLarge(
                                 context,
                               ).copyWith(fontWeight: FontWeight.w600),
@@ -437,7 +454,7 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
                                   borderRadius: BorderRadius.circular(12.r),
                                 ),
                                 child: Text(
-                                  'Active',
+                                  AppLocalizations.of(context)!.active,
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 10.sp,
@@ -452,7 +469,7 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
                           TextButton.icon(
                             onPressed: _clearFilters,
                             icon: const Icon(Icons.clear_all, size: 18),
-                            label: const Text('Clear All'),
+                            label: Text(AppLocalizations.of(context)!.clearAll),
                             style: TextButton.styleFrom(
                               foregroundColor: Colors.red[400],
                             ),
@@ -493,7 +510,7 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              'Results',
+                              AppLocalizations.of(context)!.results,
                               style: AppTextStyles.displayLarge(context),
                             ),
                             if (state is CollegeHallsSuccess)
@@ -508,12 +525,11 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
                                 ),
                                 child: Text(
                                   '${state.halls.length} Halls',
-                                  style: AppTextStyles.bodyMedium(
-                                    context,
-                                  ).copyWith(
-                                    color: AppColors.primaryBlue,
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                                  style: AppTextStyles.bodyMedium(context)
+                                      .copyWith(
+                                        color: AppColors.primaryBlue,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                 ),
                               )
                             else if (state is CollegeHallsPaginationSuccess)
@@ -528,12 +544,11 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
                                 ),
                                 child: Text(
                                   '${state.totalCount} Halls',
-                                  style: AppTextStyles.bodyMedium(
-                                    context,
-                                  ).copyWith(
-                                    color: AppColors.primaryBlue,
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                                  style: AppTextStyles.bodyMedium(context)
+                                      .copyWith(
+                                        color: AppColors.primaryBlue,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                 ),
                               ),
                           ],
@@ -568,7 +583,7 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
               Icon(Icons.error_outline, size: 64.sp, color: Colors.red[300]),
               16.h.ph,
               Text(
-                'Error Loading Halls',
+                AppLocalizations.of(context)!.errorLoadingHalls,
                 style: AppTextStyles.titleLarge(
                   context,
                 ).copyWith(fontWeight: FontWeight.w600),
@@ -583,7 +598,7 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
               ),
               24.h.ph,
               GeneralButton(
-                text: 'Retry',
+                text: AppLocalizations.of(context)!.retry,
                 onPressed: _loadPrimaryHalls,
                 width: 120.w,
                 isFullWidth: false,
@@ -608,7 +623,7 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
                 ),
                 16.h.ph,
                 Text(
-                  'No Halls Found',
+                  AppLocalizations.of(context)!.noHallsFound,
                   style: AppTextStyles.titleLarge(
                     context,
                   ).copyWith(fontWeight: FontWeight.w600),
@@ -616,7 +631,7 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
                 8.h.ph,
                 Text(
                   _hasActiveFilters
-                      ? 'Try adjusting your filters'
+                      ? AppLocalizations.of(context)!.tryAdjustingYourFilters
                       : 'No ${_hallOwnership == 'primary' ? 'primary' : 'shared'} halls available',
                   style: AppTextStyles.bodyMedium(
                     context,
@@ -648,7 +663,7 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
                 ),
                 16.h.ph,
                 Text(
-                  'No Halls Found',
+                  AppLocalizations.of(context)!.noHallsFound,
                   style: AppTextStyles.titleLarge(
                     context,
                   ).copyWith(fontWeight: FontWeight.w600),
@@ -656,7 +671,7 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
                 8.h.ph,
                 Text(
                   _hasActiveFilters
-                      ? 'Try adjusting your filters'
+                      ? AppLocalizations.of(context)!.tryAdjustingYourFilters
                       : 'No ${_hallOwnership == 'primary' ? 'primary' : 'shared'} halls available',
                   style: AppTextStyles.bodyMedium(
                     context,
@@ -700,7 +715,9 @@ class HallsGridViewFacultyAdmin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (halls.isEmpty) {
-      return const Center(child: Text('No halls available'));
+      return Center(
+        child: Text(AppLocalizations.of(context)!.noHallsAvailable),
+      );
     }
 
     return GridView.builder(
@@ -708,12 +725,11 @@ class HallsGridViewFacultyAdmin extends StatelessWidget {
       shrinkWrap: true,
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount:
-            MediaQuery.of(context).size.width > 1200
-                ? 5
-                : MediaQuery.of(context).size.width > 800
-                ? 4
-                : 3,
+        crossAxisCount: MediaQuery.of(context).size.width > 1200
+            ? 5
+            : MediaQuery.of(context).size.width > 800
+            ? 4
+            : 3,
         crossAxisSpacing: 16.w,
         mainAxisSpacing: 16.h,
         childAspectRatio: 1.1,
@@ -727,7 +743,7 @@ class HallsGridViewFacultyAdmin extends StatelessWidget {
           capacity: hall.capacityOfStudy.toString(),
           type: hall.hallTypeName,
           faculty: hall.primaryFacultyName,
-          location: 'Building ?, Floor ?',
+          location: AppLocalizations.of(context)!.buildingFloor,
         );
 
         return CustomHallGridCardFaculty(
@@ -763,62 +779,60 @@ class _CustomHallGridCardState extends State<CustomHallGridCardFaculty> {
   void showDeleteConfirmation() {
     showDialog(
       context: context,
-      builder:
-          (context) => AlertDialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16.r),
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16.r),
+        ),
+        title: Row(
+          children: [
+            Icon(
+              Icons.warning_amber_rounded,
+              color: Colors.red[400],
+              size: 28.sp,
             ),
-            title: Row(
-              children: [
-                Icon(
-                  Icons.warning_amber_rounded,
-                  color: Colors.red[400],
-                  size: 28.sp,
-                ),
-                12.w.pw,
-                Text(
-                  'Delete Hall',
-                  style: AppTextStyles.titleLarge(
-                    context,
-                  ).copyWith(fontWeight: FontWeight.bold),
-                ),
-              ],
+            12.w.pw,
+            Text(
+              AppLocalizations.of(context)!.deleteHall,
+              style: AppTextStyles.titleLarge(
+                context,
+              ).copyWith(fontWeight: FontWeight.bold),
             ),
-            content: Text(
-              'Are you sure you want to delete Hall ${widget.hallInfo.hallNumber}? This action cannot be undone.',
-              style: AppTextStyles.bodyMedium(context),
+          ],
+        ),
+        content: Text(
+          'Are you sure you want to delete Hall ${widget.hallInfo.hallNumber}? This action cannot be undone.',
+          style: AppTextStyles.bodyMedium(context),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(
+              AppLocalizations.of(context)!.cancel,
+              style: AppTextStyles.bodyMedium(
+                context,
+              ).copyWith(color: Colors.grey[600], fontWeight: FontWeight.w600),
             ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(
-                  'Cancel',
-                  style: AppTextStyles.bodyMedium(context).copyWith(
-                    color: Colors.grey[600],
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              ElevatedButton(
-                onPressed: () async {
-                  Navigator.pop(context);
-                  await deleteHall();
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red[400],
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8.r),
-                  ),
-                ),
-                child: Text(
-                  'Delete',
-                  style: AppTextStyles.bodyMedium(
-                    context,
-                  ).copyWith(color: Colors.white, fontWeight: FontWeight.w600),
-                ),
-              ),
-            ],
           ),
+          ElevatedButton(
+            onPressed: () async {
+              Navigator.pop(context);
+              await deleteHall();
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red[400],
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8.r),
+              ),
+            ),
+            child: Text(
+              AppLocalizations.of(context)!.delete,
+              style: AppTextStyles.bodyMedium(
+                context,
+              ).copyWith(color: Colors.white, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -836,11 +850,17 @@ class _CustomHallGridCardState extends State<CustomHallGridCardFaculty> {
 
       if (mounted) {
         if (success) {
-          AppSnackBar.success(context, 'Hall deleted successfully');
+          AppSnackBar.success(
+            context,
+            AppLocalizations.of(context)!.hallDeletedSuccessfully,
+          );
           context.read<CollegeHallsCubit>().getAllHalls();
         } else {
           setState(() => isProcessing = false);
-          AppSnackBar.error(context, 'Failed to delete hall');
+          AppSnackBar.error(
+            context,
+            AppLocalizations.of(context)!.failedToDeleteHall,
+          );
         }
       }
     } catch (e) {
@@ -854,14 +874,13 @@ class _CustomHallGridCardState extends State<CustomHallGridCardFaculty> {
   void showEditDialog() {
     showDialog(
       context: context,
-      builder:
-          (dialogContext) => BlocProvider.value(
-            value: context.read<CollegeHallsCubit>(),
-            child: EditHallDialogAllHalls(
-              hallInfo: widget.hallInfo,
-              facultyId: widget.facultyId,
-            ),
-          ),
+      builder: (dialogContext) => BlocProvider.value(
+        value: context.read<CollegeHallsCubit>(),
+        child: EditHallDialogAllHalls(
+          hallInfo: widget.hallInfo,
+          facultyId: widget.facultyId,
+        ),
+      ),
     );
   }
 
@@ -886,7 +905,7 @@ class _CustomHallGridCardState extends State<CustomHallGridCardFaculty> {
               ),
               12.h.ph,
               Text(
-                'Processing...',
+                AppLocalizations.of(context)!.processing,
                 style: AppTextStyles.bodySmall(
                   context,
                 ).copyWith(color: Colors.grey[600]),
@@ -909,18 +928,16 @@ class _CustomHallGridCardState extends State<CustomHallGridCardFaculty> {
             color: Colors.white,
             borderRadius: BorderRadius.circular(16.r),
             border: Border.all(
-              color:
-                  isHovered
-                      ? AppColors.primaryBlue.withOpacity(0.3)
-                      : Colors.transparent,
+              color: isHovered
+                  ? AppColors.primaryBlue.withOpacity(0.3)
+                  : Colors.transparent,
               width: 2,
             ),
             boxShadow: [
               BoxShadow(
-                color:
-                    isHovered
-                        ? AppColors.primaryBlue.withOpacity(0.15)
-                        : Colors.black.withOpacity(0.04),
+                color: isHovered
+                    ? AppColors.primaryBlue.withOpacity(0.15)
+                    : Colors.black.withOpacity(0.04),
                 blurRadius: isHovered ? 20 : 10,
                 offset: Offset(0, isHovered ? 8 : 4),
               ),
@@ -971,7 +988,7 @@ class _CustomHallGridCardState extends State<CustomHallGridCardFaculty> {
                   // Capacity
                   buildInfoRow(
                     icon: 'assets/icons/users.svg',
-                    label: 'Capacity',
+                    label: AppLocalizations.of(context)!.capacity,
                     value: widget.hallInfo.capacity,
                     color: Colors.green[600]!,
                   ),
@@ -981,7 +998,7 @@ class _CustomHallGridCardState extends State<CustomHallGridCardFaculty> {
                   // Type
                   buildInfoRow(
                     icon: 'assets/icons/type.svg',
-                    label: 'Type',
+                    label: AppLocalizations.of(context)!.type,
                     value: widget.hallInfo.type,
                     color: Colors.orange[600]!,
                   ),
@@ -998,9 +1015,8 @@ class _CustomHallGridCardState extends State<CustomHallGridCardFaculty> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder:
-                            (context) =>
-                                HallScheduleView(hallInfo: widget.hallInfo),
+                        builder: (context) =>
+                            HallScheduleView(hallInfo: widget.hallInfo),
                       ),
                     );
                   },
@@ -1020,7 +1036,7 @@ class _CustomHallGridCardState extends State<CustomHallGridCardFaculty> {
                       Icon(Icons.calendar_month_rounded, size: 16.sp),
                       8.w.pw,
                       Text(
-                        'View Schedule',
+                        AppLocalizations.of(context)!.viewSchedule,
                         style: AppTextStyles.bodyMedium(context).copyWith(
                           fontWeight: FontWeight.w600,
                           fontSize: 12.sp,
@@ -1031,59 +1047,6 @@ class _CustomHallGridCardState extends State<CustomHallGridCardFaculty> {
                   ),
                 ),
               ),
-
-              // // Action Buttons
-              // Row(
-              //   children: [
-              //     // Edit Button
-              //     Expanded(
-              //       child: OutlinedButton.icon(
-              //         onPressed: _showEditDialog,
-              //         style: OutlinedButton.styleFrom(
-              //           foregroundColor: Colors.blue[600],
-              //           side: BorderSide(color: Colors.blue[200]!, width: 1.5),
-              //           shape: RoundedRectangleBorder(
-              //             borderRadius: BorderRadius.circular(10.r),
-              //           ),
-              //           padding: EdgeInsets.symmetric(vertical: 10.h),
-              //         ),
-              //         icon: Icon(Icons.edit, size: 16.sp),
-              //         label: Text(
-              //           'Edit',
-              //           style: AppTextStyles.bodySmall(context).copyWith(
-              //             fontWeight: FontWeight.w600,
-              //             fontSize: 12.sp,
-              //           ),
-              //         ),
-              //       ),
-              //     ),
-
-              //     8.w.pw,
-
-              //     // Delete Button
-              //     Expanded(
-              //       child: OutlinedButton.icon(
-              //         onPressed: _showDeleteConfirmation,
-              //         style: OutlinedButton.styleFrom(
-              //           foregroundColor: Colors.red[400],
-              //           side: BorderSide(color: Colors.red[200]!, width: 1.5),
-              //           shape: RoundedRectangleBorder(
-              //             borderRadius: BorderRadius.circular(10.r),
-              //           ),
-              //           padding: EdgeInsets.symmetric(vertical: 10.h),
-              //         ),
-              //         icon: Icon(Icons.delete, size: 16.sp),
-              //         label: Text(
-              //           'Delete',
-              //           style: AppTextStyles.bodySmall(context).copyWith(
-              //             fontWeight: FontWeight.w600,
-              //             fontSize: 12.sp,
-              //           ),
-              //         ),
-              //       ),
-              //     ),
-              //   ],
-              // ),
             ],
           ),
         ),
@@ -1107,15 +1070,14 @@ class _CustomHallGridCardState extends State<CustomHallGridCardFaculty> {
             color: color.withOpacity(0.1),
             borderRadius: BorderRadius.circular(8.r),
           ),
-          child:
-              icon != null
-                  ? SvgPicture.asset(
-                    icon,
-                    width: 14.w,
-                    height: 14.h,
-                    colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
-                  )
-                  : Icon(iconData, size: 14.sp, color: color),
+          child: icon != null
+              ? SvgPicture.asset(
+                  icon,
+                  width: 14.w,
+                  height: 14.h,
+                  colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+                )
+              : Icon(iconData, size: 14.sp, color: color),
         ),
         12.w.pw,
         // Text Info

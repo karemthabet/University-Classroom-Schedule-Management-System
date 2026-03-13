@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:whatsapp/core/utils/constants/app_constants.dart';
 import 'package:whatsapp/features/login/presentation/views/widgets/build_footer_section.dart';
 import 'package:whatsapp/features/login/presentation/views/widgets/build_social_row.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class LoginFooter extends StatelessWidget {
   const LoginFooter({super.key});
@@ -29,47 +30,49 @@ class LoginFooter extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       buildFooterSection(
-                        title: 'MAIN LINKS',
+                        title: AppLocalizations.of(context)!.mainLinks,
                         links: [
                           {
-                            'title': 'Home',
+                            'title': AppLocalizations.of(context)!.home,
                             'url': 'https://o6u.edu.eg/default.aspx',
                           },
                           {
-                            'title': 'About O6U',
+                            'title': AppLocalizations.of(context)!.aboutO6u,
                             'url':
                                 'https://o6u.edu.eg/dpagesuni.aspx?FactId=0&id=598',
                           },
                           {
-                            'title': 'Contact Us',
+                            'title': AppLocalizations.of(context)!.contactUs,
                             'url':
                                 'https://o6u.edu.eg/dpagesuni.aspx?FactId=0&id=935',
                           },
                         ],
                       ),
                       buildFooterSection(
-                        title: 'FACULTIES',
+                        title: AppLocalizations.of(context)!.faculties,
                         links: [
                           {
-                            'title': 'Engineering',
+                            'title': AppLocalizations.of(context)!.engineering,
                             'url': AppConstants.engFacultyUrl,
                           },
                           {
-                            'title': 'Medicine',
+                            'title': AppLocalizations.of(context)!.medicine,
                             'url': 'https://o6u.edu.eg/Faculties.aspx?FactId=2',
                           },
                           {
-                            'title': 'Pharmacy',
+                            'title': AppLocalizations.of(context)!.pharmacy,
                             'url':
                                 'https://o6u.edu.eg/Faculties.aspx?FactId=10',
                           },
                           {
-                            'title': 'Dentistry',
+                            'title': AppLocalizations.of(context)!.dentistry,
                             'url':
                                 'https://o6u.edu.eg/Faculties.aspx?FactId=11',
                           },
                           {
-                            'title': 'Applied Health',
+                            'title': AppLocalizations.of(
+                              context,
+                            )!.appliedHealth,
                             'url':
                                 'https://o6u.edu.eg/Faculties.aspx?FactId=12',
                           },
@@ -79,27 +82,33 @@ class LoginFooter extends StatelessWidget {
                         title: '',
                         links: [
                           {
-                            'title': 'Languages & Translation',
+                            'title': AppLocalizations.of(
+                              context,
+                            )!.languagesTranslation,
                             'url':
                                 'https://o6u.edu.eg/Faculties.aspx?FactId=18',
                           },
                           {
-                            'title': 'Physical Therapy',
+                            'title': AppLocalizations.of(
+                              context,
+                            )!.physicalTherapy,
                             'url':
                                 'https://o6u.edu.eg/Faculties.aspx?FactId=13',
                           },
                           {
-                            'title': 'Information Technology',
+                            'title': AppLocalizations.of(
+                              context,
+                            )!.informationTechnology,
                             'url':
                                 'https://o6u.edu.eg/Faculties.aspx?FactId=14',
                           },
                           {
-                            'title': 'Applied Arts',
+                            'title': AppLocalizations.of(context)!.appliedArts,
                             'url':
                                 'https://o6u.edu.eg/Faculties.aspx?FactId=15',
                           },
                           {
-                            'title': 'Media & Mass',
+                            'title': AppLocalizations.of(context)!.mediaMass,
                             'url':
                                 'https://o6u.edu.eg/Faculties.aspx?FactId=16',
                           },
@@ -109,27 +118,29 @@ class LoginFooter extends StatelessWidget {
                         title: '',
                         links: [
                           {
-                            'title': 'Nursing',
+                            'title': AppLocalizations.of(context)!.nursing,
                             'url':
                                 'https://o6u.edu.eg/Faculties.aspx?FactId=41',
                           },
                           {
-                            'title': 'Tourism',
+                            'title': AppLocalizations.of(context)!.tourism,
                             'url':
                                 'https://o6u.edu.eg/Faculties.aspx?FactId=21',
                           },
                           {
-                            'title': 'Economics',
+                            'title': AppLocalizations.of(context)!.economics,
                             'url':
                                 'https://o6u.edu.eg/Faculties.aspx?FactId=17',
                           },
                           {
-                            'title': 'Education',
+                            'title': AppLocalizations.of(context)!.education,
                             'url':
                                 'https://o6u.edu.eg/Faculties.aspx?FactId=19',
                           },
                           {
-                            'title': 'University Center',
+                            'title': AppLocalizations.of(
+                              context,
+                            )!.universityCenter,
                             'url':
                                 'https://o6u.edu.eg/Faculties.aspx?FactId=40',
                           },
@@ -141,19 +152,19 @@ class LoginFooter extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       buildFooterSection(
-                        title: 'MAIN LINKS',
+                        title: AppLocalizations.of(context)!.mainLinks,
                         links: [
                           {
-                            'title': 'Home',
+                            'title': AppLocalizations.of(context)!.home,
                             'url': 'https://o6u.edu.eg/default.aspx',
                           },
                           {
-                            'title': 'About O6U',
+                            'title': AppLocalizations.of(context)!.aboutO6u,
                             'url':
                                 'https://o6u.edu.eg/dpagesuni.aspx?FactId=0&id=598',
                           },
                           {
-                            'title': 'Contact Us',
+                            'title': AppLocalizations.of(context)!.contactUs,
                             'url':
                                 'https://o6u.edu.eg/dpagesuni.aspx?FactId=0&id=935',
                           },
@@ -161,23 +172,23 @@ class LoginFooter extends StatelessWidget {
                       ),
                       const SizedBox(height: 30),
                       buildFooterSection(
-                        title: 'FACULTIES',
+                        title: AppLocalizations.of(context)!.faculties,
                         links: [
                           {
-                            'title': 'Engineering',
+                            'title': AppLocalizations.of(context)!.engineering,
                             'url': AppConstants.engFacultyUrl,
                           },
                           {
-                            'title': 'Medicine',
+                            'title': AppLocalizations.of(context)!.medicine,
                             'url': 'https://o6u.edu.eg/Faculties.aspx?FactId=2',
                           },
                           {
-                            'title': 'Pharmacy',
+                            'title': AppLocalizations.of(context)!.pharmacy,
                             'url':
                                 'https://o6u.edu.eg/Faculties.aspx?FactId=10',
                           },
                           {
-                            'title': 'Dentistry',
+                            'title': AppLocalizations.of(context)!.dentistry,
                             'url':
                                 'https://o6u.edu.eg/Faculties.aspx?FactId=11',
                           },
@@ -189,7 +200,7 @@ class LoginFooter extends StatelessWidget {
             const SizedBox(height: 50),
 
             // الصف الخاص بالسوشيال ميديا
-            Center(child: buildSocialRow()),
+            Center(child: buildSocialRow(context)),
 
             const SizedBox(height: 20),
             const Divider(color: Colors.white38, thickness: 0.5),

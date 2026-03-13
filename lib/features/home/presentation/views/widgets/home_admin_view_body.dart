@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 
 import 'custom_card.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class HomeAdminViewBody extends StatefulWidget {
   final Function(int) onQuickAccessTap;
@@ -81,7 +82,7 @@ class _HomeAdminViewBodyState extends State<HomeAdminViewBody> {
                             ),
                             8.h.ph,
                             Text(
-                              'OCTOBER 6 UNIVERSITY',
+                              AppLocalizations.of(context)!.october6University,
                               style: GoogleFonts.poppins(
                                 fontSize: 12.sp,
                                 fontWeight: FontWeight.w500,
@@ -104,7 +105,9 @@ class _HomeAdminViewBodyState extends State<HomeAdminViewBody> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'University Hall Management System',
+                          AppLocalizations.of(
+                            context,
+                          )!.universityHallManagementSystem,
                           style: GoogleFonts.poppins(
                             fontSize: 28.sp,
                             fontWeight: FontWeight.w700,
@@ -116,7 +119,9 @@ class _HomeAdminViewBodyState extends State<HomeAdminViewBody> {
                         SizedBox(
                           width: 600.w,
                           child: Text(
-                            'Welcome to the university administration portal. Manage faculties, halls and requests efficiently.',
+                            AppLocalizations.of(
+                              context,
+                            )!.welcomeToTheUniversityAdministrationPort,
                             style: GoogleFonts.poppins(
                               fontSize: 16.sp,
                               fontWeight: FontWeight.w400,
@@ -143,7 +148,7 @@ class _HomeAdminViewBodyState extends State<HomeAdminViewBody> {
                   Padding(
                     padding: EdgeInsets.only(left: 8.w, bottom: 24.h),
                     child: Text(
-                      'Quick Access',
+                      AppLocalizations.of(context)!.quickAccess,
                       style: GoogleFonts.poppins(
                         fontWeight: FontWeight.w600,
                         fontSize: 24.sp,
@@ -158,8 +163,10 @@ class _HomeAdminViewBodyState extends State<HomeAdminViewBody> {
                     child: Row(
                       children: [
                         CustomCard(
-                          title: 'All Faculties',
-                          description: 'View all faculties and their halls',
+                          title: AppLocalizations.of(context)!.allFaculties,
+                          description: AppLocalizations.of(
+                            context,
+                          )!.viewAllFacultiesAndTheirHalls,
                           iconUrl: 'assets/icons/college.svg',
                           iconColor: const Color(0xFF155DFC),
                           onTap: () {
@@ -168,8 +175,10 @@ class _HomeAdminViewBodyState extends State<HomeAdminViewBody> {
                         ),
 
                         CustomCard(
-                          title: 'All Halls',
-                          description: 'Manage university halls',
+                          title: AppLocalizations.of(context)!.allHalls,
+                          description: AppLocalizations.of(
+                            context,
+                          )!.manageUniversityHalls,
                           iconUrl: 'assets/icons/type.svg',
                           iconColor: const Color(0xFF50C878),
                           onTap: () {
@@ -178,8 +187,10 @@ class _HomeAdminViewBodyState extends State<HomeAdminViewBody> {
                         ),
 
                         CustomCard(
-                          title: 'Faculty Admins',
-                          description: 'Manage faculty admin accounts',
+                          title: AppLocalizations.of(context)!.facultyAdmins,
+                          description: AppLocalizations.of(
+                            context,
+                          )!.manageFacultyAdminAccounts,
                           iconUrl: 'assets/icons/user-group.svg',
                           iconColor: const Color(0xFFB370D4),
                           onTap: () {
@@ -188,8 +199,10 @@ class _HomeAdminViewBodyState extends State<HomeAdminViewBody> {
                         ),
 
                         CustomCard(
-                          title: 'Requests',
-                          description: 'View and manage requests',
+                          title: AppLocalizations.of(context)!.requests,
+                          description: AppLocalizations.of(
+                            context,
+                          )!.viewAndManageRequests,
                           iconUrl: 'assets/icons/document-chart-bar.svg',
                           iconColor: const Color(0xFFFF9F66),
                           onTap: () {

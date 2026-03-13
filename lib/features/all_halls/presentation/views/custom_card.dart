@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/utils/colors/app_colors.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class CustomFiltersCard extends StatefulWidget {
   const CustomFiltersCard({
@@ -31,7 +32,8 @@ class CustomFiltersCard extends StatefulWidget {
     String? day,
     String? period,
     String? faculty,
-  })? onFilterChanged;
+  })?
+  onFilterChanged;
 
   @override
   State<CustomFiltersCard> createState() => _CustomFiltersCardState();
@@ -46,7 +48,9 @@ class _CustomFiltersCardState extends State<CustomFiltersCard> {
 
   void _updateFilters() {
     widget.onFilterChanged?.call(
-      capacity: _selectedCapacity == widget.capacities.first ? null : _selectedCapacity,
+      capacity: _selectedCapacity == widget.capacities.first
+          ? null
+          : _selectedCapacity,
       type: _selectedType == widget.types.first ? null : _selectedType,
       state: _selectedState == widget.states.first ? null : _selectedState,
       day: _selectedDay == widget.days.first ? null : _selectedDay,
@@ -60,7 +64,7 @@ class _CustomFiltersCardState extends State<CustomFiltersCard> {
       children: [
         // Capacity Filter
         _buildFilterSection(
-          title: 'Capacity',
+          title: AppLocalizations.of(context)!.capacity,
           icon: Icons.people_outline,
           items: widget.capacities,
           selectedItem: _selectedCapacity,
@@ -69,12 +73,12 @@ class _CustomFiltersCardState extends State<CustomFiltersCard> {
             _updateFilters();
           },
         ),
-        
+
         16.h.ph,
-        
+
         // Type Filter
         _buildFilterSection(
-          title: 'Hall Type',
+          title: AppLocalizations.of(context)!.hallType,
           icon: Icons.category_outlined,
           items: widget.types,
           selectedItem: _selectedType,
@@ -83,12 +87,12 @@ class _CustomFiltersCardState extends State<CustomFiltersCard> {
             _updateFilters();
           },
         ),
-        
+
         16.h.ph,
-        
+
         // State Filter
         _buildFilterSection(
-          title: 'Status',
+          title: AppLocalizations.of(context)!.status,
           icon: Icons.info_outline,
           items: widget.states,
           selectedItem: _selectedState,
@@ -97,15 +101,15 @@ class _CustomFiltersCardState extends State<CustomFiltersCard> {
             _updateFilters();
           },
         ),
-        
+
         16.h.ph,
-        
+
         // Schedule Filters Row
         Row(
           children: [
             Expanded(
               child: _buildFilterSection(
-                title: 'Day',
+                title: AppLocalizations.of(context)!.day,
                 icon: Icons.calendar_today_outlined,
                 items: widget.days,
                 selectedItem: _selectedDay,
@@ -118,7 +122,7 @@ class _CustomFiltersCardState extends State<CustomFiltersCard> {
             16.w.pw,
             Expanded(
               child: _buildFilterSection(
-                title: 'Time Period',
+                title: AppLocalizations.of(context)!.timePeriod,
                 icon: Icons.access_time_outlined,
                 items: widget.periods,
                 selectedItem: _selectedPeriod,
@@ -150,10 +154,9 @@ class _CustomFiltersCardState extends State<CustomFiltersCard> {
             8.w.pw,
             Text(
               title,
-              style: AppTextStyles.bodyLarge(context).copyWith(
-                fontWeight: FontWeight.w600,
-                color: Colors.black87,
-              ),
+              style: AppTextStyles.bodyLarge(
+                context,
+              ).copyWith(fontWeight: FontWeight.w600, color: Colors.black87),
             ),
           ],
         ),
@@ -173,13 +176,15 @@ class _CustomFiltersCardState extends State<CustomFiltersCard> {
                 Icons.keyboard_arrow_down,
                 color: AppColors.primaryBlue,
               ),
-              style: AppTextStyles.bodyMedium(context).copyWith(
-                color: Colors.black87,
-              ),
+              style: AppTextStyles.bodyMedium(
+                context,
+              ).copyWith(color: Colors.black87),
               dropdownColor: Colors.white,
               borderRadius: BorderRadius.circular(12.r),
               items: items.map((String item) {
-                final isAll = item.startsWith('All');
+                final isAll = item.startsWith(
+                  AppLocalizations.of(context)!.all,
+                );
                 return DropdownMenuItem<String>(
                   value: item,
                   child: Row(
@@ -199,7 +204,9 @@ class _CustomFiltersCardState extends State<CustomFiltersCard> {
                         child: Text(
                           item,
                           style: TextStyle(
-                            fontWeight: isAll ? FontWeight.w400 : FontWeight.w500,
+                            fontWeight: isAll
+                                ? FontWeight.w400
+                                : FontWeight.w500,
                             color: isAll ? Colors.grey[600] : Colors.black87,
                           ),
                         ),
@@ -218,15 +225,18 @@ class _CustomFiltersCardState extends State<CustomFiltersCard> {
 
   Color _getColorForItem(String item) {
     // Add color coding for different items
-    if (item.contains('Small') || item.contains('Empty')) {
+    if (item.contains(AppLocalizations.of(context)!.small) ||
+        item.contains(AppLocalizations.of(context)!.empty)) {
       return Colors.green;
-    } else if (item.contains('Medium') || item.contains('Shared')) {
+    } else if (item.contains(AppLocalizations.of(context)!.medium) ||
+        item.contains(AppLocalizations.of(context)!.shared)) {
       return Colors.orange;
-    } else if (item.contains('Large') || item.contains('Occupied')) {
+    } else if (item.contains(AppLocalizations.of(context)!.large) ||
+        item.contains(AppLocalizations.of(context)!.occupied)) {
       return Colors.red;
-    } else if (item.contains('Lab')) {
+    } else if (item.contains(AppLocalizations.of(context)!.lab)) {
       return Colors.purple;
-    } else if (item.contains('Lecture')) {
+    } else if (item.contains(AppLocalizations.of(context)!.lecture)) {
       return Colors.blue;
     }
     return AppColors.primaryBlue;

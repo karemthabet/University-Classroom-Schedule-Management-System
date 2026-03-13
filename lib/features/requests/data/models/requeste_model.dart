@@ -58,11 +58,11 @@ class RequestModel {
     final parts = time.split(':');
     int hour = int.parse(parts[0]);
     final minute = parts[1];
-    
+
     final period = hour >= 12 ? 'PM' : 'AM';
     if (hour > 12) hour -= 12;
     if (hour == 0) hour = 12;
-    
+
     return '$hour:$minute $period';
   }
 
@@ -70,8 +70,18 @@ class RequestModel {
     try {
       final dateTime = DateTime.parse(createdAt);
       final months = [
-        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+        'Jan',
+        'Feb',
+        'Mar',
+        'Apr',
+        'May',
+        'Jun',
+        'Jul',
+        'Aug',
+        'Sep',
+        'Oct',
+        'Nov',
+        'Dec',
       ];
       return '${months[dateTime.month - 1]} ${dateTime.day}, ${dateTime.year}';
     } catch (e) {

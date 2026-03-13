@@ -8,6 +8,7 @@ import 'package:whatsapp/features/request_hall/presentation/views/widgets/edit_r
 import 'package:whatsapp/features/requests/data/models/requeste_model.dart';
 import 'package:whatsapp/features/requests/data/services/request_service.dart';
 import 'package:whatsapp/features/requests/presentation/views/widgets/build_loading_state_request.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class RequestStausViewBody extends StatefulWidget {
   final Function(int)? onRequestCountChanged;
@@ -69,7 +70,10 @@ class _RequestStausViewBodyState extends State<RequestStausViewBody>
         });
         _updateRequestCount();
         // Only show error for REAL errors, not 404
-        AppSnackBar.error(context, 'Failed to load requests');
+        AppSnackBar.error(
+          context,
+          AppLocalizations.of(context)!.failedToLoadRequests,
+        );
       }
     }
   }
@@ -79,9 +83,7 @@ class _RequestStausViewBodyState extends State<RequestStausViewBody>
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         contentPadding: const EdgeInsets.all(24),
         title: Row(
           children: [
@@ -100,7 +102,7 @@ class _RequestStausViewBodyState extends State<RequestStausViewBody>
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                'Delete Request',
+                AppLocalizations.of(context)!.deleteRequest,
                 style: GoogleFonts.inter(
                   fontWeight: FontWeight.w700,
                   fontSize: 18,
@@ -111,7 +113,7 @@ class _RequestStausViewBodyState extends State<RequestStausViewBody>
           ],
         ),
         content: Text(
-          'Are you sure you want to delete this request? This action cannot be undone.',
+          AppLocalizations.of(context)!.areYouSureYouWantToDeleteThisRequest,
           style: GoogleFonts.inter(
             fontSize: 14,
             color: const Color(0xFF64748B),
@@ -122,13 +124,10 @@ class _RequestStausViewBodyState extends State<RequestStausViewBody>
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
             style: TextButton.styleFrom(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 20,
-                vertical: 12,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             ),
             child: Text(
-              'Cancel',
+              AppLocalizations.of(context)!.cancel,
               style: GoogleFonts.inter(
                 color: const Color(0xFF64748B),
                 fontWeight: FontWeight.w600,
@@ -143,14 +142,11 @@ class _RequestStausViewBodyState extends State<RequestStausViewBody>
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
               ),
-              padding: const EdgeInsets.symmetric(
-                horizontal: 20,
-                vertical: 12,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               elevation: 0,
             ),
             child: Text(
-              'Delete',
+              AppLocalizations.of(context)!.delete,
               style: GoogleFonts.inter(fontWeight: FontWeight.w600),
             ),
           ),
@@ -168,14 +164,20 @@ class _RequestStausViewBodyState extends State<RequestStausViewBody>
       _showLoadingDialog();
       final success = await _requestsService.deleteRequest(requestId);
       if (mounted) Navigator.of(context).pop();
-      
+
       if (success) {
-        AppSnackBar.success(context, 'Request deleted successfully!');
+        AppSnackBar.success(
+          context,
+          AppLocalizations.of(context)!.requestDeletedSuccessfully,
+        );
         await _loadRequests();
       }
     } catch (e) {
       if (mounted) Navigator.of(context).pop();
-      AppSnackBar.error(context, 'Failed to delete request');
+      AppSnackBar.error(
+        context,
+        AppLocalizations.of(context)!.failedToDeleteRequest,
+      );
     }
   }
 
@@ -191,10 +193,7 @@ class _RequestStausViewBodyState extends State<RequestStausViewBody>
             color: Colors.white,
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.1),
-                blurRadius: 20,
-              ),
+              BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 20),
             ],
           ),
           child: Column(
@@ -205,14 +204,12 @@ class _RequestStausViewBodyState extends State<RequestStausViewBody>
                 height: 40,
                 child: CircularProgressIndicator(
                   strokeWidth: 3,
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    Color(0xFF2563EB),
-                  ),
+                  valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF2563EB)),
                 ),
               ),
               const SizedBox(height: 16),
               Text(
-                'Processing...',
+                AppLocalizations.of(context)!.processing,
                 style: GoogleFonts.inter(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -229,12 +226,12 @@ class _RequestStausViewBodyState extends State<RequestStausViewBody>
   // ========== Edit Request ==========
   Future<void> _showEditDialog(RequestModel request) async {
     _showLoadingDialog();
-    
+
     try {
       final hallTypes = await _requestsService.getAllTypes();
       final days = await _requestsService.getAllDays();
       final slots = await _requestsService.getAllSlots();
-      
+
       if (mounted) Navigator.of(context).pop();
       if (!mounted) return;
 
@@ -260,7 +257,10 @@ class _RequestStausViewBodyState extends State<RequestStausViewBody>
       );
     } catch (e) {
       if (mounted) Navigator.of(context).pop();
-      AppSnackBar.error(context, 'Failed to load data for editing');
+      AppSnackBar.error(
+        context,
+        AppLocalizations.of(context)!.failedToLoadDataForEditing,
+      );
     }
   }
 
@@ -282,16 +282,22 @@ class _RequestStausViewBodyState extends State<RequestStausViewBody>
         timeSlotId: timeSlotId,
         capacity: capacity,
       );
-      
+
       if (mounted) Navigator.of(context).pop();
-      
+
       if (success) {
-        AppSnackBar.success(context, 'Request updated successfully!');
+        AppSnackBar.success(
+          context,
+          AppLocalizations.of(context)!.requestUpdatedSuccessfully,
+        );
         await _loadRequests();
       }
     } catch (e) {
       if (mounted) Navigator.of(context).pop();
-      AppSnackBar.error(context, 'Failed to update request');
+      AppSnackBar.error(
+        context,
+        AppLocalizations.of(context)!.failedToUpdateRequest,
+      );
     }
   }
 
@@ -323,154 +329,168 @@ class _RequestStausViewBodyState extends State<RequestStausViewBody>
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final isSmallScreen = screenWidth < 800;
-return Scaffold(
-  backgroundColor: Colors.grey[50],
-  body: RefreshIndicator(
-    onRefresh: _loadRequests,
-    color: const Color(0xFF2563EB),
-    child: CustomScrollView(
-      slivers: [
-        // ============================
-        // HEADER
-        // ============================
-        SliverToBoxAdapter(
-          child: Container(
-            padding: EdgeInsets.fromLTRB(
-              isSmallScreen ? 20 : 32,
-              isSmallScreen ? 20 : 32,
-              isSmallScreen ? 20 : 32,
-              isSmallScreen ? 16 : 24,
-            ),
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              border: Border(
-                bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1),
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+    return Scaffold(
+      backgroundColor: Colors.grey[50],
+      body: RefreshIndicator(
+        onRefresh: _loadRequests,
+        color: const Color(0xFF2563EB),
+        child: CustomScrollView(
+          slivers: [
+            // ============================
+            // HEADER
+            // ============================
+            SliverToBoxAdapter(
+              child: Container(
+                padding: EdgeInsets.fromLTRB(
+                  isSmallScreen ? 20 : 32,
+                  isSmallScreen ? 20 : 32,
+                  isSmallScreen ? 20 : 32,
+                  isSmallScreen ? 16 : 24,
+                ),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  border: Border(
+                    bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'My Requests',
-                            style: GoogleFonts.inter(
-                              fontSize: isSmallScreen ? 24 : 32,
-                              fontWeight: FontWeight.w800,
-                              color: const Color(0xFF0F172A),
-                              letterSpacing: -0.5,
-                            ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                AppLocalizations.of(context)!.myRequests,
+                                style: GoogleFonts.inter(
+                                  fontSize: isSmallScreen ? 24 : 32,
+                                  fontWeight: FontWeight.w800,
+                                  color: const Color(0xFF0F172A),
+                                  letterSpacing: -0.5,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                AppLocalizations.of(
+                                  context,
+                                )!.trackYourHallBookingRequests,
+                                style: GoogleFonts.inter(
+                                  fontSize: 14,
+                                  color: const Color(0xFF64748B),
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Track your hall booking requests',
-                            style: GoogleFonts.inter(
-                              fontSize: 14,
-                              color: const Color(0xFF64748B),
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF1F5F9),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: IconButton(
-                        icon: const Icon(
-                          Icons.refresh_rounded,
-                          color: Color(0xFF475569),
                         ),
-                        onPressed: _isLoading ? null : _loadRequests,
-                      ),
+                        Container(
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF1F5F9),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: IconButton(
+                            icon: const Icon(
+                              Icons.refresh_rounded,
+                              color: Color(0xFF475569),
+                            ),
+                            onPressed: _isLoading ? null : _loadRequests,
+                          ),
+                        ),
+                      ],
                     ),
+                    const SizedBox(height: 24),
+                    _buildStatsCards(isSmallScreen),
                   ],
                 ),
-                const SizedBox(height: 24),
-                _buildStatsCards(isSmallScreen),
-              ],
-            ),
-          ),
-        ),
-
-        // ============================
-        // FILTER CHIPS
-        // ============================
-        SliverToBoxAdapter(
-          child: Container(
-            color: Colors.white,
-            padding: EdgeInsets.fromLTRB(
-              isSmallScreen ? 20 : 32,
-              16,
-              isSmallScreen ? 20 : 32,
-              20,
-            ),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  _buildFilterChip('All', 'all', totalRequests),
-                  const SizedBox(width: 8),
-                  _buildFilterChip('Pending', 'pending', pendingRequests),
-                  const SizedBox(width: 8),
-                  _buildFilterChip('Assigned', 'assigned', assignedRequests),
-                  const SizedBox(width: 8),
-                  _buildFilterChip('Rejected', 'rejected', rejectedRequests),
-                ],
               ),
             ),
-          ),
+
+            // ============================
+            // FILTER CHIPS
+            // ============================
+            SliverToBoxAdapter(
+              child: Container(
+                color: Colors.white,
+                padding: EdgeInsets.fromLTRB(
+                  isSmallScreen ? 20 : 32,
+                  16,
+                  isSmallScreen ? 20 : 32,
+                  20,
+                ),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      _buildFilterChip(
+                        AppLocalizations.of(context)!.all,
+                        'all',
+                        totalRequests,
+                      ),
+                      const SizedBox(width: 8),
+                      _buildFilterChip(
+                        AppLocalizations.of(context)!.pending,
+                        'pending',
+                        pendingRequests,
+                      ),
+                      const SizedBox(width: 8),
+                      _buildFilterChip(
+                        AppLocalizations.of(context)!.assigned,
+                        'assigned',
+                        assignedRequests,
+                      ),
+                      const SizedBox(width: 8),
+                      _buildFilterChip(
+                        AppLocalizations.of(context)!.rejected,
+                        'rejected',
+                        rejectedRequests,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+            // ============================
+            // CONTENT
+            // ============================
+            if (_isLoading)
+              SliverFillRemaining(child: buildLoadingStateRequest(context))
+            else if (_allRequests.isEmpty)
+              SliverFillRemaining(child: _buildEmptyState())
+            else if (_currentRequests.isEmpty)
+              SliverFillRemaining(child: _buildEmptyState())
+            else
+              _buildContent(isSmallScreen),
+          ],
         ),
-
-        // ============================
-        // CONTENT
-        // ============================
-        if (_isLoading)
-          SliverFillRemaining(child: buildLoadingStateRequest())
-
-        else if (_allRequests.isEmpty)
-          SliverFillRemaining(child: _buildEmptyState())
-
-        else if (_currentRequests.isEmpty)
-          SliverFillRemaining(child: _buildEmptyState())
-
-        else
-          _buildContent(isSmallScreen),
-      ],
-    ),
-  ),
-);
-
+      ),
+    );
   }
 
   Widget _buildStatsCards(bool isSmallScreen) {
     final stats = [
       {
-        'label': 'Total',
+        'label': AppLocalizations.of(context)!.total,
         'count': totalRequests,
         'icon': Icons.layers_rounded,
         'color': const Color(0xFF3B82F6),
       },
       {
-        'label': 'Pending',
+        'label': AppLocalizations.of(context)!.pending,
         'count': pendingRequests,
         'icon': Icons.pending_actions_rounded,
         'color': const Color(0xFFF59E0B),
       },
       {
-        'label': 'Assigned',
+        'label': AppLocalizations.of(context)!.assigned,
         'count': assignedRequests,
         'icon': Icons.check_circle_rounded,
         'color': const Color(0xFF10B981),
       },
       {
-        'label': 'Rejected',
+        'label': AppLocalizations.of(context)!.rejected,
         'count': rejectedRequests,
         'icon': Icons.cancel_rounded,
         'color': const Color(0xFFEF4444),
@@ -626,23 +646,29 @@ return Scaffold(
     switch (_selectedFilter) {
       case 'pending':
         icon = Icons.pending_actions_outlined;
-        title = 'No Pending Requests';
-        subtitle = 'Your pending requests will appear here';
+        title = AppLocalizations.of(context)!.noPendingRequests;
+        subtitle = AppLocalizations.of(
+          context,
+        )!.yourPendingRequestsWillAppearHere;
         break;
       case 'assigned':
         icon = Icons.check_circle_outline;
-        title = 'No Assigned Requests';
-        subtitle = 'Your approved requests will show here';
+        title = AppLocalizations.of(context)!.noAssignedRequests;
+        subtitle = AppLocalizations.of(
+          context,
+        )!.yourApprovedRequestsWillShowHere;
         break;
       case 'rejected':
         icon = Icons.cancel_outlined;
-        title = 'No Rejected Requests';
-        subtitle = 'Rejected requests will appear here';
+        title = AppLocalizations.of(context)!.noRejectedRequests;
+        subtitle = AppLocalizations.of(context)!.rejectedRequestsWillAppearHere;
         break;
       default:
         icon = Icons.inbox_outlined;
-        title = 'No Requests Yet';
-        subtitle = 'Create your first hall booking request';
+        title = AppLocalizations.of(context)!.noRequestsYet;
+        subtitle = AppLocalizations.of(
+          context,
+        )!.createYourFirstHallBookingRequest;
     }
 
     return SingleChildScrollView(
@@ -709,43 +735,41 @@ return Scaffold(
     return SliverPadding(
       padding: EdgeInsets.all(isSmallScreen ? 20 : 32),
       sliver: SliverList(
-        delegate: SliverChildBuilderDelegate(
-          (context, index) {
-            final request = requests[index];
-            return FadeTransition(
-              opacity: Tween<double>(begin: 0.0, end: 1.0).animate(
-                CurvedAnimation(
-                  parent: _animationController,
-                  curve: Interval(
-                    (index / requests.length).clamp(0.0, 1.0) * 0.3,
-                    1.0,
-                    curve: Curves.easeOut,
-                  ),
+        delegate: SliverChildBuilderDelegate((context, index) {
+          final request = requests[index];
+          return FadeTransition(
+            opacity: Tween<double>(begin: 0.0, end: 1.0).animate(
+              CurvedAnimation(
+                parent: _animationController,
+                curve: Interval(
+                  (index / requests.length).clamp(0.0, 1.0) * 0.3,
+                  1.0,
+                  curve: Curves.easeOut,
                 ),
               ),
-              child: SlideTransition(
-                position: Tween<Offset>(
-                  begin: const Offset(0, 0.05),
-                  end: Offset.zero,
-                ).animate(
-                  CurvedAnimation(
-                    parent: _animationController,
-                    curve: Interval(
-                      (index / requests.length).clamp(0.0, 1.0) * 0.3,
-                      1.0,
-                      curve: Curves.easeOut,
+            ),
+            child: SlideTransition(
+              position:
+                  Tween<Offset>(
+                    begin: const Offset(0, 0.05),
+                    end: Offset.zero,
+                  ).animate(
+                    CurvedAnimation(
+                      parent: _animationController,
+                      curve: Interval(
+                        (index / requests.length).clamp(0.0, 1.0) * 0.3,
+                        1.0,
+                        curve: Curves.easeOut,
+                      ),
                     ),
                   ),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: _buildRequestCard(request),
-                ),
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: _buildRequestCard(request),
               ),
-            );
-          },
-          childCount: requests.length,
-        ),
+            ),
+          );
+        }, childCount: requests.length),
       ),
     );
   }
@@ -757,15 +781,15 @@ return Scaffold(
 
     if (request.isPending) {
       statusColor = const Color(0xFFF59E0B);
-      statusText = 'PENDING REVIEW';
+      statusText = AppLocalizations.of(context)!.pendingReview;
       statusIcon = Icons.schedule_rounded;
     } else if (request.isAssigned) {
       statusColor = const Color(0xFF10B981);
-      statusText = 'APPROVED';
+      statusText = AppLocalizations.of(context)!.approved;
       statusIcon = Icons.check_circle_rounded;
     } else {
       statusColor = const Color(0xFFEF4444);
-      statusText = 'REJECTED';
+      statusText = AppLocalizations.of(context)!.rejected;
       statusIcon = Icons.cancel_rounded;
     }
 
@@ -829,11 +853,7 @@ return Scaffold(
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        Icons.calendar_today,
-                        size: 12,
-                        color: statusColor,
-                      ),
+                      Icon(Icons.calendar_today, size: 12, color: statusColor),
                       const SizedBox(width: 4),
                       Text(
                         request.formattedDate,
@@ -887,7 +907,7 @@ return Scaffold(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Purpose',
+                              AppLocalizations.of(context)!.purpose,
                               style: GoogleFonts.inter(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
@@ -986,7 +1006,9 @@ return Scaffold(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Hall Assigned Successfully',
+                                AppLocalizations.of(
+                                  context,
+                                )!.hallAssignedSuccessfully,
                                 style: GoogleFonts.inter(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
@@ -1061,7 +1083,7 @@ return Scaffold(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Rejection Reason',
+                                AppLocalizations.of(context)!.rejectionReason,
                                 style: GoogleFonts.inter(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
@@ -1117,7 +1139,9 @@ return Scaffold(
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'Your request is being reviewed by the admin',
+                            AppLocalizations.of(
+                              context,
+                            )!.yourRequestIsBeingReviewedByTheAdmin,
                             style: GoogleFonts.inter(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
@@ -1135,9 +1159,12 @@ return Scaffold(
                       Expanded(
                         child: OutlinedButton.icon(
                           onPressed: () => _showDeleteConfirmDialog(request.id),
-                          icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                          icon: const Icon(
+                            Icons.delete_outline_rounded,
+                            size: 18,
+                          ),
                           label: Text(
-                            'Delete',
+                            AppLocalizations.of(context)!.delete,
                             style: GoogleFonts.inter(
                               fontWeight: FontWeight.w600,
                             ),
@@ -1162,7 +1189,7 @@ return Scaffold(
                           onPressed: () => _showEditDialog(request),
                           icon: const Icon(Icons.edit_rounded, size: 18),
                           label: Text(
-                            'Edit Request',
+                            AppLocalizations.of(context)!.editRequest,
                             style: GoogleFonts.inter(
                               fontWeight: FontWeight.w600,
                             ),

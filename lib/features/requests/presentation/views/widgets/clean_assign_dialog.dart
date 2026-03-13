@@ -2,13 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/features/requests/data/models/available_hall_model.dart';
 import 'package:whatsapp/features/requests/data/models/requeste_model.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class CleanAssignDialog extends StatefulWidget {
   final RequestModel request;
   final List<AvailableHallModel> availableHalls;
   final Function(int hallId) onAssign;
 
-  const CleanAssignDialog({super.key, 
+  const CleanAssignDialog({
+    super.key,
     required this.request,
     required this.availableHalls,
     required this.onAssign,
@@ -63,7 +65,7 @@ class _CleanAssignDialogState extends State<CleanAssignDialog> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Assign Hall',
+                          AppLocalizations.of(context)!.assignHall,
                           style: GoogleFonts.inter(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
@@ -71,7 +73,7 @@ class _CleanAssignDialogState extends State<CleanAssignDialog> {
                           ),
                         ),
                         Text(
-                          'Select an available hall',
+                          AppLocalizations.of(context)!.selectAnAvailableHall,
                           style: GoogleFonts.inter(
                             fontSize: 12,
                             color: Colors.white.withOpacity(0.9),
@@ -108,11 +110,14 @@ class _CleanAssignDialogState extends State<CleanAssignDialog> {
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.info_outline_rounded,
-                                  size: 18, color: Color(0xFF64748B)),
+                              const Icon(
+                                Icons.info_outline_rounded,
+                                size: 18,
+                                color: Color(0xFF64748B),
+                              ),
                               const SizedBox(width: 8),
                               Text(
-                                'Request Details',
+                                AppLocalizations.of(context)!.requestDetails,
                                 style: GoogleFonts.inter(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w700,
@@ -123,16 +128,31 @@ class _CleanAssignDialogState extends State<CleanAssignDialog> {
                           ),
                           const SizedBox(height: 12),
                           _buildDetailItem(
-                              Icons.school_rounded, 'Faculty', widget.request.facultyName),
-                          _buildDetailItem(Icons.category_rounded, 'Type',
-                              widget.request.hallTypeName),
-                          _buildDetailItem(Icons.people_rounded, 'Capacity',
-                              '${widget.request.capacity}'),
-                          _buildDetailItem(Icons.calendar_today_rounded, 'Day',
-                              widget.request.dayName),
-                          _buildDetailItem(Icons.access_time_rounded, 'Time',
-                              widget.request.formattedTime,
-                              isLast: true),
+                            Icons.school_rounded,
+                            AppLocalizations.of(context)!.faculty,
+                            widget.request.facultyName,
+                          ),
+                          _buildDetailItem(
+                            Icons.category_rounded,
+                            AppLocalizations.of(context)!.type,
+                            widget.request.hallTypeName,
+                          ),
+                          _buildDetailItem(
+                            Icons.people_rounded,
+                            AppLocalizations.of(context)!.capacity,
+                            '${widget.request.capacity}',
+                          ),
+                          _buildDetailItem(
+                            Icons.calendar_today_rounded,
+                            AppLocalizations.of(context)!.day,
+                            widget.request.dayName,
+                          ),
+                          _buildDetailItem(
+                            Icons.access_time_rounded,
+                            AppLocalizations.of(context)!.time,
+                            widget.request.formattedTime,
+                            isLast: true,
+                          ),
                         ],
                       ),
                     ),
@@ -142,11 +162,14 @@ class _CleanAssignDialogState extends State<CleanAssignDialog> {
                     // Available Halls
                     Row(
                       children: [
-                        const Icon(Icons.room_rounded,
-                            size: 18, color: Color(0xFF10B981)),
+                        const Icon(
+                          Icons.room_rounded,
+                          size: 18,
+                          color: Color(0xFF10B981),
+                        ),
                         const SizedBox(width: 8),
                         Text(
-                          'Available Halls',
+                          AppLocalizations.of(context)!.availableHalls,
                           style: GoogleFonts.inter(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
@@ -156,7 +179,9 @@ class _CleanAssignDialogState extends State<CleanAssignDialog> {
                         const SizedBox(width: 8),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 2),
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: const Color(0xFF10B981).withOpacity(0.1),
                             borderRadius: BorderRadius.circular(6),
@@ -197,9 +222,7 @@ class _CleanAssignDialogState extends State<CleanAssignDialog> {
               padding: const EdgeInsets.all(24),
               decoration: const BoxDecoration(
                 color: Color(0xFFF8FAFC),
-                border: Border(
-                  top: BorderSide(color: Color(0xFFE2E8F0)),
-                ),
+                border: Border(top: BorderSide(color: Color(0xFFE2E8F0))),
               ),
               child: Row(
                 children: [
@@ -215,7 +238,7 @@ class _CleanAssignDialogState extends State<CleanAssignDialog> {
                         ),
                       ),
                       child: Text(
-                        'Cancel',
+                        AppLocalizations.of(context)!.cancel,
                         style: GoogleFonts.inter(fontWeight: FontWeight.w600),
                       ),
                     ),
@@ -229,7 +252,7 @@ class _CleanAssignDialogState extends State<CleanAssignDialog> {
                           : () => widget.onAssign(_selectedHall!.id),
                       icon: const Icon(Icons.check_rounded, size: 18),
                       label: Text(
-                        'Assign Hall',
+                        AppLocalizations.of(context)!.assignHall,
                         style: GoogleFonts.inter(fontWeight: FontWeight.w700),
                       ),
                       style: ElevatedButton.styleFrom(
@@ -254,8 +277,12 @@ class _CleanAssignDialogState extends State<CleanAssignDialog> {
     );
   }
 
-  Widget _buildDetailItem(IconData icon, String label, String value,
-      {bool isLast = false}) {
+  Widget _buildDetailItem(
+    IconData icon,
+    String label,
+    String value, {
+    bool isLast = false,
+  }) {
     return Padding(
       padding: EdgeInsets.only(bottom: isLast ? 0 : 8),
       child: Row(
@@ -289,7 +316,9 @@ class _CleanAssignDialogState extends State<CleanAssignDialog> {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        color: isSelected ? const Color(0xFF2563EB).withOpacity(0.08) : Colors.white,
+        color: isSelected
+            ? const Color(0xFF2563EB).withOpacity(0.08)
+            : Colors.white,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: isSelected ? const Color(0xFF2563EB) : const Color(0xFFE2E8F0),
@@ -345,7 +374,9 @@ class _CleanAssignDialogState extends State<CleanAssignDialog> {
                           const SizedBox(width: 6),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 6, vertical: 2),
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: const Color(0xFF10B981).withOpacity(0.1),
                               borderRadius: BorderRadius.circular(4),
@@ -364,8 +395,11 @@ class _CleanAssignDialogState extends State<CleanAssignDialog> {
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          const Icon(Icons.people_outline_rounded,
-                              size: 12, color: Color(0xFF64748B)),
+                          const Icon(
+                            Icons.people_outline_rounded,
+                            size: 12,
+                            color: Color(0xFF64748B),
+                          ),
                           const SizedBox(width: 4),
                           Text(
                             'Capacity: ${hall.capacityOfStudy}',
@@ -380,8 +414,11 @@ class _CleanAssignDialogState extends State<CleanAssignDialog> {
                         const SizedBox(height: 2),
                         Row(
                           children: [
-                            const Icon(Icons.school_outlined,
-                                size: 12, color: Color(0xFF94A3B8)),
+                            const Icon(
+                              Icons.school_outlined,
+                              size: 12,
+                              color: Color(0xFF94A3B8),
+                            ),
                             const SizedBox(width: 4),
                             Expanded(
                               child: Text(
@@ -426,54 +463,53 @@ class _CleanAssignDialogState extends State<CleanAssignDialog> {
     );
   }
 
-Widget _buildEmptyHalls() {
-  return Container(
-    padding: const EdgeInsets.all(32),
-    decoration: BoxDecoration(
-      color: const Color(0xFFF8FAFC),
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: const Color(0xFFE2E8F0)),
-    ),
-    child: Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: const BoxDecoration(
-            color: Color(0xFFE2E8F0),
-            shape: BoxShape.circle,
+  Widget _buildEmptyHalls() {
+    return Container(
+      padding: const EdgeInsets.all(32),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: const BoxDecoration(
+              color: Color(0xFFE2E8F0),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.warning_amber_rounded, // تغير الأيقونة إلى تحذير
+              size: 40,
+              color: Color(0xFFB45309), // لون مميز
+            ),
           ),
-          child: const Icon(
-            Icons.warning_amber_rounded, // تغير الأيقونة إلى تحذير
-            size: 40,
-            color: Color(0xFFB45309), // لون مميز
+          const SizedBox(height: 16),
+          Text(
+            AppLocalizations.of(context)!.noSuitableHallsAvailable,
+            style: GoogleFonts.inter(
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: const Color(0xFF1F2937),
+            ),
           ),
-        ),
-        const SizedBox(height: 16),
-        Text(
-          'No Suitable Halls Available',
-          style: GoogleFonts.inter(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            color: const Color(0xFF1F2937),
+          const SizedBox(height: 6),
+          Text(
+            AppLocalizations.of(
+              context,
+            )!.allHallsAreCurrentlyOccupiedOrDoNotMatch,
+            style: GoogleFonts.inter(
+              fontSize: 14,
+              color: const Color(0xFF64748B),
+              height: 1.6,
+            ),
+            textAlign: TextAlign.center,
           ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          'All halls are currently occupied or do not match your request.\nPlease try adjusting your request or check again later.',
-          style: GoogleFonts.inter(
-            fontSize: 14,
-            color: const Color(0xFF64748B),
-            height: 1.6,
-          ),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 16),
-     
-      ],
-    ),
-  );
-}
-
-
+          const SizedBox(height: 16),
+        ],
+      ),
+    );
+  }
 }

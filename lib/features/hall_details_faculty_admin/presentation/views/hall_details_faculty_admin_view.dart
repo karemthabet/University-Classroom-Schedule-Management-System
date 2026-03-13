@@ -19,7 +19,6 @@ class _HallDetailsFacultyAdminViewState
     return Scaffold(
       body: Row(
         children: [
-          
           Expanded(
             child: Column(
               children: [

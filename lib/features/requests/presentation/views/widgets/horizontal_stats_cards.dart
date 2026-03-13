@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class HorizontalStatsCards extends StatelessWidget {
   final bool isSmallScreen;
@@ -27,7 +28,7 @@ class HorizontalStatsCards extends StatelessWidget {
           return Column(
             children: [
               _buildClickableStatsCard(
-                title: 'Total Requests',
+                title: AppLocalizations.of(context)!.totalRequests,
                 count: totalRequests,
                 icon: Icons.document_scanner_outlined,
                 iconColor: const Color(0xFF155DFC),
@@ -38,7 +39,7 @@ class HorizontalStatsCards extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               _buildClickableStatsCard(
-                title: 'Pending',
+                title: AppLocalizations.of(context)!.pending,
                 count: pendingRequests,
                 icon: Icons.access_time_outlined,
                 iconColor: const Color(0xFFF54A00),
@@ -49,7 +50,7 @@ class HorizontalStatsCards extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               _buildClickableStatsCard(
-                title: 'Assigned',
+                title: AppLocalizations.of(context)!.assigned,
                 count: assignedRequests,
                 icon: Icons.check_circle_outline,
                 iconColor: const Color(0xFF00A63E),
@@ -68,7 +69,7 @@ class HorizontalStatsCards extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               _buildClickableStatsCard(
-                title: 'Total Requests',
+                title: AppLocalizations.of(context)!.totalRequests,
                 count: totalRequests,
                 icon: Icons.document_scanner_outlined,
                 iconColor: const Color(0xFF155DFC),
@@ -78,7 +79,7 @@ class HorizontalStatsCards extends StatelessWidget {
                 isSmallScreen: isSmallScreen,
               ),
               _buildClickableStatsCard(
-                title: 'Pending',
+                title: AppLocalizations.of(context)!.pending,
                 count: pendingRequests,
                 icon: Icons.access_time_outlined,
                 iconColor: const Color(0xFFF54A00),
@@ -88,7 +89,7 @@ class HorizontalStatsCards extends StatelessWidget {
                 isSmallScreen: isSmallScreen,
               ),
               _buildClickableStatsCard(
-                title: 'Assigned',
+                title: AppLocalizations.of(context)!.assigned,
                 count: assignedRequests,
                 icon: Icons.check_circle_outline,
                 iconColor: const Color(0xFF00A63E),

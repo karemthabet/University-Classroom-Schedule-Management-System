@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:whatsapp/features/requests/presentation/views/widgets/requests_stats_card.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class VerticalStatsCards extends StatelessWidget {
   final bool isSmallScreen;
@@ -24,7 +25,7 @@ class VerticalStatsCards extends StatelessWidget {
     return Column(
       children: [
         _buildStatsCard(
-          title: 'Total Requests',
+          title: AppLocalizations.of(context)!.totalRequests,
           count: totalRequests,
           icon: Icons.document_scanner_outlined,
           iconColor: const Color(0xFF155DFC),
@@ -33,7 +34,7 @@ class VerticalStatsCards extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         _buildStatsCard(
-          title: 'Pending',
+          title: AppLocalizations.of(context)!.pending,
           count: pendingRequests,
           icon: Icons.access_time_outlined,
           iconColor: const Color(0xFFF54A00),
@@ -42,7 +43,7 @@ class VerticalStatsCards extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         _buildStatsCard(
-          title: 'Assigned',
+          title: AppLocalizations.of(context)!.assigned,
           count: assignedRequests,
           icon: Icons.check_circle_outline,
           iconColor: const Color(0xFF00A63E),

@@ -6,6 +6,7 @@ import 'package:whatsapp/features/requests/data/models/requeste_model.dart';
 import 'package:whatsapp/features/request_hall/data/models/hall_type_model.dart';
 import 'package:whatsapp/features/request_hall/data/models/day_model.dart';
 import 'package:whatsapp/features/request_hall/data/models/time_slot_model.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class EditRequestDialog extends StatefulWidget {
   final RequestModel request;
@@ -30,7 +31,7 @@ class EditRequestDialog extends StatefulWidget {
 class _EditRequestDialogState extends State<EditRequestDialog> {
   late TextEditingController _purposeController;
   late TextEditingController _capacityController;
-  
+
   int? _selectedHallTypeId;
   int? _selectedDayId;
   int? _selectedTimeSlotId;
@@ -39,8 +40,10 @@ class _EditRequestDialogState extends State<EditRequestDialog> {
   void initState() {
     super.initState();
     _purposeController = TextEditingController(text: widget.request.purpose);
-    _capacityController = TextEditingController(text: widget.request.capacity.toString());
-    
+    _capacityController = TextEditingController(
+      text: widget.request.capacity.toString(),
+    );
+
     // Find IDs from names
     _selectedHallTypeId = widget.hallTypes
         .firstWhere((type) => type.typeName == widget.request.hallTypeName)
@@ -48,11 +51,11 @@ class _EditRequestDialogState extends State<EditRequestDialog> {
     _selectedDayId = widget.days
         .firstWhere((day) => day.name == widget.request.dayName)
         .id;
-    
+
     // Find time slot ID by matching start/end time
     _selectedTimeSlotId = widget.timeSlots.firstWhere((slot) {
-      return slot.startTime == widget.request.startTime && 
-             slot.endTime == widget.request.endTime;
+      return slot.startTime == widget.request.startTime &&
+          slot.endTime == widget.request.endTime;
     }).id;
   }
 
@@ -74,9 +77,7 @@ class _EditRequestDialogState extends State<EditRequestDialog> {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Container(
         constraints: const BoxConstraints(maxWidth: 500, maxHeight: 700),
         child: Column(
@@ -112,7 +113,7 @@ class _EditRequestDialogState extends State<EditRequestDialog> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Edit Request',
+                          AppLocalizations.of(context)!.editRequest,
                           style: GoogleFonts.inter(
                             fontSize: 20,
                             fontWeight: FontWeight.w700,
@@ -121,7 +122,9 @@ class _EditRequestDialogState extends State<EditRequestDialog> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Update your booking details',
+                          AppLocalizations.of(
+                            context,
+                          )!.updateYourBookingDetails,
                           style: GoogleFonts.inter(
                             fontSize: 13,
                             color: const Color(0xFF64748B),
@@ -147,22 +150,24 @@ class _EditRequestDialogState extends State<EditRequestDialog> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Purpose
-                    _buildLabel('Purpose'),
+                    _buildLabel(AppLocalizations.of(context)!.purpose),
                     const SizedBox(height: 8),
                     TextField(
                       controller: _purposeController,
-                      decoration: _inputDecoration('Enter purpose'),
+                      decoration: _inputDecoration(
+                        AppLocalizations.of(context)!.enterPurpose,
+                      ),
                       style: GoogleFonts.inter(fontSize: 14),
                       onChanged: (_) => setState(() {}),
                     ),
                     const SizedBox(height: 20),
 
                     // Hall Type
-                    _buildLabel('Hall Type'),
+                    _buildLabel(AppLocalizations.of(context)!.hallType),
                     const SizedBox(height: 8),
                     _buildDropdown<int>(
                       value: _selectedHallTypeId,
-                      hint: 'Select hall type',
+                      hint: AppLocalizations.of(context)!.selectHallType,
                       items: widget.hallTypes.map((type) {
                         return DropdownMenuItem<int>(
                           value: type.typeId,
@@ -191,11 +196,11 @@ class _EditRequestDialogState extends State<EditRequestDialog> {
                     const SizedBox(height: 20),
 
                     // Day
-                    _buildLabel('Day'),
+                    _buildLabel(AppLocalizations.of(context)!.day),
                     const SizedBox(height: 8),
                     _buildDropdown<int>(
                       value: _selectedDayId,
-                      hint: 'Select day',
+                      hint: AppLocalizations.of(context)!.selectDay,
                       items: widget.days.map((day) {
                         return DropdownMenuItem<int>(
                           value: day.id,
@@ -224,11 +229,11 @@ class _EditRequestDialogState extends State<EditRequestDialog> {
                     const SizedBox(height: 20),
 
                     // Time Slot
-                    _buildLabel('Time Slot'),
+                    _buildLabel(AppLocalizations.of(context)!.timeSlot),
                     const SizedBox(height: 8),
                     _buildDropdown<int>(
                       value: _selectedTimeSlotId,
-                      hint: 'Select time slot',
+                      hint: AppLocalizations.of(context)!.selectTimeSlot,
                       items: widget.timeSlots.map((slot) {
                         return DropdownMenuItem<int>(
                           value: slot.id,
@@ -257,11 +262,13 @@ class _EditRequestDialogState extends State<EditRequestDialog> {
                     const SizedBox(height: 20),
 
                     // Capacity
-                    _buildLabel('Capacity'),
+                    _buildLabel(AppLocalizations.of(context)!.capacity),
                     const SizedBox(height: 8),
                     TextField(
                       controller: _capacityController,
-                      decoration: _inputDecoration('Enter capacity'),
+                      decoration: _inputDecoration(
+                        AppLocalizations.of(context)!.enterCapacity,
+                      ),
                       style: GoogleFonts.inter(fontSize: 14),
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
@@ -276,9 +283,7 @@ class _EditRequestDialogState extends State<EditRequestDialog> {
             Container(
               padding: const EdgeInsets.all(24),
               decoration: const BoxDecoration(
-                border: Border(
-                  top: BorderSide(color: Color(0xFFE2E8F0)),
-                ),
+                border: Border(top: BorderSide(color: Color(0xFFE2E8F0))),
               ),
               child: Row(
                 children: [
@@ -294,7 +299,7 @@ class _EditRequestDialogState extends State<EditRequestDialog> {
                         ),
                       ),
                       child: Text(
-                        'Cancel',
+                        AppLocalizations.of(context)!.cancel,
                         style: GoogleFonts.inter(fontWeight: FontWeight.w600),
                       ),
                     ),
@@ -325,7 +330,7 @@ class _EditRequestDialogState extends State<EditRequestDialog> {
                         disabledBackgroundColor: const Color(0xFFE2E8F0),
                       ),
                       child: Text(
-                        'Update Request',
+                        AppLocalizations.of(context)!.updateRequest,
                         style: GoogleFonts.inter(fontWeight: FontWeight.w600),
                       ),
                     ),
@@ -371,10 +376,7 @@ class _EditRequestDialogState extends State<EditRequestDialog> {
         borderRadius: BorderRadius.circular(10),
         borderSide: const BorderSide(color: Color(0xFF2563EB), width: 2),
       ),
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 14,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
     );
   }
 
@@ -385,21 +387,15 @@ class _EditRequestDialogState extends State<EditRequestDialog> {
     required Function(T?) onChanged,
   }) {
     return DropdownButtonFormField<T>(
-      value: value,
+      initialValue: value,
       hint: Text(
         hint,
-        style: GoogleFonts.inter(
-          fontSize: 14,
-          color: const Color(0xFF94A3B8),
-        ),
+        style: GoogleFonts.inter(fontSize: 14, color: const Color(0xFF94A3B8)),
       ),
       items: items,
       onChanged: onChanged,
       decoration: _inputDecoration(''),
-      style: GoogleFonts.inter(
-        fontSize: 14,
-        color: const Color(0xFF0F172A),
-      ),
+      style: GoogleFonts.inter(fontSize: 14, color: const Color(0xFF0F172A)),
       icon: const Icon(Icons.keyboard_arrow_down_rounded),
       dropdownColor: Colors.white,
       isExpanded: true,

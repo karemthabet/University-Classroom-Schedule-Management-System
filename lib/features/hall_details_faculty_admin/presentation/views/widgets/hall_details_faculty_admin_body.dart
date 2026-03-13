@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/features/hall_details_faculty_admin/presentation/views/widgets/hall_details_table.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class HallDetailsFacultyAdminBody extends StatelessWidget {
   final Map<String, dynamic> hall;
@@ -47,7 +48,7 @@ class HallDetailsFacultyAdminBody extends StatelessWidget {
             Navigator.pop(context);
           },
           child: Text(
-            'All Halls',
+            AppLocalizations.of(context)!.allHalls,
             style: AppTextStyles.bodyLarge(
               context,
             ).copyWith(color: const Color(0xFF061023)),
@@ -85,7 +86,7 @@ class HallDetailsFacultyAdminBody extends StatelessWidget {
         children: [
           _buildDetailItem(
             icon: Icons.people,
-            label: 'Capacity:',
+            label: AppLocalizations.of(context)!.capacity1,
             value: hall['capacity'],
             context: context,
           ),
@@ -153,7 +154,7 @@ class HallDetailsFacultyAdminBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Schedule',
+          AppLocalizations.of(context)!.schedule,
           style: AppTextStyles.titleLarge(context).copyWith(
             color: const Color(0xFF061023),
             fontWeight: FontWeight.w500,

@@ -12,6 +12,7 @@ import 'package:whatsapp/features/college_halls/presentation/manager/cubit/colle
 import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_state.dart';
 import 'package:whatsapp/features/college_halls/presentation/widgets/halls_grid_view_assigned.dart';
 import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class AssignedCollegeHallsView extends StatefulWidget {
   const AssignedCollegeHallsView({
@@ -100,9 +101,9 @@ class _PrimaryCollegeHallsViewState extends State<AssignedCollegeHallsView> {
   void _applyCurrentFilters({int pageNumber = 1}) {
     final queryParams = {
       'FacultyId': widget.facultyId,
-      'Primary': false,
+      AppLocalizations.of(context)!.primary: false,
       if (_searchController.text.trim().isNotEmpty)
-        'Name': _searchController.text.trim(),
+        AppLocalizations.of(context)!.name1: _searchController.text.trim(),
       if (_minCapacity != null) 'MinCapacity': _minCapacity,
       if (_maxCapacity != null) 'MaxCapacity': _maxCapacity,
       if (_hallTypeId != null) 'HallTypeId': _hallTypeId,
@@ -237,18 +238,19 @@ class _PrimaryCollegeHallsViewState extends State<AssignedCollegeHallsView> {
                 child: CustomTextFormField(
                   keyboardType: TextInputType.text,
                   controller: _searchController,
-                  hintText: 'Search by hall name or number...',
+                  hintText: AppLocalizations.of(
+                    context,
+                  )!.searchByHallNameOrNumber,
                   prefixIcon: const Icon(Icons.search, color: Colors.grey),
-                  suffixIcon:
-                      _searchController.text.isNotEmpty
-                          ? IconButton(
-                            onPressed: () {
-                              _searchController.clear();
-                              _onSearchChanged('');
-                            },
-                            icon: const Icon(Icons.clear, color: Colors.grey),
-                          )
-                          : null,
+                  suffixIcon: _searchController.text.isNotEmpty
+                      ? IconButton(
+                          onPressed: () {
+                            _searchController.clear();
+                            _onSearchChanged('');
+                          },
+                          icon: const Icon(Icons.clear, color: Colors.grey),
+                        )
+                      : null,
                   onChanged: _onSearchChanged,
                 ),
               ),
@@ -278,7 +280,7 @@ class _PrimaryCollegeHallsViewState extends State<AssignedCollegeHallsView> {
                         Row(
                           children: [
                             Text(
-                              'Advanced Filters',
+                              AppLocalizations.of(context)!.advancedFilters,
                               style: AppTextStyles.titleLarge(
                                 context,
                               ).copyWith(fontWeight: FontWeight.w600),
@@ -295,7 +297,7 @@ class _PrimaryCollegeHallsViewState extends State<AssignedCollegeHallsView> {
                                   borderRadius: BorderRadius.circular(12.r),
                                 ),
                                 child: Text(
-                                  'Active',
+                                  AppLocalizations.of(context)!.active,
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 10.sp,
@@ -310,7 +312,7 @@ class _PrimaryCollegeHallsViewState extends State<AssignedCollegeHallsView> {
                           TextButton.icon(
                             onPressed: _clearFilters,
                             icon: const Icon(Icons.clear_all, size: 18),
-                            label: const Text('Clear All'),
+                            label: Text(AppLocalizations.of(context)!.clearAll),
                             style: TextButton.styleFrom(
                               foregroundColor: Colors.red[400],
                             ),
@@ -351,7 +353,7 @@ class _PrimaryCollegeHallsViewState extends State<AssignedCollegeHallsView> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              'Results',
+                              AppLocalizations.of(context)!.results,
                               style: AppTextStyles.displayLarge(context),
                             ),
                             if (state is CollegeHallsSuccess)
@@ -366,12 +368,11 @@ class _PrimaryCollegeHallsViewState extends State<AssignedCollegeHallsView> {
                                 ),
                                 child: Text(
                                   '${state.halls.length} Halls',
-                                  style: AppTextStyles.bodyMedium(
-                                    context,
-                                  ).copyWith(
-                                    color: AppColors.primaryBlue,
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                                  style: AppTextStyles.bodyMedium(context)
+                                      .copyWith(
+                                        color: AppColors.primaryBlue,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                 ),
                               )
                             else if (state is CollegeHallsPaginationSuccess)
@@ -386,12 +387,11 @@ class _PrimaryCollegeHallsViewState extends State<AssignedCollegeHallsView> {
                                 ),
                                 child: Text(
                                   '${state.totalCount} Halls',
-                                  style: AppTextStyles.bodyMedium(
-                                    context,
-                                  ).copyWith(
-                                    color: AppColors.primaryBlue,
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                                  style: AppTextStyles.bodyMedium(context)
+                                      .copyWith(
+                                        color: AppColors.primaryBlue,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                 ),
                               ),
                           ],
@@ -426,7 +426,7 @@ class _PrimaryCollegeHallsViewState extends State<AssignedCollegeHallsView> {
               Icon(Icons.error_outline, size: 64.sp, color: Colors.red[300]),
               16.h.ph,
               Text(
-                'Error Loading Halls',
+                AppLocalizations.of(context)!.errorLoadingHalls,
                 style: AppTextStyles.titleLarge(
                   context,
                 ).copyWith(fontWeight: FontWeight.w600),
@@ -441,13 +441,12 @@ class _PrimaryCollegeHallsViewState extends State<AssignedCollegeHallsView> {
               ),
               24.h.ph,
               GeneralButton(
-                text: 'Retry',
-                onPressed:
-                    () => context
-                        .read<CollegeHallsCubit>()
-                        .getAssignHallsForFacultyIdAsync(
-                          facultyId: widget.facultyId,
-                        ),
+                text: AppLocalizations.of(context)!.retry,
+                onPressed: () => context
+                    .read<CollegeHallsCubit>()
+                    .getAssignHallsForFacultyIdAsync(
+                      facultyId: widget.facultyId,
+                    ),
                 width: 120.w,
                 isFullWidth: false,
               ),
@@ -501,7 +500,7 @@ class _PrimaryCollegeHallsViewState extends State<AssignedCollegeHallsView> {
             ),
             16.h.ph,
             Text(
-              'No Halls Found',
+              AppLocalizations.of(context)!.noHallsFound,
               style: AppTextStyles.titleLarge(
                 context,
               ).copyWith(fontWeight: FontWeight.w600),
@@ -509,8 +508,8 @@ class _PrimaryCollegeHallsViewState extends State<AssignedCollegeHallsView> {
             8.h.ph,
             Text(
               _hasActiveFilters
-                  ? 'Try adjusting your filters'
-                  : 'No halls available in this faculty',
+                  ? AppLocalizations.of(context)!.tryAdjustingYourFilters
+                  : AppLocalizations.of(context)!.noHallsAvailableInThisFaculty,
               style: AppTextStyles.bodyMedium(
                 context,
               ).copyWith(color: Colors.grey[600]),

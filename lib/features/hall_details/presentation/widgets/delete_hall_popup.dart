@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/widgets/general_button.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class DeleteHallPopup extends StatelessWidget {
   final String hallName;
@@ -30,7 +31,7 @@ class DeleteHallPopup extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Delete Hall',
+                    AppLocalizations.of(context)!.deleteHall,
                     style: TextStyle(
                       fontSize: 16.sp,
                       fontWeight: FontWeight.w600,
@@ -53,7 +54,7 @@ class DeleteHallPopup extends StatelessWidget {
                 children: [
                   Expanded(
                     child: GeneralButton(
-                      text: 'Cancel',
+                      text: AppLocalizations.of(context)!.cancel,
                       backgroundColor: const Color(0xffF3F3F3),
                       textColor: Colors.black,
                       onPressed: () => Navigator.pop(context),
@@ -62,7 +63,7 @@ class DeleteHallPopup extends StatelessWidget {
                   32.w.pw,
                   Expanded(
                     child: GeneralButton(
-                      text: 'Delete Account',
+                      text: AppLocalizations.of(context)!.deleteAccount,
                       backgroundColor: const Color(0xffD92D20),
                       onPressed: () {
                         Navigator.pop(context);

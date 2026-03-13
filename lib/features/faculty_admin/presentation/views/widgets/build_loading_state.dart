@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
-Widget buildLoadingState() {
+Widget buildLoadingState(BuildContext context) {
   return Center(
     child: Column(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -12,7 +13,7 @@ Widget buildLoadingState() {
         ),
         const SizedBox(height: 20),
         Text(
-          'Loading admins...',
+          AppLocalizations.of(context)!.loadingAdmins,
           style: GoogleFonts.poppins(
             fontSize: 16,
             color: Colors.grey[600],

@@ -21,7 +21,7 @@ class Header extends StatelessWidget {
       child: Row(
         children: [
           Padding(
-            padding: const EdgeInsets.only(left: 20),
+            padding: const EdgeInsetsDirectional.only(start: 20),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -49,10 +49,9 @@ class Header extends StatelessWidget {
               ],
             ),
           ),
-
           const Spacer(),
           Padding(
-            padding: const EdgeInsets.only(right: 20),
+            padding: const EdgeInsetsDirectional.only(end: 20),
             child: Row(
               children: [
                 Column(
@@ -71,10 +70,9 @@ class Header extends StatelessWidget {
                     ),
                     Text(
                       GetStoragePrefs.getRole() == 'UniversityAdmin'
-                          ? AppLocalizations.of(
-                              context,
-                            )!.universityAdministrator
-                          : AppLocalizations.of(context)!.facultyAdministrator,
+                          ? AppLocalizations.of(context)!.universityAdministrator
+                          : (GetStoragePrefs.read(AppConstants.facultyName) ??
+                              AppLocalizations.of(context)!.facultyAdministrator),
                       style: GoogleFonts.poppins(
                         fontWeight: FontWeight.w400,
                         fontSize: 12,

@@ -414,7 +414,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get facultyAdministrator => 'مسؤول الكلية';
 
   @override
-  String get facultyAdmins => 'مسؤولو الكليات';
+  String get facultyAdmins => 'مسؤولي الكليات';
 
   @override
   String get facultyHallManagementSystem => 'نظام إدارة قاعات الكليات';

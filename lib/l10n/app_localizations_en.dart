@@ -54,12 +54,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminUser => 'Admin User';
 
   @override
-  String get adminAccountCreatedSuccessfully =>
-      'Admin account created successfully';
+  String get adminAccountCreatedSuccessfully => 'Admin account created successfully';
 
   @override
-  String get adminAccountCreatedSuccessfully1 =>
-      'Admin account created successfully!';
+  String get adminAccountCreatedSuccessfully1 => 'Admin account created successfully!';
 
   @override
   String get admins => 'Admins';
@@ -98,19 +96,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allTypes => 'All Types';
 
   @override
-  String get allHallsAreCurrentlyOccupiedOrDoNotMatch =>
-      'All halls are currently occupied or do not match your request.\nTry adjusting your request or check again later.';
+  String get allHallsAreCurrentlyOccupiedOrDoNotMatch => 'All halls are currently occupied or do not match your request.\nTry adjusting your request or check again later.';
 
   @override
-  String get anOverviewOfUniversityHallManagementSyst =>
-      'An Overview of University Hall Management System Statistics';
+  String get anOverviewOfUniversityHallManagementSyst => 'An Overview of University Hall Management System Statistics';
 
   @override
   String get anErrorOccurred => 'An error occurred';
 
   @override
-  String get anErrorOccurredWhileLoadingTheData =>
-      'An error occurred while loading the data';
+  String get anErrorOccurredWhileLoadingTheData => 'An error occurred while loading the data';
 
   @override
   String get appliedArts => 'Applied Arts';
@@ -125,12 +120,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get approvedRequests => 'Approved Requests';
 
   @override
-  String get areYouSureYouWantToDeleteThisAdmin =>
-      'Are you sure you want to delete this admin?';
+  String get areYouSureYouWantToDeleteThisAdmin => 'Are you sure you want to delete this admin?';
 
   @override
-  String get areYouSureYouWantToDeleteThisRequest =>
-      'Are you sure you want to delete this request? This action cannot be undone.';
+  String get areYouSureYouWantToDeleteThisRequest => 'Are you sure you want to delete this request? This action cannot be undone.';
 
   @override
   String get assignNotify => 'Assign & Notify';
@@ -151,12 +144,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get atLeastOneDigit09 => 'At least one digit (0-9)';
 
   @override
-  String get atLeastOneLowercaseLetterAz =>
-      'At least one lowercase letter (a-z)';
+  String get atLeastOneLowercaseLetterAz => 'At least one lowercase letter (a-z)';
 
   @override
-  String get atLeastOneUppercaseLetterAz =>
-      'At least one uppercase letter (A-Z)';
+  String get atLeastOneUppercaseLetterAz => 'At least one uppercase letter (A-Z)';
 
   @override
   String get availability => 'Availability';
@@ -174,8 +165,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backToBuildings => 'Back to Buildings';
 
   @override
-  String get bookAHallByFillingCourseDetailsAndSelect =>
-      'Book a hall by filling course details and selecting hall, day, and time slot';
+  String get bookAHallByFillingCourseDetailsAndSelect => 'Book a hall by filling course details and selecting hall, day, and time slot';
 
   @override
   String get buildingFloor => 'Building ?, Floor ?';
@@ -217,8 +207,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearAll => 'Clear All';
 
   @override
-  String get clickOnABuildingToViewDetailedHallOccupa =>
-      'Click on a building to view detailed hall occupancy by time';
+  String get clickOnABuildingToViewDetailedHallOccupa => 'Click on a building to view detailed hall occupancy by time';
 
   @override
   String get close => 'Close';
@@ -254,20 +243,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createSchedule => 'Create Schedule';
 
   @override
-  String get createAndManageFacultyAdministratorAccou =>
-      'Create and manage faculty administrator accounts';
+  String get createAndManageFacultyAdministratorAccou => 'Create and manage faculty administrator accounts';
 
   @override
-  String get createNewSchedulesForFacultyHallsAndClas =>
-      'Create new schedules for faculty halls and classes';
+  String get createNewSchedulesForFacultyHallsAndClas => 'Create new schedules for faculty halls and classes';
 
   @override
-  String get createYourFirstHallBookingRequest =>
-      'Create your first hall booking request';
+  String get createYourFirstHallBookingRequest => 'Create your first hall booking request';
 
   @override
-  String get createYourFirstReservationToSeeItHere =>
-      'Create your first reservation to see it here';
+  String get createYourFirstReservationToSeeItHere => 'Create your first reservation to see it here';
 
   @override
   String get dashboard => 'Dashboard';
@@ -297,8 +282,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dentistry => 'Dentistry';
 
   @override
-  String get doYouWantToExitTheApplication =>
-      'Do you want to exit the application?';
+  String get doYouWantToExitTheApplication => 'Do you want to exit the application?';
 
   @override
   String get doctorName => 'Doctor Name';
@@ -334,15 +318,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enterAValidArabicName => 'Enter a valid Arabic name';
 
   @override
-  String get enterAValidEgyptianPhoneNumber =>
-      'Enter a valid Egyptian phone number';
+  String get enterAValidEgyptianPhoneNumber => 'Enter a valid Egyptian phone number';
 
   @override
   String get enterAValidEmailAddress => 'Enter a valid email address';
 
   @override
-  String get enterAValidNameLettersOnlyAtLeast3Charac =>
-      'Enter a valid name (letters only, at least 3 characters)';
+  String get enterAValidNameLettersOnlyAtLeast3Charac => 'Enter a valid name (letters only, at least 3 characters)';
 
   @override
   String get enterAValidPhoneNumber => 'Enter a valid phone number';
@@ -357,15 +339,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enterDoctorName => 'Enter doctor name';
 
   @override
-  String get enterHallCapacityNumberOfPeople =>
-      'Enter hall capacity (number of people)';
+  String get enterHallCapacityNumberOfPeople => 'Enter hall capacity (number of people)';
 
   @override
   String get enterName => 'Enter name';
 
   @override
-  String get enterNewPasswordLeaveEmptyToKeepCurrent =>
-      'Enter new password (leave empty to keep current)';
+  String get enterNewPasswordLeaveEmptyToKeepCurrent => 'Enter new password (leave empty to keep current)';
 
   @override
   String get enterPassword => 'Enter password';
@@ -407,8 +387,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exitApp => 'Exit App';
 
   @override
-  String get exploreAllFacultiesAndTheirLectureHalls =>
-      'Explore all faculties and their lecture halls';
+  String get exploreAllFacultiesAndTheirLectureHalls => 'Explore all faculties and their lecture halls';
 
   @override
   String get exploreAllHalls => 'Explore all halls';
@@ -417,8 +396,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get faculties => 'FACULTIES';
 
   @override
-  String get facultiesWillAppearHereOnceAdded =>
-      'Faculties will appear here once added';
+  String get facultiesWillAppearHereOnceAdded => 'Faculties will appear here once added';
 
   @override
   String get faculty => 'Faculty';
@@ -445,8 +423,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get facultyOfAppliedArts => 'Faculty of Applied Arts';
 
   @override
-  String get facultyOfAppliedHealthSciencesTechnology =>
-      'Faculty of Applied Health Sciences Technology';
+  String get facultyOfAppliedHealthSciencesTechnology => 'Faculty of Applied Health Sciences Technology';
 
   @override
   String get facultyOfDentistry => 'Faculty of Dentistry';
@@ -461,16 +438,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get facultyOfEngineering => 'Faculty of Engineering';
 
   @override
-  String get facultyOfInformationSystemsAndComputerSc =>
-      'Faculty of Information Systems and Computer Science';
+  String get facultyOfInformationSystemsAndComputerSc => 'Faculty of Information Systems and Computer Science';
 
   @override
-  String get facultyOfLanguagesAndTranslation =>
-      'Faculty of Languages and Translation';
+  String get facultyOfLanguagesAndTranslation => 'Faculty of Languages and Translation';
 
   @override
-  String get facultyOfMediaAndCommunicationArts =>
-      'Faculty of Media and Communication Arts';
+  String get facultyOfMediaAndCommunicationArts => 'Faculty of Media and Communication Arts';
 
   @override
   String get facultyOfMedicineAndSurgery => 'Faculty of Medicine and Surgery';
@@ -530,8 +504,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fillInTheDetailsBelow => 'Fill in the details below';
 
   @override
-  String get fillInTheDetailsBelowToRequestAHallFromA =>
-      'Fill in the details below to request a hall from administration';
+  String get fillInTheDetailsBelowToRequestAHallFromA => 'Fill in the details below to request a hall from administration';
 
   @override
   String get filters => 'Filters';
@@ -657,8 +630,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mainLinks => 'MAIN LINKS';
 
   @override
-  String get manageAndViewAllFacultyHallsAndTheirAvai =>
-      'Manage and view all faculty halls and their availability';
+  String get manageAndViewAllFacultyHallsAndTheirAvai => 'Manage and view all faculty halls and their availability';
 
   @override
   String get manageFacultyAdminAccounts => 'Manage faculty admin accounts';
@@ -751,8 +723,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noSuitableHallsAvailable => 'No Suitable Halls Available';
 
   @override
-  String get noBuildingDataAvailableForThisDay =>
-      'No building data available for this day';
+  String get noBuildingDataAvailableForThisDay => 'No building data available for this day';
 
   @override
   String get noChangesDetected => 'No changes detected';
@@ -764,12 +735,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noDaysAvailable => 'No days available';
 
   @override
-  String get noHallDataAvailableForThisBuilding =>
-      'No hall data available for this building';
+  String get noHallDataAvailableForThisBuilding => 'No hall data available for this building';
 
   @override
-  String get noHallsAvailableInThisFaculty =>
-      'No halls available in this faculty';
+  String get noHallsAvailableInThisFaculty => 'No halls available in this faculty';
 
   @override
   String get noResultsFoundForYourSearch => 'No results found for your search.';
@@ -808,23 +777,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordRequirements => 'Password Requirements';
 
   @override
-  String get passwordDoesNotMeetAllRequirements =>
-      'Password does not meet all requirements';
+  String get passwordDoesNotMeetAllRequirements => 'Password does not meet all requirements';
 
   @override
-  String get passwordDoesNotMeetRequirements =>
-      'Password does not meet requirements';
+  String get passwordDoesNotMeetRequirements => 'Password does not meet requirements';
 
   @override
   String get passwordIsRequired => 'Password is required';
 
   @override
-  String get passwordMustBeAtLeast6Characters =>
-      'Password must be at least 6 characters';
+  String get passwordMustBeAtLeast6Characters => 'Password must be at least 6 characters';
 
   @override
-  String get passwordMustNotExceed50Characters =>
-      'Password must not exceed 50 characters';
+  String get passwordMustNotExceed50Characters => 'Password must not exceed 50 characters';
 
   @override
   String get passwordsDoNotMatch => 'Passwords do not match';
@@ -866,12 +831,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pleaseEnterYourPassword => 'Please enter your password';
 
   @override
-  String get pleaseFillAllRequiredFieldsCorrectly =>
-      'Please fill all required fields correctly';
+  String get pleaseFillAllRequiredFieldsCorrectly => 'Please fill all required fields correctly';
 
   @override
-  String get pleaseProvideAReasonForRejectingThisRequ =>
-      'Please provide a reason for rejecting this request. This will be sent to the faculty admin.';
+  String get pleaseProvideAReasonForRejectingThisRequ => 'Please provide a reason for rejecting this request. This will be sent to the faculty admin.';
 
   @override
   String get pleaseSelectADay => 'Please select a day';
@@ -931,8 +894,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rejectedRequests => 'Rejected Requests';
 
   @override
-  String get rejectedRequestsWillAppearHere =>
-      'Rejected requests will appear here';
+  String get rejectedRequestsWillAppearHere => 'Rejected requests will appear here';
 
   @override
   String get rejectionReason => 'Rejection Reason';
@@ -977,8 +939,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get required => 'Required';
 
   @override
-  String get reservationCreatedSuccessfully =>
-      'Reservation created successfully!';
+  String get reservationCreatedSuccessfully => 'Reservation created successfully!';
 
   @override
   String get reservations => 'Reservations';
@@ -1080,15 +1041,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subjectName => 'Subject Name';
 
   @override
-  String get submitRequestsForHallReservationsAndUsag =>
-      'Submit requests for hall reservations and usage';
+  String get submitRequestsForHallReservationsAndUsag => 'Submit requests for hall reservations and usage';
 
   @override
   String get sunday => 'Sunday';
 
   @override
-  String get thereAreNoHallsAvailableAtTheMoment =>
-      'There are no halls available at the moment.';
+  String get thereAreNoHallsAvailableAtTheMoment => 'There are no halls available at the moment.';
 
   @override
   String get thisActionCannotBeUndone => 'This action cannot be undone.';
@@ -1157,8 +1116,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get universityCenter => 'University Center';
 
   @override
-  String get universityHallManagementSystem =>
-      'University Hall Management System';
+  String get universityHallManagementSystem => 'University Hall Management System';
 
   @override
   String get universityHallSystem => 'University Hall System';
@@ -1191,22 +1149,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get userName => 'User Name';
 
   @override
-  String get userNameMustBeAtLeast3Characters =>
-      'User Name must be at least 3 characters';
+  String get userNameMustBeAtLeast3Characters => 'User Name must be at least 3 characters';
 
   @override
   String get userDeletedSuccessfully => 'User deleted successfully';
 
   @override
-  String get userNameCannotStartOrEndWithSpaces =>
-      'User name cannot start or end with spaces';
+  String get userNameCannotStartOrEndWithSpaces => 'User name cannot start or end with spaces';
 
   @override
   String get userNameIsRequired => 'User name is required';
 
   @override
-  String get userNameMustNotExceed50Characters =>
-      'User name must not exceed 50 characters';
+  String get userNameMustNotExceed50Characters => 'User name must not exceed 50 characters';
 
   @override
   String get userUpdatedSuccessfully => 'User updated successfully';
@@ -1224,8 +1179,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get viewSchedule => 'View Schedule';
 
   @override
-  String get viewAllFacultiesAndTheirHalls =>
-      'View all faculties and their halls';
+  String get viewAllFacultiesAndTheirHalls => 'View all faculties and their halls';
 
   @override
   String get viewAllHallReservations => 'View all hall reservations';
@@ -1246,43 +1200,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get weeklySchedule => 'Weekly Schedule';
 
   @override
-  String get weeklyOccupancyPercentageForEachHallAcro =>
-      'Weekly occupancy percentage for each hall across different time slots';
+  String get weeklyOccupancyPercentageForEachHallAcro => 'Weekly occupancy percentage for each hall across different time slots';
 
   @override
   String get welcomeToOctober6University => 'Welcome to October 6 University';
 
   @override
-  String get welcomeToTheFacultyOfEngineeringAdminist =>
-      'Welcome to the Faculty of Engineering administration portal. Manage your halls, schedules, and requests efficiently.';
+  String get welcomeToTheFacultyOfEngineeringAdminist => 'Welcome to the Faculty of Engineering administration portal. Manage your halls, schedules, and requests efficiently.';
 
   @override
-  String get welcomeToTheFacultyAdminPortal =>
-      'Welcome to the faculty admin portal .';
+  String get welcomeToTheFacultyAdminPortal => 'Welcome to the faculty admin portal .';
 
   @override
-  String get welcomeToTheUniversityAdministrationPort =>
-      'Welcome to the university administration portal. Manage faculties, halls and requests efficiently.';
+  String get welcomeToTheUniversityAdministrationPort => 'Welcome to the university administration portal. Manage faculties, halls and requests efficiently.';
 
   @override
-  String get yourApprovedRequestsWillShowHere =>
-      'Your approved requests will show here';
+  String get yourApprovedRequestsWillShowHere => 'Your approved requests will show here';
 
   @override
-  String get yourPendingRequestsWillAppearHere =>
-      'Your pending requests will appear here';
+  String get yourPendingRequestsWillAppearHere => 'Your pending requests will appear here';
 
   @override
-  String get yourRequestIsBeingReviewedByTheAdmin =>
-      'Your request is being reviewed by the admin';
+  String get yourRequestIsBeingReviewedByTheAdmin => 'Your request is being reviewed by the admin';
 
   @override
-  String get sAccountTheyWillNotBeAbleToAccessTheSyst =>
-      's account? They will not be able to access the system.';
+  String get sAccountTheyWillNotBeAbleToAccessTheSyst => 's account? They will not be able to access the system.';
 
   @override
-  String get sAccountTheyWillRegainAccessToTheSystem =>
-      's account? They will regain access to the system.';
+  String get sAccountTheyWillRegainAccessToTheSystem => 's account? They will regain access to the system.';
 
   @override
   String get thisFaculty => 'This faculty';

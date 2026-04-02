@@ -96,19 +96,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get allTypes => 'جميع الأنواع';
 
   @override
-  String get allHallsAreCurrentlyOccupiedOrDoNotMatch =>
-      'جميع القاعات مشغولة حاليًا أو لا تتطابق مع طلبك.\n يرجى تعديل الطلب أو المحاولة لاحقًا.';
+  String get allHallsAreCurrentlyOccupiedOrDoNotMatch => 'جميع القاعات مشغولة حاليًا أو لا تتطابق مع طلبك.\n يرجى تعديل الطلب أو المحاولة لاحقًا.';
 
   @override
-  String get anOverviewOfUniversityHallManagementSyst =>
-      'نظرة عامة على إحصائيات نظام إدارة قاعات الجامعة';
+  String get anOverviewOfUniversityHallManagementSyst => 'نظرة عامة على إحصائيات نظام إدارة قاعات الجامعة';
 
   @override
   String get anErrorOccurred => 'حدث خطأ';
 
   @override
-  String get anErrorOccurredWhileLoadingTheData =>
-      'حدث خطأ أثناء تحميل البيانات';
+  String get anErrorOccurredWhileLoadingTheData => 'حدث خطأ أثناء تحميل البيانات';
 
   @override
   String get appliedArts => 'الفنون التطبيقية';
@@ -123,12 +120,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get approvedRequests => 'الطلبات المقبولة';
 
   @override
-  String get areYouSureYouWantToDeleteThisAdmin =>
-      'هل أنت متأكد من حذف هذا المسؤول؟';
+  String get areYouSureYouWantToDeleteThisAdmin => 'هل أنت متأكد من حذف هذا المسؤول؟';
 
   @override
-  String get areYouSureYouWantToDeleteThisRequest =>
-      'هل أنت متأكد من حذف هذا الطلب؟ لا يمكن التراجع عن هذا الإجراء.';
+  String get areYouSureYouWantToDeleteThisRequest => 'هل أنت متأكد من حذف هذا الطلب؟ لا يمكن التراجع عن هذا الإجراء.';
 
   @override
   String get assignNotify => 'تعيين وإشعار';
@@ -170,8 +165,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get backToBuildings => 'العودة إلى المباني';
 
   @override
-  String get bookAHallByFillingCourseDetailsAndSelect =>
-      'احجز قاعة بملء تفاصيل الدورة، اليوم، والفترة';
+  String get bookAHallByFillingCourseDetailsAndSelect => 'احجز قاعة بملء تفاصيل الدورة، اليوم، والفترة';
 
   @override
   String get buildingFloor => 'المبنى ؟, الدور ؟';
@@ -213,8 +207,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get clearAll => 'مسح الكل';
 
   @override
-  String get clickOnABuildingToViewDetailedHallOccupa =>
-      'انقر على المبنى لعرض تفاصيل الإشغال لكل وقت';
+  String get clickOnABuildingToViewDetailedHallOccupa => 'انقر على المبنى لعرض تفاصيل الإشغال لكل وقت';
 
   @override
   String get close => 'إغلاق';
@@ -250,20 +243,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get createSchedule => 'إنشاء جدول';
 
   @override
-  String get createAndManageFacultyAdministratorAccou =>
-      'إنشاء وإدارة حسابات مسؤولي الكليات';
+  String get createAndManageFacultyAdministratorAccou => 'إنشاء وإدارة حسابات مسؤولي الكليات';
 
   @override
-  String get createNewSchedulesForFacultyHallsAndClas =>
-      'إنشاء جداول جديدة للقاعات والمحاضرات';
+  String get createNewSchedulesForFacultyHallsAndClas => 'إنشاء جداول جديدة للقاعات والمحاضرات';
 
   @override
-  String get createYourFirstHallBookingRequest =>
-      'قم بإنشاء طلب الحجز הראשון الخاص بك';
+  String get createYourFirstHallBookingRequest => 'قم بإنشاء طلب الحجز הראשון الخاص بك';
 
   @override
-  String get createYourFirstReservationToSeeItHere =>
-      'قم بإنشاء حجزك الأول لرؤيته هنا';
+  String get createYourFirstReservationToSeeItHere => 'قم بإنشاء حجزك الأول لرؤيته هنا';
 
   @override
   String get dashboard => 'لوحة التحكم';
@@ -335,8 +324,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enterAValidEmailAddress => 'أدخل بريداً إلكترونياً صحيحاً';
 
   @override
-  String get enterAValidNameLettersOnlyAtLeast3Charac =>
-      'أدخل اسماً صحيحاً (أحرف فقط، 3 أحرف على الأقل)';
+  String get enterAValidNameLettersOnlyAtLeast3Charac => 'أدخل اسماً صحيحاً (أحرف فقط، 3 أحرف على الأقل)';
 
   @override
   String get enterAValidPhoneNumber => 'أدخل رقم هاتف صحيح';
@@ -357,8 +345,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enterName => 'أدخل الاسم';
 
   @override
-  String get enterNewPasswordLeaveEmptyToKeepCurrent =>
-      'أدخل كلمة مرور جديدة (اتركه فارغاً للاحتفاظ بالحالية)';
+  String get enterNewPasswordLeaveEmptyToKeepCurrent => 'أدخل كلمة مرور جديدة (اتركه فارغاً للاحتفاظ بالحالية)';
 
   @override
   String get enterPassword => 'أدخل كلمة المرور';
@@ -400,8 +387,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get exitApp => 'خروج من التطبيق';
 
   @override
-  String get exploreAllFacultiesAndTheirLectureHalls =>
-      'استكشف الكليات وقاعات المحاضرات';
+  String get exploreAllFacultiesAndTheirLectureHalls => 'استكشف الكليات وقاعات المحاضرات';
 
   @override
   String get exploreAllHalls => 'استكشاف كل القاعات';
@@ -410,8 +396,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get faculties => 'الكليات';
 
   @override
-  String get facultiesWillAppearHereOnceAdded =>
-      'ستظهر الكليات هنا بعد إضافتها';
+  String get facultiesWillAppearHereOnceAdded => 'ستظهر الكليات هنا بعد إضافتها';
 
   @override
   String get faculty => 'الكلية';
@@ -438,8 +423,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get facultyOfAppliedArts => 'كلية الفنون التطبيقية';
 
   @override
-  String get facultyOfAppliedHealthSciencesTechnology =>
-      'كلية العلوم الصحية التطبيقية';
+  String get facultyOfAppliedHealthSciencesTechnology => 'كلية العلوم الصحية التطبيقية';
 
   @override
   String get facultyOfDentistry => 'كلية طب الأسنان';
@@ -454,8 +438,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get facultyOfEngineering => 'كلية الهندسة';
 
   @override
-  String get facultyOfInformationSystemsAndComputerSc =>
-      'كلية نظم المعلومات وعلوم الحاسب';
+  String get facultyOfInformationSystemsAndComputerSc => 'كلية نظم المعلومات وعلوم الحاسب';
 
   @override
   String get facultyOfLanguagesAndTranslation => 'كلية اللغات والترجمة';
@@ -521,8 +504,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fillInTheDetailsBelow => 'قم بملء التفاصيل أدناه';
 
   @override
-  String get fillInTheDetailsBelowToRequestAHallFromA =>
-      'قم بملء النموذج لطلب قاعة من الإدارة';
+  String get fillInTheDetailsBelowToRequestAHallFromA => 'قم بملء النموذج لطلب قاعة من الإدارة';
 
   @override
   String get filters => 'المرشحات';
@@ -585,8 +567,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get invalid => 'غير صالح';
 
   @override
-  String get invalidUsernameOrPassword =>
-      'اسم المستخدم أو كلمة المرور غير صحيحة';
+  String get invalidUsernameOrPassword => 'اسم المستخدم أو كلمة المرور غير صحيحة';
 
   @override
   String get lab => 'معمل';
@@ -649,8 +630,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mainLinks => 'الروابط الرئيسية';
 
   @override
-  String get manageAndViewAllFacultyHallsAndTheirAvai =>
-      'إدارة وعرض جميع القاعات وتوفرها';
+  String get manageAndViewAllFacultyHallsAndTheirAvai => 'إدارة وعرض جميع القاعات وتوفرها';
 
   @override
   String get manageFacultyAdminAccounts => 'إدارة حسابات مسؤولي الكليات';
@@ -743,8 +723,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noSuitableHallsAvailable => 'لا توجد قاعات مناسبة متاحة';
 
   @override
-  String get noBuildingDataAvailableForThisDay =>
-      'لا تتوافر بيانات للمباني لهذا اليوم';
+  String get noBuildingDataAvailableForThisDay => 'لا تتوافر بيانات للمباني لهذا اليوم';
 
   @override
   String get noChangesDetected => 'لم يتم إجراء تغييرات';
@@ -756,12 +735,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noDaysAvailable => 'الأيام غير متوفرة';
 
   @override
-  String get noHallDataAvailableForThisBuilding =>
-      'لا تتوافر بيانات للقاعات بهذا المبنى';
+  String get noHallDataAvailableForThisBuilding => 'لا تتوافر بيانات للقاعات بهذا المبنى';
 
   @override
-  String get noHallsAvailableInThisFaculty =>
-      'لا توجد قاعات متاحة في هذه الكلية';
+  String get noHallsAvailableInThisFaculty => 'لا توجد قاعات متاحة في هذه الكلية';
 
   @override
   String get noResultsFoundForYourSearch => 'بدون نتائج تناسب بحثك.';
@@ -800,23 +777,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get passwordRequirements => 'متطلبات كلمة المرور';
 
   @override
-  String get passwordDoesNotMeetAllRequirements =>
-      'كلمة المرور لا تفي بالمتطلبات';
+  String get passwordDoesNotMeetAllRequirements => 'كلمة المرور لا تفي بالمتطلبات';
 
   @override
-  String get passwordDoesNotMeetRequirements =>
-      'كلمة المرور غير مطابقة للمتطلبات';
+  String get passwordDoesNotMeetRequirements => 'كلمة المرور غير مطابقة للمتطلبات';
 
   @override
   String get passwordIsRequired => 'كلمة المرور مطلوبة';
 
   @override
-  String get passwordMustBeAtLeast6Characters =>
-      'كلمة المرور يجب أن لا تقل عن 6 أحرف';
+  String get passwordMustBeAtLeast6Characters => 'كلمة المرور يجب أن لا تقل عن 6 أحرف';
 
   @override
-  String get passwordMustNotExceed50Characters =>
-      'كلمة المرور لا تتجاوز 50 حرف';
+  String get passwordMustNotExceed50Characters => 'كلمة المرور لا تتجاوز 50 حرف';
 
   @override
   String get passwordsDoNotMatch => 'كلمات المرور غير متطابقة';
@@ -858,12 +831,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pleaseEnterYourPassword => 'أدخل كلمة المرور';
 
   @override
-  String get pleaseFillAllRequiredFieldsCorrectly =>
-      'يرجى ملء جميع الحقول بشكل صحيح';
+  String get pleaseFillAllRequiredFieldsCorrectly => 'يرجى ملء جميع الحقول بشكل صحيح';
 
   @override
-  String get pleaseProvideAReasonForRejectingThisRequ =>
-      'يرجى توفير سبب الرفض لإشعار مسؤول الكلية.';
+  String get pleaseProvideAReasonForRejectingThisRequ => 'يرجى توفير سبب الرفض لإشعار مسؤول الكلية.';
 
   @override
   String get pleaseSelectADay => 'يرجى تحديد اليوم';
@@ -1070,15 +1041,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get subjectName => 'اسم المادة';
 
   @override
-  String get submitRequestsForHallReservationsAndUsag =>
-      'تقديم طلبات حجوزات القاعات والاستخدام';
+  String get submitRequestsForHallReservationsAndUsag => 'تقديم طلبات حجوزات القاعات والاستخدام';
 
   @override
   String get sunday => 'الأحد';
 
   @override
-  String get thereAreNoHallsAvailableAtTheMoment =>
-      'لايوجد قاعات متاحة باللحظة الحالية';
+  String get thereAreNoHallsAvailableAtTheMoment => 'لايوجد قاعات متاحة باللحظة الحالية';
 
   @override
   String get thisActionCannotBeUndone => 'لا يمكن التراجع عن هذا الإجراء.';
@@ -1180,15 +1149,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get userName => 'اسم المستخدم';
 
   @override
-  String get userNameMustBeAtLeast3Characters =>
-      'يجب أن لا يقل اسم المستخدم عن 3 أحرف';
+  String get userNameMustBeAtLeast3Characters => 'يجب أن لا يقل اسم المستخدم عن 3 أحرف';
 
   @override
   String get userDeletedSuccessfully => 'تم حذف المستخدم بنجاح';
 
   @override
-  String get userNameCannotStartOrEndWithSpaces =>
-      'لا يجب أن يبدأ الاسم بمسافات';
+  String get userNameCannotStartOrEndWithSpaces => 'لا يجب أن يبدأ الاسم بمسافات';
 
   @override
   String get userNameIsRequired => 'من فضلك أدخل اسم المستخدم';
@@ -1212,8 +1179,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get viewSchedule => 'عرض الجدول';
 
   @override
-  String get viewAllFacultiesAndTheirHalls =>
-      'عرض كل الكليات والقاعات الخاصة بها';
+  String get viewAllFacultiesAndTheirHalls => 'عرض كل الكليات والقاعات الخاصة بها';
 
   @override
   String get viewAllHallReservations => 'عرض حجوزات القاعات';
@@ -1234,23 +1200,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get weeklySchedule => 'الجدول الأسبوعي';
 
   @override
-  String get weeklyOccupancyPercentageForEachHallAcro =>
-      'نسبة إشغال القاعة الأسبوعية عبر الفترات المختلفة';
+  String get weeklyOccupancyPercentageForEachHallAcro => 'نسبة إشغال القاعة الأسبوعية عبر الفترات المختلفة';
 
   @override
   String get welcomeToOctober6University => 'مرحبًا بك في جامعة 6 أكتوبر';
 
   @override
-  String get welcomeToTheFacultyOfEngineeringAdminist =>
-      'أهلاً بك بإدارة شؤون الهندسة. أدر القاعات والأنظمة هنا كفاءة.';
+  String get welcomeToTheFacultyOfEngineeringAdminist => 'أهلاً بك بإدارة شؤون الهندسة. أدر القاعات والأنظمة هنا كفاءة.';
 
   @override
-  String get welcomeToTheFacultyAdminPortal =>
-      'مرحبًا بك في لوحة مديري الكليات.';
+  String get welcomeToTheFacultyAdminPortal => 'مرحبًا بك في لوحة مديري الكليات.';
 
   @override
-  String get welcomeToTheUniversityAdministrationPort =>
-      'لوحة إدارة الجامعة المركزية. تحكم بالطلبات ومراقبات الكليات.';
+  String get welcomeToTheUniversityAdministrationPort => 'لوحة إدارة الجامعة المركزية. تحكم بالطلبات ومراقبات الكليات.';
 
   @override
   String get yourApprovedRequestsWillShowHere => 'طلباتك المقبولة ستعرض هنا';
@@ -1259,16 +1221,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get yourPendingRequestsWillAppearHere => 'طلباتك المعلقة ستظهر هنا';
 
   @override
-  String get yourRequestIsBeingReviewedByTheAdmin =>
-      'طلبك قيد المراجعة بواسطة مسؤول الجامعة';
+  String get yourRequestIsBeingReviewedByTheAdmin => 'طلبك قيد المراجعة بواسطة مسؤول الجامعة';
 
   @override
-  String get sAccountTheyWillNotBeAbleToAccessTheSyst =>
-      'بحسابه؟ لن يتمكن من الدخول للمنظومة.';
+  String get sAccountTheyWillNotBeAbleToAccessTheSyst => 'بحسابه؟ لن يتمكن من الدخول للمنظومة.';
 
   @override
-  String get sAccountTheyWillRegainAccessToTheSystem =>
-      'سيكون قادرًا على تسجيل الدخول.';
+  String get sAccountTheyWillRegainAccessToTheSystem => 'سيكون قادرًا على تسجيل الدخول.';
 
   @override
   String get thisFaculty => 'مخصصة لهذه الكلية';

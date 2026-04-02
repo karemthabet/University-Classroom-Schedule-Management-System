@@ -305,7 +305,7 @@ class _AddHallDialogState extends State<AddHallDialog> {
                                         ),
                                       )
                                     : DropdownButtonFormField<int>(
-                                        initialValue: _selectedHallTypeId,
+                                        value: _selectedHallTypeId,
                                         isExpanded: true,
                                         decoration: _dropdownDecoration(
                                           AppLocalizations.of(
@@ -347,7 +347,7 @@ class _AddHallDialogState extends State<AddHallDialog> {
                                 label: AppLocalizations.of(context)!.faculty,
                                 isRequired: true,
                                 child: DropdownButtonFormField<String>(
-                                  initialValue: _selectedFacultyName,
+                                  value: _selectedFacultyName,
                                   isExpanded: true,
                                   decoration: _dropdownDecoration(
                                     AppLocalizations.of(context)!.selectFaculty,

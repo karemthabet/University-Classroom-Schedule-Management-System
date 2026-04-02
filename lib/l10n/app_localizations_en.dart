@@ -12,6 +12,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get approved => 'APPROVED';
 
   @override
+  String get copyrightAllRightsReserved => 'October 6 University. All rights reserved.';
+
+  @override
   String get assigned => 'ASSIGNED';
 
   @override

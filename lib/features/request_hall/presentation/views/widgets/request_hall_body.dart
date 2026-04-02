@@ -351,7 +351,7 @@ class _RequestHallBodyState extends State<RequestHallBody> {
             borderRadius: BorderRadius.circular(8.r),
           ),
           child: DropdownButtonFormField<String>(
-            initialValue: _selectedPurpose,
+            value: _selectedPurpose,
             onChanged: (value) => setState(() => _selectedPurpose = value),
             decoration: InputDecoration(
               border: InputBorder.none,
@@ -431,7 +431,7 @@ class _RequestHallBodyState extends State<RequestHallBody> {
                   ),
                 )
               : DropdownButtonFormField<T>(
-                  initialValue: value,
+                  value: value,
                   onChanged: onChanged,
                   decoration: InputDecoration(
                     border: InputBorder.none,

@@ -13,8 +13,9 @@ import 'package:whatsapp/features/request_hall/presentation/views/widgets/reques
 import '../home/presentation/views/widgets/home_admin_view_body.dart';
 import 'package:whatsapp/core/widgets/header.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:whatsapp/core/widgets/custom_language_switcher.dart';
 import 'package:whatsapp/l10n/app_localizations.dart';
-import 'package:whatsapp/my_app.dart';
+
 
 class MainLayoutFacultyAdmin extends StatefulWidget {
   const MainLayoutFacultyAdmin({super.key});
@@ -50,9 +51,6 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutFacultyAdmin> {
         case 2:
           _currentBody = const CreateScheduleBody();
           break;
-        // case 3:
-        //   _currentBody = const SchedulesBody();
-        //   break;
         case 4:
           _currentBody = const RequestHallBody();
           break;
@@ -80,11 +78,9 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutFacultyAdmin> {
       onPopInvoked: (bool didPop) {
         if (didPop) return;
 
-        // If not on home screen, go to home
         if (_currentIndex != 0) {
           _updateBodyFromIndex(0);
         } else {
-          // If already on home, show exit dialog
           _showExitDialog(context);
         }
       },
@@ -124,7 +120,6 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutFacultyAdmin> {
           TextButton(
             onPressed: () {
               Navigator.of(context).pop();
-              // Exit app (you might want to use SystemNavigator.pop() or exit(0))
             },
             child: const Text('Exit'),
           ),
@@ -154,14 +149,8 @@ class _SidebarFacultyAdminState extends State<SidebarFacultyAdmin> {
   late List<SidebarItem> _items;
 
   @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Initialize items with localization
     _items = [
       SidebarItem(
         icon: Icons.home,
@@ -181,12 +170,6 @@ class _SidebarFacultyAdminState extends State<SidebarFacultyAdmin> {
         route: '/create schedule',
         index: 2,
       ),
-      // SidebarItem(
-      //   icon: Icons.calendar_today,
-      //   title: 'Schedules',
-      //   route: '/schedules',
-      //   index: 3,
-      // ),
       SidebarItem(
         icon: Icons.request_page,
         title: AppLocalizations.of(context)!.requestHall,
@@ -202,53 +185,8 @@ class _SidebarFacultyAdminState extends State<SidebarFacultyAdmin> {
     ];
   }
 
-  void _changeLanguage(Locale newLocale) {
-    MyApp.setLocale(context, newLocale);
-  }
-
-  void _showLanguageDialog() {
-    showDialog(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: Text(AppLocalizations.of(context)!.selectLanguage),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                title: Text(AppLocalizations.of(context)!.english),
-                onTap: () {
-                  _changeLanguage(const Locale('en'));
-                  Navigator.pop(dialogContext);
-                },
-              ),
-              ListTile(
-                title: Text(AppLocalizations.of(context)!.arabic),
-                onTap: () {
-                  _changeLanguage(const Locale('ar'));
-                  Navigator.pop(dialogContext);
-                },
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    if (_items == null) {
-      return Container(
-        width: 180.w,
-        height: MediaQuery.of(context).size.height,
-        color: const Color(0xFF28658F),
-        child: const Center(
-          child: CircularProgressIndicator(color: Colors.white),
-        ),
-      );
-    }
-
     return Container(
       width: 180.w,
       height: MediaQuery.of(context).size.height,
@@ -270,7 +208,6 @@ class _SidebarFacultyAdminState extends State<SidebarFacultyAdmin> {
                   fit: BoxFit.contain,
                 ),
                 8.h.ph,
-
                 Text(
                   'جامعة 6 أكتوبر',
                   style: GoogleFonts.cairo(
@@ -280,7 +217,6 @@ class _SidebarFacultyAdminState extends State<SidebarFacultyAdmin> {
                   ),
                   textAlign: TextAlign.center,
                 ),
-
                 Text(
                   'OCTOBER 6 UNIVERSITY',
                   style: GoogleFonts.poppins(
@@ -293,11 +229,7 @@ class _SidebarFacultyAdminState extends State<SidebarFacultyAdmin> {
               ],
             ),
           ),
-
-          // =========================================================================
           80.h.ph,
-
-          // Menu items
           Expanded(
             child: SizedBox(
               width: 160.w,
@@ -311,41 +243,12 @@ class _SidebarFacultyAdminState extends State<SidebarFacultyAdmin> {
               ),
             ),
           ),
-
-          Container(
-            width: 160.w,
-            height: 40.h,
-            margin: EdgeInsets.only(bottom: 16.h),
-            child: TextButton(
-              onPressed: _showLanguageDialog,
-              style: TextButton.styleFrom(
-                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8.r),
-                ),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.language,
-                    size: 22.w,
-                    color: const Color.fromARGB(185, 255, 255, 255),
-                  ),
-                  8.w.pw,
-                  Text(
-                    AppLocalizations.of(context)!.language,
-                    style: GoogleFonts.rethinkSans(
-                      fontWeight: FontWeight.w500,
-                      fontSize: 13.sp,
-                      color: const Color(0xFFCCD6E0),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+          
+          // Custom Language Switcher
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 24),
+            child: CustomLanguageSwitcher(),
           ),
-          // =================================
 
           // Log out Button
           Container(
@@ -390,7 +293,6 @@ class _SidebarFacultyAdminState extends State<SidebarFacultyAdmin> {
     );
   }
 
-  // Sidebar item widget
   Widget _buildSidebarItem(SidebarItem item) {
     final isSelected = widget.currentIndex == item.index;
 

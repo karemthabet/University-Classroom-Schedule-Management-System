@@ -3,7 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import 'social_icon_button.dart';
-import 'package:whatsapp/l10n/app_localizations.dart';
+
 
 Widget buildSocialRow(BuildContext context) {
   return Row(
@@ -48,11 +48,11 @@ Widget buildSocialRow(BuildContext context) {
                 ),
               ),
               Text(
-                AppLocalizations.of(context)!.october6University,
+                'OCTOBER 6 UNIVERSITY',
                 style: GoogleFonts.poppins(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
-                  fontSize: 18,
+                  fontSize: 16, // Slightly smaller for professional look
                 ),
               ),
             ],

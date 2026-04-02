@@ -395,7 +395,7 @@ class _EditHallDialogPrimaryState extends State<EditHallDialogPrimary> {
                                         ),
                                       )
                                     : DropdownButtonFormField<int>(
-                                        initialValue: _selectedHallTypeId,
+                                        value: _selectedHallTypeId,
                                         isExpanded: true,
                                         decoration: _dropdownDecoration(
                                           AppLocalizations.of(
@@ -432,7 +432,7 @@ class _EditHallDialogPrimaryState extends State<EditHallDialogPrimary> {
                                 )!.primaryFaculty,
                                 isRequired: true,
                                 child: DropdownButtonFormField<String>(
-                                  initialValue: _selectedFacultyName,
+                                  value: _selectedFacultyName,
                                   isExpanded: true,
                                   decoration: _dropdownDecoration(
                                     AppLocalizations.of(context)!.selectFaculty,

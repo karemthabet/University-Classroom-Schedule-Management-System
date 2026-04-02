@@ -387,7 +387,7 @@ class _EditRequestDialogState extends State<EditRequestDialog> {
     required Function(T?) onChanged,
   }) {
     return DropdownButtonFormField<T>(
-      initialValue: value,
+      value: value,
       hint: Text(
         hint,
         style: GoogleFonts.inter(fontSize: 14, color: const Color(0xFF94A3B8)),

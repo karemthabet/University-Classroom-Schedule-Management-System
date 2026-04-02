@@ -5,9 +5,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/core/Cached/get_storage.dart';
 import 'package:whatsapp/core/Cached/secure_storage.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
+import 'package:whatsapp/core/widgets/custom_language_switcher.dart';
 import '../utils/routers/routes_name.dart';
 import 'package:whatsapp/l10n/app_localizations.dart';
-import 'package:whatsapp/my_app.dart';
 
 class SidebarAdmin extends StatefulWidget {
   final int currentIndex;
@@ -64,40 +64,6 @@ class _SidebarAdminState extends State<SidebarAdmin> {
       index: 5,
     ),
   ];
-
-  void _changeLanguage(Locale newLocale) {
-    MyApp.setLocale(context, newLocale);
-  }
-
-  void _showLanguageDialog() {
-    showDialog(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: Text(AppLocalizations.of(context)!.selectLanguage),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                title: Text(AppLocalizations.of(context)!.english),
-                onTap: () {
-                  _changeLanguage(const Locale('en'));
-                  Navigator.pop(dialogContext);
-                },
-              ),
-              ListTile(
-                title: Text(AppLocalizations.of(context)!.arabic),
-                onTap: () {
-                  _changeLanguage(const Locale('ar'));
-                  Navigator.pop(dialogContext);
-                },
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -157,40 +123,13 @@ class _SidebarAdminState extends State<SidebarAdmin> {
               ),
             ),
           ),
-          // أيقونة اللغة
-          Container(
-            width: 160.w,
-            height: 40.h,
-            margin: EdgeInsets.only(bottom: 16.h),
-            child: TextButton(
-              onPressed: _showLanguageDialog, // Call the dialog method
-              style: TextButton.styleFrom(
-                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8.r),
-                ),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.language,
-                    size: 22.w,
-                    color: const Color.fromARGB(185, 255, 255, 255),
-                  ),
-                  8.w.pw,
-                  Text(
-                    AppLocalizations.of(context)!.language,
-                    style: GoogleFonts.rethinkSans(
-                      fontWeight: FontWeight.w500,
-                      fontSize: 13.sp,
-                      color: const Color(0xFFCCD6E0),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+          
+          // Custom Language Switcher
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 24),
+            child: CustomLanguageSwitcher(),
           ),
+
           //Log out
           Container(
             width: 160.w,
@@ -234,7 +173,7 @@ class _SidebarAdminState extends State<SidebarAdmin> {
     );
   }
 
-  // Sidebar
+  // Sidebar Item Builder
   Widget _buildSidebarItem(SidebarItem item) {
     final isSelected = widget.currentIndex == item.index;
     return Container(

@@ -37,7 +37,7 @@ class Header extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  AppLocalizations.of(context)!.october6University,
+                  'OCTOBER 6 UNIVERSITY',
                   style: GoogleFonts.poppins(
                     fontSize: 13,
                     fontWeight: FontWeight.w500,

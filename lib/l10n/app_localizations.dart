@@ -101,6 +101,12 @@ abstract class AppLocalizations {
   /// **'APPROVED'**
   String get approved;
 
+  /// No description provided for @copyrightAllRightsReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'October 6 University. All rights reserved.'**
+  String get copyrightAllRightsReserved;
+
   /// No description provided for @assigned.
   ///
   /// In en, this message translates to:

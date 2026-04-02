@@ -488,7 +488,7 @@ class _AddAdminViewBodyState extends State<AddAdminViewBody> {
         ),
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
-          initialValue: _selectedFacultyName,
+          value: _selectedFacultyName,
           hint: Text(
             AppLocalizations.of(context)!.selectFaculty,
             style: GoogleFonts.poppins(

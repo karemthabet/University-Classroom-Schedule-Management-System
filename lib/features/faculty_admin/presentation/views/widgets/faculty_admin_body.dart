@@ -324,7 +324,7 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
                       ),
                       const SizedBox(height: 8),
                       DropdownButtonFormField<String>(
-                        initialValue: selectedFacultyName,
+                        value: selectedFacultyName,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
                             return AppLocalizations.of(context)!.pleaseSelectAFaculty;
@@ -727,7 +727,7 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
                     ),
                     const SizedBox(height: 8),
                     DropdownButtonFormField<String>(
-                      initialValue: selectedFacultyName,
+                      value: selectedFacultyName,
                       validator: (value) {
                         if (value == null || value.isEmpty) {
                           return AppLocalizations.of(context)!.pleaseSelectAFaculty;

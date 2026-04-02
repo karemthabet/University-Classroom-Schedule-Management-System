@@ -12,6 +12,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get approved => 'موافق عليه';
 
   @override
+  String get copyrightAllRightsReserved => ' جامعة 6 أكتوبر. جميع الحقوق محفوظة.';
+
+  @override
   String get assigned => 'مُعيّن';
 
   @override

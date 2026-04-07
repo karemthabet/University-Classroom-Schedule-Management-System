@@ -8,6 +8,7 @@ class CustomInputField extends StatelessWidget {
   final String label;
   final String hintText;
   final TextEditingController? controller;
+  final Function(String)? onChanged;
   final double? width;
 
   const CustomInputField({
@@ -15,6 +16,7 @@ class CustomInputField extends StatelessWidget {
     required this.label,
     required this.hintText,
     this.controller,
+    this.onChanged,
     this.width,
   });
 
@@ -39,6 +41,7 @@ class CustomInputField extends StatelessWidget {
           ),
           child: TextField(
             controller: controller,
+            onChanged: onChanged,
             decoration: InputDecoration(
               hintText: hintText,
               hintStyle: AppTextStyles.bodyMedium(context).copyWith(

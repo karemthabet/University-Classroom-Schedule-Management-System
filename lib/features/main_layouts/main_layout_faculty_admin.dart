@@ -6,7 +6,7 @@ import 'package:whatsapp/core/Cached/secure_storage.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/utils/routers/routes_name.dart';
 import 'package:whatsapp/features/all_halls_faculty_admin/presentation/views/widgets/all_halls_faculty_admin_body.dart';
-import 'package:whatsapp/features/create_schedule/presentation/views/widgets/create_schedule_body.dart';
+import 'package:whatsapp/features/create_schedule/presentation/views/create_schedule_view.dart';
 import 'package:whatsapp/features/home/presentation/views/widgets/home_faculty_view_body.dart';
 import 'package:whatsapp/features/request_hall/presentation/views/request_status_view.dart';
 import 'package:whatsapp/features/request_hall/presentation/views/widgets/request_hall_body.dart';
@@ -49,7 +49,7 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutFacultyAdmin> {
           _currentBody = const AllHallsFacultyAdminView();
           break;
         case 2:
-          _currentBody = const CreateScheduleBody();
+          _currentBody = const CreateScheduleView();
           break;
         case 4:
           _currentBody = const RequestHallBody();

@@ -52,10 +52,11 @@ class _MyAppState extends State<MyApp> {
       builder: (_, __) {
         return MaterialApp(
           // Use a fallback title until localizations are ready
-          title: _localizationsReady
-              ? AppLocalizations.of(context)?.universityHallSystem ??
-                    'University Hall System'
-              : 'University Hall System',
+          title:
+              _localizationsReady
+                  ? AppLocalizations.of(context)?.universityHallSystem ??
+                      'University Hall System'
+                  : 'University Hall System',
           theme: ThemeData(
             primarySwatch: Colors.blue,
             useMaterial3: true,
@@ -73,16 +74,17 @@ class _MyAppState extends State<MyApp> {
   }
 
   String _getInitialRoute() {
-    if (globalToken == null || globalToken!.isEmpty) {
-      return Routes.login;
-    }
-    final role = GetStoragePrefs.getRole();
-    log('role is = $role');
+    return Routes.mainLayoutFacultyAdmin;
+    // if (globalToken == null || globalToken!.isEmpty) {
+    //   return Routes.login;
+    // }
+    // final role = GetStoragePrefs.getRole();
+    // log('role is = $role');
 
-    if (role == 'UniversityAdmin') {
-      return Routes.mainLayoutUniversityAdmin;
-    } else {
-      return Routes.mainLayoutFacultyAdmin;
-    }
+    // if (role == 'UniversityAdmin') {
+    //   return Routes.mainLayoutUniversityAdmin;
+    // } else {
+    //   return Routes.mainLayoutFacultyAdmin;
+    // }
   }
 }

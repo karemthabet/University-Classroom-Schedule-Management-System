@@ -16,6 +16,8 @@ import 'package:whatsapp/core/widgets/header.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:whatsapp/core/widgets/custom_language_switcher.dart';
 import 'package:whatsapp/l10n/app_localizations.dart';
+import 'package:whatsapp/features/faculty_management/presentation/views/faculty_structure_view.dart';
+import 'package:whatsapp/features/faculty_management/presentation/views/faculty_resources_view.dart';
 
 
 class MainLayoutFacultyAdmin extends StatefulWidget {
@@ -63,6 +65,12 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutFacultyAdmin> {
           break;
         case 6:
           _currentBody = const RequestStausViewBody();
+          break;
+        case 7:
+          _currentBody = const FacultyStructureView();
+          break;
+        case 8:
+          _currentBody = const FacultyResourcesView();
           break;
         default:
           _currentBody = HomeAdminViewBody(onQuickAccessTap: _onQuickAccessTap);
@@ -142,21 +150,22 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutFacultyAdmin> {
   }
 
   void _showExitDialog(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Exit App'),
-        content: const Text('Do you want to exit the application?'),
+        title: Text(l10n.exitApp),
+        content: Text(l10n.doYouWantToExitTheApplication),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () {
               Navigator.of(context).pop();
             },
-            child: const Text('Exit'),
+            child: Text(l10n.exit),
           ),
         ],
       ),
@@ -228,6 +237,18 @@ class _SidebarFacultyAdminState extends State<SidebarFacultyAdmin> {
         title: AppLocalizations.of(context)!.requestStatuse,
         route: '/request status',
         index: 6,
+      ),
+      SidebarItem(
+        icon: Icons.account_tree,
+        title: AppLocalizations.of(context)!.facultyStructure,
+        route: '/structure',
+        index: 7,
+      ),
+      SidebarItem(
+        icon: Icons.people_alt,
+        title: AppLocalizations.of(context)!.facultyResources,
+        route: '/resources',
+        index: 8,
       ),
     ];
   }

@@ -54,6 +54,57 @@ class AppLocalizationsAr extends AppLocalizations {
   String get staffSchedules => 'جداول أعضاء هيئة التدريس';
 
   @override
+  String get facultyStructure => 'هيكل الكلية';
+
+  @override
+  String get facultyResources => 'موارد الكلية';
+
+  @override
+  String get manageLevelsSubjectsGroups => 'إدارة المستويات، المواد، والمجموعات';
+
+  @override
+  String get manageDoctorsDepartments => 'إدارة أعضاء هيئة التدريس والأقسام';
+
+  @override
+  String get levels => 'المستويات الدراسية';
+
+  @override
+  String get subjects => 'المواد الدراسية';
+
+  @override
+  String get groups => 'المجموعات';
+
+  @override
+  String get doctors => 'أعضاء هيئة التدريس';
+
+  @override
+  String get departments => 'الأقسام العلمية';
+
+  @override
+  String get addLevel => 'إضافة مستوى';
+
+  @override
+  String get editLevel => 'تعديل المستوى';
+
+  @override
+  String get deleteLevel => 'حذف المستوى';
+
+  @override
+  String get levelName => 'اسم المستوى';
+
+  @override
+  String get subjectName => 'اسم المادة';
+
+  @override
+  String get groupName => 'اسم المجموعة';
+
+  @override
+  String get departmentName => 'اسم القسم';
+
+  @override
+  String get facultyManagement => 'إدارة الكلية';
+
+  @override
   String get adding => 'جارٍ الإضافة...';
 
   @override
@@ -1045,9 +1096,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get studySchedule => 'الجدول الدراسي';
-
-  @override
-  String get subjectName => 'اسم المادة';
 
   @override
   String get submitRequestsForHallReservationsAndUsag => 'تقديم طلبات حجوزات القاعات والاستخدام';

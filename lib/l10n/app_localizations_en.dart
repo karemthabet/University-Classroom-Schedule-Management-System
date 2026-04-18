@@ -54,6 +54,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String get staffSchedules => 'Staff Schedules';
 
   @override
+  String get facultyStructure => 'Faculty Structure';
+
+  @override
+  String get facultyResources => 'Faculty Resources';
+
+  @override
+  String get manageLevelsSubjectsGroups => 'Manage levels, subjects, and groups';
+
+  @override
+  String get manageDoctorsDepartments => 'Manage faculty staff and departments';
+
+  @override
+  String get levels => 'Levels';
+
+  @override
+  String get subjects => 'Subjects';
+
+  @override
+  String get groups => 'Groups';
+
+  @override
+  String get doctors => 'Faculty Staff';
+
+  @override
+  String get departments => 'Departments';
+
+  @override
+  String get addLevel => 'Add Level';
+
+  @override
+  String get editLevel => 'Edit Level';
+
+  @override
+  String get deleteLevel => 'Delete Level';
+
+  @override
+  String get levelName => 'Level Name';
+
+  @override
+  String get subjectName => 'Subject Name';
+
+  @override
+  String get groupName => 'Group Name';
+
+  @override
+  String get departmentName => 'Department Name';
+
+  @override
+  String get facultyManagement => 'Faculty Management';
+
+  @override
   String get adding => 'Adding...';
 
   @override
@@ -1045,9 +1096,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get studySchedule => 'Study Schedule';
-
-  @override
-  String get subjectName => 'Subject Name';
 
   @override
   String get submitRequestsForHallReservationsAndUsag => 'Submit requests for hall reservations and usage';

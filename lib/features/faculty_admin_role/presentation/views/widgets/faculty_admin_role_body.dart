@@ -219,15 +219,25 @@ class _FacultyAdminBodyState extends State<FacultyAdminroleBody> {
                             children: [
                               Expanded(
                                 child: _buildCustomCard(
-                                  title: AppLocalizations.of(
-                                    context,
-                                  )!.requestHall,
-                                  description: AppLocalizations.of(
-                                    context,
-                                  )!.submitRequestsForHallReservationsAndUsag,
-                                  icon: Icons.request_quote,
-                                  iconColor: AppColors.warning,
-                                  index: 4,
+                                  title: 'هيكل الكلية',
+                                  description: 'إدارة المستويات، المواد، والمجموعات',
+                                  icon: Icons.account_tree,
+                                  iconColor: Colors.deepPurple,
+                                  index: 5,
+                                ),
+                              ),
+                            ],
+                          ),
+                          16.h.ph,
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _buildCustomCard(
+                                  title: 'موارد الكلية',
+                                  description: 'إدارة أعضاء هيئة التدريس والأقسام',
+                                  icon: Icons.people_alt,
+                                  iconColor: Colors.teal,
+                                  index: 6,
                                 ),
                               ),
                               Expanded(child: Container()),

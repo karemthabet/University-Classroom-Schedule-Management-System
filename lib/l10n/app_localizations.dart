@@ -185,6 +185,108 @@ abstract class AppLocalizations {
   /// **'Staff Schedules'**
   String get staffSchedules;
 
+  /// No description provided for @facultyStructure.
+  ///
+  /// In en, this message translates to:
+  /// **'Faculty Structure'**
+  String get facultyStructure;
+
+  /// No description provided for @facultyResources.
+  ///
+  /// In en, this message translates to:
+  /// **'Faculty Resources'**
+  String get facultyResources;
+
+  /// No description provided for @manageLevelsSubjectsGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage levels, subjects, and groups'**
+  String get manageLevelsSubjectsGroups;
+
+  /// No description provided for @manageDoctorsDepartments.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage faculty staff and departments'**
+  String get manageDoctorsDepartments;
+
+  /// No description provided for @levels.
+  ///
+  /// In en, this message translates to:
+  /// **'Levels'**
+  String get levels;
+
+  /// No description provided for @subjects.
+  ///
+  /// In en, this message translates to:
+  /// **'Subjects'**
+  String get subjects;
+
+  /// No description provided for @groups.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups'**
+  String get groups;
+
+  /// No description provided for @doctors.
+  ///
+  /// In en, this message translates to:
+  /// **'Faculty Staff'**
+  String get doctors;
+
+  /// No description provided for @departments.
+  ///
+  /// In en, this message translates to:
+  /// **'Departments'**
+  String get departments;
+
+  /// No description provided for @addLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Level'**
+  String get addLevel;
+
+  /// No description provided for @editLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Level'**
+  String get editLevel;
+
+  /// No description provided for @deleteLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Level'**
+  String get deleteLevel;
+
+  /// No description provided for @levelName.
+  ///
+  /// In en, this message translates to:
+  /// **'Level Name'**
+  String get levelName;
+
+  /// No description provided for @subjectName.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject Name'**
+  String get subjectName;
+
+  /// No description provided for @groupName.
+  ///
+  /// In en, this message translates to:
+  /// **'Group Name'**
+  String get groupName;
+
+  /// No description provided for @departmentName.
+  ///
+  /// In en, this message translates to:
+  /// **'Department Name'**
+  String get departmentName;
+
+  /// No description provided for @facultyManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'Faculty Management'**
+  String get facultyManagement;
+
   /// No description provided for @adding.
   ///
   /// In en, this message translates to:
@@ -2170,12 +2272,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Study Schedule'**
   String get studySchedule;
-
-  /// No description provided for @subjectName.
-  ///
-  /// In en, this message translates to:
-  /// **'Subject Name'**
-  String get subjectName;
 
   /// No description provided for @submitRequestsForHallReservationsAndUsag.
   ///

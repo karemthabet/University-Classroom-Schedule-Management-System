@@ -9,6 +9,7 @@ import 'package:whatsapp/features/create_schedule/presentation/manager/create_sc
 import 'package:whatsapp/features/create_schedule/presentation/views/widgets/custom_drop_down.dart';
 import 'package:whatsapp/features/create_schedule/presentation/views/widgets/custom_input_field.dart';
 import 'package:whatsapp/features/college_halls/data/models/college_hall.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class CreateScheduleBody extends StatefulWidget {
   const CreateScheduleBody({super.key});
@@ -37,14 +38,15 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
     const primaryBlue = Color(0xFF12527F);
     const backgroundGray = Color(0xFFF5F6F7);
 
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: backgroundGray,
       body: BlocListener<CreateScheduleCubit, CreateScheduleState>(
         listener: (context, state) {
           if (state.status == CreateScheduleStatus.success) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Schedule Created Successfully!'),
+              SnackBar(
+                content: Text(l10n.scheduleCreatedSuccessfully),
                 backgroundColor: Colors.green,
               ),
             );
@@ -69,7 +71,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                     icon: const Icon(Icons.arrow_back, color: primaryBlue),
                   ),
                   Text(
-                    'Create Schedule',
+                    l10n.createSchedule,
                     style: GoogleFonts.poppins(
                       fontSize: 20.sp,
                       fontWeight: FontWeight.w600,
@@ -96,7 +98,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _buildSectionHeader(
-                      'Course Information',
+                      l10n.courseInformation,
                       Icons.school_outlined,
                       primaryBlue,
                     ),
@@ -105,8 +107,8 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                       children: [
                         Expanded(
                           child: CustomInputField(
-                            label: 'Doctor Name',
-                            hintText: 'Enter doctor name',
+                            label: l10n.doctorName,
+                            hintText: l10n.enterDoctorName,
                             onChanged:
                                 (val) => context
                                     .read<CreateScheduleCubit>()
@@ -116,8 +118,8 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                         SizedBox(width: 24.w),
                         Expanded(
                           child: CustomInputField(
-                            label: 'Subject Name',
-                            hintText: 'Enter subject name',
+                            label: l10n.courseName,
+                            hintText: l10n.enterCourseName,
                             onChanged:
                                 (val) => context
                                     .read<CreateScheduleCubit>()
@@ -129,7 +131,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                     SizedBox(height: 32.h),
 
                     _buildSectionHeader(
-                      'Select Hall',
+                      l10n.selectHall,
                       Icons.meeting_room_outlined,
                       primaryBlue,
                     ),
@@ -143,7 +145,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                           CollegeHallsState
                         >(
                           builder: (context, hallState) {
-                            String hallText = 'Select Hall';
+                            String hallText = l10n.selectHall;
                             if (scheduleState.hallId != null) {
                               if (hallState is CollegeHallsPaginationSuccess) {
                                 try {
@@ -218,7 +220,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                     SizedBox(height: 32.h),
 
                     _buildSectionHeader(
-                      'Select Day',
+                      l10n.selectDay,
                       Icons.calendar_month_outlined,
                       primaryBlue,
                     ),
@@ -227,7 +229,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                     SizedBox(height: 32.h),
 
                     _buildSectionHeader(
-                      'Select Time',
+                      l10n.selectTime,
                       Icons.access_time_outlined,
                       primaryBlue,
                     ),
@@ -242,7 +244,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                             builder: (context, state) {
                               return CustomDropdown(
                                 value: state.startSlotId?.toString(),
-                                hintText: 'Start Slot',
+                                hintText: l10n.startSlot,
                                 items: List.generate(
                                   12,
                                   (index) => (index + 1).toString(),
@@ -268,7 +270,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                             builder: (context, state) {
                               return CustomDropdown(
                                 value: state.duration?.toString(),
-                                hintText: 'Duration (Slots)',
+                                hintText: l10n.durationSlots,
                                 items: const ['1', '2', '3', '4'],
                                 width: double.infinity,
                                 onChanged: (val) {
@@ -287,7 +289,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                     SizedBox(height: 32.h),
 
                     _buildSectionHeader(
-                      'Select Group',
+                      l10n.selectGroup,
                       Icons.groups_outlined,
                       primaryBlue,
                     ),
@@ -303,7 +305,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               _buildSectionHeader(
-                                'Select Type',
+                                l10n.selectType,
                                 Icons.category_outlined,
                                 primaryBlue,
                               ),
@@ -315,8 +317,8 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                                 builder: (context, state) {
                                   return CustomDropdown(
                                     value: state.type,
-                                    hintText: 'Type',
-                                    items: const ['lecture', 'section'],
+                                    hintText: l10n.type,
+                                    items: [l10n.lecture, l10n.section],
                                     width: double.infinity,
                                     onChanged:
                                         (val) => context
@@ -334,7 +336,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               _buildSectionHeader(
-                                'Level',
+                                l10n.level,
                                 Icons.layers_outlined,
                                 primaryBlue,
                               ),
@@ -346,7 +348,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                                 builder: (context, state) {
                                   return CustomDropdown(
                                     value: state.level?.toString(),
-                                    hintText: 'Level',
+                                    hintText: l10n.level,
                                     items: const ['1', '2', '3', '4'],
                                     width: double.infinity,
                                     onChanged: (val) {
@@ -367,7 +369,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                     SizedBox(height: 32.h),
 
                     _buildSectionHeader(
-                      'Department',
+                      l10n.department,
                       Icons.business_outlined,
                       primaryBlue,
                     ),
@@ -412,7 +414,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                                         ),
                                       )
                                       : Text(
-                                        'CREATE',
+                                        l10n.create,
                                         style: GoogleFonts.poppins(
                                           fontSize: 16.sp,
                                           fontWeight: FontWeight.w600,
@@ -453,13 +455,14 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
   }
 
   Widget _buildDayChips(BuildContext context, Color primaryColor) {
+    final l10n = AppLocalizations.of(context)!;
     final days = [
-      'SATURDAY',
-      'SUNDAY',
-      'MONDAY',
-      'TUESDAY',
-      'WEDNESDAY',
-      'THURSDAY',
+      l10n.saturday,
+      l10n.sunday,
+      l10n.monday,
+      l10n.tuesday,
+      l10n.wednesday,
+      l10n.thursday,
     ];
     return BlocBuilder<CreateScheduleCubit, CreateScheduleState>(
       builder: (context, state) {
@@ -630,6 +633,7 @@ class _HallSelectionDialogState extends State<_HallSelectionDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
       child: Container(
@@ -640,7 +644,7 @@ class _HallSelectionDialogState extends State<_HallSelectionDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Select Hall',
+              l10n.selectHall,
               style: GoogleFonts.poppins(
                 fontSize: 18.sp,
                 fontWeight: FontWeight.w700,
@@ -673,9 +677,9 @@ class _HallSelectionDialogState extends State<_HallSelectionDialog> {
                     );
                   }
 
-                  if (halls.isEmpty) {
-                    return const Center(child: Text('No halls found.'));
-                  }
+                    if (halls.isEmpty) {
+                      return Center(child: Text(l10n.noHallsFoundWithDot));
+                    }
 
                   return ListView.separated(
                     shrinkWrap: true,
@@ -687,7 +691,7 @@ class _HallSelectionDialogState extends State<_HallSelectionDialog> {
                         final hall = halls[index];
                         return ListTile(
                           title: Text(
-                            'Hall ${hall.number}',
+                            l10n.hallNumber(hall.number),
                             style: GoogleFonts.poppins(
                               fontWeight: FontWeight.w600,
                               fontSize: 15.sp,

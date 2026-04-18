@@ -83,7 +83,7 @@ class FacultyResourcesBody extends StatelessWidget {
               ElevatedButton.icon(
                 onPressed: () => _showAddDoctorDialog(context, state.departments),
                 icon: const Icon(Icons.person_add_alt_1_outlined),
-                label: Text('إضافة عضو هيئة تدريس', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                label: Text(l10n.addFacultyStaff, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primaryBlue,
                   foregroundColor: Colors.white,
@@ -96,7 +96,7 @@ class FacultyResourcesBody extends StatelessWidget {
           32.h.ph,
           Expanded(
             child: state.doctors.isEmpty
-                ? _buildEmptyState(context, Icons.people_outline, 'لا يوجد أعضاء هيئة تدريس مضافين')
+                ? _buildEmptyState(context, Icons.people_outline, l10n.noFacultyStaffAdded)
                 : GridView.builder(
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: MediaQuery.of(context).size.width > 1200 ? 3 : 2,
@@ -109,7 +109,7 @@ class FacultyResourcesBody extends StatelessWidget {
                       final doctor = state.doctors[index];
                       return ResourceCard(
                         title: doctor.name,
-                        subtitle: doctor.department ?? 'بدون قسم',
+                        subtitle: doctor.department ?? l10n.noDepartment,
                         icon: Icons.person,
                         onEdit: () => _showEditDoctorDialog(context, doctor, state.departments),
                         onDelete: () => context.read<FacultyManagementCubit>().deleteDoctor(doctor.id),
@@ -137,7 +137,7 @@ class FacultyResourcesBody extends StatelessWidget {
               ElevatedButton.icon(
                 onPressed: () => _showAddDepartmentDialog(context),
                 icon: const Icon(Icons.add_business_outlined),
-                label: Text('إضافة قسم جديد', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                label: Text(l10n.addNewDepartment, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primaryBlue,
                   foregroundColor: Colors.white,
@@ -150,7 +150,7 @@ class FacultyResourcesBody extends StatelessWidget {
           32.h.ph,
           Expanded(
             child: state.departments.isEmpty
-                ? _buildEmptyState(context, Icons.business_outlined, 'لا يوجد أقسام علمية مضافة')
+                ? _buildEmptyState(context, Icons.business_outlined, l10n.noDepartmentsAdded)
                 : GridView.builder(
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: MediaQuery.of(context).size.width > 1200 ? 4 : 2,
@@ -196,7 +196,7 @@ class FacultyResourcesBody extends StatelessWidget {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
-          title: Text('إضافة عضو جديد', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+          title: Text(l10n.addNewMember, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -207,7 +207,7 @@ class FacultyResourcesBody extends StatelessWidget {
               16.h.ph,
               DropdownButtonFormField<String>(
                 value: selectedDept,
-                decoration: InputDecoration(hintText: 'اختر القسم', border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r))),
+                decoration: InputDecoration(hintText: l10n.chooseDepartment, border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r))),
                 items: departments.map((d) => DropdownMenuItem(value: d.name, child: Text(d.name))).toList(),
                 onChanged: (val) => setState(() => selectedDept = val),
               ),
@@ -238,7 +238,7 @@ class FacultyResourcesBody extends StatelessWidget {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
-          title: Text('تعديل البيانات', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+          title: Text(l10n.editData, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -275,7 +275,7 @@ class FacultyResourcesBody extends StatelessWidget {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('إضافة قسم جديد', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+        title: Text(l10n.addNewDepartment, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
         content: TextField(
           controller: controller,
           decoration: InputDecoration(hintText: l10n.departmentName, border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r))),
@@ -302,7 +302,7 @@ class FacultyResourcesBody extends StatelessWidget {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('تعديل القسم', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+        title: Text(l10n.editDepartment, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
         content: TextField(controller: controller, decoration: InputDecoration(border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r)))),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),

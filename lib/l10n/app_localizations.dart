@@ -143,6 +143,66 @@ abstract class AppLocalizations {
   /// **'Add'**
   String get add;
 
+  /// No description provided for @addDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Department'**
+  String get addDepartment;
+
+  /// No description provided for @addFacultyStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Faculty Staff'**
+  String get addFacultyStaff;
+
+  /// No description provided for @addNewDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Add New Department'**
+  String get addNewDepartment;
+
+  /// No description provided for @addNewMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Add New Member'**
+  String get addNewMember;
+
+  /// No description provided for @noFacultyStaffAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'No faculty staff added'**
+  String get noFacultyStaffAdded;
+
+  /// No description provided for @noDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'No Department'**
+  String get noDepartment;
+
+  /// No description provided for @noDepartmentsAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'No departments added'**
+  String get noDepartmentsAdded;
+
+  /// No description provided for @chooseDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Department'**
+  String get chooseDepartment;
+
+  /// No description provided for @editData.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Data'**
+  String get editData;
+
+  /// No description provided for @editDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Department'**
+  String get editDepartment;
+
   /// No description provided for @addAdmin.
   ///
   /// In en, this message translates to:
@@ -269,6 +329,12 @@ abstract class AppLocalizations {
   /// **'Level Name'**
   String get levelName;
 
+  /// No description provided for @level.
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get level;
+
   /// No description provided for @subjectName.
   ///
   /// In en, this message translates to:
@@ -286,6 +352,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Department Name'**
   String get departmentName;
+
+  /// No description provided for @department.
+  ///
+  /// In en, this message translates to:
+  /// **'Department'**
+  String get department;
 
   /// No description provided for @facultyManagement.
   ///
@@ -605,6 +677,174 @@ abstract class AppLocalizations {
   /// **'Choose a hall'**
   String get chooseAHall;
 
+  /// No description provided for @university6October.
+  ///
+  /// In en, this message translates to:
+  /// **'6th of October University'**
+  String get university6October;
+
+  /// No description provided for @comingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'This feature is coming soon.'**
+  String get comingSoon;
+
+  /// No description provided for @courseInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Course Information'**
+  String get courseInformation;
+
+  /// No description provided for @scheduleCreatedSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule Created Successfully!'**
+  String get scheduleCreatedSuccessfully;
+
+  /// No description provided for @selectHall.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Hall'**
+  String get selectHall;
+
+  /// No description provided for @selectDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Day'**
+  String get selectDay;
+
+  /// No description provided for @selectTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Time'**
+  String get selectTime;
+
+  /// No description provided for @startSlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Slot'**
+  String get startSlot;
+
+  /// No description provided for @durationSlots.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration (Slots)'**
+  String get durationSlots;
+
+  /// No description provided for @selectGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Group'**
+  String get selectGroup;
+
+  /// No description provided for @selectType.
+  ///
+  /// In en, this message translates to:
+  /// **'Select type'**
+  String get selectType;
+
+  /// No description provided for @lecture.
+  ///
+  /// In en, this message translates to:
+  /// **'Lecture'**
+  String get lecture;
+
+  /// No description provided for @section.
+  ///
+  /// In en, this message translates to:
+  /// **'Section'**
+  String get section;
+
+  /// No description provided for @create.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get create;
+
+  /// No description provided for @hallNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Hall {number}'**
+  String hallNumber(Object number);
+
+  /// No description provided for @hallNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hall Number'**
+  String get hallNumberLabel;
+
+  /// No description provided for @saturday.
+  ///
+  /// In en, this message translates to:
+  /// **'Saturday'**
+  String get saturday;
+
+  /// No description provided for @sunday.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunday'**
+  String get sunday;
+
+  /// No description provided for @monday.
+  ///
+  /// In en, this message translates to:
+  /// **'Monday'**
+  String get monday;
+
+  /// No description provided for @tuesday.
+  ///
+  /// In en, this message translates to:
+  /// **'Tuesday'**
+  String get tuesday;
+
+  /// No description provided for @wednesday.
+  ///
+  /// In en, this message translates to:
+  /// **'Wednesday'**
+  String get wednesday;
+
+  /// No description provided for @thursday.
+  ///
+  /// In en, this message translates to:
+  /// **'Thursday'**
+  String get thursday;
+
+  /// No description provided for @friday.
+  ///
+  /// In en, this message translates to:
+  /// **'Friday'**
+  String get friday;
+
+  /// No description provided for @day.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get day;
+
+  /// No description provided for @exportPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Export PDF'**
+  String get exportPdf;
+
+  /// No description provided for @searchFacultyMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Search faculty member...'**
+  String get searchFacultyMember;
+
+  /// No description provided for @failedToLoadSchedules.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load schedules'**
+  String get failedToLoadSchedules;
+
+  /// No description provided for @user.
+  ///
+  /// In en, this message translates to:
+  /// **'User'**
+  String get user;
+
   /// No description provided for @clear.
   ///
   /// In en, this message translates to:
@@ -646,12 +886,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Contact Us'**
   String get contactUs;
-
-  /// No description provided for @courseInformation.
-  ///
-  /// In en, this message translates to:
-  /// **'Course Information'**
-  String get courseInformation;
 
   /// No description provided for @courseName.
   ///
@@ -718,12 +952,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dashboard'**
   String get dashboard;
-
-  /// No description provided for @day.
-  ///
-  /// In en, this message translates to:
-  /// **'Day'**
-  String get day;
 
   /// No description provided for @delete.
   ///
@@ -1229,36 +1457,6 @@ abstract class AppLocalizations {
   /// **'Final'**
   String get finalText;
 
-  /// No description provided for @friday.
-  ///
-  /// In en, this message translates to:
-  /// **'Friday'**
-  String get friday;
-
-  /// No description provided for @hall.
-  ///
-  /// In en, this message translates to:
-  /// **'Hall'**
-  String get hall;
-
-  /// No description provided for @hallAddedSuccessfully.
-  ///
-  /// In en, this message translates to:
-  /// **'Hall Added Successfully'**
-  String get hallAddedSuccessfully;
-
-  /// No description provided for @hallAssignedSuccessfully.
-  ///
-  /// In en, this message translates to:
-  /// **'Hall Assigned Successfully'**
-  String get hallAssignedSuccessfully;
-
-  /// No description provided for @hallNumber.
-  ///
-  /// In en, this message translates to:
-  /// **'Hall Number'**
-  String get hallNumber;
-
   /// No description provided for @hallOwnership.
   ///
   /// In en, this message translates to:
@@ -1276,6 +1474,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hall Updated Successfully'**
   String get hallUpdatedSuccessfully;
+
+  /// No description provided for @hallAddedSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Hall Added Successfully'**
+  String get hallAddedSuccessfully;
+
+  /// No description provided for @hall.
+  ///
+  /// In en, this message translates to:
+  /// **'Hall'**
+  String get hall;
+
+  /// No description provided for @hallAssignedSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Hall Assigned Successfully'**
+  String get hallAssignedSuccessfully;
 
   /// No description provided for @hallDeleted.
   ///
@@ -1360,12 +1576,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Large'**
   String get large;
-
-  /// No description provided for @lecture.
-  ///
-  /// In en, this message translates to:
-  /// **'Lecture'**
-  String get lecture;
 
   /// No description provided for @loadingFaculties.
   ///
@@ -1529,12 +1739,6 @@ abstract class AppLocalizations {
   /// **'Min'**
   String get min;
 
-  /// No description provided for @monday.
-  ///
-  /// In en, this message translates to:
-  /// **'Monday'**
-  String get monday;
-
   /// No description provided for @myRequests.
   ///
   /// In en, this message translates to:
@@ -1583,6 +1787,18 @@ abstract class AppLocalizations {
   /// **'No Faculties Available'**
   String get noFacultiesAvailable;
 
+  /// No description provided for @noLevelsAddedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No Levels Added Yet'**
+  String get noLevelsAddedYet;
+
+  /// No description provided for @startByAddingFirstLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Start by adding the first level for your faculty now'**
+  String get startByAddingFirstLevel;
+
   /// No description provided for @noHalls.
   ///
   /// In en, this message translates to:
@@ -1600,6 +1816,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No Halls Found'**
   String get noHallsFound;
+
+  /// No description provided for @noHallsFoundWithDot.
+  ///
+  /// In en, this message translates to:
+  /// **'No halls found.'**
+  String get noHallsFoundWithDot;
 
   /// No description provided for @hallsFoundCount.
   ///
@@ -2111,12 +2333,6 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get retry;
 
-  /// No description provided for @saturday.
-  ///
-  /// In en, this message translates to:
-  /// **'Saturday'**
-  String get saturday;
-
   /// No description provided for @saveChanges.
   ///
   /// In en, this message translates to:
@@ -2165,23 +2381,11 @@ abstract class AppLocalizations {
   /// **'Select Available Hall'**
   String get selectAvailableHall;
 
-  /// No description provided for @selectDay.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Day'**
-  String get selectDay;
-
   /// No description provided for @selectFaculty.
   ///
   /// In en, this message translates to:
   /// **'Select Faculty'**
   String get selectFaculty;
-
-  /// No description provided for @selectHall.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Hall'**
-  String get selectHall;
 
   /// No description provided for @selectHallType.
   ///
@@ -2218,12 +2422,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select time period'**
   String get selectTimePeriod;
-
-  /// No description provided for @selectType.
-  ///
-  /// In en, this message translates to:
-  /// **'Select type'**
-  String get selectType;
 
   /// No description provided for @seminar.
   ///
@@ -2291,12 +2489,6 @@ abstract class AppLocalizations {
   /// **'Submit requests for hall reservations and usage'**
   String get submitRequestsForHallReservationsAndUsag;
 
-  /// No description provided for @sunday.
-  ///
-  /// In en, this message translates to:
-  /// **'Sunday'**
-  String get sunday;
-
   /// No description provided for @thereAreNoHallsAvailableAtTheMoment.
   ///
   /// In en, this message translates to:
@@ -2314,12 +2506,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This field is required'**
   String get thisFieldIsRequired;
-
-  /// No description provided for @thursday.
-  ///
-  /// In en, this message translates to:
-  /// **'Thursday'**
-  String get thursday;
 
   /// No description provided for @time.
   ///
@@ -2398,12 +2584,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try adjusting your filters'**
   String get tryAdjustingYourFilters;
-
-  /// No description provided for @tuesday.
-  ///
-  /// In en, this message translates to:
-  /// **'Tuesday'**
-  String get tuesday;
 
   /// No description provided for @type.
   ///
@@ -2590,12 +2770,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View requests status'**
   String get viewRequestsStatus;
-
-  /// No description provided for @wednesday.
-  ///
-  /// In en, this message translates to:
-  /// **'Wednesday'**
-  String get wednesday;
 
   /// No description provided for @weeklySchedule.
   ///

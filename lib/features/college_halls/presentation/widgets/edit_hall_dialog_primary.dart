@@ -319,7 +319,7 @@ class _EditHallDialogPrimaryState extends State<EditHallDialogPrimary> {
                           children: [
                             Expanded(
                               child: _buildLabeledField(
-                                label: AppLocalizations.of(context)!.hallNumber,
+                                label: AppLocalizations.of(context)!.hallNumberLabel,
                                 isRequired: true,
                                 child: CustomTextFormField(
                                   onChanged: (value) => _onFieldChanged(),

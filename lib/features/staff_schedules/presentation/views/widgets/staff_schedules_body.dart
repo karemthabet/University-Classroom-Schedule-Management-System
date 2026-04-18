@@ -19,8 +19,9 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
   List<String> _allStaffNames = [];
   String? _selectedStaffName;
   bool _isLoading = true;
+  late AppLocalizations l10n;
 
-  final List<String> _days = [
+  final List<String> _englishDays = [
     'Saturday',
     'Sunday',
     'Monday',
@@ -123,13 +124,23 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
     } catch (e) {
       if (mounted) {
         setState(() => _isLoading = false);
-        AppSnackBar.error(context, "Failed to load schedules");
+        AppSnackBar.error(context, l10n.failedToLoadSchedules);
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    l10n = AppLocalizations.of(context)!;
+    final localizedDays = [
+      l10n.saturday,
+      l10n.sunday,
+      l10n.monday,
+      l10n.tuesday,
+      l10n.wednesday,
+      l10n.thursday,
+    ];
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
       decoration: const BoxDecoration(
@@ -155,7 +166,7 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
                       .where((r) => r.instName.trim().toLowerCase() == staffName.toLowerCase())
                       .toList();
                   
-                  return _buildStaffSection(staffName, staffReservations);
+                  return _buildStaffSection(staffName, staffReservations, localizedDays);
                 },
               ),
             ),
@@ -203,7 +214,7 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
           child: GestureDetector(
             onTap: () {
               // Logic to be implemented later
-              AppSnackBar.success(context, "Preparing PDF download...");
+              AppSnackBar.success(context, "${l10n.exportPdf}...");
             },
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -224,7 +235,7 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
                   const Icon(Icons.picture_as_pdf_rounded, color: Color(0xFFEF4444), size: 20),
                   const SizedBox(width: 8),
                   Text(
-                    "Export PDF",
+                    l10n.exportPdf,
                     style: GoogleFonts.poppins(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -269,7 +280,7 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
             controller: controller,
             focusNode: focusNode,
             decoration: InputDecoration(
-              hintText: "Search faculty member...",
+              hintText: l10n.searchFacultyMember,
               prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF12527F)),
               suffixIcon: controller.text.isNotEmpty 
                 ? IconButton(
@@ -294,14 +305,14 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
     );
   }
 
-  Widget _buildStaffSection(String name, List<ReservationModel> reservations) {
+  Widget _buildStaffSection(String name, List<ReservationModel> reservations, List<String> localizedDays) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 48),
         _buildNameBanner(name),
         const SizedBox(height: 24),
-        _buildScheduleTable(reservations),
+        _buildScheduleTable(reservations, localizedDays),
       ],
     );
   }
@@ -345,7 +356,7 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
     );
   }
 
-  Widget _buildScheduleTable(List<ReservationModel> reservations) {
+  Widget _buildScheduleTable(List<ReservationModel> reservations, List<String> localizedDays) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final cellWidth = (constraints.maxWidth - 2) / 9;
@@ -376,13 +387,13 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
                 ),
                 child: Row(
                   children: [
-                    _buildHeaderCell("Day", cellWidth, isCorner: true),
+                    _buildHeaderCell(l10n.day, cellWidth, isCorner: true),
                     ..._fixedTimeSlots.map((slot) => _buildHeaderCell(slot['label']!, cellWidth, time: slot['time']!)),
                   ],
                 ),
               ),
               // Body
-              ..._days.map((day) => _buildTableRowForDay(day, reservations, cellWidth, isLast: day == 'Thursday')),
+              ...localizedDays.map((day) => _buildTableRowForDay(day, reservations, cellWidth, isLast: day == localizedDays.last)),
             ],
           ),
         );
@@ -513,7 +524,7 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
                 ),
               ),
               Text(
-                "Room-${r.hallName}",
+                "${l10n.hall}: ${r.hallName}",
                 style: GoogleFonts.inter(
                   fontSize: 7.5,
                   fontWeight: FontWeight.w600,
@@ -554,38 +565,55 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
     );
   }
 
-  bool _isSameDay(String dataDay, String targetDay) {
-    final Map<String, String> dayMapRev = {
-      'السبت': 'Saturday',
-      'سبت': 'Saturday',
-      'الأحد': 'Sunday',
-      'احد': 'Sunday',
-      'الاثنين': 'Monday',
-      'الثنين': 'Monday',
-      'تنين': 'Monday',
-      'الثلاثاء': 'Tuesday',
-      'ثلاثاء': 'Tuesday',
-      'الأربعاء': 'Wednesday',
-      'اربعاء': 'Wednesday',
-      'الخميس': 'Thursday',
-      'خميس': 'Thursday',
-      'الجمعة': 'Friday',
-      'جمعة': 'Friday',
+  bool _isSameDay(String dataDay, String localizedDay) {
+    final Map<String, String> normalizationMap = {
+      'السبت': 'saturday',
+      'سبت': 'saturday',
+      'saturday': 'saturday',
+      'الأحد': 'sunday',
+      'احد': 'sunday',
+      'sunday': 'sunday',
+      'الاثنين': 'monday',
+      'الثنين': 'monday',
+      'تنين': 'monday',
+      'monday': 'monday',
+      'الثلاثاء': 'tuesday',
+      'ثلاثاء': 'tuesday',
+      'tuesday': 'tuesday',
+      'الأربعاء': 'wednesday',
+      'اربعاء': 'wednesday',
+      'wednesday': 'wednesday',
+      'الخميس': 'thursday',
+      'خميس': 'thursday',
+      'thursday': 'thursday',
+      'الجمعة': 'friday',
+      'جمعة': 'friday',
+      'friday': 'friday',
     };
-    
-    final cleanData = dataDay.trim().replaceAll(' ', '');
-    
-    // Direct Match
-    if (cleanData.toLowerCase() == targetDay.toLowerCase()) return true;
-    
-    // Reverse Map Match
-    for(var key in dayMapRev.keys) {
-      if (cleanData.contains(key)) {
-        if (dayMapRev[key] == targetDay) return true;
+
+    String normalize(String day) {
+      final d = day.trim().toLowerCase();
+      for (var entry in normalizationMap.entries) {
+        if (d.contains(entry.key.toLowerCase())) return entry.value;
       }
+      return d;
     }
-    
-    return false;
+
+    // Map localizedDay back to English for internal comparison
+    final Map<String, String> localizedToEnglish = {
+      l10n.saturday: 'saturday',
+      l10n.sunday: 'sunday',
+      l10n.monday: 'monday',
+      l10n.tuesday: 'tuesday',
+      l10n.wednesday: 'wednesday',
+      l10n.thursday: 'thursday',
+      l10n.friday: 'friday',
+    };
+
+    final dataDayNormalized = normalize(dataDay);
+    final targetDayNormalized = localizedToEnglish[localizedDay] ?? normalize(localizedDay);
+
+    return dataDayNormalized == targetDayNormalized;
   }
 
   bool _isSameTime(String dataTime, String slotTime) {

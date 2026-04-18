@@ -33,6 +33,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get add => 'Add';
 
   @override
+  String get addDepartment => 'Add Department';
+
+  @override
+  String get addFacultyStaff => 'Add Faculty Staff';
+
+  @override
+  String get addNewDepartment => 'Add New Department';
+
+  @override
+  String get addNewMember => 'Add New Member';
+
+  @override
+  String get noFacultyStaffAdded => 'No faculty staff added';
+
+  @override
+  String get noDepartment => 'No Department';
+
+  @override
+  String get noDepartmentsAdded => 'No departments added';
+
+  @override
+  String get chooseDepartment => 'Choose Department';
+
+  @override
+  String get editData => 'Edit Data';
+
+  @override
+  String get editDepartment => 'Edit Department';
+
+  @override
   String get addAdmin => 'Add Admin';
 
   @override
@@ -96,6 +126,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get levelName => 'Level Name';
 
   @override
+  String get level => 'Level';
+
+  @override
   String get subjectName => 'Subject Name';
 
   @override
@@ -103,6 +136,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get departmentName => 'Department Name';
+
+  @override
+  String get department => 'Department';
 
   @override
   String get facultyManagement => 'Faculty Management';
@@ -264,6 +300,92 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chooseAHall => 'Choose a hall';
 
   @override
+  String get university6October => '6th of October University';
+
+  @override
+  String get comingSoon => 'This feature is coming soon.';
+
+  @override
+  String get courseInformation => 'Course Information';
+
+  @override
+  String get scheduleCreatedSuccessfully => 'Schedule Created Successfully!';
+
+  @override
+  String get selectHall => 'Select Hall';
+
+  @override
+  String get selectDay => 'Select Day';
+
+  @override
+  String get selectTime => 'Select Time';
+
+  @override
+  String get startSlot => 'Start Slot';
+
+  @override
+  String get durationSlots => 'Duration (Slots)';
+
+  @override
+  String get selectGroup => 'Select Group';
+
+  @override
+  String get selectType => 'Select type';
+
+  @override
+  String get lecture => 'Lecture';
+
+  @override
+  String get section => 'Section';
+
+  @override
+  String get create => 'Create';
+
+  @override
+  String hallNumber(Object number) {
+    return 'Hall $number';
+  }
+
+  @override
+  String get hallNumberLabel => 'Hall Number';
+
+  @override
+  String get saturday => 'Saturday';
+
+  @override
+  String get sunday => 'Sunday';
+
+  @override
+  String get monday => 'Monday';
+
+  @override
+  String get tuesday => 'Tuesday';
+
+  @override
+  String get wednesday => 'Wednesday';
+
+  @override
+  String get thursday => 'Thursday';
+
+  @override
+  String get friday => 'Friday';
+
+  @override
+  String get day => 'Day';
+
+  @override
+  String get exportPdf => 'Export PDF';
+
+  @override
+  String get searchFacultyMember => 'Search faculty member...';
+
+  @override
+  String get failedToLoadSchedules => 'Failed to load schedules';
+
+  @override
+  String get user => 'User';
+
+  @override
   String get clear => 'Clear';
 
   @override
@@ -283,9 +405,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contactUs => 'Contact Us';
-
-  @override
-  String get courseInformation => 'Course Information';
 
   @override
   String get courseName => 'Course Name';
@@ -319,9 +438,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboard => 'Dashboard';
-
-  @override
-  String get day => 'Day';
 
   @override
   String get delete => 'Delete';
@@ -576,21 +692,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get finalText => 'Final';
 
   @override
-  String get friday => 'Friday';
-
-  @override
-  String get hall => 'Hall';
-
-  @override
-  String get hallAddedSuccessfully => 'Hall Added Successfully';
-
-  @override
-  String get hallAssignedSuccessfully => 'Hall Assigned Successfully';
-
-  @override
-  String get hallNumber => 'Hall Number';
-
-  @override
   String get hallOwnership => 'Hall Ownership';
 
   @override
@@ -598,6 +699,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hallUpdatedSuccessfully => 'Hall Updated Successfully';
+
+  @override
+  String get hallAddedSuccessfully => 'Hall Added Successfully';
+
+  @override
+  String get hall => 'Hall';
+
+  @override
+  String get hallAssignedSuccessfully => 'Hall Assigned Successfully';
 
   @override
   String get hallDeleted => 'Hall deleted';
@@ -640,9 +750,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get large => 'Large';
-
-  @override
-  String get lecture => 'Lecture';
 
   @override
   String get loadingFaculties => 'Loading Faculties...';
@@ -726,9 +833,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get min => 'Min';
 
   @override
-  String get monday => 'Monday';
-
-  @override
   String get myRequests => 'My Requests';
 
   @override
@@ -753,6 +857,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noFacultiesAvailable => 'No Faculties Available';
 
   @override
+  String get noLevelsAddedYet => 'No Levels Added Yet';
+
+  @override
+  String get startByAddingFirstLevel => 'Start by adding the first level for your faculty now';
+
+  @override
   String get noHalls => 'No Halls';
 
   @override
@@ -760,6 +870,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noHallsFound => 'No Halls Found';
+
+  @override
+  String get noHallsFoundWithDot => 'No halls found.';
 
   @override
   String hallsFoundCount(Object count, Object type) {
@@ -1019,9 +1132,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get retry => 'Retry';
 
   @override
-  String get saturday => 'Saturday';
-
-  @override
   String get saveChanges => 'Save Changes';
 
   @override
@@ -1046,13 +1156,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectAvailableHall => 'Select Available Hall';
 
   @override
-  String get selectDay => 'Select Day';
-
-  @override
   String get selectFaculty => 'Select Faculty';
-
-  @override
-  String get selectHall => 'Select Hall';
 
   @override
   String get selectHallType => 'Select Hall Type';
@@ -1071,9 +1175,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get selectTimePeriod => 'Select time period';
-
-  @override
-  String get selectType => 'Select type';
 
   @override
   String get seminar => 'Seminar';
@@ -1109,9 +1210,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get submitRequestsForHallReservationsAndUsag => 'Submit requests for hall reservations and usage';
 
   @override
-  String get sunday => 'Sunday';
-
-  @override
   String get thereAreNoHallsAvailableAtTheMoment => 'There are no halls available at the moment.';
 
   @override
@@ -1119,9 +1217,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get thisFieldIsRequired => 'This field is required';
-
-  @override
-  String get thursday => 'Thursday';
 
   @override
   String get time => 'Time';
@@ -1161,9 +1256,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tryAdjustingYourFilters => 'Try adjusting your filters';
-
-  @override
-  String get tuesday => 'Tuesday';
 
   @override
   String get type => 'Type';
@@ -1257,9 +1349,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get viewRequestsStatus => 'View requests status';
-
-  @override
-  String get wednesday => 'Wednesday';
 
   @override
   String get weeklySchedule => 'Weekly Schedule';

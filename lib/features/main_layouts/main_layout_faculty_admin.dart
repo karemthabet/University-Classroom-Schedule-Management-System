@@ -95,7 +95,7 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutFacultyAdmin> {
           ),
           const SizedBox(height: 8),
           Text(
-            'This feature is coming soon.',
+            AppLocalizations.of(context)!.comingSoon,
             style: GoogleFonts.poppins(
               fontSize: 16,
               color: Colors.grey,
@@ -277,7 +277,7 @@ class _SidebarFacultyAdminState extends State<SidebarFacultyAdmin> {
                 ),
                 8.h.ph,
                 Text(
-                  'جامعة 6 أكتوبر',
+                  AppLocalizations.of(context)!.university6October,
                   style: GoogleFonts.cairo(
                     fontWeight: FontWeight.w500,
                     fontSize: 14.sp,

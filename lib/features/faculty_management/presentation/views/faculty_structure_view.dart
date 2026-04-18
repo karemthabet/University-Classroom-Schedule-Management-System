@@ -114,7 +114,7 @@ class FacultyStructureBody extends StatelessWidget {
                                 crossAxisCount: crossAxisCount,
                                 crossAxisSpacing: 24.w,
                                 mainAxisSpacing: 24.h,
-                                mainAxisExtent: 220.h, // Smaller height for simplified cards
+                                mainAxisExtent: 260.h, // Increased height for better responsiveness
                               ),
                               itemCount: state.levels.length,
                               itemBuilder: (context, index) {
@@ -140,12 +140,12 @@ class FacultyStructureBody extends StatelessWidget {
           Icon(Icons.layers_clear_outlined, size: 80.sp, color: Colors.grey[300]),
           24.h.ph,
           Text(
-            'لا يوجد مستويات مضافة بعد',
+            l10n.noLevelsAddedYet,
             style: GoogleFonts.cairo(fontSize: 18.sp, color: Colors.grey[600], fontWeight: FontWeight.bold),
           ),
           8.h.ph,
           Text(
-            'ابدأ بإضافة أول مستوى دراسي لكليتك الآن',
+            l10n.startByAddingFirstLevel,
             style: GoogleFonts.cairo(fontSize: 14.sp, color: Colors.grey[400]),
           ),
         ],
@@ -204,7 +204,6 @@ class LevelCard extends StatelessWidget {
       },
       borderRadius: BorderRadius.circular(20.r),
       child: Container(
-        padding: EdgeInsets.all(20.w),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(20.r),
@@ -217,43 +216,59 @@ class LevelCard extends StatelessWidget {
           ],
           border: Border.all(color: Colors.grey[100]!),
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+        child: Stack(
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.delete_outline, color: Colors.red),
-                  onPressed: () => context.read<FacultyManagementCubit>().deleteLevel(level.id),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.edit_outlined, color: Colors.blue),
-                  onPressed: () => _showEditLevelDialog(context),
-                ),
-              ],
-            ),
-            const Spacer(),
-            Container(
-              padding: EdgeInsets.all(16.w),
-              decoration: BoxDecoration(
-                color: AppColors.primaryBlue.withOpacity(0.1),
-                shape: BoxShape.circle,
+            // Action Buttons in corners
+            Positioned(
+              top: 5.h,
+              left: 5.w,
+              child: IconButton(
+                icon: const Icon(Icons.delete_outline, color: Colors.red, size: 20),
+                onPressed: () => context.read<FacultyManagementCubit>().deleteLevel(level.id),
               ),
-              child: Icon(Icons.school_outlined, color: AppColors.primaryBlue, size: 32.sp),
             ),
-            12.h.ph,
-            Text(
-              level.name,
-              style: GoogleFonts.cairo(fontSize: 20.sp, fontWeight: FontWeight.bold, color: AppColors.primaryBlue),
-              textAlign: TextAlign.center,
+            Positioned(
+              top: 5.h,
+              right: 5.w,
+              child: IconButton(
+                icon: const Icon(Icons.edit_outlined, color: Colors.blue, size: 20),
+                onPressed: () => _showEditLevelDialog(context),
+              ),
             ),
-            8.h.ph,
-            Text(
-              'انقر لفتح المواد والمجموعات',
-              style: GoogleFonts.cairo(fontSize: 12.sp, color: Colors.grey[400]),
+            
+            // Main Centered Content
+            Padding(
+              padding: EdgeInsets.all(20.w),
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      padding: EdgeInsets.all(16.w),
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryBlue.withOpacity(0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(Icons.school_outlined, color: AppColors.primaryBlue, size: 32.sp),
+                    ),
+                    16.h.ph,
+                    Text(
+                      level.name,
+                      style: GoogleFonts.cairo(fontSize: 18.sp, fontWeight: FontWeight.bold, color: AppColors.primaryBlue),
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    8.h.ph,
+                    Text(
+                      'انقر لفتح المواد والمجموعات',
+                      style: GoogleFonts.cairo(fontSize: 12.sp, color: Colors.grey[500]),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
             ),
-            const Spacer(),
           ],
         ),
       ),

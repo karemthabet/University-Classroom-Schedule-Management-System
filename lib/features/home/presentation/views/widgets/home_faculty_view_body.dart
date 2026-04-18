@@ -72,7 +72,7 @@ class _HomeFacultyViewBodyState extends State<HomeFacultyViewBody> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'جامعة 6 أكتوبر',
+                              AppLocalizations.of(context)!.university6October,
                               style: GoogleFonts.cairo(
                                 fontSize: 20.sp,
                                 fontWeight: FontWeight.w600,

@@ -231,7 +231,7 @@ class _AddHallDialogState extends State<AddHallDialog> {
                           children: [
                             Expanded(
                               child: _buildLabeledField(
-                                label: AppLocalizations.of(context)!.hallNumber,
+                                label: AppLocalizations.of(context)!.hallNumberLabel,
                                 isRequired: true,
                                 child: CustomTextFormField(
                                   controller: _hallNumberController,

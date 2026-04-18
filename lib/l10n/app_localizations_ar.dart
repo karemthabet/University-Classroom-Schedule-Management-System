@@ -33,6 +33,36 @@ class AppLocalizationsAr extends AppLocalizations {
   String get add => 'إضافة';
 
   @override
+  String get addDepartment => 'إضافة قسم';
+
+  @override
+  String get addFacultyStaff => 'إضافة عضو هيئة تدريس';
+
+  @override
+  String get addNewDepartment => 'إضافة قسم جديد';
+
+  @override
+  String get addNewMember => 'إضافة عضو جديد';
+
+  @override
+  String get noFacultyStaffAdded => 'لا يوجد أعضاء هيئة تدريس مضافين';
+
+  @override
+  String get noDepartment => 'بدون قسم';
+
+  @override
+  String get noDepartmentsAdded => 'لا يوجد أقسام علمية مضافة';
+
+  @override
+  String get chooseDepartment => 'اختر القسم';
+
+  @override
+  String get editData => 'تعديل البيانات';
+
+  @override
+  String get editDepartment => 'تعديل القسم';
+
+  @override
   String get addAdmin => 'إضافة مسؤول';
 
   @override
@@ -96,6 +126,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get levelName => 'اسم المستوى';
 
   @override
+  String get level => 'المستوى';
+
+  @override
   String get subjectName => 'اسم المادة';
 
   @override
@@ -103,6 +136,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get departmentName => 'اسم القسم';
+
+  @override
+  String get department => 'القسم';
 
   @override
   String get facultyManagement => 'إدارة الكلية';
@@ -264,6 +300,92 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chooseAHall => 'اختر قاعة';
 
   @override
+  String get university6October => 'جامعة 6 أكتوبر';
+
+  @override
+  String get comingSoon => 'هذه الميزة ستتوفر قريباً.';
+
+  @override
+  String get courseInformation => 'معلومات المقرر';
+
+  @override
+  String get scheduleCreatedSuccessfully => 'تم إنشاء الجدول بنجاح!';
+
+  @override
+  String get selectHall => 'اختر قاعة';
+
+  @override
+  String get selectDay => 'اختر اليوم';
+
+  @override
+  String get selectTime => 'اختر الوقت';
+
+  @override
+  String get startSlot => 'بداية الحصة';
+
+  @override
+  String get durationSlots => 'المدة (حصص)';
+
+  @override
+  String get selectGroup => 'اختر المجموعة';
+
+  @override
+  String get selectType => 'تحديد النوع';
+
+  @override
+  String get lecture => 'محاضرة';
+
+  @override
+  String get section => 'سكشن';
+
+  @override
+  String get create => 'إنشاء';
+
+  @override
+  String hallNumber(Object number) {
+    return 'قاعة $number';
+  }
+
+  @override
+  String get hallNumberLabel => 'رقم القاعة';
+
+  @override
+  String get saturday => 'السبت';
+
+  @override
+  String get sunday => 'الأحد';
+
+  @override
+  String get monday => 'الاثنين';
+
+  @override
+  String get tuesday => 'الثلاثاء';
+
+  @override
+  String get wednesday => 'الأربعاء';
+
+  @override
+  String get thursday => 'الخميس';
+
+  @override
+  String get friday => 'الجمعة';
+
+  @override
+  String get day => 'اليوم';
+
+  @override
+  String get exportPdf => 'تصدير PDF';
+
+  @override
+  String get searchFacultyMember => 'ابحث عن عضو هيئة تدريس...';
+
+  @override
+  String get failedToLoadSchedules => 'فشل تحميل الجداول';
+
+  @override
+  String get user => 'مستخدم';
+
+  @override
   String get clear => 'مسح';
 
   @override
@@ -283,9 +405,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get contactUs => 'اتصل بنا';
-
-  @override
-  String get courseInformation => 'معلومات المادة';
 
   @override
   String get courseName => 'اسم المادة';
@@ -319,9 +438,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dashboard => 'لوحة التحكم';
-
-  @override
-  String get day => 'اليوم';
 
   @override
   String get delete => 'حذف';
@@ -576,21 +692,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get finalText => 'النهائي';
 
   @override
-  String get friday => 'الجمعة';
-
-  @override
-  String get hall => 'قاعة';
-
-  @override
-  String get hallAddedSuccessfully => 'تم إضافة القاعة بنجاح';
-
-  @override
-  String get hallAssignedSuccessfully => 'تم تعيين القاعة بنجاح';
-
-  @override
-  String get hallNumber => 'رقم القاعة';
-
-  @override
   String get hallOwnership => 'ملكية القاعة';
 
   @override
@@ -598,6 +699,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get hallUpdatedSuccessfully => 'تم تحديث القاعة بنجاح';
+
+  @override
+  String get hallAddedSuccessfully => 'تم إضافة القاعة بنجاح';
+
+  @override
+  String get hall => 'قاعة';
+
+  @override
+  String get hallAssignedSuccessfully => 'تم تعيين القاعة بنجاح';
 
   @override
   String get hallDeleted => 'تم حذف القاعة';
@@ -640,9 +750,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get large => 'كبير';
-
-  @override
-  String get lecture => 'محاضرة';
 
   @override
   String get loadingFaculties => 'جارٍ تحميل الكليات...';
@@ -726,9 +833,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get min => 'الحد الأدنى';
 
   @override
-  String get monday => 'الإثنين';
-
-  @override
   String get myRequests => 'طلباتي';
 
   @override
@@ -753,6 +857,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noFacultiesAvailable => 'لا توجد كليات متاحة';
 
   @override
+  String get noLevelsAddedYet => 'لا يوجد مستويات مضافة بعد';
+
+  @override
+  String get startByAddingFirstLevel => 'ابدأ بإضافة أول مستوى دراسي لكليتك الآن';
+
+  @override
   String get noHalls => 'لا توجد قاعات';
 
   @override
@@ -760,6 +870,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noHallsFound => 'لم يتم العثور على قاعات';
+
+  @override
+  String get noHallsFoundWithDot => 'لا توجد قاعات.';
 
   @override
   String hallsFoundCount(Object count, Object type) {
@@ -1019,9 +1132,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get retry => 'إعادة المحاولة';
 
   @override
-  String get saturday => 'السبت';
-
-  @override
   String get saveChanges => 'حفظ التغييرات';
 
   @override
@@ -1046,13 +1156,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get selectAvailableHall => 'اختر القاعة المتاحة';
 
   @override
-  String get selectDay => 'اختر اليوم';
-
-  @override
   String get selectFaculty => 'اختر كلية';
-
-  @override
-  String get selectHall => 'اختر قاعة';
 
   @override
   String get selectHallType => 'اختر نوع القاعة';
@@ -1071,9 +1175,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get selectTimePeriod => 'تحديد الفترة الزمنية';
-
-  @override
-  String get selectType => 'تحديد النوع';
 
   @override
   String get seminar => 'ندوة';
@@ -1109,9 +1210,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get submitRequestsForHallReservationsAndUsag => 'تقديم طلبات حجوزات القاعات والاستخدام';
 
   @override
-  String get sunday => 'الأحد';
-
-  @override
   String get thereAreNoHallsAvailableAtTheMoment => 'لايوجد قاعات متاحة باللحظة الحالية';
 
   @override
@@ -1119,9 +1217,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get thisFieldIsRequired => 'هذا الحقل مطلوب';
-
-  @override
-  String get thursday => 'الخميس';
 
   @override
   String get time => 'الوقت';
@@ -1161,9 +1256,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tryAdjustingYourFilters => 'حاول تعديل التصفية';
-
-  @override
-  String get tuesday => 'الثلاثاء';
 
   @override
   String get type => 'النوع';
@@ -1257,9 +1349,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get viewRequestsStatus => 'حالة الطلبات';
-
-  @override
-  String get wednesday => 'الأربعاء';
 
   @override
   String get weeklySchedule => 'الجدول الأسبوعي';

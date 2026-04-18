@@ -6,8 +6,9 @@ import 'package:whatsapp/l10n/app_localizations.dart';
 
 class Header extends StatelessWidget {
   final VoidCallback? onMenuTap;
+  final bool isMenuOpen;
 
-  const Header({super.key, this.onMenuTap});
+  const Header({super.key, this.onMenuTap, this.isMenuOpen = true});
 
   @override
   Widget build(BuildContext context) {
@@ -20,6 +21,13 @@ class Header extends StatelessWidget {
       ),
       child: Row(
         children: [
+          IconButton(
+            onPressed: onMenuTap,
+            icon: Icon(
+              isMenuOpen ? Icons.menu_open : Icons.menu,
+              color: const Color(0xFF12527F),
+            ),
+          ),
           Padding(
             padding: const EdgeInsetsDirectional.only(start: 20),
             child: Column(

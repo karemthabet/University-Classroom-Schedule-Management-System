@@ -18,6 +18,7 @@ import 'package:whatsapp/core/widgets/custom_language_switcher.dart';
 import 'package:whatsapp/l10n/app_localizations.dart';
 import 'package:whatsapp/features/faculty_management/presentation/views/faculty_structure_view.dart';
 import 'package:whatsapp/features/faculty_management/presentation/views/faculty_resources_view.dart';
+import 'package:whatsapp/features/level_schedules/presentation/views/level_schedules_view.dart';
 
 
 class MainLayoutFacultyAdmin extends StatefulWidget {
@@ -30,6 +31,7 @@ class MainLayoutFacultyAdmin extends StatefulWidget {
 
 class _MainLayoutUniversityAdminState extends State<MainLayoutFacultyAdmin> {
   int _currentIndex = 0;
+  bool _isSidebarVisible = true;
   late Widget _currentBody;
 
   @override
@@ -55,7 +57,7 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutFacultyAdmin> {
           _currentBody = const CreateScheduleView();
           break;
         case 3:
-          _currentBody = _buildPlaceholderView(AppLocalizations.of(context)!.levelSchedules);
+          _currentBody = const LevelSchedulesView();
           break;
         case 4:
           _currentBody = const StaffSchedulesView();
@@ -131,14 +133,20 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutFacultyAdmin> {
         backgroundColor: const Color(0xFFF5F6F7),
         body: Row(
           children: [
-            SidebarFacultyAdmin(
-              currentIndex: _currentIndex,
-              onItemSelected: _onItemSelected,
-            ),
+            if (_isSidebarVisible)
+              SidebarFacultyAdmin(
+                currentIndex: _currentIndex,
+                onItemSelected: _onItemSelected,
+              ),
             Expanded(
               child: Column(
                 children: [
-                  Header(onMenuTap: () {}),
+                   Header(
+                    onMenuTap: () {
+                      setState(() => _isSidebarVisible = !_isSidebarVisible);
+                    },
+                    isMenuOpen: _isSidebarVisible,
+                  ),
                   Expanded(child: _currentBody),
                 ],
               ),

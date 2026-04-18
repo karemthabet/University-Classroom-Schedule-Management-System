@@ -3,7 +3,26 @@ import 'package:whatsapp/features/faculty_management/data/models/faculty_structu
 import 'package:whatsapp/features/faculty_management/presentation/manager/faculty_management_state.dart';
 
 class FacultyManagementCubit extends Cubit<FacultyManagementState> {
-  FacultyManagementCubit() : super(const FacultyManagementState());
+  FacultyManagementCubit() : super(
+    FacultyManagementState(
+      levels: [
+        LevelModel(id: 1, name: "Level 1", subjects: [SubjectModel(id: 101, name: "Introduction to CS")], groups: [GroupModel(id: 201, name: "A"), GroupModel(id: 202, name: "B")]),
+        LevelModel(id: 2, name: "Level 2", subjects: [SubjectModel(id: 102, name: "Data Structures")], groups: [GroupModel(id: 203, name: "C"), GroupModel(id: 204, name: "D")]),
+        LevelModel(id: 3, name: "Level 3", subjects: [SubjectModel(id: 103, name: "Database Systems")], groups: [GroupModel(id: 205, name: "E"), GroupModel(id: 206, name: "F")]),
+        LevelModel(id: 4, name: "Level 4", subjects: [SubjectModel(id: 104, name: "Artificial Intelligence")], groups: [GroupModel(id: 207, name: "G"), GroupModel(id: 208, name: "H")]),
+      ],
+      doctors: [
+        DoctorModel(id: 1, name: "Dr. Ahmed Hassan", department: "CS"),
+        DoctorModel(id: 2, name: "Dr. Sarah Ali", department: "AI"),
+        DoctorModel(id: 3, name: "Dr. Mohamed Khaled", department: "IS"),
+      ],
+      departments: [
+        DepartmentModel(id: 1, name: "Computer Science (CS)"),
+        DepartmentModel(id: 2, name: "Artificial Intelligence (AI)"),
+        DepartmentModel(id: 3, name: "Information Systems (IS)"),
+      ],
+    ),
+  );
 
   // --- Levels ---
   void addLevel(String name) {

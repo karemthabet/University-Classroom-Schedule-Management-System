@@ -1397,4 +1397,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get language => 'Language';
+
+  @override
+  String get chooseLevelToContinue => 'Choose a level to continue';
 }

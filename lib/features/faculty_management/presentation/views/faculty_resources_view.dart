@@ -241,7 +241,7 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
         crossAxisCount: MediaQuery.of(context).size.width > 1200 ? 5 : (MediaQuery.of(context).size.width > 800 ? 3 : 1),
         crossAxisSpacing: 20.w,
         mainAxisSpacing: 20.h,
-        mainAxisExtent: 220.h, // Increased for departments too
+        mainAxisExtent: 320.h, // Standardized to 320 to prevent any overflow
       ),
       itemCount: state.departments.length,
       itemBuilder: (context, index) {

@@ -469,5 +469,6 @@
   "selectLanguage": "اختر اللغة",
   "english": "الإنجليزية",
   "arabic": "العربية",
-  "language": "اللغة"
+  "language": "اللغة",
+  "chooseLevelToContinue": "اختر المستوى للمتابعة"
 }

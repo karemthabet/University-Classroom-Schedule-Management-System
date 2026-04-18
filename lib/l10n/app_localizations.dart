@@ -2866,6 +2866,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Language'**
   String get language;
+
+  /// No description provided for @chooseLevelToContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a level to continue'**
+  String get chooseLevelToContinue;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

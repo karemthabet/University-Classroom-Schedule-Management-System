@@ -11,6 +11,7 @@ import 'package:whatsapp/features/home/presentation/views/widgets/home_faculty_v
 import 'package:whatsapp/features/request_hall/presentation/views/request_status_view.dart';
 import 'package:whatsapp/features/request_hall/presentation/views/widgets/request_hall_body.dart';
 import '../home/presentation/views/widgets/home_admin_view_body.dart';
+import 'package:whatsapp/features/staff_schedules/presentation/views/staff_schedules_view.dart';
 import 'package:whatsapp/core/widgets/header.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:whatsapp/core/widgets/custom_language_switcher.dart';
@@ -51,16 +52,50 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutFacultyAdmin> {
         case 2:
           _currentBody = const CreateScheduleView();
           break;
+        case 3:
+          _currentBody = _buildPlaceholderView(AppLocalizations.of(context)!.levelSchedules);
+          break;
         case 4:
-          _currentBody = const RequestHallBody();
+          _currentBody = const StaffSchedulesView();
           break;
         case 5:
+          _currentBody = const RequestHallBody();
+          break;
+        case 6:
           _currentBody = const RequestStausViewBody();
           break;
         default:
           _currentBody = HomeAdminViewBody(onQuickAccessTap: _onQuickAccessTap);
       }
     });
+  }
+
+  Widget _buildPlaceholderView(String title) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.calendar_today, size: 64, color: const Color(0xFF28658F).withOpacity(0.5)),
+          const SizedBox(height: 16),
+          Text(
+            title,
+            style: GoogleFonts.poppins(
+              fontSize: 24,
+              fontWeight: FontWeight.w600,
+              color: const Color(0xFF28658F),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'This feature is coming soon.',
+            style: GoogleFonts.poppins(
+              fontSize: 16,
+              color: Colors.grey,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   void _onItemSelected(int index) {
@@ -171,16 +206,28 @@ class _SidebarFacultyAdminState extends State<SidebarFacultyAdmin> {
         index: 2,
       ),
       SidebarItem(
-        icon: Icons.request_page,
-        title: AppLocalizations.of(context)!.requestHall,
-        route: '/requests',
+        icon: Icons.layers,
+        title: AppLocalizations.of(context)!.levelSchedules,
+        route: '/levels',
+        index: 3,
+      ),
+      SidebarItem(
+        icon: Icons.people_alt,
+        title: AppLocalizations.of(context)!.staffSchedules,
+        route: '/staff',
         index: 4,
       ),
       SidebarItem(
-        icon: Icons.request_page_outlined,
+        icon: Icons.message,
+        title: AppLocalizations.of(context)!.requestHall,
+        route: '/requests',
+        index: 5,
+      ),
+      SidebarItem(
+        icon: Icons.assignment,
         title: AppLocalizations.of(context)!.requestStatuse,
         route: '/request status',
-        index: 5,
+        index: 6,
       ),
     ];
   }

@@ -48,6 +48,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addNewSchedule => 'Add new schedule';
 
   @override
+  String get levelSchedules => 'Level Schedules';
+
+  @override
+  String get staffSchedules => 'Staff Schedules';
+
+  @override
   String get adding => 'Adding...';
 
   @override

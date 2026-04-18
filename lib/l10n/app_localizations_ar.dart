@@ -48,6 +48,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get addNewSchedule => 'إضافة جدول جديد';
 
   @override
+  String get levelSchedules => 'جداول المستويات';
+
+  @override
+  String get staffSchedules => 'جداول أعضاء هيئة التدريس';
+
+  @override
   String get adding => 'جارٍ الإضافة...';
 
   @override

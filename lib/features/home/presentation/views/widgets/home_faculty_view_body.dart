@@ -184,6 +184,15 @@ class _HomeFacultyViewBodyState extends State<HomeFacultyViewBody> {
                             widget.onQuickAccessTap(2);
                           },
                         ),
+                        CustomCard(
+                          title: AppLocalizations.of(context)!.staffSchedules,
+                          description: "View faculty weekly schedules",
+                          iconUrl: 'assets/icons/calendar-days.svg', // Reuse icon or find another
+                          iconColor: const Color(0xFFFF9F66),
+                          onTap: () {
+                            widget.onQuickAccessTap(4);
+                          },
+                        ),
 
                         CustomCard(
                           title: AppLocalizations.of(context)!.requests,
@@ -192,7 +201,7 @@ class _HomeFacultyViewBodyState extends State<HomeFacultyViewBody> {
                           )!.viewAndManageRequests,
                           iconColor: const Color(0xFFFF9F66),
                           onTap: () {
-                            widget.onQuickAccessTap(4);
+                            widget.onQuickAccessTap(5);
                           },
                           iconUrl: 'assets/icons/document-chart-bar.svg',
                         ),
@@ -204,7 +213,7 @@ class _HomeFacultyViewBodyState extends State<HomeFacultyViewBody> {
                           iconUrl: 'assets/icons/document-chart-bar.svg',
                           iconColor: const Color(0xFFFF9F66),
                           onTap: () {
-                            widget.onQuickAccessTap(5);
+                            widget.onQuickAccessTap(6);
                           },
                         ),
                       ],

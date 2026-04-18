@@ -173,6 +173,18 @@ abstract class AppLocalizations {
   /// **'Add new schedule'**
   String get addNewSchedule;
 
+  /// No description provided for @levelSchedules.
+  ///
+  /// In en, this message translates to:
+  /// **'Level Schedules'**
+  String get levelSchedules;
+
+  /// No description provided for @staffSchedules.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff Schedules'**
+  String get staffSchedules;
+
   /// No description provided for @adding.
   ///
   /// In en, this message translates to:

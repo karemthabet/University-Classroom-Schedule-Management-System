@@ -9,4 +9,5 @@ class Routes {
   static const mainLayoutFacultyAdmin = '/mainLayoutFacultyAdmin';
   static const mainLayoutUniversityAdmin = '/mainLayoutUniversityAdmin';
   static const facultyAdminViewBody = '/facultyAdminViewBody';
+  static const levelDetails = '/levelDetails';
 }

@@ -49,9 +49,7 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
 
   final ScrollController _scrollController = ScrollController();
 
-  // Store localized strings to avoid calling AppLocalizations in getters
-  late String _primaryFilterKey;
-  late String _nameFilterKey;
+  // Scroll controller for pagination
 
   @override
   void initState() {
@@ -63,11 +61,8 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Initialize localized strings
-    _primaryFilterKey = AppLocalizations.of(context)!.primary;
-    _nameFilterKey = AppLocalizations.of(context)!.name1;
 
-    // ✅ Load primary halls now that localization is ready
+    // ✅ Load primary halls
     _loadPrimaryHalls();
   }
 
@@ -103,14 +98,14 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
     final facultyId = GetStoragePrefs.read(AppConstants.facultyId);
     return {
       if (_searchController.text.isNotEmpty)
-        _nameFilterKey: _searchController.text.trim(),
+        'Name': _searchController.text.trim(),
       if (_minCapacity != null) 'MinCapacity': _minCapacity,
       if (_maxCapacity != null) 'MaxCapacity': _maxCapacity,
       if (_hallTypeId != null) 'HallTypeId': _hallTypeId,
       if (_dayId != null) 'DayId': _dayId,
       if (_timeSlotId != null) 'TimeSlotId': _timeSlotId,
       if (_isAvailable != null) 'IsAvailable': _isAvailable,
-      _primaryFilterKey: _hallOwnership == 'primary',
+      'Primary': _hallOwnership == 'primary',
       if (facultyId != null) 'facultyId': facultyId,
     };
   }
@@ -251,24 +246,26 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
                             BlocBuilder<CollegeHallsCubit, CollegeHallsState>(
                               builder: (context, state) {
                                 if (state is CollegeHallsSuccess) {
-                                  final hallCount = state.halls.length;
-                                  final hallType = _hallOwnership == 'primary'
-                                      ? AppLocalizations.of(context)!.primary
-                                      : AppLocalizations.of(context)!.shared;
+                                    final l10n = AppLocalizations.of(context)!;
+                                    final hallCount = state.halls.length;
+                                    final hallType = _hallOwnership == 'primary'
+                                        ? l10n.primary
+                                        : l10n.shared;
                                   return Text(
-                                    '$hallCount $hallType Hall${hallCount != 1 ? 's' : ''} Found',
+                                    l10n.hallsFoundCount(hallCount, hallType),
                                     style: AppTextStyles.bodyMedium(
                                       context,
                                     ).copyWith(color: Colors.grey[600]),
                                   );
                                 } else if (state
                                     is CollegeHallsPaginationSuccess) {
-                                  final hallCount = state.totalCount;
-                                  final hallType = _hallOwnership == 'primary'
-                                      ? AppLocalizations.of(context)!.primary
-                                      : AppLocalizations.of(context)!.shared;
+                                    final l10n = AppLocalizations.of(context)!;
+                                    final hallCount = state.totalCount;
+                                    final hallType = _hallOwnership == 'primary'
+                                        ? l10n.primary
+                                        : l10n.shared;
                                   return Text(
-                                    '$hallCount $hallType Hall${hallCount != 1 ? 's' : ''} Found',
+                                    l10n.hallsFoundCount(hallCount, hallType),
                                     style: AppTextStyles.bodyMedium(
                                       context,
                                     ).copyWith(color: Colors.grey[600]),

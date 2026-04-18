@@ -30,6 +30,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get active => 'نشط';
 
   @override
+  String get add => 'إضافة';
+
+  @override
   String get addAdmin => 'إضافة مسؤول';
 
   @override
@@ -757,6 +760,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noHallsFound => 'لم يتم العثور على قاعات';
+
+  @override
+  String hallsFoundCount(Object count, Object type) {
+    return 'تم العثور على $count قاعة $type';
+  }
 
   @override
   String get noName => 'بدون اسم';

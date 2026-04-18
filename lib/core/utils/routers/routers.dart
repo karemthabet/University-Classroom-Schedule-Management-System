@@ -4,6 +4,10 @@ import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/facul
 import 'package:whatsapp/features/login/presentation/views/login_view.dart';
 import 'package:whatsapp/features/main_layouts/main_layout_faculty_admin.dart';
 import 'package:whatsapp/features/main_layouts/main_layout_university_admin.dart';
+import 'package:whatsapp/features/faculty_management/presentation/views/level_details_view.dart';
+import 'package:whatsapp/features/faculty_management/data/models/faculty_structure_models.dart';
+import 'package:whatsapp/features/faculty_management/presentation/manager/faculty_management_cubit.dart';
+import 'package:whatsapp/features/faculty_management/presentation/views/faculty_structure_view.dart';
 
 class Routers {
   static Route<dynamic> generateRoute(RouteSettings settings) {
@@ -20,6 +24,15 @@ class Routers {
         );
       case Routes.facultyAdminViewBody:
         return MaterialPageRoute(builder: (_) => const FacultyAdminViewBody());
+      
+      case Routes.levelDetails:
+        final args = settings.arguments as Map<String, dynamic>;
+        return MaterialPageRoute(
+          builder: (_) => LevelDetailsView(
+            level: args['level'] as LevelModel,
+            cubit: args['cubit'] as FacultyManagementCubit,
+          ),
+        );
 
       default:
         return MaterialPageRoute(

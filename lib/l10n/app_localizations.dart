@@ -137,6 +137,12 @@ abstract class AppLocalizations {
   /// **'Active'**
   String get active;
 
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
   /// No description provided for @addAdmin.
   ///
   /// In en, this message translates to:
@@ -1594,6 +1600,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No Halls Found'**
   String get noHallsFound;
+
+  /// No description provided for @hallsFoundCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} {type} Halls Found'**
+  String hallsFoundCount(Object count, Object type);
 
   /// No description provided for @noName.
   ///

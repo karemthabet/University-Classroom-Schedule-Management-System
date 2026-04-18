@@ -30,6 +30,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get active => 'Active';
 
   @override
+  String get add => 'Add';
+
+  @override
   String get addAdmin => 'Add Admin';
 
   @override
@@ -757,6 +760,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noHallsFound => 'No Halls Found';
+
+  @override
+  String hallsFoundCount(Object count, Object type) {
+    return '$count $type Halls Found';
+  }
 
   @override
   String get noName => 'No Name';

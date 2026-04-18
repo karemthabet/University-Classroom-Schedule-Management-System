@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/core/utils/colors/app_colors.dart';
+import 'package:whatsapp/core/utils/routers/routes_name.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 import 'package:whatsapp/features/faculty_management/data/models/faculty_structure_models.dart';
 import 'package:whatsapp/features/faculty_management/presentation/manager/faculty_management_cubit.dart';
@@ -113,7 +114,7 @@ class FacultyStructureBody extends StatelessWidget {
                                 crossAxisCount: crossAxisCount,
                                 crossAxisSpacing: 24.w,
                                 mainAxisSpacing: 24.h,
-                                mainAxisExtent: 400.h, // Fixed height for expansion items
+                                mainAxisExtent: 220.h, // Smaller height for simplified cards
                               ),
                               itemCount: state.levels.length,
                               itemBuilder: (context, index) {
@@ -190,146 +191,75 @@ class LevelCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20.r),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.03),
-            blurRadius: 15,
-            offset: const Offset(0, 5),
-          ),
-        ],
-        border: Border.all(color: Colors.grey[100]!),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20.r),
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              Container(
-                padding: EdgeInsets.all(20.w),
-                color: AppColors.primaryBlue.withOpacity(0.05),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: EdgeInsets.all(12.w),
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryBlue,
-                        borderRadius: BorderRadius.circular(12.r),
-                      ),
-                      child: const Icon(Icons.school_outlined, color: Colors.white),
-                    ),
-                    16.w.pw,
-                    Expanded(
-                      child: Text(
-                        level.name,
-                        style: GoogleFonts.cairo(fontSize: 18.sp, fontWeight: FontWeight.bold, color: AppColors.primaryBlue),
-                      ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.edit_outlined, color: Colors.blue),
-                      onPressed: () => _showEditLevelDialog(context),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.delete_outline, color: Colors.red),
-                      onPressed: () => context.read<FacultyManagementCubit>().deleteLevel(level.id),
-                    ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: EdgeInsets.all(20.w),
-                child: Column(
-                  children: [
-                    _buildSection(
-                      context,
-                      l10n,
-                      title: l10n.subjects,
-                      items: level.subjects.map((s) => s.name).toList(),
-                      onAdd: () => _showAddSubjectDialog(context),
-                      onEdit: (index) => _showEditSubjectDialog(context, level.subjects[index]),
-                      onDelete: (index) => context.read<FacultyManagementCubit>().deleteSubject(level.id, level.subjects[index].id),
-                    ),
-                    24.h.ph,
-                    _buildSection(
-                      context,
-                      l10n,
-                      title: l10n.groups,
-                      items: level.groups.map((g) => g.name).toList(),
-                      onAdd: () => _showAddGroupDialog(context),
-                      onEdit: (index) => _showEditGroupDialog(context, level.groups[index]),
-                      onDelete: (index) => context.read<FacultyManagementCubit>().deleteGroup(level.id, level.groups[index].id),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSection(
-    BuildContext context,
-    AppLocalizations l10n, {
-    required String title,
-    required List<String> items,
-    required VoidCallback onAdd,
-    required Function(int) onEdit,
-    required Function(int) onDelete,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(title, style: GoogleFonts.cairo(fontWeight: FontWeight.bold, color: Colors.grey[800])),
-            TextButton.icon(
-              onPressed: onAdd,
-              icon: const Icon(Icons.add, size: 18),
-              label: Text(l10n.clear, style: const TextStyle(fontWeight: FontWeight.bold)), // Using clear key loosely for "Add" if not set
+    return InkWell(
+      onTap: () {
+        Navigator.pushNamed(
+          context,
+          Routes.levelDetails,
+          arguments: {
+            'level': level,
+            'cubit': context.read<FacultyManagementCubit>(),
+          },
+        );
+      },
+      borderRadius: BorderRadius.circular(20.r),
+      child: Container(
+        padding: EdgeInsets.all(20.w),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20.r),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.03),
+              blurRadius: 15,
+              offset: const Offset(0, 5),
             ),
           ],
+          border: Border.all(color: Colors.grey[100]!),
         ),
-        8.h.ph,
-        if (items.isEmpty)
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: 8.h),
-            child: Text('لا يوجد مضاف حالياً', style: TextStyle(color: Colors.grey[400], fontStyle: FontStyle.italic)),
-          )
-        else
-          ...items.asMap().entries.map((entry) {
-            final index = entry.key;
-            final name = entry.value;
-            return Container(
-              margin: EdgeInsets.only(bottom: 8.h),
-              decoration: BoxDecoration(
-                color: Colors.grey[50],
-                borderRadius: BorderRadius.circular(8.r),
-              ),
-              child: ListTile(
-                dense: true,
-                title: Text(name, style: GoogleFonts.cairo(fontSize: 14.sp)),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(icon: const Icon(Icons.edit, size: 16, color: Colors.blue), onPressed: () => onEdit(index)),
-                    IconButton(icon: const Icon(Icons.delete, size: 16, color: Colors.red), onPressed: () => onDelete(index)),
-                  ],
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.delete_outline, color: Colors.red),
+                  onPressed: () => context.read<FacultyManagementCubit>().deleteLevel(level.id),
                 ),
+                IconButton(
+                  icon: const Icon(Icons.edit_outlined, color: Colors.blue),
+                  onPressed: () => _showEditLevelDialog(context),
+                ),
+              ],
+            ),
+            const Spacer(),
+            Container(
+              padding: EdgeInsets.all(16.w),
+              decoration: BoxDecoration(
+                color: AppColors.primaryBlue.withOpacity(0.1),
+                shape: BoxShape.circle,
               ),
-            );
-          }).toList(),
-      ],
+              child: Icon(Icons.school_outlined, color: AppColors.primaryBlue, size: 32.sp),
+            ),
+            12.h.ph,
+            Text(
+              level.name,
+              style: GoogleFonts.cairo(fontSize: 20.sp, fontWeight: FontWeight.bold, color: AppColors.primaryBlue),
+              textAlign: TextAlign.center,
+            ),
+            8.h.ph,
+            Text(
+              'انقر لفتح المواد والمجموعات',
+              style: GoogleFonts.cairo(fontSize: 12.sp, color: Colors.grey[400]),
+            ),
+            const Spacer(),
+          ],
+        ),
+      ),
     );
   }
 
-  // Dialog methods updated with l10n...
   void _showEditLevelDialog(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final controller = TextEditingController(text: level.name);
@@ -353,102 +283,5 @@ class LevelCard extends StatelessWidget {
       ),
     );
   }
-
-  void _showAddSubjectDialog(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final controller = TextEditingController();
-    showDialog(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text('إضافة مادة جديدة', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
-        content: TextField(controller: controller, decoration: InputDecoration(hintText: l10n.subjectName)),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
-          ElevatedButton(
-            onPressed: () {
-              if (controller.text.isNotEmpty) {
-                context.read<FacultyManagementCubit>().addSubject(level.id, controller.text);
-                Navigator.pop(context);
-              }
-            },
-            child: Text(l10n.saveChanges),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showEditSubjectDialog(BuildContext context, SubjectModel subject) {
-    final l10n = AppLocalizations.of(context)!;
-    final controller = TextEditingController(text: subject.name);
-    showDialog(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text('تعديل المادة', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
-        content: TextField(controller: controller),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
-          ElevatedButton(
-            onPressed: () {
-              if (controller.text.isNotEmpty) {
-                context.read<FacultyManagementCubit>().updateSubject(level.id, subject.id, controller.text);
-                Navigator.pop(context);
-              }
-            },
-            child: Text(l10n.saveChanges),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showAddGroupDialog(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final controller = TextEditingController();
-    showDialog(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text('إضافة جروب جديد', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
-        content: TextField(controller: controller, decoration: InputDecoration(hintText: l10n.groupName)),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
-          ElevatedButton(
-            onPressed: () {
-              if (controller.text.isNotEmpty) {
-                context.read<FacultyManagementCubit>().addGroup(level.id, controller.text);
-                Navigator.pop(context);
-              }
-            },
-            child: Text(l10n.saveChanges),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showEditGroupDialog(BuildContext context, GroupModel group) {
-    final l10n = AppLocalizations.of(context)!;
-    final controller = TextEditingController(text: group.name);
-    showDialog(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text('تعديل الجروب', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
-        content: TextField(controller: controller),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
-          ElevatedButton(
-            onPressed: () {
-              if (controller.text.isNotEmpty) {
-                context.read<FacultyManagementCubit>().updateGroup(level.id, group.id, controller.text);
-                Navigator.pop(context);
-              }
-            },
-            child: Text(l10n.saveChanges),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
-// Local extensions removed in favor of core extensions

@@ -68,16 +68,22 @@ class FacultyManagementCubit extends Cubit<FacultyManagementState> {
   }
 
   // --- Groups per Level ---
-  void addGroup(int levelId, String name) {
+  void addGroups(int levelId, List<String> names) {
     final levels = state.levels.map((l) {
       if (l.id == levelId) {
         final groups = List<GroupModel>.from(l.groups);
-        groups.add(GroupModel(id: DateTime.now().millisecondsSinceEpoch, name: name));
+        for (var name in names) {
+          groups.add(GroupModel(id: DateTime.now().millisecondsSinceEpoch + names.indexOf(name), name: name));
+        }
         return l.copyWith(groups: groups);
       }
       return l;
     }).toList();
-    emit(state.copyWith(levels: levels, successMessage: "Group added successfully"));
+    emit(state.copyWith(levels: levels, successMessage: "Groups added successfully"));
+  }
+
+  void addGroup(int levelId, String name) {
+    addGroups(levelId, [name]);
   }
 
   void updateGroup(int levelId, int groupId, String newName) {

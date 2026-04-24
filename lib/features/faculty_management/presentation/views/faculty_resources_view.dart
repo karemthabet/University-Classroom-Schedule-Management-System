@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:whatsapp/core/Cached/get_storage.dart';
 import 'package:whatsapp/core/services/setup_service_locator.dart';
 import 'package:whatsapp/core/utils/colors/app_colors.dart';
+import 'package:whatsapp/core/utils/constants/app_constants.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 import 'package:whatsapp/features/faculty_management/data/models/faculty_structure_models.dart';
 import 'package:whatsapp/features/faculty_management/presentation/manager/faculty_management_cubit.dart';
@@ -34,6 +36,13 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
   int _selectedTab = 0; // 0 for Doctors, 1 for Departments
 
   @override
+  void initState() {
+    super.initState();
+    context.read<FacultyManagementCubit>().fetchInstructors();
+    // context.read<FacultyManagementCubit>().fetchDepartments(); // Assuming this is coming soon
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return BlocConsumer<FacultyManagementCubit, FacultyManagementState>(
@@ -48,20 +57,22 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
         return Scaffold(
           backgroundColor: const Color(0xFFF8FAFC),
           appBar: _buildAppBar(l10n),
-          body: Column(
-            children: [
-              _buildHeaderStats(l10n, state),
-              _buildCustomTabPicker(l10n),
-              Expanded(
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 300),
-                  child: _selectedTab == 0 
-                    ? _buildDoctorsList(context, state, l10n)
-                    : _buildDepartmentsList(context, state, l10n),
-                ),
+          body: state.isLoading 
+            ? const Center(child: CircularProgressIndicator(color: AppColors.primaryBlue))
+            : Column(
+                children: [
+                  _buildHeaderStats(l10n, state),
+                  _buildCustomTabPicker(l10n),
+                  Expanded(
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 300),
+                      child: _selectedTab == 0 
+                        ? _buildDoctorsList(context, state, l10n)
+                        : _buildDepartmentsList(context, state, l10n),
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
         );
       },
     );
@@ -299,6 +310,7 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
     final l10n = AppLocalizations.of(context)!;
     final cubit = context.read<FacultyManagementCubit>();
     final nameController = TextEditingController(text: doctor?.name);
+    final facultyId = GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
 
     showDialog(
       context: context,
@@ -327,9 +339,9 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
             onPressed: () {
               if (nameController.text.isNotEmpty) {
                 if (doctor == null) {
-                  cubit.addDoctor(nameController.text, null); // Department is now null
+                  cubit.addDoctor(nameController.text, facultyId);
                 } else {
-                  cubit.updateDoctor(doctor.id, nameController.text, null);
+                  cubit.updateDoctor(doctor.id, nameController.text, facultyId);
                 }
                 Navigator.pop(context);
               }

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:whatsapp/core/Cached/get_storage.dart';
+import 'package:whatsapp/core/utils/constants/app_constants.dart';
 import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_cubit.dart';
 import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_state.dart';
 import 'package:whatsapp/features/create_schedule/presentation/manager/create_schedule_cubit.dart';
@@ -502,6 +504,8 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
     // Reusing logic from FacultyResourcesView if possible, or simple implementation
     final cubit = context.read<FacultyManagementCubit>();
     final nameController = TextEditingController();
+    final facultyId = GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
+
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -512,7 +516,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
           ElevatedButton(
             onPressed: () { 
               if (nameController.text.isNotEmpty) {
-                cubit.addDoctor(nameController.text, null);
+                cubit.addDoctor(nameController.text, facultyId);
                 Navigator.pop(ctx);
               }
             },

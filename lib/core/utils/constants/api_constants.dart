@@ -26,6 +26,10 @@ class ApiPaths {
   static const String createGroup = 'api/Groups/CreateGroup';
   static const String updateGroup = 'api/Groups/UpdateGroup';
   static const String deleteGroup = 'api/Groups/DeleteGroup';
+  static const String getInstructorsByFaculty = 'api/Instructors/GetByFaculty';
+  static const String createInstructor = 'api/Instructors/Create';
+  static const String updateInstructor = 'api/Instructors/Update';
+  static const String deleteInstructor = 'api/Instructors/Delete';
 }
 
 class ApiEndpoints {
@@ -55,6 +59,10 @@ class ApiEndpoints {
   static String get createGroup => '${ApiBase.baseURL}${ApiPaths.createGroup}';
   static String get updateGroup => '${ApiBase.baseURL}${ApiPaths.updateGroup}';
   static String get deleteGroup => '${ApiBase.baseURL}${ApiPaths.deleteGroup}';
+  static String get getInstructorsByFaculty => '${ApiBase.baseURL}${ApiPaths.getInstructorsByFaculty}';
+  static String get createInstructor => '${ApiBase.baseURL}${ApiPaths.createInstructor}';
+  static String get updateInstructor => '${ApiBase.baseURL}${ApiPaths.updateInstructor}';
+  static String get deleteInstructor => '${ApiBase.baseURL}${ApiPaths.deleteInstructor}';
 }
 
 class ApiCodes {

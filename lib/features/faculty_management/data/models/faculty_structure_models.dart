@@ -78,6 +78,14 @@ class DoctorModel {
   final String? department;
 
   DoctorModel({required this.id, required this.name, this.department});
+
+  factory DoctorModel.fromJson(Map<String, dynamic> json) {
+    return DoctorModel(
+      id: json['id'],
+      name: json['name'],
+      department: json['department'],
+    );
+  }
 }
 
 class DepartmentModel {

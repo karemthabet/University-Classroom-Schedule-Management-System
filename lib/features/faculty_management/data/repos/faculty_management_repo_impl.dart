@@ -226,4 +226,74 @@ class FacultyManagementRepoImpl implements FacultyManagementRepo {
       return Left(ServerFailure(errMessage: e.toString()));
     }
   }
+
+  @override
+  Future<Either<Failure, List<DoctorModel>>> getInstructors() async {
+    try {
+      final response = await apiService.get(ApiPaths.getInstructorsByFaculty);
+      final List<DoctorModel> instructors = (response as List)
+          .map((e) => DoctorModel.fromJson(e))
+          .toList();
+      return Right(instructors);
+    } catch (e) {
+      if (e is Failure) return Left(e);
+      return Left(ServerFailure(errMessage: e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, DoctorModel>> createInstructor({
+    required String name,
+    required int facultyId,
+  }) async {
+    try {
+      final response = await apiService.post(
+        ApiPaths.createInstructor,
+        data: {
+          'name': name,
+          'facultyId': facultyId,
+        },
+      );
+      return Right(DoctorModel.fromJson(response));
+    } catch (e) {
+      if (e is Failure) return Left(e);
+      return Left(ServerFailure(errMessage: e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> updateInstructor({
+    required int id,
+    required String name,
+    required int facultyId,
+  }) async {
+    try {
+      await apiService.put(
+        '${ApiPaths.updateInstructor}?id=$id',
+        data: {
+          'name': name,
+          'facultyId': facultyId,
+        },
+      );
+      return const Right(null);
+    } catch (e) {
+      if (e is Failure) return Left(e);
+      return Left(ServerFailure(errMessage: e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> deleteInstructor({
+    required int id,
+  }) async {
+    try {
+      await apiService.delete(
+        '${ApiPaths.deleteInstructor}?id=$id',
+      );
+      return const Right(null);
+    } catch (e) {
+      if (e is Failure) return Left(e);
+      return Left(ServerFailure(errMessage: e.toString()));
+    }
+  }
 }

@@ -310,26 +310,79 @@ class FacultyManagementCubit extends Cubit<FacultyManagementState> {
     );
   }
 
-  // --- Doctors ---
-  void addDoctor(String name, String? department) {
-    final doctors = List<DoctorModel>.from(state.doctors);
-    doctors.add(DoctorModel(id: DateTime.now().millisecondsSinceEpoch, name: name, department: department));
-    emit(state.copyWith(doctors: doctors, successMessage: "Doctor added successfully"));
+  // --- Doctors (Instructors) ---
+  Future<void> fetchInstructors() async {
+    emit(state.copyWith(isLoading: true));
+    final result = await facultyManagementRepo.getInstructors();
+
+    result.fold(
+      (failure) => emit(state.copyWith(isLoading: false, errorMessage: failure.errMessage)),
+      (instructors) => emit(state.copyWith(isLoading: false, doctors: instructors)),
+    );
   }
 
-  void updateDoctor(int id, String name, String? department) {
-    final doctors = state.doctors.map((d) {
-      if (d.id == id) {
-        return DoctorModel(id: id, name: name, department: department);
-      }
-      return d;
-    }).toList();
-    emit(state.copyWith(doctors: doctors, successMessage: "Doctor updated successfully"));
+  Future<void> addDoctor(String name, int facultyId) async {
+    emit(state.copyWith(isLoading: true));
+    final result = await facultyManagementRepo.createInstructor(
+      name: name,
+      facultyId: facultyId,
+    );
+
+    result.fold(
+      (failure) => emit(state.copyWith(isLoading: false, errorMessage: failure.errMessage)),
+      (newInstructor) {
+        final doctors = List<DoctorModel>.from(state.doctors);
+        doctors.add(newInstructor);
+        emit(state.copyWith(
+          isLoading: false,
+          doctors: doctors,
+          successMessage: "Instructor added successfully",
+        ));
+      },
+    );
   }
 
-  void deleteDoctor(int id) {
-    final doctors = state.doctors.where((d) => d.id != id).toList();
-    emit(state.copyWith(doctors: doctors, successMessage: "Doctor deleted successfully"));
+  Future<void> updateDoctor(int id, String name, int facultyId) async {
+    emit(state.copyWith(isLoading: true));
+    final result = await facultyManagementRepo.updateInstructor(
+      id: id,
+      name: name,
+      facultyId: facultyId,
+    );
+
+    result.fold(
+      (failure) => emit(state.copyWith(isLoading: false, errorMessage: failure.errMessage)),
+      (_) {
+        final doctors = state.doctors.map((d) {
+          if (d.id == id) {
+            return DoctorModel(id: id, name: name);
+          }
+          return d;
+        }).toList();
+        emit(state.copyWith(
+          isLoading: false,
+          doctors: doctors,
+          successMessage: "Instructor updated successfully",
+        ));
+      },
+    );
+  }
+
+  Future<void> deleteDoctor(int id) async {
+    emit(state.copyWith(isLoading: true));
+    final result = await facultyManagementRepo.deleteInstructor(id: id);
+
+    result.fold(
+      (failure) => emit(state.copyWith(isLoading: false, errorMessage: failure.errMessage)),
+      (_) {
+        final doctors = state.doctors.where((d) => d.id != id).toList();
+        emit(state.copyWith(
+          isLoading: false,
+          doctors: doctors,
+          successMessage: "Instructor deleted successfully",
+        ));
+      },
+    );
   }
 
   // --- Departments ---

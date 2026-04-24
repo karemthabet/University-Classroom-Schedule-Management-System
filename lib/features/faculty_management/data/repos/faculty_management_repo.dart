@@ -56,4 +56,21 @@ abstract class FacultyManagementRepo {
   Future<Either<Failure, void>> deleteGroup({
     required int id,
   });
+
+  Future<Either<Failure, List<DoctorModel>>> getInstructors();
+
+  Future<Either<Failure, DoctorModel>> createInstructor({
+    required String name,
+    required int facultyId,
+  });
+
+  Future<Either<Failure, void>> updateInstructor({
+    required int id,
+    required String name,
+    required int facultyId,
+  });
+
+  Future<Either<Failure, void>> deleteInstructor({
+    required int id,
+  });
 }

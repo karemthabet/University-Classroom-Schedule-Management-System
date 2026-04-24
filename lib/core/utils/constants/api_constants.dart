@@ -38,6 +38,9 @@ class ApiPaths {
   // Reservations & Slots
   static const String createReservation = 'api/Reservation/CreateReservation';
   static const String getAllSlots = 'api/Slots/GetAllSlots';
+  static const String getReservationsByFacultyId = 'api/Reservation/GetReservationsByFacultyId';
+  static const String getReservationsByLevelId = 'api/Reservation/GetReservationsByLevelId';
+  static const String getAllGroupedByInstructor = 'api/Reservation/GetAllGroupedByInstructor';
 }
 
 class ApiEndpoints {

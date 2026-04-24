@@ -41,16 +41,16 @@ class ReservationRepoImpl implements ReservationRepo {
       await apiService.post(
         ApiPaths.createReservation,
         data: {
-          "hallId": hallId,
-          "dayId": dayId,
-          "startTimeSlotId": startTimeSlotId,
-          "slotCount": slotCount,
-          "reservationType": reservationType,
-          "courseId": courseId,
-          "instructorId": instructorId,
-          "levelId": levelId,
-          "groupIds": groupIds,
-          "departmentIds": departmentIds,
+          'hallId': hallId,
+          'dayId': dayId,
+          'startTimeSlotId': startTimeSlotId,
+          'slotCount': slotCount,
+          'reservationType': reservationType,
+          'courseId': courseId,
+          'instructorId': instructorId,
+          'levelId': levelId,
+          'groupIds': groupIds,
+          'departmentIds': departmentIds,
         },
       );
       return const Right(null);

@@ -3046,6 +3046,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Groups and Classification'**
   String get groupsAndClassification;
+
+  /// No description provided for @selectLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Level'**
+  String get selectLevel;
+
+  /// No description provided for @noSchedulesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No schedules found'**
+  String get noSchedulesFound;
+
+  /// No description provided for @errorOccurred.
+  ///
+  /// In en, this message translates to:
+  /// **'An error occurred'**
+  String get errorOccurred;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -1487,4 +1487,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get groupsAndClassification => 'المجموعات والتصنيف';
+
+  @override
+  String get selectLevel => 'اختر المستوى';
+
+  @override
+  String get noSchedulesFound => 'لم يتم العثور على جداول';
+
+  @override
+  String get errorOccurred => 'حدث خطأ ما';
 }

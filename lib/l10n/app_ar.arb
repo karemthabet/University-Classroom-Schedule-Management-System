@@ -499,5 +499,9 @@
   "editSubject": "تعديل المادة",
   "clickToOpenSubjectsGroups": "انقر لفتح المواد والمجموعات",
   "logisticsDetails": "التفاصيل اللوجستية",
-  "groupsAndClassification": "المجموعات والتصنيف"
+  "groupsAndClassification": "المجموعات والتصنيف",
+  "levelSchedules": "جداول المستويات",
+  "selectLevel": "اختر المستوى",
+  "noSchedulesFound": "لم يتم العثور على جداول",
+  "errorOccurred": "حدث خطأ ما"
 }

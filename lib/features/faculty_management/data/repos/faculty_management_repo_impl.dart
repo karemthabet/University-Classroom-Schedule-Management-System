@@ -1,6 +1,5 @@
 import 'package:dartz/dartz.dart';
 import 'package:whatsapp/core/errors/server_failure.dart';
-import 'package:whatsapp/core/errors/server_failure.dart';
 import 'package:whatsapp/core/services/api_service.dart';
 import 'package:whatsapp/core/utils/constants/api_constants.dart';
 import 'package:whatsapp/features/faculty_management/data/models/faculty_structure_models.dart';

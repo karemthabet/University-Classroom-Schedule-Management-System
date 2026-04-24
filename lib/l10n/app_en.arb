@@ -501,5 +501,9 @@
   "editSubject": "Edit Subject",
   "clickToOpenSubjectsGroups": "Click to open subjects and groups",
   "logisticsDetails": "Logistics Details",
-  "groupsAndClassification": "Groups and Classification"
+  "groupsAndClassification": "Groups and Classification",
+  "levelSchedules": "Level Schedules",
+  "selectLevel": "Select Level",
+  "noSchedulesFound": "No schedules found",
+  "errorOccurred": "An error occurred"
 }

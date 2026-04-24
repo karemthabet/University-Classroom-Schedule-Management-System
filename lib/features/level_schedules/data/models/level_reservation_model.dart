@@ -1,0 +1,81 @@
+import 'package:whatsapp/features/request_hall/data/models/time_slot_model.dart';
+
+class LevelReservationModel {
+  final int id;
+  final String userId;
+  final String userName;
+  final int hallId;
+  final String hallName;
+  final int dayId;
+  final String dayName;
+  final List<TimeSlotModel> timeSlots;
+  final int slotCount;
+  final int? startTimeSlotId;
+  final int status;
+  final int reservationType;
+  final List<String> departmentNames;
+  final List<int> departmentIds;
+  final int? instructorId;
+  final String instName;
+  final int? courseId;
+  final String subjectName;
+  final int? levelId;
+  final String levelName;
+  final List<int> groupIds;
+  final List<String> groupNames;
+
+  LevelReservationModel({
+    required this.id,
+    required this.userId,
+    required this.userName,
+    required this.hallId,
+    required this.hallName,
+    required this.dayId,
+    required this.dayName,
+    required this.timeSlots,
+    required this.slotCount,
+    required this.status,
+    required this.reservationType,
+    required this.departmentNames,
+    required this.departmentIds,
+    this.instructorId,
+    required this.instName,
+    this.courseId,
+    required this.subjectName,
+    this.levelId,
+    required this.levelName,
+    required this.groupIds,
+    required this.groupNames,
+    this.startTimeSlotId,
+  });
+
+  factory LevelReservationModel.fromJson(Map<String, dynamic> json) {
+    return LevelReservationModel(
+      id: json['id'] as int,
+      userId: json['userId'] ?? '',
+      userName: json['userName'] ?? '',
+      hallId: json['hallId'] as int,
+      hallName: json['hallName'] ?? '',
+      dayId: json['dayId'] as int,
+      dayName: json['dayName'] ?? '',
+      timeSlots: (json['timeSlots'] as List?)
+              ?.map((e) => TimeSlotModel.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [],
+      slotCount: json['slotCount'] as int,
+      startTimeSlotId: json['startTimeSlotId'] as int?,
+      status: json['status'] as int,
+      reservationType: json['reservationType'] as int,
+      departmentNames: List<String>.from(json['departmentNames'] ?? []),
+      departmentIds: List<int>.from(json['departmentIds'] ?? []),
+      instructorId: json['instructorId'] as int?,
+      instName: json['instName'] ?? '',
+      courseId: json['courseId'] as int?,
+      subjectName: json['subjectName'] ?? '',
+      levelId: json['levelId'] as int?,
+      levelName: json['levelName'] ?? '',
+      groupIds: List<int>.from(json['groupIds'] ?? []),
+      groupNames: List<String>.from(json['groupNames'] ?? []),
+    );
+  }
+}

@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:whatsapp/core/helper/app_snack_bar.dart';
 import 'package:whatsapp/core/services/api_service.dart';
 import 'package:whatsapp/core/services/setup_service_locator.dart';
-import 'package:whatsapp/features/create_schedule/data/reservation_service.dart';
+import 'package:whatsapp/core/utils/constants/api_constants.dart';
+import 'package:whatsapp/features/level_schedules/data/models/level_reservation_model.dart';
+import 'package:whatsapp/features/staff_schedules/data/models/instructor_schedule_model.dart';
 import 'package:whatsapp/l10n/app_localizations.dart';
 
 class StaffSchedulesBody extends StatefulWidget {
@@ -14,611 +15,348 @@ class StaffSchedulesBody extends StatefulWidget {
 }
 
 class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
-  late final ReservationService _reservationService;
-  List<ReservationModel> _allReservations = [];
-  List<String> _allStaffNames = [];
-  String? _selectedStaffName;
+  final TextEditingController _searchController = TextEditingController();
+
+  List<InstructorScheduleModel> _allInstructors = [];
+  List<InstructorScheduleModel> _filteredInstructors = [];
   bool _isLoading = true;
-  late AppLocalizations l10n;
+  String? _error;
 
-  final List<String> _englishDays = [
-    'Saturday',
-    'Sunday',
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-  ];
-
-  final List<Map<String, String>> _fixedTimeSlots = [
-    {'label': '1', 'time': '08:45-09:35'},
-    {'label': '2', 'time': '09:35-10:25'},
-    {'label': '3', 'time': '10:30-11:20'},
-    {'label': '4', 'time': '11:20-12:10'},
-    {'label': '5', 'time': '12:30-01:20'},
-    {'label': '6', 'time': '01:20-02:10'},
-    {'label': '7', 'time': '02:15-03:05'},
-    {'label': '8', 'time': '03:05-03:55'},
+  final List<Map<String, dynamic>> _fixedTimeSlots = [
+    {'id': 1, 'label': '1', 'time': '08:45-09:35'},
+    {'id': 2, 'label': '2', 'time': '09:35-10:25'},
+    {'id': 3, 'label': '3', 'time': '10:30-11:20'},
+    {'id': 4, 'label': '4', 'time': '11:20-12:10'},
+    {'id': 5, 'label': '5', 'time': '12:30-01:20'},
+    {'id': 6, 'label': '6', 'time': '01:20-02:10'},
+    {'id': 7, 'label': '7', 'time': '02:15-03:05'},
+    {'id': 8, 'label': '8', 'time': '03:05-03:55'},
   ];
 
   @override
   void initState() {
     super.initState();
-    _reservationService = ReservationService(getIt<ApiService>());
     _loadData();
+    _searchController.addListener(_onSearch);
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadData() async {
-    setState(() => _isLoading = true);
+    setState(() { _isLoading = true; _error = null; });
     try {
-      final reservations = await _reservationService.getAllReservations();
-      
-      // --- Mock Data for Example ---
-      final mockData = [
-        ReservationModel(
-          id: -1,
-          userId: 'mock',
-          userName: 'Mock User',
-          hallId: 6202,
-          hallName: '6202',
-          timeSlotId: 1,
-          startTime: '08:45',
-          endTime: '09:35',
-          dayId: 3,
-          dayName: 'Monday',
-          createdAt: '',
-          status: 1,
-          instName: 'Dr. Hossam El-Bahira',
-          subjectName: 'AIM 322-IP. & Pattern Recognition',
-        ),
-        ReservationModel(
-          id: -2,
-          userId: 'mock',
-          userName: 'Mock User',
-          hallId: 6202,
-          hallName: '6202',
-          timeSlotId: 3,
-          startTime: '10:30',
-          endTime: '11:20',
-          dayId: 3,
-          dayName: 'Monday',
-          createdAt: '',
-          status: 1,
-          instName: 'Dr. Hossam El-Bahira',
-          subjectName: 'NTE326a-E2: Image Processing',
-        ),
-        ReservationModel(
-          id: -3,
-          userId: 'mock',
-          userName: 'Mock User',
-          hallId: 6115,
-          hallName: '6115',
-          timeSlotId: 1,
-          startTime: '08:45',
-          endTime: '09:35',
-          dayId: 4,
-          dayName: 'Tuesday',
-          createdAt: '',
-          status: 1,
-          instName: 'Dr. Hossam El-Bahira',
-          subjectName: 'CSE326: Image Processing (A/B/C)',
-        ),
-      ];
-      
-      final combinedReservations = [...reservations, ...mockData];
-
-      final names = combinedReservations
-          .map((r) => r.instName.trim())
-          .where((name) => name.isNotEmpty)
-          .toSet()
+      final api = getIt<ApiService>();
+      final response = await api.get(ApiPaths.getAllGroupedByInstructor);
+      final instructors = (response as List)
+          .map((e) => InstructorScheduleModel.fromJson(e as Map<String, dynamic>))
           .toList();
-      names.sort();
-
       if (mounted) {
         setState(() {
-          _allReservations = combinedReservations;
-          _allStaffNames = names;
+          _allInstructors = instructors;
+          _filteredInstructors = instructors;
           _isLoading = false;
         });
       }
     } catch (e) {
-      if (mounted) {
-        setState(() => _isLoading = false);
-        AppSnackBar.error(context, l10n.failedToLoadSchedules);
-      }
+      if (mounted) setState(() { _isLoading = false; _error = e.toString(); });
     }
+  }
+
+  void _onSearch() {
+    final q = _searchController.text.trim().toLowerCase();
+    setState(() {
+      _filteredInstructors = q.isEmpty
+          ? _allInstructors
+          : _allInstructors
+              .where((i) => i.instructorName.toLowerCase().contains(q))
+              .toList();
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
     final localizedDays = [
-      l10n.saturday,
-      l10n.sunday,
-      l10n.monday,
-      l10n.tuesday,
-      l10n.wednesday,
-      l10n.thursday,
+      {'id': 1, 'name': l10n.saturday},
+      {'id': 2, 'name': l10n.sunday},
+      {'id': 3, 'name': l10n.monday},
+      {'id': 4, 'name': l10n.tuesday},
+      {'id': 5, 'name': l10n.wednesday},
+      {'id': 6, 'name': l10n.thursday},
     ];
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-      decoration: const BoxDecoration(
-        color: Color(0xFFF8FAFC),
-      ),
+      color: const Color(0xFFF8FAFC),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildHeader(),
-          const SizedBox(height: 24),
-          _buildSearchSection(),
-          const SizedBox(height: 16),
-          if (_isLoading)
-            const Expanded(child: Center(child: CircularProgressIndicator()))
-          else
-            Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.only(bottom: 100),
-                itemCount: _selectedStaffName != null ? 1 : _allStaffNames.length,
-                itemBuilder: (context, index) {
-                  final staffName = _selectedStaffName ?? _allStaffNames[index];
-                  final staffReservations = _allReservations
-                      .where((r) => r.instName.trim().toLowerCase() == staffName.toLowerCase())
-                      .toList();
-                  
-                  return _buildStaffSection(staffName, staffReservations, localizedDays);
-                },
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHeader() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: const Color(0xFF12527F),
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF12527F).withOpacity(0.2),
-                    blurRadius: 8,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: const Icon(Icons.people_alt_rounded, size: 24, color: Colors.white),
-            ),
-            const SizedBox(width: 16),
-            Text(
-              AppLocalizations.of(context)!.staffSchedules,
-              style: GoogleFonts.poppins(
-                fontSize: 32,
-                fontWeight: FontWeight.bold,
-                color: const Color(0xFF0F172A),
-              ),
-            ),
-          ],
-        ),
-        
-        // PDF Export Button (Design only)
-        MouseRegion(
-          cursor: SystemMouseCursors.click,
-          child: GestureDetector(
-            onTap: () {
-              // Logic to be implemented later
-              AppSnackBar.success(context, "${l10n.exportPdf}...");
-            },
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.02),
-                    blurRadius: 4,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.picture_as_pdf_rounded, color: Color(0xFFEF4444), size: 20),
-                  const SizedBox(width: 8),
-                  Text(
-                    l10n.exportPdf,
-                    style: GoogleFonts.poppins(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: const Color(0xFF475569),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSearchSection() {
-    return Container(
-      width: double.infinity,
-      constraints: const BoxConstraints(maxWidth: 600),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Autocomplete<String>(
-        optionsBuilder: (TextEditingValue textEditingValue) {
-          if (textEditingValue.text.isEmpty) {
-            return const Iterable<String>.empty();
-          }
-          return _allStaffNames.where((option) =>
-              option.toLowerCase().contains(textEditingValue.text.toLowerCase()));
-        },
-        onSelected: (selection) => setState(() => _selectedStaffName = selection),
-        fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
-          return TextField(
-            controller: controller,
-            focusNode: focusNode,
-            decoration: InputDecoration(
-              hintText: l10n.searchFacultyMember,
-              prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF12527F)),
-              suffixIcon: controller.text.isNotEmpty 
-                ? IconButton(
-                    icon: const Icon(Icons.close_rounded, color: Color(0xFF12527F)),
-                    onPressed: () {
-                      controller.clear();
-                      setState(() => _selectedStaffName = null);
-                    },
-                  )
-                : null,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide.none,
-              ),
-              filled: true,
-              fillColor: Colors.white,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildStaffSection(String name, List<ReservationModel> reservations, List<String> localizedDays) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SizedBox(height: 48),
-        _buildNameBanner(name),
-        const SizedBox(height: 24),
-        _buildScheduleTable(reservations, localizedDays),
-      ],
-    );
-  }
-
-  Widget _buildNameBanner(String name) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 32),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFFE0E7FF), Color(0xFFEEF2FF)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFC7D2FE), width: 1.5),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.02),
-            blurRadius: 8,
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.school_rounded, color: Color(0xFF4338CA), size: 28),
-          const SizedBox(width: 16),
-          Flexible(
-            child: Text(
-              name,
-              textAlign: TextAlign.center,
-              style: GoogleFonts.cairo(
-                fontSize: 26,
-                fontWeight: FontWeight.bold,
-                color: const Color(0xFF312E81),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildScheduleTable(List<ReservationModel> reservations, List<String> localizedDays) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final cellWidth = (constraints.maxWidth - 2) / 9;
-
-        return Container(
-          decoration: BoxDecoration(
+          // ─── Header + Search ───────────────────────────────────────
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
             color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.03),
-                blurRadius: 20,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
-          child: Column(
-            children: [
-              // Header
-              Container(
-                decoration: const BoxDecoration(
-                  color: Color(0xFFF1F5F9),
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(16),
-                    topRight: Radius.circular(16),
-                  ),
-                ),
-                child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    _buildHeaderCell(l10n.day, cellWidth, isCorner: true),
-                    ..._fixedTimeSlots.map((slot) => _buildHeaderCell(slot['label']!, cellWidth, time: slot['time']!)),
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF12527F),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(Icons.people_alt_rounded, color: Colors.white, size: 22),
+                    ),
+                    const SizedBox(width: 14),
+                    Text(l10n.staffSchedules,
+                        style: GoogleFonts.cairo(fontSize: 26, fontWeight: FontWeight.bold, color: const Color(0xFF0F172A))),
                   ],
                 ),
+                const SizedBox(height: 16),
+                // Search bar
+                TextField(
+                  controller: _searchController,
+                  decoration: InputDecoration(
+                    hintText: l10n.searchFacultyMember,
+                    hintStyle: GoogleFonts.cairo(color: Colors.grey),
+                    prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF12527F)),
+                    suffixIcon: _searchController.text.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.close_rounded),
+                            onPressed: () {
+                              _searchController.clear();
+                              _onSearch();
+                            },
+                          )
+                        : null,
+                    filled: true,
+                    fillColor: const Color(0xFFF1F5F9),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // ─── Body ──────────────────────────────────────────────────
+          Expanded(
+            child: _isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : _error != null
+                    ? Center(child: Text(_error!, style: GoogleFonts.cairo(color: Colors.red)))
+                    : _filteredInstructors.isEmpty
+                        ? Center(child: Text(l10n.noSchedulesFound, style: GoogleFonts.cairo(color: Colors.grey)))
+                        : ListView.builder(
+                            padding: const EdgeInsets.all(24),
+                            itemCount: _filteredInstructors.length,
+                            itemBuilder: (context, index) {
+                              final inst = _filteredInstructors[index];
+                              return _buildInstructorSection(inst, localizedDays, l10n);
+                            },
+                          ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInstructorSection(InstructorScheduleModel inst, List<Map<String, dynamic>> days, AppLocalizations l10n) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Name Banner
+        Container(
+          margin: const EdgeInsets.only(bottom: 16),
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(colors: [Color(0xFFE0E7FF), Color(0xFFEEF2FF)]),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: const Color(0xFFC7D2FE), width: 1.5),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.school_rounded, color: Color(0xFF4338CA), size: 26),
+              const SizedBox(width: 14),
+              Text(inst.instructorName,
+                  style: GoogleFonts.cairo(fontSize: 22, fontWeight: FontWeight.bold, color: const Color(0xFF312E81))),
+              const Spacer(),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(color: const Color(0xFF4338CA).withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)),
+                child: Text('${inst.reservations.length} ${l10n.reservations}',
+                    style: GoogleFonts.cairo(fontSize: 13, color: const Color(0xFF4338CA), fontWeight: FontWeight.w600)),
               ),
-              // Body
-              ...localizedDays.map((day) => _buildTableRowForDay(day, reservations, cellWidth, isLast: day == localizedDays.last)),
             ],
           ),
-        );
-      }
-    );
-  }
-
-  Widget _buildHeaderCell(String label, double width, {String? time, bool isCorner = false}) {
-    return Container(
-      width: width,
-      height: 80,
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      decoration: BoxDecoration(
-        border: Border(
-          right: BorderSide(color: const Color(0xFFE2E8F0), width: isCorner ? 1 : 0.5),
-          bottom: const BorderSide(color: Color(0xFFE2E8F0), width: 1),
         ),
-      ),
-      alignment: Alignment.center,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            label,
-            style: GoogleFonts.poppins(
-              fontSize: isCorner ? 15 : 16,
-              fontWeight: FontWeight.bold,
-              color: const Color(0xFF1E293B),
-            ),
-          ),
-          if (time != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 4, left: 2, right: 2),
-              child: Text(
-                time,
-                style: GoogleFonts.poppins(
-                  fontSize: 9,
-                  fontWeight: FontWeight.w600,
-                  color: const Color(0xFF64748B),
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
 
-  Widget _buildTableRowForDay(String day, List<ReservationModel> reservations, double width, {bool isLast = false}) {
-    return Container(
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: const Color(0xFFE2E8F0), width: isLast ? 0 : 1),
+        // Timetable
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: _buildTimetable(inst.reservations, days, l10n),
         ),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Day Column
-          Container(
-            width: width,
-            height: 120,
-            alignment: Alignment.center,
-            decoration: const BoxDecoration(
-              color: Color(0xFFF8FAFC),
-              border: Border(right: BorderSide(color: Color(0xFFE2E8F0), width: 1)),
-            ),
-            child: Text(
-              day,
-              style: GoogleFonts.poppins(
-                fontSize: 13,
-                fontWeight: FontWeight.bold,
-                color: const Color(0xFF1E293B),
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ),
-          // Data Cells
-          ..._fixedTimeSlots.map((slot) {
-            final dayReservations = reservations.where((r) {
-              return _isSameDay(r.dayName, day) && 
-                     _isSameTime(r.formattedTime, slot['time']!);
-            }).toList();
 
-            return Container(
-              width: width,
-              height: 120,
-              padding: const EdgeInsets.all(4),
-              decoration: const BoxDecoration(
-                border: Border(right: BorderSide(color: Color(0xFFE2E8F0), width: 0.5)),
-              ),
-              alignment: Alignment.center,
-              child: dayReservations.isEmpty 
-                ? null 
-                : Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: dayReservations.map((r) => _buildCompactCard(r)).toList(),
-                  ),
-            );
-          }),
-        ],
-      ),
+        const SizedBox(height: 40),
+      ],
     );
   }
 
-  Widget _buildCompactCard(ReservationModel r) {
+  Widget _buildTimetable(List<LevelReservationModel> reservations, List<Map<String, dynamic>> days, AppLocalizations l10n) {
+    const double dayColW = 90.0;
+    const double slotW   = 160.0;
+    const double headerH = 70.0;
+    const double rowH    = 80.0;
+
+    const double totalW = dayColW + (slotW * 8);
+    final double totalH = headerH + (days.length * rowH);
+
+    final textDir = Directionality.of(context);
+
     return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+      width: totalW,
+      height: totalH,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: const Color(0xFF94A3B8).withOpacity(0.3), width: 0.5),
+        border: Border.all(color: Colors.black, width: 1),
+        borderRadius: BorderRadius.circular(8),
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Stack(
         children: [
-          // Top Row: Level and Room
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                "LVL-03", // Placeholder for Level
-                style: GoogleFonts.inter(
-                  fontSize: 7.5,
-                  fontWeight: FontWeight.w600,
-                  color: const Color(0xFF1E293B),
-                ),
-              ),
-              Text(
-                "${l10n.hall}: ${r.hallName}",
-                style: GoogleFonts.inter(
-                  fontSize: 7.5,
-                  fontWeight: FontWeight.w600,
-                  color: const Color(0xFF1E293B),
-                ),
-              ),
-            ],
-          ),
-          
-          // Middle: Subject Name
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 2),
-            child: Text(
-              r.subjectName,
-              textAlign: TextAlign.center,
-              style: GoogleFonts.inter(
-                fontSize: 8.5,
-                fontWeight: FontWeight.bold,
-                color: const Color(0xFF0F172A),
-                height: 1.1,
-              ),
-              maxLines: 4,
-              overflow: TextOverflow.ellipsis,
+          // Grid lines
+          _buildGrid(days.length, dayColW, slotW, headerH, rowH, totalW, textDir),
+
+          // Header: Time labels
+          Positioned.directional(
+            textDirection: textDir,
+            top: 0, start: dayColW,
+            child: Row(
+              children: _fixedTimeSlots.map((s) => Column(
+                children: [
+                  _cell(s['time'] as String, slotW, 40, color: const Color(0xFFCBD5E1)),
+                  _cell('${s['label']}st', slotW, 30, color: const Color(0xFFE2E8F0)),
+                ],
+              )).toList(),
             ),
+          ),
+          // Corner
+          Positioned.directional(
+            textDirection: textDir,
+            top: 0, start: 0,
+            child: Column(children: [
+              _cell(l10n.day, dayColW, 40, color: const Color(0xFFCBD5E1)),
+              _cell('', dayColW, 30, color: const Color(0xFFE2E8F0)),
+            ]),
           ),
 
-          // Bottom: Group
-          Text(
-            "A/B/C", // Placeholder for Groups
-            style: GoogleFonts.inter(
-              fontSize: 7.5,
-              fontWeight: FontWeight.w500,
-              color: const Color(0xFF475569),
-            ),
-          ),
+          // Day rows
+          ...List.generate(days.length, (i) {
+            final day = days[i];
+            return Positioned.directional(
+              textDirection: textDir,
+              top: headerH + (i * rowH), start: 0,
+              child: _dayCell(day['name'] as String, dayColW, rowH),
+            );
+          }),
+
+          // Reservations
+          ..._buildCards(reservations, days, dayColW, slotW, headerH, rowH, textDir),
         ],
       ),
     );
   }
 
-  bool _isSameDay(String dataDay, String localizedDay) {
-    final Map<String, String> normalizationMap = {
-      'السبت': 'saturday',
-      'سبت': 'saturday',
-      'saturday': 'saturday',
-      'الأحد': 'sunday',
-      'احد': 'sunday',
-      'sunday': 'sunday',
-      'الاثنين': 'monday',
-      'الثنين': 'monday',
-      'تنين': 'monday',
-      'monday': 'monday',
-      'الثلاثاء': 'tuesday',
-      'ثلاثاء': 'tuesday',
-      'tuesday': 'tuesday',
-      'الأربعاء': 'wednesday',
-      'اربعاء': 'wednesday',
-      'wednesday': 'wednesday',
-      'الخميس': 'thursday',
-      'خميس': 'thursday',
-      'thursday': 'thursday',
-      'الجمعة': 'friday',
-      'جمعة': 'friday',
-      'friday': 'friday',
-    };
-
-    String normalize(String day) {
-      final d = day.trim().toLowerCase();
-      for (var entry in normalizationMap.entries) {
-        if (d.contains(entry.key.toLowerCase())) return entry.value;
-      }
-      return d;
-    }
-
-    // Map localizedDay back to English for internal comparison
-    final Map<String, String> localizedToEnglish = {
-      l10n.saturday: 'saturday',
-      l10n.sunday: 'sunday',
-      l10n.monday: 'monday',
-      l10n.tuesday: 'tuesday',
-      l10n.wednesday: 'wednesday',
-      l10n.thursday: 'thursday',
-      l10n.friday: 'friday',
-    };
-
-    final dataDayNormalized = normalize(dataDay);
-    final targetDayNormalized = localizedToEnglish[localizedDay] ?? normalize(localizedDay);
-
-    return dataDayNormalized == targetDayNormalized;
+  Widget _buildGrid(int rowCount, double dayW, double slotW, double headH, double rowH, double totalW, TextDirection textDir) {
+    return Stack(children: [
+      ...List.generate(rowCount + 1, (i) => Positioned.directional(
+        textDirection: textDir,
+        top: headH + (i * rowH), start: 0, end: 0,
+        child: Container(height: 0.5, color: Colors.black),
+      )),
+      ...List.generate(9, (i) => Positioned.directional(
+        textDirection: textDir,
+        start: dayW + (i * slotW), top: 0, bottom: 0,
+        child: Container(width: 0.5, color: Colors.black),
+      )),
+    ]);
   }
 
-  bool _isSameTime(String dataTime, String slotTime) {
-    final cleanData = dataTime.trim().replaceAll(' ', '');
-    final cleanSlot = slotTime.trim().replaceAll(' ', '');
-    return cleanData == cleanSlot;
+  Widget _cell(String label, double width, double height, {Color color = Colors.white}) {
+    return Container(
+      width: width, height: height,
+      color: color,
+      alignment: Alignment.center,
+      child: Text(label, style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 12)),
+    );
+  }
+
+  Widget _dayCell(String name, double width, double height) {
+    return Container(
+      width: width, height: height,
+      color: const Color(0xFFF1F5F9),
+      alignment: Alignment.center,
+      child: Text(name, textAlign: TextAlign.center,
+          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13, color: const Color(0xFF1E293B))),
+    );
+  }
+
+  List<Widget> _buildCards(List<LevelReservationModel> reservations, List<Map<String, dynamic>> days,
+      double dayW, double slotW, double headH, double rowH, TextDirection textDir) {
+    // Deduplicate by id
+    final Map<int, LevelReservationModel> unique = {};
+    for (final r in reservations) { unique[r.id] = r; }
+
+    return unique.values.map((res) {
+      final int startSlotId = res.startTimeSlotId
+          ?? (res.timeSlots.isNotEmpty ? res.timeSlots.first.id : 0);
+      int slotCount = res.slotCount > 0 ? res.slotCount : res.timeSlots.length;
+      if (slotCount == 0) slotCount = 1;
+
+      int startIdx = _fixedTimeSlots.indexWhere((s) => s['id'] == startSlotId);
+      if (startIdx == -1) startIdx = 0;
+
+      // Find the row (day index)
+      final dayIdx = days.indexWhere((d) => d['id'] == res.dayId);
+      if (dayIdx == -1) return const SizedBox.shrink();
+
+      final double x = dayW + (startIdx * slotW);
+      final double y = headH + (dayIdx * rowH);
+      final double w = slotCount * slotW;
+
+      final isLecture = res.reservationType == 0;
+      final cardColor = isLecture ? const Color(0xFFA3E635) : const Color(0xFFBFDBFE);
+
+      return Positioned.directional(
+        textDirection: textDir,
+        top: y, start: x, width: w, height: rowH,
+        child: Container(
+          margin: const EdgeInsets.all(1),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+          decoration: BoxDecoration(color: cardColor, border: Border.all(color: Colors.black26)),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(res.subjectName,
+                  style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold),
+                  textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis),
+              Text(res.levelName,
+                  style: GoogleFonts.cairo(fontSize: 9, color: Colors.black54),
+                  textAlign: TextAlign.center),
+              Text(res.hallName,
+                  style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.bold),
+                  textAlign: TextAlign.center),
+              if (res.groupNames.isNotEmpty)
+                Text(res.groupNames.join(' / '),
+                    style: GoogleFonts.poppins(fontSize: 10, fontWeight: FontWeight.w600, color: Colors.black87),
+                    textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ],
+          ),
+        ),
+      );
+    }).toList();
   }
 }

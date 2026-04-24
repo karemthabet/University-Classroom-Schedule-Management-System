@@ -160,7 +160,7 @@ class _HomeFacultyViewBodyState extends State<HomeFacultyViewBody> {
 
                   LayoutBuilder(
                     builder: (context, constraints) {
-                      int crossAxisCount = constraints.maxWidth > 1200 ? 4 : (constraints.maxWidth > 800 ? 3 : 2);
+                      final int crossAxisCount = constraints.maxWidth > 1200 ? 4 : (constraints.maxWidth > 800 ? 3 : 2);
                       return GridView.count(
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),

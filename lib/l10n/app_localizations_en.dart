@@ -1487,4 +1487,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupsAndClassification => 'Groups and Classification';
+
+  @override
+  String get selectLevel => 'Select Level';
+
+  @override
+  String get noSchedulesFound => 'No schedules found';
+
+  @override
+  String get errorOccurred => 'An error occurred';
 }

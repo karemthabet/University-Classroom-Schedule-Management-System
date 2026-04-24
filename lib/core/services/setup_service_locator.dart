@@ -24,6 +24,9 @@ import 'package:whatsapp/features/faculty_management/presentation/manager/facult
 import 'package:whatsapp/features/create_schedule/data/repos/reservation_repo.dart';
 import 'package:whatsapp/features/create_schedule/data/repos/reservation_repo_impl.dart';
 import 'package:whatsapp/features/create_schedule/presentation/manager/create_schedule_cubit.dart';
+import 'package:whatsapp/features/level_schedules/data/repos/level_schedules_repo.dart';
+import 'package:whatsapp/features/level_schedules/data/repos/level_schedules_repo_impl.dart';
+import 'package:whatsapp/features/level_schedules/presentation/manager/level_schedules_cubit.dart';
 
 /// ✅ Global GetIt instance
 final getIt = GetIt.instance;
@@ -66,6 +69,9 @@ void setupServiceLocator() {
   getIt.registerLazySingleton<ReservationRepo>(
     () => ReservationRepoImpl(apiService: getIt<ApiService>()),
   );
+  getIt.registerLazySingleton<LevelSchedulesRepo>(
+    () => LevelSchedulesRepoImpl(apiService: getIt<ApiService>()),
+  );
 
   getIt.registerFactory(() => LoginCubit(getIt<LoginRepo>()));
   getIt.registerFactory(() => AllFacultiesCubit(getIt<AllFacultiesRepo>()));
@@ -78,6 +84,7 @@ void setupServiceLocator() {
   );
   getIt.registerFactory(() => FacultyManagementCubit(getIt<FacultyManagementRepo>()));
   getIt.registerFactory(() => CreateScheduleCubit(getIt<ReservationRepo>()));
+  getIt.registerFactory(() => LevelSchedulesCubit(getIt<LevelSchedulesRepo>()));
 }
 
 /// Example:

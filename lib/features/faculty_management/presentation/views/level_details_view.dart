@@ -54,12 +54,13 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
         if (state.successMessage != null) {
           final l10n = AppLocalizations.of(context)!;
           String message = state.successMessage!;
-          if (message == "subjectAddedSuccessfully") message = l10n.subjectAddedSuccessfully;
-          else if (message == "subjectUpdatedSuccessfully") message = l10n.subjectUpdatedSuccessfully;
-          else if (message == "subjectDeletedSuccessfully") message = l10n.subjectDeletedSuccessfully;
-          else if (message == "groupsAddedSuccessfully") message = l10n.groupsAddedSuccessfully;
-          else if (message == "groupUpdatedSuccessfully") message = l10n.groupUpdatedSuccessfully;
-          else if (message == "groupDeletedSuccessfully") message = l10n.groupDeletedSuccessfully;
+          if (message == 'subjectAddedSuccessfully') {
+            message = l10n.subjectAddedSuccessfully;
+          } else if (message == 'subjectUpdatedSuccessfully') message = l10n.subjectUpdatedSuccessfully;
+          else if (message == 'subjectDeletedSuccessfully') message = l10n.subjectDeletedSuccessfully;
+          else if (message == 'groupsAddedSuccessfully') message = l10n.groupsAddedSuccessfully;
+          else if (message == 'groupUpdatedSuccessfully') message = l10n.groupUpdatedSuccessfully;
+          else if (message == 'groupDeletedSuccessfully') message = l10n.groupDeletedSuccessfully;
 
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(message), backgroundColor: AppColors.success),
@@ -341,7 +342,7 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
                       onPressed: () => _showEditGroupDialog(context, widget.levelId, group),
                     ),
                     IconButton(
-                      icon: Icon(Icons.close_rounded, color: const Color(0xFFCBD5E1), size: 18),
+                      icon: const Icon(Icons.close_rounded, color: Color(0xFFCBD5E1), size: 18),
                       onPressed: () => context.read<FacultyManagementCubit>().deleteGroup(widget.levelId, group.id),
                     ),
                   ],
@@ -481,7 +482,7 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
     final List<String> availableLetters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'];
     final existingNames = existingGroups.map((g) => g.name).toList();
     
-    List<String> selectedLetters = [];
+    final List<String> selectedLetters = [];
 
     showDialog(
       context: context,

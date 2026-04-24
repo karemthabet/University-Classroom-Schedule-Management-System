@@ -70,7 +70,7 @@ class CreateScheduleCubit extends Cubit<CreateScheduleState> {
     } else {
       emit(state.copyWith(
         status: CreateScheduleStatus.failure,
-        errorMessage: "Please fill all required fields correctly.",
+        errorMessage: 'Please fill all required fields correctly.',
       ));
     }
   }

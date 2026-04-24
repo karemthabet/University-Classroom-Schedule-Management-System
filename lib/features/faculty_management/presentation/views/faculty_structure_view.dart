@@ -4,7 +4,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/core/utils/colors/app_colors.dart';
 import 'package:whatsapp/core/utils/routers/routes_name.dart';
-import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 import 'package:whatsapp/features/faculty_management/data/models/faculty_structure_models.dart';
 import 'package:whatsapp/features/faculty_management/presentation/manager/faculty_management_cubit.dart';
 import 'package:whatsapp/features/faculty_management/presentation/manager/faculty_management_state.dart';
@@ -48,9 +47,10 @@ class FacultyStructureBody extends StatelessWidget {
             final l10n = AppLocalizations.of(context)!;
             
             // Map keys to localized strings
-            if (message == "levelAddedSuccessfully") message = l10n.levelAddedSuccessfully;
-            else if (message == "levelUpdatedSuccessfully") message = l10n.levelUpdatedSuccessfully;
-            else if (message == "levelDeletedSuccessfully") message = l10n.levelDeletedSuccessfully;
+            if (message == 'levelAddedSuccessfully') {
+              message = l10n.levelAddedSuccessfully;
+            } else if (message == 'levelUpdatedSuccessfully') message = l10n.levelUpdatedSuccessfully;
+            else if (message == 'levelDeletedSuccessfully') message = l10n.levelDeletedSuccessfully;
 
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text(message), backgroundColor: AppColors.success),
@@ -122,7 +122,7 @@ class FacultyStructureBody extends StatelessWidget {
                           ? _buildEmptyState(context, l10n)
                           : LayoutBuilder(
                               builder: (context, constraints) {
-                                int crossAxisCount = constraints.maxWidth > 1000 ? 2 : 1;
+                                final int crossAxisCount = constraints.maxWidth > 1000 ? 2 : 1;
                                 return GridView.builder(
                                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                                     crossAxisCount: crossAxisCount,

@@ -6,7 +6,6 @@ import 'package:whatsapp/core/Cached/get_storage.dart';
 import 'package:whatsapp/core/services/setup_service_locator.dart';
 import 'package:whatsapp/core/utils/colors/app_colors.dart';
 import 'package:whatsapp/core/utils/constants/app_constants.dart';
-import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 import 'package:whatsapp/features/faculty_management/data/models/faculty_structure_models.dart';
 import 'package:whatsapp/features/faculty_management/presentation/manager/faculty_management_cubit.dart';
 import 'package:whatsapp/features/faculty_management/presentation/manager/faculty_management_state.dart';
@@ -51,12 +50,13 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
           String message = state.successMessage!;
           final l10n = AppLocalizations.of(context)!;
           
-          if (message == "instructorAddedSuccessfully") message = l10n.instructorAddedSuccessfully;
-          else if (message == "instructorUpdatedSuccessfully") message = l10n.instructorUpdatedSuccessfully;
-          else if (message == "instructorDeletedSuccessfully") message = l10n.instructorDeletedSuccessfully;
-          else if (message == "departmentAddedSuccessfully") message = l10n.departmentAddedSuccessfully;
-          else if (message == "departmentUpdatedSuccessfully") message = l10n.departmentUpdatedSuccessfully;
-          else if (message == "departmentDeletedSuccessfully") message = l10n.departmentDeletedSuccessfully;
+          if (message == 'instructorAddedSuccessfully') {
+            message = l10n.instructorAddedSuccessfully;
+          } else if (message == 'instructorUpdatedSuccessfully') message = l10n.instructorUpdatedSuccessfully;
+          else if (message == 'instructorDeletedSuccessfully') message = l10n.instructorDeletedSuccessfully;
+          else if (message == 'departmentAddedSuccessfully') message = l10n.departmentAddedSuccessfully;
+          else if (message == 'departmentUpdatedSuccessfully') message = l10n.departmentUpdatedSuccessfully;
+          else if (message == 'departmentDeletedSuccessfully') message = l10n.departmentDeletedSuccessfully;
 
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(message), backgroundColor: AppColors.success),

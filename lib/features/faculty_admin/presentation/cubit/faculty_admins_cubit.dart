@@ -2,7 +2,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:whatsapp/features/faculty_admin/data/models/update_user_request_model.dart';
 import 'package:whatsapp/features/faculty_admin/data/repositories/faculty_admins_repo.dart';
 import 'package:whatsapp/features/faculty_admin/presentation/cubit/faculty_admins_state.dart';
-import 'package:whatsapp/l10n/app_localizations.dart';
 
 class FacultyAdminsCubit extends Cubit<FacultyAdminsState> {
   final FacultyAdminsRepo createAccountRepo;

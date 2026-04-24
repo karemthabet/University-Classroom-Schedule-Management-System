@@ -206,26 +206,20 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
 
     final depts = reservations.expand((r) => r.departmentNames).toSet().toList();
     if (depts.isEmpty) depts.add('General');
-    final groups = reservations.expand((r) => r.groupNames).toSet().toList();
-    if (groups.isEmpty) groups.add('A');
 
     final List<Map<String, dynamic>> rowDefinitions = [];
     for (final day in days) {
       for (final dept in depts) {
-        for (final group in groups) {
-          rowDefinitions.add({
-            'day': day,
-            'dept': dept,
-            'group': group,
-          });
-        }
+        rowDefinitions.add({
+          'day': day,
+          'dept': dept,
+        });
       }
     }
 
     const double dayColWidth = 80.0;
     const double deptColWidth = 60.0;
-    const double groupColWidth = 60.0;
-    const double hierarchyWidth = dayColWidth + deptColWidth + groupColWidth;
+    const double hierarchyWidth = dayColWidth + deptColWidth;
     const double slotWidth = 160.0;
     const double headerHeight = 70.0;
     const double rowHeight = 80.0;
@@ -245,7 +239,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
       child: Stack(
         children: [
           _buildGridLines(rowDefinitions.length, hierarchyWidth, slotWidth, headerHeight, rowHeight, totalWidth, totalHeight, textDir),
-          _buildTableHeaders(days, depts, groups, rowDefinitions, dayColWidth, deptColWidth, groupColWidth, slotWidth, headerHeight, rowHeight, l10n, textDir),
+          _buildTableHeaders(days, depts, rowDefinitions, dayColWidth, deptColWidth, slotWidth, headerHeight, rowHeight, l10n, textDir),
           ..._buildGroupedReservations(reservations, rowDefinitions, hierarchyWidth, slotWidth, headerHeight, rowHeight, textDir),
         ],
       ),
@@ -273,7 +267,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     );
   }
 
-  Widget _buildTableHeaders(List<Map<String, dynamic>> days, List<String> depts, List<String> groups, List<Map<String, dynamic>> rows, double dayW, double deptW, double groupW, double slotW, double headH, double rowH, AppLocalizations l10n, TextDirection textDir) {
+  Widget _buildTableHeaders(List<Map<String, dynamic>> days, List<String> depts, List<Map<String, dynamic>> rows, double dayW, double deptW, double slotW, double headH, double rowH, AppLocalizations l10n, TextDirection textDir) {
     return Stack(
       children: [
         Positioned.directional(
@@ -297,7 +291,6 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
             children: [
               _buildHeaderCell(l10n.day, dayW, 70, color: const Color(0xFFE2E8F0)),
               _buildHeaderCell(l10n.department, deptW, 70, color: const Color(0xFFE2E8F0)),
-              _buildHeaderCell(l10n.group, groupW, 70, color: const Color(0xFFE2E8F0)),
             ],
           ),
         ),
@@ -305,7 +298,6 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
           final row = rows[index];
           final day = row['day'] as Map<String, dynamic>;
           final dept = row['dept'] as String;
-          final group = row['group'] as String;
 
           final bool isFirstDay = rows.indexWhere((r) => r['day']['id'] == day['id']) == index;
           final bool isFirstDept = rows.indexWhere((r) => r['day']['id'] == day['id'] && r['dept'] == dept) == index;
@@ -324,7 +316,6 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                 if (!isFirstDay) SizedBox(width: dayW),
                 if (isFirstDept) _buildVerticalHeader(dept, deptW, rowH * deptSpan, color: _getDeptColor(dept)),
                 if (!isFirstDept) SizedBox(width: deptW),
-                _buildVerticalHeader(group, groupW, rowH, color: const Color(0xFFE2E8F0)),
               ],
             ),
           );
@@ -333,7 +324,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     );
   }
 
-  double get hierarchyWidth => 80.0 + 60.0 + 60.0;
+  double get hierarchyWidth => 80.0 + 60.0;
 
   Widget _buildHeaderCell(String label, double width, double height, {Color color = Colors.white, bool forceLtr = false}) {
     Widget textWidget = Text(label, style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13));
@@ -395,8 +386,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
       for (int i = 0; i < rowDefinitions.length; i++) {
         final row = rowDefinitions[i];
         if (row['day']['id'] == res.dayId &&
-            res.departmentNames.contains(row['dept']) &&
-            res.groupNames.contains(row['group'])) {
+            res.departmentNames.contains(row['dept'])) {
           matchingRowIndices.add(i);
         }
       }
@@ -466,6 +456,10 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
           Text(r.hallName, 
             style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.bold),
             textAlign: TextAlign.center),
+          if (r.groupNames.isNotEmpty)
+            Text(r.groupNames.join(' / '),
+                style: GoogleFonts.poppins(fontSize: 10, fontWeight: FontWeight.w600, color: Colors.black87),
+                textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
         ],
       ),
     );

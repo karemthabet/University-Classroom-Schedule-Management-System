@@ -30,6 +30,10 @@ class ApiPaths {
   static const String createInstructor = 'api/Instructors/Create';
   static const String updateInstructor = 'api/Instructors/Update';
   static const String deleteInstructor = 'api/Instructors/Delete';
+  static const String getDepartmentsByFaculty = 'api/Departments/GetByFaculty';
+  static const String createDepartment = 'api/Departments/CreateDepartment';
+  static const String updateDepartment = 'api/Departments/UpdateDepartment';
+  static const String deleteDepartment = 'api/Departments/DeleteDepartment';
 }
 
 class ApiEndpoints {
@@ -63,6 +67,10 @@ class ApiEndpoints {
   static String get createInstructor => '${ApiBase.baseURL}${ApiPaths.createInstructor}';
   static String get updateInstructor => '${ApiBase.baseURL}${ApiPaths.updateInstructor}';
   static String get deleteInstructor => '${ApiBase.baseURL}${ApiPaths.deleteInstructor}';
+  static String get getDepartmentsByFaculty => '${ApiBase.baseURL}${ApiPaths.getDepartmentsByFaculty}';
+  static String get createDepartment => '${ApiBase.baseURL}${ApiPaths.createDepartment}';
+  static String get updateDepartment => '${ApiBase.baseURL}${ApiPaths.updateDepartment}';
+  static String get deleteDepartment => '${ApiBase.baseURL}${ApiPaths.deleteDepartment}';
 }
 
 class ApiCodes {

@@ -296,4 +296,74 @@ class FacultyManagementRepoImpl implements FacultyManagementRepo {
       return Left(ServerFailure(errMessage: e.toString()));
     }
   }
+
+  @override
+  Future<Either<Failure, List<DepartmentModel>>> getDepartments() async {
+    try {
+      final response = await apiService.get(ApiPaths.getDepartmentsByFaculty);
+      final List<DepartmentModel> departments = (response as List)
+          .map((e) => DepartmentModel.fromJson(e))
+          .toList();
+      return Right(departments);
+    } catch (e) {
+      if (e is Failure) return Left(e);
+      return Left(ServerFailure(errMessage: e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, DepartmentModel>> createDepartment({
+    required String name,
+    required int facultyId,
+  }) async {
+    try {
+      final response = await apiService.post(
+        ApiPaths.createDepartment,
+        data: {
+          'name': name,
+          'facultyId': facultyId,
+        },
+      );
+      return Right(DepartmentModel.fromJson(response));
+    } catch (e) {
+      if (e is Failure) return Left(e);
+      return Left(ServerFailure(errMessage: e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> updateDepartment({
+    required int id,
+    required String name,
+    required int facultyId,
+  }) async {
+    try {
+      await apiService.put(
+        '${ApiPaths.updateDepartment}?id=$id',
+        data: {
+          'name': name,
+          'facultyId': facultyId,
+        },
+      );
+      return const Right(null);
+    } catch (e) {
+      if (e is Failure) return Left(e);
+      return Left(ServerFailure(errMessage: e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> deleteDepartment({
+    required int id,
+  }) async {
+    try {
+      await apiService.delete(
+        '${ApiPaths.deleteDepartment}?id=$id',
+      );
+      return const Right(null);
+    } catch (e) {
+      if (e is Failure) return Left(e);
+      return Left(ServerFailure(errMessage: e.toString()));
+    }
+  }
 }

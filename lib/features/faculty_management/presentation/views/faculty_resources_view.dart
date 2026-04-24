@@ -39,7 +39,7 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
   void initState() {
     super.initState();
     context.read<FacultyManagementCubit>().fetchInstructors();
-    // context.read<FacultyManagementCubit>().fetchDepartments(); // Assuming this is coming soon
+    context.read<FacultyManagementCubit>().fetchDepartments();
   }
 
   @override
@@ -83,6 +83,7 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
       backgroundColor: Colors.white,
       elevation: 0,
       centerTitle: false,
+      automaticallyImplyLeading: false,
       title: Text(l10n.facultyResources, 
         style: GoogleFonts.cairo(fontSize: 22.sp, fontWeight: FontWeight.bold, color: const Color(0xFF1E293B))),
       actions: [
@@ -369,6 +370,7 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
     final l10n = AppLocalizations.of(context)!;
     final cubit = context.read<FacultyManagementCubit>();
     final controller = TextEditingController(text: dept?.name);
+    final facultyId = GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
 
     showDialog(
       context: context,
@@ -390,9 +392,9 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
             onPressed: () {
               if (controller.text.isNotEmpty) {
                 if (dept == null) {
-                  cubit.addDepartment(controller.text);
+                  cubit.addDepartment(controller.text, facultyId);
                 } else {
-                  cubit.updateDepartment(dept.id, controller.text);
+                  cubit.updateDepartment(dept.id, controller.text, facultyId);
                 }
                 Navigator.pop(context);
               }

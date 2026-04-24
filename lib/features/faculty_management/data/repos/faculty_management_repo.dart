@@ -73,4 +73,21 @@ abstract class FacultyManagementRepo {
   Future<Either<Failure, void>> deleteInstructor({
     required int id,
   });
+
+  Future<Either<Failure, List<DepartmentModel>>> getDepartments();
+
+  Future<Either<Failure, DepartmentModel>> createDepartment({
+    required String name,
+    required int facultyId,
+  });
+
+  Future<Either<Failure, void>> updateDepartment({
+    required int id,
+    required String name,
+    required int facultyId,
+  });
+
+  Future<Either<Failure, void>> deleteDepartment({
+    required int id,
+  });
 }

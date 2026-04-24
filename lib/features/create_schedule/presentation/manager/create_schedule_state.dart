@@ -1,63 +1,71 @@
-// lib/features/create_schedule/presentation/manager/create_schedule_state.dart
+import 'package:whatsapp/features/request_hall/data/models/time_slot_model.dart';
 
 enum CreateScheduleStatus { initial, loading, success, failure }
 
 class CreateScheduleState {
   final CreateScheduleStatus status;
-  final String? doctorName;
-  final String? subjectName;
+  final int? instructorId;
+  final int? courseId;
   final int? hallId;
-  final String? day;
-  final int? startSlotId;
-  final int? duration;
-  final List<String> selectedGroups;
-  final String? type;
-  final String? department;
-  final int? level;
+  final int? dayId;
+  final int? startTimeSlotId;
+  final int? duration; // Slot count
+  final List<int> selectedGroupIds;
+  final List<int> selectedDepartmentIds;
+  final int reservationType; // 0 for Lecture, 1 for Section
+  final int? levelId;
+  final List<TimeSlotModel> slots;
   final String? errorMessage;
+  final bool isLoadingSlots;
 
   const CreateScheduleState({
     this.status = CreateScheduleStatus.initial,
-    this.doctorName,
-    this.subjectName,
+    this.instructorId,
+    this.courseId,
     this.hallId,
-    this.day,
-    this.startSlotId,
+    this.dayId,
+    this.startTimeSlotId,
     this.duration,
-    this.selectedGroups = const [],
-    this.type,
-    this.department,
-    this.level,
+    this.selectedGroupIds = const [],
+    this.selectedDepartmentIds = const [],
+    this.reservationType = 0,
+    this.levelId,
+    this.slots = const [],
     this.errorMessage,
+    this.isLoadingSlots = false,
   });
 
   CreateScheduleState copyWith({
     CreateScheduleStatus? status,
-    String? doctorName,
-    String? subjectName,
+    int? instructorId,
+    int? courseId,
     int? hallId,
-    String? day,
-    int? startSlotId,
+    int? dayId,
+    int? startTimeSlotId,
     int? duration,
-    List<String>? selectedGroups,
-    String? type,
-    String? department,
-    int? level,
+    List<int>? selectedGroupIds,
+    List<int>? selectedDepartmentIds,
+    int? reservationType,
+    int? levelId,
+    List<TimeSlotModel>? slots,
     String? errorMessage,
+    bool? isLoadingSlots,
   }) {
     return CreateScheduleState(
       status: status ?? this.status,
-      doctorName: doctorName ?? this.doctorName,
-      subjectName: subjectName ?? this.subjectName,
+      instructorId: instructorId ?? this.instructorId,
+      courseId: courseId ?? this.courseId,
       hallId: hallId ?? this.hallId,
-      day: day ?? this.day,
-      startSlotId: startSlotId ?? this.startSlotId,
+      dayId: dayId ?? this.dayId,
+      startTimeSlotId: startTimeSlotId ?? this.startTimeSlotId,
       duration: duration ?? this.duration,
-      selectedGroups: selectedGroups ?? this.selectedGroups,
-      type: type ?? this.type,
-      department: department ?? this.department,
-      level: level ?? this.level,
+      selectedGroupIds: selectedGroupIds ?? this.selectedGroupIds,
+      selectedDepartmentIds: selectedDepartmentIds ?? this.selectedDepartmentIds,
+      reservationType: reservationType ?? this.reservationType,
+      levelId: levelId ?? this.levelId,
+      slots: slots ?? this.slots,
       errorMessage: errorMessage ?? this.errorMessage,
+      isLoadingSlots: isLoadingSlots ?? this.isLoadingSlots,
     );
   }
 }

@@ -17,6 +17,8 @@ class TimeSlotModel {
     return '$start - $end';
   }
 
+  String get startTimeFormatted => _formatTime(startTime);
+
   String _formatTime(String time) {
     // تحويل من "08:00:00" إلى "8:00 AM"
     final parts = time.split(':');

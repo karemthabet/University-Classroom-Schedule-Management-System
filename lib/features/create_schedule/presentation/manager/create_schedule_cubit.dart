@@ -1,73 +1,89 @@
-import 'dart:convert';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../data/repos/reservation_repo.dart';
 import 'create_schedule_state.dart';
 
 class CreateScheduleCubit extends Cubit<CreateScheduleState> {
-  CreateScheduleCubit() : super(const CreateScheduleState());
+  final ReservationRepo reservationRepo;
 
-  void updateDoctorName(String val) => emit(state.copyWith(doctorName: val));
-  void updateSubjectName(String val) => emit(state.copyWith(subjectName: val));
-  void updateHallId(int val) => emit(state.copyWith(hallId: val));
-  void updateDay(String val) => emit(state.copyWith(day: val));
-  void updateStartSlotId(int val) => emit(state.copyWith(startSlotId: val));
-  void updateDuration(int val) => emit(state.copyWith(duration: val));
-  
-  void toggleGroup(String group) {
-    final groups = List<String>.from(state.selectedGroups);
-    if (groups.contains(group)) {
-      groups.remove(group);
-    } else {
-      groups.add(group);
-    }
-    emit(state.copyWith(selectedGroups: groups));
+  CreateScheduleCubit(this.reservationRepo) : super(const CreateScheduleState());
+
+  Future<void> fetchSlots() async {
+    emit(state.copyWith(isLoadingSlots: true));
+    final result = await reservationRepo.getSlots();
+    result.fold(
+      (failure) => emit(state.copyWith(isLoadingSlots: false, errorMessage: failure.errMessage)),
+      (slots) => emit(state.copyWith(isLoadingSlots: false, slots: slots)),
+    );
   }
 
-  void updateType(String val) => emit(state.copyWith(type: val));
-  void updateDepartment(String val) => emit(state.copyWith(department: val));
-  void updateLevel(int val) => emit(state.copyWith(level: val));
+  void updateInstructorId(int val) => emit(state.copyWith(instructorId: val));
+  void updateCourseId(int val) => emit(state.copyWith(courseId: val));
+  void updateHallId(int val) => emit(state.copyWith(hallId: val));
+  void updateDayId(int val) => emit(state.copyWith(dayId: val));
+  void updateStartSlotId(int val) => emit(state.copyWith(startTimeSlotId: val));
+  void updateDuration(int val) => emit(state.copyWith(duration: val));
+  
+  void toggleGroup(int groupId) {
+    final groups = List<int>.from(state.selectedGroupIds);
+    if (groups.contains(groupId)) {
+      groups.remove(groupId);
+    } else {
+      groups.add(groupId);
+    }
+    emit(state.copyWith(selectedGroupIds: groups));
+  }
 
-  void createSchedule() {
+  void toggleDepartment(int deptId) {
+    final depts = List<int>.from(state.selectedDepartmentIds);
+    if (depts.contains(deptId)) {
+      depts.remove(deptId);
+    } else {
+      depts.add(deptId);
+    }
+    emit(state.copyWith(selectedDepartmentIds: depts));
+  }
+
+  void updateType(int val) => emit(state.copyWith(reservationType: val));
+  void updateLevel(int val) => emit(state.copyWith(levelId: val));
+
+  Future<void> createSchedule() async {
     if (_isValid()) {
       emit(state.copyWith(status: CreateScheduleStatus.loading));
       
-      final scheduleData = {
-        "doctor_name": state.doctorName,
-        "subject_name": state.subjectName,
-        "hall_id": state.hallId,
-        "day": state.day,
-        "start_slot_id": state.startSlotId,
-        "duration": state.duration,
-        "groups": state.selectedGroups,
-        "type": state.type,
-        "level": state.level,
-        "department": state.department,
-      };
+      final result = await reservationRepo.createReservation(
+        hallId: state.hallId!,
+        dayId: state.dayId!,
+        startTimeSlotId: state.startTimeSlotId!,
+        slotCount: state.duration!,
+        reservationType: state.reservationType,
+        courseId: state.courseId!,
+        instructorId: state.instructorId!,
+        levelId: state.levelId!,
+        groupIds: state.selectedGroupIds,
+        departmentIds: state.selectedDepartmentIds,
+      );
 
-      // Logging for demonstration as per instructions
-      print("Created Schedule Object: ${jsonEncode(scheduleData)}");
-      
-      // Simulating API call
-      Future.delayed(const Duration(seconds: 1), () {
-        emit(state.copyWith(status: CreateScheduleStatus.success));
-      });
+      result.fold(
+        (failure) => emit(state.copyWith(status: CreateScheduleStatus.failure, errorMessage: failure.errMessage)),
+        (_) => emit(state.copyWith(status: CreateScheduleStatus.success)),
+      );
     } else {
       emit(state.copyWith(
         status: CreateScheduleStatus.failure,
-        errorMessage: "All fields are required and at least one group must be selected.",
+        errorMessage: "Please fill all required fields correctly.",
       ));
     }
   }
 
   bool _isValid() {
-    return state.doctorName != null && state.doctorName!.trim().isNotEmpty &&
-           state.subjectName != null && state.subjectName!.trim().isNotEmpty &&
+    return state.instructorId != null &&
+           state.courseId != null &&
            state.hallId != null &&
-           state.day != null &&
-           state.startSlotId != null &&
+           state.dayId != null &&
+           state.startTimeSlotId != null &&
            state.duration != null &&
-           state.selectedGroups.isNotEmpty &&
-           state.type != null &&
-           state.department != null &&
-           state.level != null;
+           state.selectedGroupIds.isNotEmpty &&
+           state.selectedDepartmentIds.isNotEmpty &&
+           state.levelId != null;
   }
 }

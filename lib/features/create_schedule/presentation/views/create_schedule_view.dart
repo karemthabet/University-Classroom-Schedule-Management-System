@@ -12,7 +12,7 @@ class CreateScheduleView extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (context) => CreateScheduleCubit()),
+        BlocProvider(create: (context) => getIt<CreateScheduleCubit>()),
         BlocProvider(create: (context) => getIt<FacultyManagementCubit>()),
       ],
       child: const CreateScheduleBody(),

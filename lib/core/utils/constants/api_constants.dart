@@ -34,6 +34,10 @@ class ApiPaths {
   static const String createDepartment = 'api/Departments/CreateDepartment';
   static const String updateDepartment = 'api/Departments/UpdateDepartment';
   static const String deleteDepartment = 'api/Departments/DeleteDepartment';
+  
+  // Reservations & Slots
+  static const String createReservation = 'api/Reservation/CreateReservation';
+  static const String getAllSlots = 'api/Slots/GetAllSlots';
 }
 
 class ApiEndpoints {
@@ -71,6 +75,8 @@ class ApiEndpoints {
   static String get createDepartment => '${ApiBase.baseURL}${ApiPaths.createDepartment}';
   static String get updateDepartment => '${ApiBase.baseURL}${ApiPaths.updateDepartment}';
   static String get deleteDepartment => '${ApiBase.baseURL}${ApiPaths.deleteDepartment}';
+  static String get createReservation => '${ApiBase.baseURL}${ApiPaths.createReservation}';
+  static String get getAllSlots => '${ApiBase.baseURL}${ApiPaths.getAllSlots}';
 }
 
 class ApiCodes {

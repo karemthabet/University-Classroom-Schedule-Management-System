@@ -12,6 +12,8 @@ import 'package:whatsapp/features/faculty_management/presentation/manager/facult
 import 'package:whatsapp/features/faculty_management/presentation/manager/faculty_management_state.dart';
 import 'package:whatsapp/features/college_halls/data/models/college_hall.dart';
 import 'package:whatsapp/features/faculty_management/data/models/faculty_structure_models.dart';
+import 'package:whatsapp/features/request_hall/data/models/day_model.dart';
+import 'package:whatsapp/features/request_hall/data/models/time_slot_model.dart';
 import 'package:whatsapp/l10n/app_localizations.dart';
 
 class CreateScheduleBody extends StatefulWidget {
@@ -29,11 +31,16 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
   }
 
   void _loadFirstPage() {
+    final facultyId = GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
     context.read<CollegeHallsCubit>().getCollegeHallsWithFilters(
-      queryParams: {'Primary': true, 'facultyId': 6},
+      queryParams: {'Primary': true, 'facultyId': facultyId},
       pageNumber: 1,
       pageSize: 10,
     );
+    context.read<FacultyManagementCubit>().fetchLevels();
+    context.read<FacultyManagementCubit>().fetchInstructors();
+    context.read<FacultyManagementCubit>().fetchDepartments();
+    context.read<CreateScheduleCubit>().fetchSlots();
   }
 
   @override
@@ -46,8 +53,8 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
         return BlocBuilder<CreateScheduleCubit, CreateScheduleState>(
           builder: (context, state) {
             final l10n = AppLocalizations.of(context)!;
-            final selectedLevel = state.level != null 
-                ? facultyState.levels.firstWhere((l) => l.id == state.level, orElse: () => facultyState.levels.first)
+            final selectedLevel = state.levelId != null 
+                ? facultyState.levels.firstWhere((l) => l.id == state.levelId, orElse: () => facultyState.levels.first)
                 : null;
 
             return Scaffold(
@@ -73,16 +80,19 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                       _buildHeader(l10n, primaryBlue),
                       SizedBox(height: 32.h),
 
-                      // Step 1: Select Level
                       _buildSectionCard(
                         title: l10n.level,
                         icon: Icons.layers_outlined,
                         child: _buildLevelPicker(context, facultyState, state, primaryBlue),
                       ),
+                      
+                      if (facultyState.isLoading) ...[
+                        SizedBox(height: 20.h),
+                        const Center(child: CircularProgressIndicator()),
+                      ],
 
-                      if (state.level != null) ...[
+                      if (state.levelId != null) ...[
                         SizedBox(height: 24.h),
-                        // Step 2: Course & Doctor Information
                         _buildSectionCard(
                           title: l10n.courseInformation,
                           icon: Icons.school_outlined,
@@ -91,24 +101,30 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                               Row(
                                 children: [
                                   Expanded(
-                                    child: _buildDropdownWithAdd(
+                                    child: _buildDropdownWithAdd<DoctorModel>(
                                       label: l10n.doctorName,
                                       hint: l10n.enterDoctorName,
-                                      value: state.doctorName,
-                                      items: facultyState.doctors.map((d) => d.name).toList(),
-                                      onChanged: (val) => context.read<CreateScheduleCubit>().updateDoctorName(val!),
+                                      value: facultyState.doctors.any((d) => d.id == state.instructorId) 
+                                          ? facultyState.doctors.firstWhere((d) => d.id == state.instructorId) 
+                                          : null,
+                                      items: facultyState.doctors,
+                                      itemLabel: (d) => d.name,
+                                      onChanged: (val) => context.read<CreateScheduleCubit>().updateInstructorId(val!.id),
                                       onAdd: () => _showQuickAddDoctor(context),
                                     ),
                                   ),
                                   SizedBox(width: 24.w),
                                   Expanded(
-                                    child: _buildDropdownWithAdd(
+                                    child: _buildDropdownWithAdd<SubjectModel>(
                                       label: l10n.courseName,
                                       hint: l10n.enterCourseName,
-                                      value: state.subjectName,
-                                      items: selectedLevel?.subjects.map((s) => s.name).toList() ?? [],
-                                      onChanged: (val) => context.read<CreateScheduleCubit>().updateSubjectName(val!),
-                                      onAdd: () => _showQuickAddSubject(context, state.level!),
+                                      value: selectedLevel?.subjects.any((s) => s.id == state.courseId) ?? false 
+                                          ? selectedLevel?.subjects.firstWhere((s) => s.id == state.courseId) 
+                                          : null,
+                                      items: selectedLevel?.subjects ?? [],
+                                      itemLabel: (s) => s.name,
+                                      onChanged: (val) => context.read<CreateScheduleCubit>().updateCourseId(val!.id),
+                                      onAdd: () => _showQuickAddSubject(context, state.levelId!),
                                     ),
                                   ),
                                 ],
@@ -118,7 +134,6 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                         ),
 
                         SizedBox(height: 24.h),
-                        // Step 3: Logistics
                         _buildSectionCard(
                           title: l10n.logisticsDetails,
                           icon: Icons.location_on_outlined,
@@ -147,7 +162,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                                 children: [
                                   Expanded(child: _buildTypeDropdown(context, l10n, state)),
                                   SizedBox(width: 24.w),
-                                  Expanded(child: _buildDepartmentChips(context, l10n, primaryBlue)),
+                                  Expanded(child: _buildDepartmentChips(context, l10n, facultyState, primaryBlue)),
                                 ],
                               ),
                             ],
@@ -210,12 +225,16 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
       spacing: 12.w,
       runSpacing: 12.h,
       children: facultyState.levels.map((level) {
-        final isSelected = state.level == level.id;
+        final isSelected = state.levelId == level.id;
         return ChoiceChip(
           label: Text(level.name, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
           selected: isSelected,
           onSelected: (selected) {
-            if (selected) context.read<CreateScheduleCubit>().updateLevel(level.id);
+            if (selected) {
+              context.read<CreateScheduleCubit>().updateLevel(level.id);
+              context.read<FacultyManagementCubit>().fetchCourses(level.id);
+              context.read<FacultyManagementCubit>().fetchGroups(level.id);
+            }
           },
           selectedColor: const Color(0xFF2C6D9E),
           labelStyle: TextStyle(color: isSelected ? Colors.white : const Color(0xFF64748B)),
@@ -227,12 +246,13 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
     );
   }
 
-  Widget _buildDropdownWithAdd({
+  Widget _buildDropdownWithAdd<T>({
     required String label,
     required String hint,
-    required String? value,
-    required List<String> items,
-    required ValueChanged<String?> onChanged,
+    required T? value,
+    required List<T> items,
+    required String Function(T) itemLabel,
+    required ValueChanged<T?> onChanged,
     required VoidCallback onAdd,
   }) {
     return Column(
@@ -251,11 +271,11 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                   border: Border.all(color: const Color(0xFFE2E8F0)),
                 ),
                 child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
+                  child: DropdownButton<T>(
                     value: value,
                     hint: Text(hint, style: GoogleFonts.cairo(fontSize: 14.sp)),
                     isExpanded: true,
-                    items: items.map((s) => DropdownMenuItem(value: s, child: Text(s, style: GoogleFonts.cairo()))).toList(),
+                    items: items.map((i) => DropdownMenuItem(value: i, child: Text(itemLabel(i), style: GoogleFonts.cairo()))).toList(),
                     onChanged: onChanged,
                   ),
                 ),
@@ -317,7 +337,14 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
 
   Widget _buildDayChips(BuildContext context, Color primaryColor) {
     final l10n = AppLocalizations.of(context)!;
-    final days = [l10n.saturday, l10n.sunday, l10n.monday, l10n.tuesday, l10n.wednesday, l10n.thursday];
+    final days = [
+      DayModel(id: 1, name: l10n.saturday),
+      DayModel(id: 2, name: l10n.sunday),
+      DayModel(id: 3, name: l10n.monday),
+      DayModel(id: 4, name: l10n.tuesday),
+      DayModel(id: 5, name: l10n.wednesday),
+      DayModel(id: 6, name: l10n.thursday),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -329,11 +356,11 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
               spacing: 10.w,
               runSpacing: 10.h,
               children: days.map((day) {
-                final isSelected = state.day == day.toLowerCase();
+                final isSelected = state.dayId == day.id;
                 return ChoiceChip(
-                  label: Text(day),
+                  label: Text(day.name),
                   selected: isSelected,
-                  onSelected: (_) => context.read<CreateScheduleCubit>().updateDay(day.toLowerCase()),
+                  onSelected: (_) => context.read<CreateScheduleCubit>().updateDayId(day.id),
                   selectedColor: const Color(0xFF2C6D9E),
                   labelStyle: TextStyle(color: isSelected ? Colors.white : const Color(0xFF64748B)),
                   backgroundColor: Colors.white,
@@ -351,11 +378,15 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
     return Row(
       children: [
         Expanded(
-          child: _buildSimpleDropdown(
+          child: _buildModelDropdown<TimeSlotModel>(
             label: l10n.startSlot,
-            value: state.startSlotId?.toString(),
-            items: List.generate(12, (i) => (i + 1).toString()),
-            onChanged: (val) => context.read<CreateScheduleCubit>().updateStartSlotId(int.parse(val!)),
+            value: state.slots.any((s) => s.id == state.startTimeSlotId) 
+                ? state.slots.firstWhere((s) => s.id == state.startTimeSlotId) 
+                : null,
+            items: state.slots,
+            itemLabel: (s) => s.startTimeFormatted,
+            onChanged: (val) => context.read<CreateScheduleCubit>().updateStartSlotId(val!.id),
+            hint: l10n.chooseTimeSlot,
           ),
         ),
         SizedBox(width: 20.w),
@@ -363,8 +394,38 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
           child: _buildSimpleDropdown(
             label: l10n.durationSlots,
             value: state.duration?.toString(),
-            items: const ['1', '2', '3', '4'],
+            items: List.generate(8, (i) => (i + 1).toString()),
             onChanged: (val) => context.read<CreateScheduleCubit>().updateDuration(int.parse(val!)),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildModelDropdown<T>({
+    required String label,
+    required T? value,
+    required List<T> items,
+    required String Function(T) itemLabel,
+    required String hint,
+    required ValueChanged<T?> onChanged,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: GoogleFonts.cairo(fontSize: 14.sp, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
+        SizedBox(height: 8.h),
+        Container(
+          padding: EdgeInsets.symmetric(horizontal: 16.w),
+          decoration: BoxDecoration(color: const Color(0xFFF8FAFC), borderRadius: BorderRadius.circular(12.r), border: Border.all(color: const Color(0xFFE2E8F0))),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<T>(
+              value: value,
+              isExpanded: true,
+              hint: Text(hint, style: GoogleFonts.cairo(fontSize: 14.sp)),
+              items: items.map((i) => DropdownMenuItem(value: i, child: Text(itemLabel(i), style: GoogleFonts.cairo()))).toList(),
+              onChanged: onChanged,
+            ),
           ),
         ),
       ],
@@ -401,16 +462,16 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
         SizedBox(height: 12.h),
         BlocBuilder<CreateScheduleCubit, CreateScheduleState>(
           builder: (context, state) {
-            final groups = selectedLevel?.groups.map((g) => g.name).toList() ?? [];
+            final groups = selectedLevel?.groups ?? [];
             return Wrap(
               spacing: 12.w,
               runSpacing: 12.h,
               children: groups.map((g) {
-                final isSelected = state.selectedGroups.contains(g);
+                final isSelected = state.selectedGroupIds.contains(g.id);
                 return FilterChip(
-                  label: Text(g),
+                  label: Text(g.name),
                   selected: isSelected,
-                  onSelected: (_) => context.read<CreateScheduleCubit>().toggleGroup(g),
+                  onSelected: (_) => context.read<CreateScheduleCubit>().toggleGroup(g.id),
                   selectedColor: const Color(0xFF2C6D9E).withOpacity(0.1),
                   checkmarkColor: const Color(0xFF2C6D9E),
                   backgroundColor: Colors.white,
@@ -425,40 +486,43 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
   }
 
   Widget _buildTypeDropdown(BuildContext context, AppLocalizations l10n, CreateScheduleState state) {
-    return _buildSimpleDropdown(
+    final types = [
+      {'id': 0, 'label': l10n.lecture},
+      {'id': 1, 'label': l10n.section},
+    ];
+    return _buildModelDropdown<Map<String, dynamic>>(
       label: l10n.selectType,
-      value: state.type,
-      items: [l10n.lecture, l10n.section],
-      onChanged: (val) => context.read<CreateScheduleCubit>().updateType(val!),
+      value: types.firstWhere((t) => t['id'] == state.reservationType),
+      items: types,
+      itemLabel: (t) => t['label'] as String,
+      onChanged: (val) => context.read<CreateScheduleCubit>().updateType(val!['id'] as int),
+      hint: l10n.selectType,
     );
   }
 
-  Widget _buildDepartmentChips(BuildContext context, AppLocalizations l10n, Color color) {
-    final depts = ['General', 'CS', 'AI', 'IS', 'NET'];
+  Widget _buildDepartmentChips(BuildContext context, AppLocalizations l10n, FacultyManagementState facultyState, Color color) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(l10n.department, style: GoogleFonts.cairo(fontSize: 14.sp, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
-        SizedBox(height: 8.h),
+        SizedBox(height: 12.h),
         BlocBuilder<CreateScheduleCubit, CreateScheduleState>(
           builder: (context, state) {
-            return Row(
-              children: [
-                Expanded(
-                  child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 16.w),
-                    decoration: BoxDecoration(color: const Color(0xFFF8FAFC), borderRadius: BorderRadius.circular(12.r), border: Border.all(color: const Color(0xFFE2E8F0))),
-                    child: DropdownButtonHideUnderline(
-                      child: DropdownButton<String>(
-                        value: state.department,
-                        isExpanded: true,
-                        items: depts.map((d) => DropdownMenuItem(value: d.toLowerCase(), child: Text(d))).toList(),
-                        onChanged: (val) => context.read<CreateScheduleCubit>().updateDepartment(val!),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+            return Wrap(
+              spacing: 10.w,
+              runSpacing: 10.h,
+              children: facultyState.departments.map((dept) {
+                final isSelected = state.selectedDepartmentIds.contains(dept.id);
+                return FilterChip(
+                  label: Text(dept.name),
+                  selected: isSelected,
+                  onSelected: (_) => context.read<CreateScheduleCubit>().toggleDepartment(dept.id),
+                  selectedColor: const Color(0xFF2C6D9E).withOpacity(0.1),
+                  checkmarkColor: const Color(0xFF2C6D9E),
+                  backgroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r), side: BorderSide(color: isSelected ? const Color(0xFF2C6D9E) : const Color(0xFFE2E8F0))),
+                );
+              }).toList(),
             );
           },
         ),
@@ -574,7 +638,8 @@ class _HallSelectionDialogState extends State<_HallSelectionDialog> {
       final cubit = context.read<CollegeHallsCubit>();
       final state = cubit.state;
       if (state is CollegeHallsPaginationSuccess && state.hasNextPage && !state.isLoadingMore) {
-        cubit.getCollegeHallsWithFilters(queryParams: {'Primary': true, 'facultyId': 6}, pageNumber: state.pageNumber + 1, pageSize: 10);
+        final facultyId = GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
+        cubit.getCollegeHallsWithFilters(queryParams: {'Primary': true, 'facultyId': facultyId}, pageNumber: state.pageNumber + 1, pageSize: 10);
       }
     }
   }

@@ -152,4 +152,78 @@ class FacultyManagementRepoImpl implements FacultyManagementRepo {
       return Left(ServerFailure(errMessage: e.toString()));
     }
   }
+
+  @override
+  Future<Either<Failure, List<GroupModel>>> getGroupsByLevel({
+    required int levelId,
+  }) async {
+    try {
+      final response = await apiService.get(
+        '${ApiPaths.getGroupsByLevel}?levelId=$levelId',
+      );
+      final List<GroupModel> groups = (response as List)
+          .map((e) => GroupModel.fromJson(e))
+          .toList();
+      return Right(groups);
+    } catch (e) {
+      if (e is Failure) return Left(e);
+      return Left(ServerFailure(errMessage: e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, GroupModel>> createGroup({
+    required String name,
+    required int levelId,
+  }) async {
+    try {
+      final response = await apiService.post(
+        ApiPaths.createGroup,
+        data: {
+          'name': name,
+          'levelId': levelId,
+        },
+      );
+      return Right(GroupModel.fromJson(response));
+    } catch (e) {
+      if (e is Failure) return Left(e);
+      return Left(ServerFailure(errMessage: e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> updateGroup({
+    required int id,
+    required String name,
+    required int levelId,
+  }) async {
+    try {
+      await apiService.put(
+        '${ApiPaths.updateGroup}?id=$id',
+        data: {
+          'name': name,
+          'levelId': levelId,
+        },
+      );
+      return const Right(null);
+    } catch (e) {
+      if (e is Failure) return Left(e);
+      return Left(ServerFailure(errMessage: e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> deleteGroup({
+    required int id,
+  }) async {
+    try {
+      await apiService.delete(
+        '${ApiPaths.deleteGroup}?id=$id',
+      );
+      return const Right(null);
+    } catch (e) {
+      if (e is Failure) return Left(e);
+      return Left(ServerFailure(errMessage: e.toString()));
+    }
+  }
 }

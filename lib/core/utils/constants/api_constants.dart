@@ -22,6 +22,10 @@ class ApiPaths {
   static const String createCourse = 'api/Courses/CreateCourse';
   static const String updateCourse = 'api/Courses/UpdateCourse';
   static const String deleteCourse = 'api/Courses/DeleteCourse';
+  static const String getGroupsByLevel = 'api/Groups/GetByLevel';
+  static const String createGroup = 'api/Groups/CreateGroup';
+  static const String updateGroup = 'api/Groups/UpdateGroup';
+  static const String deleteGroup = 'api/Groups/DeleteGroup';
 }
 
 class ApiEndpoints {
@@ -47,6 +51,10 @@ class ApiEndpoints {
   static String get createCourse => '${ApiBase.baseURL}${ApiPaths.createCourse}';
   static String get updateCourse => '${ApiBase.baseURL}${ApiPaths.updateCourse}';
   static String get deleteCourse => '${ApiBase.baseURL}${ApiPaths.deleteCourse}';
+  static String get getGroupsByLevel => '${ApiBase.baseURL}${ApiPaths.getGroupsByLevel}';
+  static String get createGroup => '${ApiBase.baseURL}${ApiPaths.createGroup}';
+  static String get updateGroup => '${ApiBase.baseURL}${ApiPaths.updateGroup}';
+  static String get deleteGroup => '${ApiBase.baseURL}${ApiPaths.deleteGroup}';
 }
 
 class ApiCodes {

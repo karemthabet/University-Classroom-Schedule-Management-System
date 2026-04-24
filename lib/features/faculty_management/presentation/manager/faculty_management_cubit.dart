@@ -196,49 +196,118 @@ class FacultyManagementCubit extends Cubit<FacultyManagementState> {
   }
 
   // --- Groups per Level ---
-  void addGroups(int levelId, List<String> names) {
-    final levels = state.levels.map((l) {
-      if (l.id == levelId) {
-        final groups = List<GroupModel>.from(l.groups);
-        for (var name in names) {
-          groups.add(GroupModel(id: DateTime.now().millisecondsSinceEpoch + names.indexOf(name), name: name));
-        }
-        return l.copyWith(groups: groups);
-      }
-      return l;
-    }).toList();
-    emit(state.copyWith(levels: levels, successMessage: "Groups added successfully"));
-  }
+  Future<void> fetchGroups(int levelId) async {
+    emit(state.copyWith(isLoading: true));
+    final result = await facultyManagementRepo.getGroupsByLevel(levelId: levelId);
 
-  void addGroup(int levelId, String name) {
-    addGroups(levelId, [name]);
-  }
-
-  void updateGroup(int levelId, int groupId, String newName) {
-    final levels = state.levels.map((l) {
-      if (l.id == levelId) {
-        final groups = l.groups.map((g) {
-          if (g.id == groupId) {
-            return GroupModel(id: g.id, name: newName);
+    result.fold(
+      (failure) => emit(state.copyWith(isLoading: false, errorMessage: failure.errMessage)),
+      (groups) {
+        final levels = state.levels.map((l) {
+          if (l.id == levelId) {
+            return l.copyWith(groups: groups);
           }
-          return g;
+          return l;
         }).toList();
-        return l.copyWith(groups: groups);
-      }
-      return l;
-    }).toList();
-    emit(state.copyWith(levels: levels, successMessage: "Group updated successfully"));
+        emit(state.copyWith(isLoading: false, levels: levels));
+      },
+    );
   }
 
-  void deleteGroup(int levelId, int groupId) {
-    final levels = state.levels.map((l) {
-      if (l.id == levelId) {
-        final groups = l.groups.where((g) => g.id != groupId).toList();
-        return l.copyWith(groups: groups);
-      }
-      return l;
-    }).toList();
-    emit(state.copyWith(levels: levels, successMessage: "Group deleted successfully"));
+  Future<void> addGroups(int levelId, List<String> names) async {
+    emit(state.copyWith(isLoading: true));
+    bool hasError = false;
+    String? lastError;
+
+    for (var name in names) {
+      final result = await facultyManagementRepo.createGroup(
+        name: name,
+        levelId: levelId,
+      );
+
+      result.fold(
+        (failure) {
+          hasError = true;
+          lastError = failure.errMessage;
+        },
+        (newGroup) {
+          final levels = state.levels.map((l) {
+            if (l.id == levelId) {
+              final groups = List<GroupModel>.from(l.groups);
+              groups.add(newGroup);
+              return l.copyWith(groups: groups);
+            }
+            return l;
+          }).toList();
+          emit(state.copyWith(levels: levels));
+        },
+      );
+    }
+
+    emit(state.copyWith(
+      isLoading: false,
+      errorMessage: hasError ? lastError : null,
+      successMessage: hasError ? null : "Groups added successfully",
+    ));
+  }
+
+  Future<void> addGroup(int levelId, String name) async {
+    await addGroups(levelId, [name]);
+  }
+
+  Future<void> updateGroup(int levelId, int groupId, String newName) async {
+    emit(state.copyWith(isLoading: true));
+    final result = await facultyManagementRepo.updateGroup(
+      id: groupId,
+      name: newName,
+      levelId: levelId,
+    );
+
+    result.fold(
+      (failure) => emit(state.copyWith(isLoading: false, errorMessage: failure.errMessage)),
+      (_) {
+        final levels = state.levels.map((l) {
+          if (l.id == levelId) {
+            final groups = l.groups.map((g) {
+              if (g.id == groupId) {
+                return GroupModel(id: g.id, name: newName);
+              }
+              return g;
+            }).toList();
+            return l.copyWith(groups: groups);
+          }
+          return l;
+        }).toList();
+        emit(state.copyWith(
+          isLoading: false,
+          levels: levels,
+          successMessage: "Group updated successfully",
+        ));
+      },
+    );
+  }
+
+  Future<void> deleteGroup(int levelId, int groupId) async {
+    emit(state.copyWith(isLoading: true));
+    final result = await facultyManagementRepo.deleteGroup(id: groupId);
+
+    result.fold(
+      (failure) => emit(state.copyWith(isLoading: false, errorMessage: failure.errMessage)),
+      (_) {
+        final levels = state.levels.map((l) {
+          if (l.id == levelId) {
+            final groups = l.groups.where((g) => g.id != groupId).toList();
+            return l.copyWith(groups: groups);
+          }
+          return l;
+        }).toList();
+        emit(state.copyWith(
+          isLoading: false,
+          levels: levels,
+          successMessage: "Group deleted successfully",
+        ));
+      },
+    );
   }
 
   // --- Doctors ---

@@ -43,6 +43,7 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
   void initState() {
     super.initState();
     context.read<FacultyManagementCubit>().fetchCourses(widget.levelId);
+    context.read<FacultyManagementCubit>().fetchGroups(widget.levelId);
   }
 
   @override
@@ -324,9 +325,17 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
               Positioned(
                 top: 8.h,
                 left: 8.w,
-                child: IconButton(
-                  icon: Icon(Icons.close_rounded, color: const Color(0xFFCBD5E1), size: 18),
-                  onPressed: () => context.read<FacultyManagementCubit>().deleteGroup(widget.levelId, group.id),
+                child: Row(
+                  children: [
+                    IconButton(
+                      icon: Icon(Icons.edit_note_rounded, color: Colors.blue[300], size: 18),
+                      onPressed: () => _showEditGroupDialog(context, widget.levelId, group),
+                    ),
+                    IconButton(
+                      icon: Icon(Icons.close_rounded, color: const Color(0xFFCBD5E1), size: 18),
+                      onPressed: () => context.read<FacultyManagementCubit>().deleteGroup(widget.levelId, group.id),
+                    ),
+                  ],
                 ),
               ),
               Center(
@@ -584,6 +593,28 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
     );
   }
 
+  void _showEditGroupDialog(BuildContext context, int levelId, GroupModel group) {
+    final controller = TextEditingController(text: group.name);
+    _showStyledDialog(
+      context,
+      title: 'تعديل المجموعة',
+      content: TextField(
+        controller: controller,
+        decoration: InputDecoration(
+          filled: true,
+          fillColor: Colors.grey[50],
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: BorderSide.none),
+        ),
+        style: GoogleFonts.cairo(),
+      ),
+      onConfirm: () {
+        if (controller.text.trim().isNotEmpty) {
+          context.read<FacultyManagementCubit>().updateGroup(levelId, group.id, controller.text.trim());
+          Navigator.pop(context);
+        }
+      },
+    );
+  }
 }
 
 class HoverContainer extends StatefulWidget {

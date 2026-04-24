@@ -76,7 +76,7 @@ class _SidebarAdminState extends State<SidebarAdmin> {
           // شعار الجامعة
           Container(
             width: 140.w,
-            height: 110.h,
+            height: 140.h,
             margin: EdgeInsets.only(top: 48.h),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -90,7 +90,7 @@ class _SidebarAdminState extends State<SidebarAdmin> {
                 ),
                 8.h.ph,
                 Text(
-                  'جامعة 6 أكتوبر',
+                  AppLocalizations.of(context)!.university6October,
                   style: GoogleFonts.cairo(
                     fontWeight: FontWeight.w500,
                     fontSize: 14.sp,

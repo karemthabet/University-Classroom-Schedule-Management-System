@@ -1,16 +1,14 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:whatsapp/features/faculty_management/data/models/faculty_structure_models.dart';
+import 'package:whatsapp/features/faculty_management/data/repos/faculty_management_repo.dart';
 import 'package:whatsapp/features/faculty_management/presentation/manager/faculty_management_state.dart';
 
 class FacultyManagementCubit extends Cubit<FacultyManagementState> {
-  FacultyManagementCubit() : super(
+  final FacultyManagementRepo facultyManagementRepo;
+
+  FacultyManagementCubit(this.facultyManagementRepo) : super(
     FacultyManagementState(
-      levels: [
-        LevelModel(id: 1, name: "Level 1", subjects: [SubjectModel(id: 101, name: "Introduction to CS")], groups: [GroupModel(id: 201, name: "A"), GroupModel(id: 202, name: "B")]),
-        LevelModel(id: 2, name: "Level 2", subjects: [SubjectModel(id: 102, name: "Data Structures")], groups: [GroupModel(id: 203, name: "C"), GroupModel(id: 204, name: "D")]),
-        LevelModel(id: 3, name: "Level 3", subjects: [SubjectModel(id: 103, name: "Database Systems")], groups: [GroupModel(id: 205, name: "E"), GroupModel(id: 206, name: "F")]),
-        LevelModel(id: 4, name: "Level 4", subjects: [SubjectModel(id: 104, name: "Artificial Intelligence")], groups: [GroupModel(id: 207, name: "G"), GroupModel(id: 208, name: "H")]),
-      ],
+      levels: const [],
       doctors: [
         DoctorModel(id: 1, name: "Dr. Ahmed Hassan", department: "CS"),
         DoctorModel(id: 2, name: "Dr. Sarah Ali", department: "AI"),
@@ -25,25 +23,76 @@ class FacultyManagementCubit extends Cubit<FacultyManagementState> {
   );
 
   // --- Levels ---
-  void addLevel(String name) {
-    final levels = List<LevelModel>.from(state.levels);
-    levels.add(LevelModel(id: DateTime.now().millisecondsSinceEpoch, name: name));
-    emit(state.copyWith(levels: levels, successMessage: "Level added successfully"));
+  Future<void> fetchLevels() async {
+    emit(state.copyWith(isLoading: true));
+    final result = await facultyManagementRepo.getLevels();
+
+    result.fold(
+      (failure) => emit(state.copyWith(isLoading: false, errorMessage: failure.errMessage)),
+      (levels) => emit(state.copyWith(isLoading: false, levels: levels)),
+    );
+  }
+  Future<void> addLevel(String name, int facultyId) async {
+    emit(state.copyWith(isLoading: true));
+    final result = await facultyManagementRepo.createLevel(
+      name: name,
+      facultyId: facultyId,
+    );
+
+    result.fold(
+      (failure) => emit(state.copyWith(isLoading: false, errorMessage: failure.errMessage)),
+      (newLevel) {
+        final levels = List<LevelModel>.from(state.levels);
+        levels.add(newLevel);
+        emit(state.copyWith(
+          isLoading: false,
+          levels: levels,
+          successMessage: "Level added successfully",
+        ));
+      },
+    );
   }
 
-  void updateLevel(int id, String newName) {
-    final levels = state.levels.map((l) {
-      if (l.id == id) {
-        return l.copyWith(name: newName);
-      }
-      return l;
-    }).toList();
-    emit(state.copyWith(levels: levels, successMessage: "Level updated successfully"));
+  Future<void> updateLevel(int id, String newName) async {
+    emit(state.copyWith(isLoading: true));
+    final result = await facultyManagementRepo.updateLevel(
+      id: id,
+      name: newName,
+    );
+
+    result.fold(
+      (failure) => emit(state.copyWith(isLoading: false, errorMessage: failure.errMessage)),
+      (_) {
+        final levels = state.levels.map((l) {
+          if (l.id == id) {
+            return l.copyWith(name: newName);
+          }
+          return l;
+        }).toList();
+        emit(state.copyWith(
+          isLoading: false,
+          levels: levels,
+          successMessage: "Level updated successfully",
+        ));
+      },
+    );
   }
 
-  void deleteLevel(int id) {
-    final levels = state.levels.where((l) => l.id != id).toList();
-    emit(state.copyWith(levels: levels, successMessage: "Level deleted successfully"));
+  Future<void> deleteLevel(int id) async {
+    emit(state.copyWith(isLoading: true));
+    final result = await facultyManagementRepo.deleteLevel(id: id);
+
+    result.fold(
+      (failure) => emit(state.copyWith(isLoading: false, errorMessage: failure.errMessage)),
+      (_) {
+        final levels = state.levels.where((l) => l.id != id).toList();
+        emit(state.copyWith(
+          isLoading: false,
+          levels: levels,
+          successMessage: "Level deleted successfully",
+        ));
+      },
+    );
   }
 
   // --- Subjects per Level ---

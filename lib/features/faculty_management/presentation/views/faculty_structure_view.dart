@@ -10,6 +10,9 @@ import 'package:whatsapp/features/faculty_management/presentation/manager/facult
 import 'package:whatsapp/features/faculty_management/presentation/manager/faculty_management_state.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/l10n/app_localizations.dart';
+import 'package:whatsapp/core/services/setup_service_locator.dart';
+import 'package:whatsapp/core/Cached/get_storage.dart';
+import 'package:whatsapp/core/utils/constants/app_constants.dart';
 
 class FacultyStructureView extends StatelessWidget {
   const FacultyStructureView({super.key});
@@ -17,7 +20,7 @@ class FacultyStructureView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => FacultyManagementCubit(),
+      create: (context) => getIt<FacultyManagementCubit>()..fetchLevels(),
       child: const FacultyStructureBody(),
     );
   }
@@ -104,25 +107,27 @@ class FacultyStructureBody extends StatelessWidget {
                 ),
                 32.h.ph,
                 Expanded(
-                  child: state.levels.isEmpty
-                      ? _buildEmptyState(context, l10n)
-                      : LayoutBuilder(
-                          builder: (context, constraints) {
-                            int crossAxisCount = constraints.maxWidth > 1000 ? 2 : 1;
-                            return GridView.builder(
-                              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: crossAxisCount,
-                                crossAxisSpacing: 24.w,
-                                mainAxisSpacing: 24.h,
-                                mainAxisExtent: 260.h, // Increased height for better responsiveness
-                              ),
-                              itemCount: state.levels.length,
-                              itemBuilder: (context, index) {
-                                return LevelCard(level: state.levels[index]);
+                  child: state.isLoading
+                      ? const Center(child: CircularProgressIndicator(color: AppColors.primaryBlue))
+                      : state.levels.isEmpty
+                          ? _buildEmptyState(context, l10n)
+                          : LayoutBuilder(
+                              builder: (context, constraints) {
+                                int crossAxisCount = constraints.maxWidth > 1000 ? 2 : 1;
+                                return GridView.builder(
+                                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: crossAxisCount,
+                                    crossAxisSpacing: 24.w,
+                                    mainAxisSpacing: 24.h,
+                                    mainAxisExtent: 260.h,
+                                  ),
+                                  itemCount: state.levels.length,
+                                  itemBuilder: (context, index) {
+                                    return LevelCard(level: state.levels[index]);
+                                  },
+                                );
                               },
-                            );
-                          },
-                        ),
+                            ),
                 ),
               ],
             ),
@@ -172,7 +177,8 @@ class FacultyStructureBody extends StatelessWidget {
           ElevatedButton(
             onPressed: () {
               if (controller.text.isNotEmpty) {
-                context.read<FacultyManagementCubit>().addLevel(controller.text);
+                final facultyId = GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
+                context.read<FacultyManagementCubit>().addLevel(controller.text, facultyId);
                 Navigator.pop(context);
               }
             },

@@ -77,7 +77,7 @@ class _FacultySidebarState extends State<FacultySidebar> {
         children: [
           Container(
             width: 140,
-            height: 100,
+            height: 130,
             margin: const EdgeInsets.only(top: 30),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,

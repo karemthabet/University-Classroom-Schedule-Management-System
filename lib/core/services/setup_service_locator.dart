@@ -18,6 +18,9 @@ import 'package:whatsapp/features/login/data/repositories/login_repo.dart';
 import 'package:whatsapp/features/login/data/repositories/login_repo_impl.dart';
 import 'package:whatsapp/features/login/presentation/cubit/login_cubit.dart';
 import 'package:whatsapp/features/requests/data/services/request_service.dart';
+import 'package:whatsapp/features/faculty_management/data/repos/faculty_management_repo.dart';
+import 'package:whatsapp/features/faculty_management/data/repos/faculty_management_repo_impl.dart';
+import 'package:whatsapp/features/faculty_management/presentation/manager/faculty_management_cubit.dart';
 
 /// ✅ Global GetIt instance
 final getIt = GetIt.instance;
@@ -54,6 +57,9 @@ void setupServiceLocator() {
   getIt.registerLazySingleton<DashboardRepository>(
     () => DashboardRepositoryImpl(apiService: getIt<ApiService>()),
   );
+  getIt.registerLazySingleton<FacultyManagementRepo>(
+    () => FacultyManagementRepoImpl(apiService: getIt<ApiService>()),
+  );
 
   getIt.registerFactory(() => LoginCubit(getIt<LoginRepo>()));
   getIt.registerFactory(() => AllFacultiesCubit(getIt<AllFacultiesRepo>()));
@@ -64,6 +70,7 @@ void setupServiceLocator() {
   getIt.registerFactory(
     () => BuildingOccupancyTimeCubit(repository: getIt<DashboardRepository>()),
   );
+  getIt.registerFactory(() => FacultyManagementCubit(getIt<FacultyManagementRepo>()));
 }
 
 /// Example:

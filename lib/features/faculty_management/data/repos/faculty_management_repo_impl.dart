@@ -1,0 +1,81 @@
+import 'package:dartz/dartz.dart';
+import 'package:whatsapp/core/errors/server_failure.dart';
+import 'package:whatsapp/core/errors/server_failure.dart';
+import 'package:whatsapp/core/services/api_service.dart';
+import 'package:whatsapp/core/utils/constants/api_constants.dart';
+import 'package:whatsapp/features/faculty_management/data/models/faculty_structure_models.dart';
+import 'faculty_management_repo.dart';
+
+class FacultyManagementRepoImpl implements FacultyManagementRepo {
+  final ApiService apiService;
+
+  FacultyManagementRepoImpl({required this.apiService});
+
+  @override
+  Future<Either<Failure, LevelModel>> createLevel({
+    required String name,
+    required int facultyId,
+  }) async {
+    try {
+      final response = await apiService.post(
+        ApiPaths.createLevel,
+        data: {
+          'name': name,
+          'facultyId': facultyId,
+        },
+      );
+      return Right(LevelModel.fromJson(response));
+    } catch (e) {
+      if (e is Failure) return Left(e);
+      return Left(ServerFailure(errMessage: e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> updateLevel({
+    required int id,
+    required String name,
+  }) async {
+    try {
+      await apiService.put(
+        '${ApiPaths.updateLevel}?id=$id',
+        data: {
+          'name': name,
+        },
+      );
+      return const Right(null);
+    } catch (e) {
+      if (e is Failure) return Left(e);
+      return Left(ServerFailure(errMessage: e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> deleteLevel({
+    required int id,
+  }) async {
+    try {
+      await apiService.delete(
+        '${ApiPaths.deleteLevel}?id=$id',
+      );
+      return const Right(null);
+    } catch (e) {
+      if (e is Failure) return Left(e);
+      return Left(ServerFailure(errMessage: e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<LevelModel>>> getLevels() async {
+    try {
+      final response = await apiService.get(ApiPaths.getLevelsByFacultyId);
+      final List<LevelModel> levels = (response as List)
+          .map((e) => LevelModel.fromJson(e))
+          .toList();
+      return Right(levels);
+    } catch (e) {
+      if (e is Failure) return Left(e);
+      return Left(ServerFailure(errMessage: e.toString()));
+    }
+  }
+}

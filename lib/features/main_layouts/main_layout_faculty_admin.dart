@@ -271,7 +271,7 @@ class _SidebarFacultyAdminState extends State<SidebarFacultyAdmin> {
         children: [
           Container(
             width: 140.w,
-            height: 110.h,
+            height: 140.h,
             margin: EdgeInsets.only(top: 48.h),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,

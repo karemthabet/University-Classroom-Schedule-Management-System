@@ -12,6 +12,23 @@ class LevelModel {
     this.groups = const [],
   });
 
+  factory LevelModel.fromJson(Map<String, dynamic> json) {
+    return LevelModel(
+      id: json['id'],
+      name: json['name'],
+      subjects: json['subjects'] != null
+          ? (json['subjects'] as List)
+              .map((e) => SubjectModel.fromJson(e))
+              .toList()
+          : [],
+      groups: json['groups'] != null
+          ? (json['groups'] as List)
+              .map((e) => GroupModel.fromJson(e))
+              .toList()
+          : [],
+    );
+  }
+
   LevelModel copyWith({
     int? id,
     String? name,
@@ -32,6 +49,13 @@ class SubjectModel {
   final String name;
 
   SubjectModel({required this.id, required this.name});
+
+  factory SubjectModel.fromJson(Map<String, dynamic> json) {
+    return SubjectModel(
+      id: json['id'],
+      name: json['name'],
+    );
+  }
 }
 
 class GroupModel {
@@ -39,6 +63,13 @@ class GroupModel {
   final String name;
 
   GroupModel({required this.id, required this.name});
+
+  factory GroupModel.fromJson(Map<String, dynamic> json) {
+    return GroupModel(
+      id: json['id'],
+      name: json['name'],
+    );
+  }
 }
 
 class DoctorModel {

@@ -458,7 +458,14 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.groups, style: GoogleFonts.cairo(fontSize: 14.sp, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(l10n.groups, style: GoogleFonts.cairo(fontSize: 14.sp, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
+            if (selectedLevel != null)
+              IconButton(onPressed: () => _showQuickAddGroup(context, selectedLevel.id), icon: const Icon(Icons.add_circle_outline, color: Color(0xFF2C6D9E))),
+          ],
+        ),
         SizedBox(height: 12.h),
         BlocBuilder<CreateScheduleCubit, CreateScheduleState>(
           builder: (context, state) {
@@ -504,7 +511,13 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.department, style: GoogleFonts.cairo(fontSize: 14.sp, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(l10n.department, style: GoogleFonts.cairo(fontSize: 14.sp, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
+            IconButton(onPressed: () => _showQuickAddDepartment(context), icon: const Icon(Icons.add_circle_outline, color: Color(0xFF2C6D9E))),
+          ],
+        ),
         SizedBox(height: 12.h),
         BlocBuilder<CreateScheduleCubit, CreateScheduleState>(
           builder: (context, state) {
@@ -607,6 +620,58 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
             onPressed: () { 
               if (nameController.text.isNotEmpty) {
                 cubit.addSubject(levelId, nameController.text);
+                Navigator.pop(ctx);
+              }
+            },
+            child: Text(l10n.add),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showQuickAddGroup(BuildContext context, int levelId) {
+    final l10n = AppLocalizations.of(context)!;
+    final cubit = context.read<FacultyManagementCubit>();
+    final nameController = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.addGroups, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+        content: TextField(controller: nameController, decoration: InputDecoration(hintText: l10n.groupName)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
+          ElevatedButton(
+            onPressed: () { 
+              if (nameController.text.isNotEmpty) {
+                cubit.addGroup(levelId, nameController.text);
+                Navigator.pop(ctx);
+              }
+            },
+            child: Text(l10n.add),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showQuickAddDepartment(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final cubit = context.read<FacultyManagementCubit>();
+    final nameController = TextEditingController();
+    final facultyId = GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
+    
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.addDepartment, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+        content: TextField(controller: nameController, decoration: InputDecoration(hintText: l10n.departmentName)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
+          ElevatedButton(
+            onPressed: () { 
+              if (nameController.text.isNotEmpty) {
+                cubit.addDepartment(nameController.text, facultyId);
                 Navigator.pop(ctx);
               }
             },

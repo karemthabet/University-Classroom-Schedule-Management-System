@@ -20,14 +20,14 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
   int? _selectedLevelId;
 
   final List<Map<String, dynamic>> _fixedTimeSlots = [
-    {'id': 1, 'label': '1', 'time': '08:45 - 09:35'},
-    {'id': 2, 'label': '2', 'time': '09:35 - 10:25'},
-    {'id': 3, 'label': '3', 'time': '10:30 - 11:20'},
-    {'id': 4, 'label': '4', 'time': '11:20 - 12:10'},
-    {'id': 5, 'label': '5', 'time': '12:30 - 01:20'},
-    {'id': 6, 'label': '6', 'time': '01:20 - 02:10'},
-    {'id': 7, 'label': '7', 'time': '02:15 - 03:05'},
-    {'id': 8, 'label': '8', 'time': '03:05 - 03:55'},
+    {'id': 1, 'label': '1', 'time': '08:45 - 09:35', 'startTimeText': '08:45:00'},
+    {'id': 2, 'label': '2', 'time': '09:35 - 10:25', 'startTimeText': '09:35:00'},
+    {'id': 3, 'label': '3', 'time': '10:30 - 11:20', 'startTimeText': '10:30:00'},
+    {'id': 4, 'label': '4', 'time': '11:20 - 12:10', 'startTimeText': '11:20:00'},
+    {'id': 5, 'label': '5', 'time': '12:30 - 01:20', 'startTimeText': '12:30:00'},
+    {'id': 6, 'label': '6', 'time': '01:20 - 02:10', 'startTimeText': '01:20:00'},
+    {'id': 7, 'label': '7', 'time': '02:15 - 03:05', 'startTimeText': '02:15:00'},
+    {'id': 8, 'label': '8', 'time': '03:05 - 03:55', 'startTimeText': '03:05:00'},
   ];
 
   @override
@@ -203,13 +203,6 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
   }
 
   Widget _buildTimetable(List<LevelReservationModel> reservations, List<Map<String, dynamic>> days, AppLocalizations l10n) {
-    final isRtl = Localizations.localeOf(context).languageCode == 'ar';
-
-    // Only show days that actually have reservations
-    final activeDays = days.where((day) => reservations.any((r) => r.dayId == day['id'])).toList();
-    if (activeDays.isEmpty) {
-      return Center(child: Text(l10n.noSchedulesFound, style: GoogleFonts.cairo(color: Colors.grey)));
-    }
 
     final depts = reservations.expand((r) => r.departmentNames).toSet().toList();
     if (depts.isEmpty) depts.add('General');
@@ -217,7 +210,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     if (groups.isEmpty) groups.add('A');
 
     final List<Map<String, dynamic>> rowDefinitions = [];
-    for (final day in activeDays) {
+    for (final day in days) {
       for (final dept in depts) {
         for (final group in groups) {
           rowDefinitions.add({
@@ -240,37 +233,38 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     const double totalWidth = hierarchyWidth + (slotWidth * 8);
     final double totalHeight = headerHeight + (rowDefinitions.length * rowHeight);
 
-    return Directionality(
-      textDirection: TextDirection.ltr,
-      child: Container(
-        width: totalWidth,
-        height: totalHeight,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          border: Border.all(color: Colors.black, width: 1),
-        ),
-        child: Stack(
-          children: [
-            _buildGridLines(rowDefinitions.length, hierarchyWidth, slotWidth, headerHeight, rowHeight, totalWidth, totalHeight),
-            _buildTableHeaders(activeDays, depts, groups, rowDefinitions, dayColWidth, deptColWidth, groupColWidth, slotWidth, headerHeight, rowHeight, isRtl, l10n),
-            ..._buildGroupedReservations(reservations, rowDefinitions, hierarchyWidth, slotWidth, headerHeight, rowHeight, isRtl),
-          ],
-        ),
+    final textDir = Directionality.of(context);
+
+    return Container(
+      width: totalWidth,
+      height: totalHeight,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: Colors.black, width: 1),
+      ),
+      child: Stack(
+        children: [
+          _buildGridLines(rowDefinitions.length, hierarchyWidth, slotWidth, headerHeight, rowHeight, totalWidth, totalHeight, textDir),
+          _buildTableHeaders(days, depts, groups, rowDefinitions, dayColWidth, deptColWidth, groupColWidth, slotWidth, headerHeight, rowHeight, l10n, textDir),
+          ..._buildGroupedReservations(reservations, rowDefinitions, hierarchyWidth, slotWidth, headerHeight, rowHeight, textDir),
+        ],
       ),
     );
   }
 
-  Widget _buildGridLines(int rowCount, double hierarchyWidth, double slotWidth, double headerHeight, double rowHeight, double totalW, double totalH) {
+  Widget _buildGridLines(int rowCount, double hierarchyWidth, double slotWidth, double headerHeight, double rowHeight, double totalW, double totalH, TextDirection textDir) {
     return Stack(
       children: [
-        ...List.generate(rowCount + 1, (i) => Positioned(
+        ...List.generate(rowCount + 1, (i) => Positioned.directional(
+          textDirection: textDir,
           top: headerHeight + (i * rowHeight),
-          left: 0,
-          right: 0,
+          start: 0,
+          end: 0,
           child: Container(height: 0.5, color: Colors.black),
         )),
-        ...List.generate(9, (i) => Positioned(
-          left: hierarchyWidth + (i * slotWidth),
+        ...List.generate(9, (i) => Positioned.directional(
+          textDirection: textDir,
+          start: hierarchyWidth + (i * slotWidth),
           top: 0,
           bottom: 0,
           child: Container(width: 0.5, color: Colors.black),
@@ -279,28 +273,31 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     );
   }
 
-  Widget _buildTableHeaders(List<Map<String, dynamic>> days, List<String> depts, List<String> groups, List<Map<String, dynamic>> rows, double dayW, double deptW, double groupW, double slotW, double headH, double rowH, bool isRtl, AppLocalizations l10n) {
+  Widget _buildTableHeaders(List<Map<String, dynamic>> days, List<String> depts, List<String> groups, List<Map<String, dynamic>> rows, double dayW, double deptW, double groupW, double slotW, double headH, double rowH, AppLocalizations l10n, TextDirection textDir) {
     return Stack(
       children: [
-        Positioned(
+        Positioned.directional(
+          textDirection: textDir,
           top: 0,
-          left: hierarchyWidth,
+          start: hierarchyWidth,
           child: Row(
             children: _fixedTimeSlots.map((s) => Column(
               children: [
-                _buildHeaderCell(s['time'], slotW, 40, color: const Color(0xFFCBD5E1)),
-                _buildHeaderCell('${s['label']}st', slotW, 30, color: const Color(0xFFE2E8F0)),
+                _buildHeaderCell(s['time'], slotW, 40, color: const Color(0xFFCBD5E1), forceLtr: true),
+                _buildHeaderCell(s['label'], slotW, 30, color: const Color(0xFFE2E8F0)),
               ],
             )).toList(),
           ),
         ),
-        Positioned(
+        Positioned.directional(
+          textDirection: textDir,
           top: 0,
-          left: 0,
-          child: Column(
+          start: 0,
+          child: Row(
             children: [
-              _buildHeaderCell('Time Period', dayW + deptW + groupW, 40, color: const Color(0xFFCBD5E1)),
-              _buildHeaderCell('Groups', dayW + deptW + groupW, 30, color: const Color(0xFFE2E8F0)),
+              _buildHeaderCell(l10n.day, dayW, 70, color: const Color(0xFFE2E8F0)),
+              _buildHeaderCell(l10n.department, deptW, 70, color: const Color(0xFFE2E8F0)),
+              _buildHeaderCell(l10n.group, groupW, 70, color: const Color(0xFFE2E8F0)),
             ],
           ),
         ),
@@ -316,10 +313,12 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
           final int daySpan = rows.where((r) => r['day']['id'] == day['id']).length;
           final int deptSpan = rows.where((r) => r['day']['id'] == day['id'] && r['dept'] == dept).length;
 
-          return Positioned(
+          return Positioned.directional(
+            textDirection: textDir,
             top: headH + (index * rowH),
-            left: 0,
+            start: 0,
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (isFirstDay) _buildVerticalHeader(day['name'], dayW, rowH * daySpan, isDay: true),
                 if (!isFirstDay) SizedBox(width: dayW),
@@ -336,13 +335,17 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
 
   double get hierarchyWidth => 80.0 + 60.0 + 60.0;
 
-  Widget _buildHeaderCell(String label, double width, double height, {Color color = Colors.white}) {
+  Widget _buildHeaderCell(String label, double width, double height, {Color color = Colors.white, bool forceLtr = false}) {
+    Widget textWidget = Text(label, style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13));
+    if (forceLtr) {
+      textWidget = Directionality(textDirection: TextDirection.ltr, child: textWidget);
+    }
     return Container(
       width: width,
       height: height,
       decoration: BoxDecoration(color: color, border: Border.all(color: Colors.black, width: 0.2)),
       alignment: Alignment.center,
-      child: Text(label, style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 12)),
+      child: textWidget,
     );
   }
 
@@ -359,7 +362,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     );
   }
 
-  List<Widget> _buildGroupedReservations(List<LevelReservationModel> reservations, List<Map<String, dynamic>> rowDefinitions, double hWidth, double slotW, double headH, double rowH, bool isRtl) {
+  List<Widget> _buildGroupedReservations(List<LevelReservationModel> reservations, List<Map<String, dynamic>> rowDefinitions, double hWidth, double slotW, double headH, double rowH, TextDirection textDir) {
     // Deduplicate by id (non-nullable int)
     final Map<int, LevelReservationModel> uniqueRes = {};
     for (final r in reservations) {
@@ -367,16 +370,23 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     }
 
     return uniqueRes.values.map((res) {
-      // Priority: startTimeSlotId from API → timeSlots.first.id → 0
-      final int startSlotId = res.startTimeSlotId 
-          ?? (res.timeSlots.isNotEmpty ? res.timeSlots.first.id : 0);
+      int startIdx = 0;
+      if (res.timeSlots.isNotEmpty) {
+        final sortedSlots = res.timeSlots.toList()..sort((a, b) => a.id.compareTo(b.id));
+        String rawSt = sortedSlots.first.startTime.trim();
+        if (rawSt.length >= 5) rawSt = rawSt.substring(0, 5); // e.g. "02:15"
 
-      // slotCount from API directly
+        startIdx = _fixedTimeSlots.indexWhere((s) {
+          final fixSt = s['startTimeText'] as String;
+          return fixSt.startsWith(rawSt);
+        });
+        if (startIdx == -1) startIdx = _fixedTimeSlots.indexWhere((s) => s['id'] == res.startTimeSlotId);
+      } else {
+        startIdx = _fixedTimeSlots.indexWhere((s) => s['id'] == res.startTimeSlotId);
+      }
+      if (startIdx == -1) startIdx = 0;
       int slotCount = res.slotCount > 0 ? res.slotCount : res.timeSlots.length;
       if (slotCount == 0) slotCount = 1;
-
-      int startIdx = _fixedTimeSlots.indexWhere((s) => s['id'] == startSlotId);
-      if (startIdx == -1) startIdx = 0;
 
       final double x = hWidth + (startIdx * slotW);
       final double width = slotCount * slotW;
@@ -402,9 +412,10 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
           final double y = headH + (topIdx * rowH);
           final double height = count * rowH;
 
-          return Positioned(
+          return Positioned.directional(
+            textDirection: textDir,
             top: y,
-            left: x,
+            start: x,
             width: width,
             height: height,
             child: _buildReservationCard(res),

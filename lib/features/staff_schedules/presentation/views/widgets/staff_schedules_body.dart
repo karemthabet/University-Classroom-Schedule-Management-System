@@ -23,14 +23,14 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
   String? _error;
 
   final List<Map<String, dynamic>> _fixedTimeSlots = [
-    {'id': 1, 'label': '1', 'time': '08:45-09:35'},
-    {'id': 2, 'label': '2', 'time': '09:35-10:25'},
-    {'id': 3, 'label': '3', 'time': '10:30-11:20'},
-    {'id': 4, 'label': '4', 'time': '11:20-12:10'},
-    {'id': 5, 'label': '5', 'time': '12:30-01:20'},
-    {'id': 6, 'label': '6', 'time': '01:20-02:10'},
-    {'id': 7, 'label': '7', 'time': '02:15-03:05'},
-    {'id': 8, 'label': '8', 'time': '03:05-03:55'},
+    {'id': 1, 'label': '1', 'time': '08:45 - 09:35', 'startTimeText': '08:45:00'},
+    {'id': 2, 'label': '2', 'time': '09:35 - 10:25', 'startTimeText': '09:35:00'},
+    {'id': 3, 'label': '3', 'time': '10:30 - 11:20', 'startTimeText': '10:30:00'},
+    {'id': 4, 'label': '4', 'time': '11:20 - 12:10', 'startTimeText': '11:20:00'},
+    {'id': 5, 'label': '5', 'time': '12:30 - 01:20', 'startTimeText': '12:30:00'},
+    {'id': 6, 'label': '6', 'time': '01:20 - 02:10', 'startTimeText': '01:20:00'},
+    {'id': 7, 'label': '7', 'time': '02:15 - 03:05', 'startTimeText': '02:15:00'},
+    {'id': 8, 'label': '8', 'time': '03:05 - 03:55', 'startTimeText': '03:05:00'},
   ];
 
   @override
@@ -237,8 +237,8 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
             child: Row(
               children: _fixedTimeSlots.map((s) => Column(
                 children: [
-                  _cell(s['time'] as String, slotW, 40, color: const Color(0xFFCBD5E1)),
-                  _cell('${s['label']}st', slotW, 30, color: const Color(0xFFE2E8F0)),
+                  _cell(s['time'] as String, slotW, 40, color: const Color(0xFFCBD5E1), forceLtr: true),
+                  _cell(s['label'], slotW, 30, color: const Color(0xFFE2E8F0)),
                 ],
               )).toList(),
             ),
@@ -247,9 +247,8 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
           Positioned.directional(
             textDirection: textDir,
             top: 0, start: 0,
-            child: Column(children: [
-              _cell(l10n.day, dayColW, 40, color: const Color(0xFFCBD5E1)),
-              _cell('', dayColW, 30, color: const Color(0xFFE2E8F0)),
+            child: Row(children: [
+              _cell(l10n.day, dayColW, 70, color: const Color(0xFFE2E8F0)),
             ]),
           ),
 
@@ -285,12 +284,16 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
     ]);
   }
 
-  Widget _cell(String label, double width, double height, {Color color = Colors.white}) {
+  Widget _cell(String title, double w, double h, {Color color = Colors.white, bool forceLtr = false}) {
+    Widget textWidget = Text(title, textAlign: TextAlign.center, style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13));
+    if (forceLtr) {
+      textWidget = Directionality(textDirection: TextDirection.ltr, child: textWidget);
+    }
     return Container(
-      width: width, height: height,
-      color: color,
+      width: w, height: h,
       alignment: Alignment.center,
-      child: Text(label, style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 12)),
+      decoration: BoxDecoration(color: color, border: Border.all(color: Colors.black, width: 0.2)),
+      child: textWidget,
     );
   }
 
@@ -311,13 +314,24 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
     for (final r in reservations) { unique[r.id] = r; }
 
     return unique.values.map((res) {
-      final int startSlotId = res.startTimeSlotId
-          ?? (res.timeSlots.isNotEmpty ? res.timeSlots.first.id : 0);
+      int startIdx = 0;
+      if (res.timeSlots.isNotEmpty) {
+        final sortedSlots = res.timeSlots.toList()..sort((a, b) => a.id.compareTo(b.id));
+        String rawSt = sortedSlots.first.startTime.trim();
+        if (rawSt.length >= 5) rawSt = rawSt.substring(0, 5);
+
+        startIdx = _fixedTimeSlots.indexWhere((s) {
+          final fixSt = s['startTimeText'] as String;
+          return fixSt.startsWith(rawSt);
+        });
+        if (startIdx == -1) startIdx = _fixedTimeSlots.indexWhere((s) => s['id'] == res.startTimeSlotId);
+      } else {
+        startIdx = _fixedTimeSlots.indexWhere((s) => s['id'] == res.startTimeSlotId);
+      }
+      if (startIdx == -1) startIdx = 0;
+
       int slotCount = res.slotCount > 0 ? res.slotCount : res.timeSlots.length;
       if (slotCount == 0) slotCount = 1;
-
-      int startIdx = _fixedTimeSlots.indexWhere((s) => s['id'] == startSlotId);
-      if (startIdx == -1) startIdx = 0;
 
       // Find the row (day index)
       final dayIdx = days.indexWhere((d) => d['id'] == res.dayId);

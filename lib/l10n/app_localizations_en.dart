@@ -1400,4 +1400,91 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chooseLevelToContinue => 'Choose a level to continue';
+
+  @override
+  String get certifiedSubject => 'Certified Subject';
+
+  @override
+  String get latestAvailableResources => 'Latest Available Resources';
+
+  @override
+  String get noSubjectsAddedYet => 'No subjects added yet';
+
+  @override
+  String get addSubject => 'Add Subject';
+
+  @override
+  String get addGroups => 'Add Groups';
+
+  @override
+  String get levelAddedSuccessfully => 'Level added successfully';
+
+  @override
+  String get levelUpdatedSuccessfully => 'Level updated successfully';
+
+  @override
+  String get levelDeletedSuccessfully => 'Level deleted successfully';
+
+  @override
+  String get subjectAddedSuccessfully => 'Subject added successfully';
+
+  @override
+  String get subjectUpdatedSuccessfully => 'Subject updated successfully';
+
+  @override
+  String get subjectDeletedSuccessfully => 'Subject deleted successfully';
+
+  @override
+  String get groupsAddedSuccessfully => 'Groups added successfully';
+
+  @override
+  String get groupUpdatedSuccessfully => 'Group updated successfully';
+
+  @override
+  String get groupDeletedSuccessfully => 'Group deleted successfully';
+
+  @override
+  String get instructorAddedSuccessfully => 'Instructor added successfully';
+
+  @override
+  String get instructorUpdatedSuccessfully => 'Instructor updated successfully';
+
+  @override
+  String get instructorDeletedSuccessfully => 'Instructor deleted successfully';
+
+  @override
+  String get departmentAddedSuccessfully => 'Department added successfully';
+
+  @override
+  String get departmentUpdatedSuccessfully => 'Department updated successfully';
+
+  @override
+  String get departmentDeletedSuccessfully => 'Department deleted successfully';
+
+  @override
+  String get facultyStaff => 'Faculty Staff Member';
+
+  @override
+  String get certifiedDepartment => 'Certified Department';
+
+  @override
+  String get group => 'Group';
+
+  @override
+  String get canSelectMultipleLetters => 'You can select more than one letter for new groups';
+
+  @override
+  String get addNewSubject => 'Add New Subject';
+
+  @override
+  String get editSubject => 'Edit Subject';
+
+  @override
+  String get clickToOpenSubjectsGroups => 'Click to open subjects and groups';
+
+  @override
+  String get logisticsDetails => 'Logistics Details';
+
+  @override
+  String get groupsAndClassification => 'Groups and Classification';
 }

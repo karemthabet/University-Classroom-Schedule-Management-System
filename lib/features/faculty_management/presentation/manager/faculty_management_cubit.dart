@@ -47,7 +47,7 @@ class FacultyManagementCubit extends Cubit<FacultyManagementState> {
         emit(state.copyWith(
           isLoading: false,
           levels: levels,
-          successMessage: "Level added successfully",
+          successMessage: "levelAddedSuccessfully",
         ));
       },
     );
@@ -72,7 +72,7 @@ class FacultyManagementCubit extends Cubit<FacultyManagementState> {
         emit(state.copyWith(
           isLoading: false,
           levels: levels,
-          successMessage: "Level updated successfully",
+          successMessage: "levelUpdatedSuccessfully",
         ));
       },
     );
@@ -89,7 +89,7 @@ class FacultyManagementCubit extends Cubit<FacultyManagementState> {
         emit(state.copyWith(
           isLoading: false,
           levels: levels,
-          successMessage: "Level deleted successfully",
+          successMessage: "levelDeletedSuccessfully",
         ));
       },
     );
@@ -135,7 +135,7 @@ class FacultyManagementCubit extends Cubit<FacultyManagementState> {
         emit(state.copyWith(
           isLoading: false,
           levels: levels,
-          successMessage: "Subject added successfully",
+          successMessage: "subjectAddedSuccessfully",
         ));
       },
     );
@@ -166,7 +166,7 @@ class FacultyManagementCubit extends Cubit<FacultyManagementState> {
         emit(state.copyWith(
           isLoading: false,
           levels: levels,
-          successMessage: "Subject updated successfully",
+          successMessage: "subjectUpdatedSuccessfully",
         ));
       },
     );
@@ -189,7 +189,7 @@ class FacultyManagementCubit extends Cubit<FacultyManagementState> {
         emit(state.copyWith(
           isLoading: false,
           levels: levels,
-          successMessage: "Subject deleted successfully",
+          successMessage: "subjectDeletedSuccessfully",
         ));
       },
     );
@@ -247,7 +247,7 @@ class FacultyManagementCubit extends Cubit<FacultyManagementState> {
     emit(state.copyWith(
       isLoading: false,
       errorMessage: hasError ? lastError : null,
-      successMessage: hasError ? null : "Groups added successfully",
+      successMessage: hasError ? null : "groupsAddedSuccessfully",
     ));
   }
 
@@ -281,7 +281,7 @@ class FacultyManagementCubit extends Cubit<FacultyManagementState> {
         emit(state.copyWith(
           isLoading: false,
           levels: levels,
-          successMessage: "Group updated successfully",
+          successMessage: "groupUpdatedSuccessfully",
         ));
       },
     );
@@ -304,7 +304,7 @@ class FacultyManagementCubit extends Cubit<FacultyManagementState> {
         emit(state.copyWith(
           isLoading: false,
           levels: levels,
-          successMessage: "Group deleted successfully",
+          successMessage: "groupDeletedSuccessfully",
         ));
       },
     );
@@ -336,7 +336,7 @@ class FacultyManagementCubit extends Cubit<FacultyManagementState> {
         emit(state.copyWith(
           isLoading: false,
           doctors: doctors,
-          successMessage: "Instructor added successfully",
+          successMessage: "instructorAddedSuccessfully",
         ));
       },
     );
@@ -362,7 +362,7 @@ class FacultyManagementCubit extends Cubit<FacultyManagementState> {
         emit(state.copyWith(
           isLoading: false,
           doctors: doctors,
-          successMessage: "Instructor updated successfully",
+          successMessage: "instructorUpdatedSuccessfully",
         ));
       },
     );
@@ -379,7 +379,7 @@ class FacultyManagementCubit extends Cubit<FacultyManagementState> {
         emit(state.copyWith(
           isLoading: false,
           doctors: doctors,
-          successMessage: "Instructor deleted successfully",
+          successMessage: "instructorDeletedSuccessfully",
         ));
       },
     );
@@ -411,7 +411,7 @@ class FacultyManagementCubit extends Cubit<FacultyManagementState> {
         emit(state.copyWith(
           isLoading: false,
           departments: departments,
-          successMessage: "Department added successfully",
+          successMessage: "departmentAddedSuccessfully",
         ));
       },
     );
@@ -437,7 +437,7 @@ class FacultyManagementCubit extends Cubit<FacultyManagementState> {
         emit(state.copyWith(
           isLoading: false,
           departments: departments,
-          successMessage: "Department updated successfully",
+          successMessage: "departmentUpdatedSuccessfully",
         ));
       },
     );
@@ -454,7 +454,7 @@ class FacultyManagementCubit extends Cubit<FacultyManagementState> {
         emit(state.copyWith(
           isLoading: false,
           departments: departments,
-          successMessage: "Department deleted successfully",
+          successMessage: "departmentDeletedSuccessfully",
         ));
       },
     );

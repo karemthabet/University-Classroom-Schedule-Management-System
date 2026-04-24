@@ -2872,6 +2872,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose a level to continue'**
   String get chooseLevelToContinue;
+
+  /// No description provided for @certifiedSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Certified Subject'**
+  String get certifiedSubject;
+
+  /// No description provided for @latestAvailableResources.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest Available Resources'**
+  String get latestAvailableResources;
+
+  /// No description provided for @noSubjectsAddedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No subjects added yet'**
+  String get noSubjectsAddedYet;
+
+  /// No description provided for @addSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Subject'**
+  String get addSubject;
+
+  /// No description provided for @addGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Groups'**
+  String get addGroups;
+
+  /// No description provided for @levelAddedSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Level added successfully'**
+  String get levelAddedSuccessfully;
+
+  /// No description provided for @levelUpdatedSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Level updated successfully'**
+  String get levelUpdatedSuccessfully;
+
+  /// No description provided for @levelDeletedSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Level deleted successfully'**
+  String get levelDeletedSuccessfully;
+
+  /// No description provided for @subjectAddedSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject added successfully'**
+  String get subjectAddedSuccessfully;
+
+  /// No description provided for @subjectUpdatedSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject updated successfully'**
+  String get subjectUpdatedSuccessfully;
+
+  /// No description provided for @subjectDeletedSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject deleted successfully'**
+  String get subjectDeletedSuccessfully;
+
+  /// No description provided for @groupsAddedSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups added successfully'**
+  String get groupsAddedSuccessfully;
+
+  /// No description provided for @groupUpdatedSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Group updated successfully'**
+  String get groupUpdatedSuccessfully;
+
+  /// No description provided for @groupDeletedSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Group deleted successfully'**
+  String get groupDeletedSuccessfully;
+
+  /// No description provided for @instructorAddedSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructor added successfully'**
+  String get instructorAddedSuccessfully;
+
+  /// No description provided for @instructorUpdatedSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructor updated successfully'**
+  String get instructorUpdatedSuccessfully;
+
+  /// No description provided for @instructorDeletedSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructor deleted successfully'**
+  String get instructorDeletedSuccessfully;
+
+  /// No description provided for @departmentAddedSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Department added successfully'**
+  String get departmentAddedSuccessfully;
+
+  /// No description provided for @departmentUpdatedSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Department updated successfully'**
+  String get departmentUpdatedSuccessfully;
+
+  /// No description provided for @departmentDeletedSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Department deleted successfully'**
+  String get departmentDeletedSuccessfully;
+
+  /// No description provided for @facultyStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Faculty Staff Member'**
+  String get facultyStaff;
+
+  /// No description provided for @certifiedDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Certified Department'**
+  String get certifiedDepartment;
+
+  /// No description provided for @group.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get group;
+
+  /// No description provided for @canSelectMultipleLetters.
+  ///
+  /// In en, this message translates to:
+  /// **'You can select more than one letter for new groups'**
+  String get canSelectMultipleLetters;
+
+  /// No description provided for @addNewSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Add New Subject'**
+  String get addNewSubject;
+
+  /// No description provided for @editSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Subject'**
+  String get editSubject;
+
+  /// No description provided for @clickToOpenSubjectsGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Click to open subjects and groups'**
+  String get clickToOpenSubjectsGroups;
+
+  /// No description provided for @logisticsDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Logistics Details'**
+  String get logisticsDetails;
+
+  /// No description provided for @groupsAndClassification.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups and Classification'**
+  String get groupsAndClassification;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

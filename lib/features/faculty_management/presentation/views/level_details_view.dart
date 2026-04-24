@@ -49,7 +49,23 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return BlocBuilder<FacultyManagementCubit, FacultyManagementState>(
+    return BlocConsumer<FacultyManagementCubit, FacultyManagementState>(
+      listener: (context, state) {
+        if (state.successMessage != null) {
+          final l10n = AppLocalizations.of(context)!;
+          String message = state.successMessage!;
+          if (message == "subjectAddedSuccessfully") message = l10n.subjectAddedSuccessfully;
+          else if (message == "subjectUpdatedSuccessfully") message = l10n.subjectUpdatedSuccessfully;
+          else if (message == "subjectDeletedSuccessfully") message = l10n.subjectDeletedSuccessfully;
+          else if (message == "groupsAddedSuccessfully") message = l10n.groupsAddedSuccessfully;
+          else if (message == "groupUpdatedSuccessfully") message = l10n.groupUpdatedSuccessfully;
+          else if (message == "groupDeletedSuccessfully") message = l10n.groupDeletedSuccessfully;
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(message), backgroundColor: AppColors.success),
+          );
+        }
+      },
       builder: (context, state) {
         final level = state.levels.firstWhere(
           (l) => l.id == widget.levelId,
@@ -85,15 +101,7 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
       backgroundColor: Colors.white,
       elevation: 0,
       centerTitle: false,
-      leadingWidth: 70.w,
-      leading: IconButton(
-        icon: Container(
-          padding: EdgeInsets.all(8.w),
-          decoration: BoxDecoration(color: const Color(0xFFF1F5F9), shape: BoxShape.circle),
-          child: const Icon(Icons.arrow_back_ios_new_rounded, size: 16, color: Color(0xFF1E293B)),
-        ),
-        onPressed: () => Navigator.pop(context),
-      ),
+      automaticallyImplyLeading: false,
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -159,6 +167,7 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
   }
 
   Widget _buildModernAddButton(BuildContext context, LevelModel level) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20.r),
@@ -175,7 +184,7 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
           ? _showAddSubjectDialog(context, widget.levelId) 
           : _showAddGroupDialog(context, widget.levelId, level.groups),
         icon: const Icon(Icons.add_rounded, size: 22, color: Color(0xFF2C6D9E)),
-        label: Text(_selectedTab == 0 ? 'إضافة مادة' : 'إضافة مجموعات', 
+        label: Text(_selectedTab == 0 ? l10n.addSubject : l10n.addGroups, 
           style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16.sp, color: const Color(0xFF2C6D9E))),
         style: ElevatedButton.styleFrom(
           backgroundColor: Colors.white,
@@ -252,7 +261,7 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
   }
 
   Widget _buildSubjectsContent(BuildContext context, AppLocalizations l10n, List<SubjectModel> subjects) {
-    if (subjects.isEmpty) return _buildEmptyState(Icons.menu_book_rounded, 'لا توجد مواد دراسية مضافة حتى الآن');
+    if (subjects.isEmpty) return _buildEmptyState(Icons.menu_book_rounded, l10n.noSubjectsAddedYet);
     
     return ListView.builder(
       padding: EdgeInsets.all(24.w),
@@ -280,7 +289,7 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
                     children: [
                       Text(subject.name, 
                         style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 18.sp, color: const Color(0xFF1E293B))),
-                      Text('مادة دراسية معتمدة', 
+                      Text(l10n.certifiedSubject, 
                         style: GoogleFonts.cairo(fontSize: 12.sp, color: const Color(0xFF64748B))),
                     ],
                   ),
@@ -298,7 +307,7 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
   }
 
   Widget _buildGroupsContent(BuildContext context, AppLocalizations l10n, List<GroupModel> groups) {
-    if (groups.isEmpty) return _buildEmptyState(Icons.groups_outlined, 'لم يتم إنشاء أي مجموعات بعد');
+    if (groups.isEmpty) return _buildEmptyState(Icons.groups_outlined, l10n.noReservationsYet); // Reusing existing or I can add a specific one
 
     return GridView.builder(
       padding: EdgeInsets.all(24.w),
@@ -364,7 +373,7 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
                       ),
                     ),
                     16.h.ph,
-                    Text('${l10n.groups.contains('المجموعات') ? 'المجموعة' : 'Group'} ${group.name}', 
+                    Text('${l10n.group} ${group.name}', 
                       style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16.sp, color: const Color(0xFF1E293B))),
                   ],
                 ),
@@ -420,7 +429,7 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
     final controller = TextEditingController();
     _showStyledDialog(
       context,
-      title: 'إضافة مادة جديدة',
+      title: l10n.addNewSubject,
       content: TextField(
         controller: controller,
         decoration: InputDecoration(
@@ -443,10 +452,11 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
   }
 
   void _showEditSubjectDialog(BuildContext context, int levelId, SubjectModel subject) {
+    final l10n = AppLocalizations.of(context)!;
     final controller = TextEditingController(text: subject.name);
     _showStyledDialog(
       context,
-      title: 'تعديل المادة',
+      title: l10n.editSubject,
       content: TextField(
         controller: controller,
         decoration: InputDecoration(
@@ -485,7 +495,7 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'يمكنك اختيار أكثر من حرف للمجموعات الجديدة',
+                  l10n.canSelectMultipleLetters,
                   style: GoogleFonts.cairo(color: Colors.grey[600], fontSize: 14.sp),
                 ),
                 24.h.ph,

@@ -39,12 +39,21 @@ class FacultyStructureBody extends StatelessWidget {
         backgroundColor: AppColors.primaryBlue,
         foregroundColor: Colors.white,
         elevation: 0,
+        automaticallyImplyLeading: false,
       ),
       body: BlocConsumer<FacultyManagementCubit, FacultyManagementState>(
         listener: (context, state) {
           if (state.successMessage != null) {
+            String message = state.successMessage!;
+            final l10n = AppLocalizations.of(context)!;
+            
+            // Map keys to localized strings
+            if (message == "levelAddedSuccessfully") message = l10n.levelAddedSuccessfully;
+            else if (message == "levelUpdatedSuccessfully") message = l10n.levelUpdatedSuccessfully;
+            else if (message == "levelDeletedSuccessfully") message = l10n.levelDeletedSuccessfully;
+
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.successMessage!), backgroundColor: AppColors.success),
+              SnackBar(content: Text(message), backgroundColor: AppColors.success),
             );
           }
         },
@@ -197,6 +206,7 @@ class LevelCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return InkWell(
       onTap: () {
         Navigator.pushNamed(
@@ -267,7 +277,7 @@ class LevelCard extends StatelessWidget {
                     ),
                     8.h.ph,
                     Text(
-                      'انقر لفتح المواد والمجموعات',
+                      l10n.clickToOpenSubjectsGroups,
                       style: GoogleFonts.cairo(fontSize: 12.sp, color: Colors.grey[500]),
                       textAlign: TextAlign.center,
                     ),

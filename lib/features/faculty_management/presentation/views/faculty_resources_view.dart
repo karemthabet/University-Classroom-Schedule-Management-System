@@ -48,8 +48,18 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
     return BlocConsumer<FacultyManagementCubit, FacultyManagementState>(
       listener: (context, state) {
         if (state.successMessage != null) {
+          String message = state.successMessage!;
+          final l10n = AppLocalizations.of(context)!;
+          
+          if (message == "instructorAddedSuccessfully") message = l10n.instructorAddedSuccessfully;
+          else if (message == "instructorUpdatedSuccessfully") message = l10n.instructorUpdatedSuccessfully;
+          else if (message == "instructorDeletedSuccessfully") message = l10n.instructorDeletedSuccessfully;
+          else if (message == "departmentAddedSuccessfully") message = l10n.departmentAddedSuccessfully;
+          else if (message == "departmentUpdatedSuccessfully") message = l10n.departmentUpdatedSuccessfully;
+          else if (message == "departmentDeletedSuccessfully") message = l10n.departmentDeletedSuccessfully;
+
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.successMessage!), backgroundColor: AppColors.success),
+            SnackBar(content: Text(message), backgroundColor: AppColors.success),
           );
         }
       },
@@ -146,7 +156,7 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
                 ),
               ),
               12.h.ph,
-              Text('أحدث الموارد المتاحة', style: GoogleFonts.cairo(color: Colors.white60, fontSize: 12.sp)),
+              Text(l10n.latestAvailableResources, style: GoogleFonts.cairo(color: Colors.white60, fontSize: 12.sp)),
             ],
           ),
         ],
@@ -427,6 +437,7 @@ class MemberCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -495,7 +506,7 @@ class MemberCard extends StatelessWidget {
                     ),
                   ] else ...[
                     8.h.ph,
-                    Text('عضو هيئة تدريس', style: GoogleFonts.cairo(fontSize: 12.sp, color: Colors.grey[400])),
+                    Text(l10n.facultyStaff, style: GoogleFonts.cairo(fontSize: 12.sp, color: Colors.grey[400])),
                   ],
                 ],
               ),
@@ -533,6 +544,7 @@ class DepartmentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -591,7 +603,7 @@ class DepartmentCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                   8.h.ph,
-                  Text('قسم علمي معتمد', style: GoogleFonts.cairo(fontSize: 12.sp, color: Colors.grey[400])),
+                  Text(l10n.certifiedDepartment, style: GoogleFonts.cairo(fontSize: 12.sp, color: Colors.grey[400])),
                 ],
               ),
             ),

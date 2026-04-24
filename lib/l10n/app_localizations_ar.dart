@@ -1400,4 +1400,91 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chooseLevelToContinue => 'اختر المستوى للمتابعة';
+
+  @override
+  String get certifiedSubject => 'مادة دراسية معتمدة';
+
+  @override
+  String get latestAvailableResources => 'أحدث الموارد المتاحة';
+
+  @override
+  String get noSubjectsAddedYet => 'لا توجد مواد دراسية مضافة حتى الآن';
+
+  @override
+  String get addSubject => 'إضافة مادة';
+
+  @override
+  String get addGroups => 'إضافة مجموعات';
+
+  @override
+  String get levelAddedSuccessfully => 'تم إضافة المستوى بنجاح';
+
+  @override
+  String get levelUpdatedSuccessfully => 'تم تحديث المستوى بنجاح';
+
+  @override
+  String get levelDeletedSuccessfully => 'تم حذف المستوى بنجاح';
+
+  @override
+  String get subjectAddedSuccessfully => 'تم إضافة المادة بنجاح';
+
+  @override
+  String get subjectUpdatedSuccessfully => 'تم تحديث المادة بنجاح';
+
+  @override
+  String get subjectDeletedSuccessfully => 'تم حذف المادة بنجاح';
+
+  @override
+  String get groupsAddedSuccessfully => 'تم إضافة المجموعات بنجاح';
+
+  @override
+  String get groupUpdatedSuccessfully => 'تم تحديث المجموعة بنجاح';
+
+  @override
+  String get groupDeletedSuccessfully => 'تم حذف المجموعة بنجاح';
+
+  @override
+  String get instructorAddedSuccessfully => 'تم إضافة المحاضر بنجاح';
+
+  @override
+  String get instructorUpdatedSuccessfully => 'تم تحديث المحاضر بنجاح';
+
+  @override
+  String get instructorDeletedSuccessfully => 'تم حذف المحاضر بنجاح';
+
+  @override
+  String get departmentAddedSuccessfully => 'تم إضافة القسم بنجاح';
+
+  @override
+  String get departmentUpdatedSuccessfully => 'تم تحديث القسم بنجاح';
+
+  @override
+  String get departmentDeletedSuccessfully => 'تم حذف القسم بنجاح';
+
+  @override
+  String get facultyStaff => 'عضو هيئة تدريس';
+
+  @override
+  String get certifiedDepartment => 'قسم علمي معتمد';
+
+  @override
+  String get group => 'المجموعة';
+
+  @override
+  String get canSelectMultipleLetters => 'يمكنك اختيار أكثر من حرف للمجموعات الجديدة';
+
+  @override
+  String get addNewSubject => 'إضافة مادة جديدة';
+
+  @override
+  String get editSubject => 'تعديل المادة';
+
+  @override
+  String get clickToOpenSubjectsGroups => 'انقر لفتح المواد والمجموعات';
+
+  @override
+  String get logisticsDetails => 'التفاصيل اللوجستية';
+
+  @override
+  String get groupsAndClassification => 'المجموعات والتصنيف';
 }

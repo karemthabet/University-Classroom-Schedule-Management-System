@@ -54,6 +54,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
               backgroundColor: backgroundGray,
               body: BlocListener<CreateScheduleCubit, CreateScheduleState>(
                 listener: (context, state) {
+                  final l10n = AppLocalizations.of(context)!;
                   if (state.status == CreateScheduleStatus.success) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text(l10n.scheduleCreatedSuccessfully), backgroundColor: Colors.green),
@@ -119,7 +120,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                         SizedBox(height: 24.h),
                         // Step 3: Logistics
                         _buildSectionCard(
-                          title: 'التفاصيل اللوجستية',
+                          title: l10n.logisticsDetails,
                           icon: Icons.location_on_outlined,
                           child: Column(
                             children: [
@@ -135,18 +136,18 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                         SizedBox(height: 24.h),
                         // Step 4: Groups & Type
                         _buildSectionCard(
-                          title: 'المجموعات والتصنيف',
+                          title: l10n.groupsAndClassification,
                           icon: Icons.groups_outlined,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _buildGroupChips(context, selectedLevel, primaryBlue),
+                              _buildGroupChips(context, l10n, selectedLevel, primaryBlue),
                               SizedBox(height: 24.h),
                               Row(
                                 children: [
                                   Expanded(child: _buildTypeDropdown(context, l10n, state)),
                                   SizedBox(width: 24.w),
-                                  Expanded(child: _buildDepartmentChips(context, primaryBlue)),
+                                  Expanded(child: _buildDepartmentChips(context, l10n, primaryBlue)),
                                 ],
                               ),
                             ],
@@ -173,7 +174,6 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
   Widget _buildHeader(AppLocalizations l10n, Color color) {
     return Row(
       children: [
-        IconButton(onPressed: () => Navigator.pop(context), icon: Icon(Icons.arrow_back, color: color)),
         Text(l10n.createSchedule, style: GoogleFonts.poppins(fontSize: 24.sp, fontWeight: FontWeight.bold, color: color)),
       ],
     );
@@ -393,11 +393,11 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
     );
   }
 
-  Widget _buildGroupChips(BuildContext context, LevelModel? selectedLevel, Color color) {
+  Widget _buildGroupChips(BuildContext context, AppLocalizations l10n, LevelModel? selectedLevel, Color color) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('المجموعات', style: GoogleFonts.cairo(fontSize: 14.sp, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
+        Text(l10n.groups, style: GoogleFonts.cairo(fontSize: 14.sp, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
         SizedBox(height: 12.h),
         BlocBuilder<CreateScheduleCubit, CreateScheduleState>(
           builder: (context, state) {
@@ -433,12 +433,12 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
     );
   }
 
-  Widget _buildDepartmentChips(BuildContext context, Color color) {
+  Widget _buildDepartmentChips(BuildContext context, AppLocalizations l10n, Color color) {
     final depts = ['General', 'CS', 'AI', 'IS', 'NET'];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('القسم', style: GoogleFonts.cairo(fontSize: 14.sp, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
+        Text(l10n.department, style: GoogleFonts.cairo(fontSize: 14.sp, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
         SizedBox(height: 8.h),
         BlocBuilder<CreateScheduleCubit, CreateScheduleState>(
           builder: (context, state) {
@@ -501,6 +501,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
   }
 
   void _showQuickAddDoctor(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     // Reusing logic from FacultyResourcesView if possible, or simple implementation
     final cubit = context.read<FacultyManagementCubit>();
     final nameController = TextEditingController();
@@ -509,10 +510,10 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('اضافة دكتور جديد', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
-        content: TextField(controller: nameController, decoration: const InputDecoration(hintText: 'اسم الدكتور')),
+        title: Text(l10n.addNewMember, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+        content: TextField(controller: nameController, decoration: InputDecoration(hintText: l10n.doctorName)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('الغاء')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
           ElevatedButton(
             onPressed: () { 
               if (nameController.text.isNotEmpty) {
@@ -520,7 +521,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                 Navigator.pop(ctx);
               }
             },
-            child: const Text('اضافة'),
+            child: Text(l10n.add),
           ),
         ],
       ),
@@ -528,15 +529,16 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
   }
 
   void _showQuickAddSubject(BuildContext context, int levelId) {
+    final l10n = AppLocalizations.of(context)!;
     final cubit = context.read<FacultyManagementCubit>();
     final nameController = TextEditingController();
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('اضافة مادة جديدة', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
-        content: TextField(controller: nameController, decoration: const InputDecoration(hintText: 'اسم المادة')),
+        title: Text(l10n.addSubject, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+        content: TextField(controller: nameController, decoration: InputDecoration(hintText: l10n.subjectName)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('الغاء')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
           ElevatedButton(
             onPressed: () { 
               if (nameController.text.isNotEmpty) {
@@ -544,7 +546,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                 Navigator.pop(ctx);
               }
             },
-            child: const Text('اضافة'),
+            child: Text(l10n.add),
           ),
         ],
       ),

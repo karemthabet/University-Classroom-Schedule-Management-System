@@ -96,43 +96,103 @@ class FacultyManagementCubit extends Cubit<FacultyManagementState> {
   }
 
   // --- Subjects per Level ---
-  void addSubject(int levelId, String name) {
-    final levels = state.levels.map((l) {
-      if (l.id == levelId) {
-        final subjects = List<SubjectModel>.from(l.subjects);
-        subjects.add(SubjectModel(id: DateTime.now().millisecondsSinceEpoch, name: name));
-        return l.copyWith(subjects: subjects);
-      }
-      return l;
-    }).toList();
-    emit(state.copyWith(levels: levels, successMessage: "Subject added successfully"));
-  }
+  Future<void> fetchCourses(int levelId) async {
+    emit(state.copyWith(isLoading: true));
+    final result = await facultyManagementRepo.getCoursesByLevel(levelId: levelId);
 
-  void updateSubject(int levelId, int subjectId, String newName) {
-    final levels = state.levels.map((l) {
-      if (l.id == levelId) {
-        final subjects = l.subjects.map((s) {
-          if (s.id == subjectId) {
-            return SubjectModel(id: s.id, name: newName);
+    result.fold(
+      (failure) => emit(state.copyWith(isLoading: false, errorMessage: failure.errMessage)),
+      (courses) {
+        final levels = state.levels.map((l) {
+          if (l.id == levelId) {
+            return l.copyWith(subjects: courses);
           }
-          return s;
+          return l;
         }).toList();
-        return l.copyWith(subjects: subjects);
-      }
-      return l;
-    }).toList();
-    emit(state.copyWith(levels: levels, successMessage: "Subject updated successfully"));
+        emit(state.copyWith(isLoading: false, levels: levels));
+      },
+    );
   }
 
-  void deleteSubject(int levelId, int subjectId) {
-    final levels = state.levels.map((l) {
-      if (l.id == levelId) {
-        final subjects = l.subjects.where((s) => s.id != subjectId).toList();
-        return l.copyWith(subjects: subjects);
-      }
-      return l;
-    }).toList();
-    emit(state.copyWith(levels: levels, successMessage: "Subject deleted successfully"));
+  Future<void> addSubject(int levelId, String name) async {
+    emit(state.copyWith(isLoading: true));
+    final result = await facultyManagementRepo.createCourse(
+      name: name,
+      levelId: levelId,
+    );
+
+    result.fold(
+      (failure) => emit(state.copyWith(isLoading: false, errorMessage: failure.errMessage)),
+      (newCourse) {
+        final levels = state.levels.map((l) {
+          if (l.id == levelId) {
+            final subjects = List<SubjectModel>.from(l.subjects);
+            subjects.add(newCourse);
+            return l.copyWith(subjects: subjects);
+          }
+          return l;
+        }).toList();
+        emit(state.copyWith(
+          isLoading: false,
+          levels: levels,
+          successMessage: "Subject added successfully",
+        ));
+      },
+    );
+  }
+
+  Future<void> updateSubject(int levelId, int subjectId, String newName) async {
+    emit(state.copyWith(isLoading: true));
+    final result = await facultyManagementRepo.updateCourse(
+      id: subjectId,
+      name: newName,
+    );
+
+    result.fold(
+      (failure) => emit(state.copyWith(isLoading: false, errorMessage: failure.errMessage)),
+      (_) {
+        final levels = state.levels.map((l) {
+          if (l.id == levelId) {
+            final subjects = l.subjects.map((s) {
+              if (s.id == subjectId) {
+                return SubjectModel(id: s.id, name: newName);
+              }
+              return s;
+            }).toList();
+            return l.copyWith(subjects: subjects);
+          }
+          return l;
+        }).toList();
+        emit(state.copyWith(
+          isLoading: false,
+          levels: levels,
+          successMessage: "Subject updated successfully",
+        ));
+      },
+    );
+  }
+
+  Future<void> deleteSubject(int levelId, int subjectId) async {
+    emit(state.copyWith(isLoading: true));
+    final result = await facultyManagementRepo.deleteCourse(id: subjectId);
+
+    result.fold(
+      (failure) => emit(state.copyWith(isLoading: false, errorMessage: failure.errMessage)),
+      (_) {
+        final levels = state.levels.map((l) {
+          if (l.id == levelId) {
+            final subjects = l.subjects.where((s) => s.id != subjectId).toList();
+            return l.copyWith(subjects: subjects);
+          }
+          return l;
+        }).toList();
+        emit(state.copyWith(
+          isLoading: false,
+          levels: levels,
+          successMessage: "Subject deleted successfully",
+        ));
+      },
+    );
   }
 
   // --- Groups per Level ---

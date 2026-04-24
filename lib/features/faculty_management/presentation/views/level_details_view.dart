@@ -40,6 +40,12 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
   int _selectedTab = 0; // 0 for Subjects, 1 for Groups
 
   @override
+  void initState() {
+    super.initState();
+    context.read<FacultyManagementCubit>().fetchCourses(widget.levelId);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return BlocBuilder<FacultyManagementCubit, FacultyManagementState>(
@@ -57,12 +63,14 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
               _buildHeaderStats(context, l10n, level),
               _buildCustomTabPicker(l10n),
               Expanded(
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 300),
-                  child: _selectedTab == 0 
-                    ? _buildSubjectsContent(context, l10n, level.subjects)
-                    : _buildGroupsContent(context, l10n, level.groups),
-                ),
+                child: state.isLoading 
+                  ? const Center(child: CircularProgressIndicator(color: AppColors.primaryBlue))
+                  : AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 300),
+                      child: _selectedTab == 0 
+                        ? _buildSubjectsContent(context, l10n, level.subjects)
+                        : _buildGroupsContent(context, l10n, level.groups),
+                    ),
               ),
             ],
           ),

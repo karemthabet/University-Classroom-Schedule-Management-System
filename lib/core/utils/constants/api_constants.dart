@@ -18,6 +18,10 @@ class ApiPaths {
   static const String deleteLevel = 'api/Levels/Delete';
   static const String updateLevel = 'api/Levels/Update';
   static const String getLevelsByFacultyId = 'api/Levels/GetByFacultyId';
+  static const String getCoursesByLevel = 'api/Courses/GetByLevel';
+  static const String createCourse = 'api/Courses/CreateCourse';
+  static const String updateCourse = 'api/Courses/UpdateCourse';
+  static const String deleteCourse = 'api/Courses/DeleteCourse';
 }
 
 class ApiEndpoints {
@@ -39,6 +43,10 @@ class ApiEndpoints {
   static String get deleteLevel => '${ApiBase.baseURL}${ApiPaths.deleteLevel}';
   static String get updateLevel => '${ApiBase.baseURL}${ApiPaths.updateLevel}';
   static String get getLevelsByFacultyId => '${ApiBase.baseURL}${ApiPaths.getLevelsByFacultyId}';
+  static String get getCoursesByLevel => '${ApiBase.baseURL}${ApiPaths.getCoursesByLevel}';
+  static String get createCourse => '${ApiBase.baseURL}${ApiPaths.createCourse}';
+  static String get updateCourse => '${ApiBase.baseURL}${ApiPaths.updateCourse}';
+  static String get deleteCourse => '${ApiBase.baseURL}${ApiPaths.deleteCourse}';
 }
 
 class ApiCodes {

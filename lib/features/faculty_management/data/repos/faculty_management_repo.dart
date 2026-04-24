@@ -18,4 +18,23 @@ abstract class FacultyManagementRepo {
   });
 
   Future<Either<Failure, List<LevelModel>>> getLevels();
+
+  Future<Either<Failure, List<SubjectModel>>> getCoursesByLevel({
+    required int levelId,
+  });
+
+  Future<Either<Failure, SubjectModel>> createCourse({
+    required String name,
+    required int levelId,
+    List<int> instructorIds = const [],
+  });
+
+  Future<Either<Failure, void>> updateCourse({
+    required int id,
+    required String name,
+  });
+
+  Future<Either<Failure, void>> deleteCourse({
+    required int id,
+  });
 }

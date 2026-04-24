@@ -78,4 +78,78 @@ class FacultyManagementRepoImpl implements FacultyManagementRepo {
       return Left(ServerFailure(errMessage: e.toString()));
     }
   }
+
+  @override
+  Future<Either<Failure, List<SubjectModel>>> getCoursesByLevel({
+    required int levelId,
+  }) async {
+    try {
+      final response = await apiService.get(
+        '${ApiPaths.getCoursesByLevel}?levelId=$levelId',
+      );
+      final List<SubjectModel> courses = (response as List)
+          .map((e) => SubjectModel.fromJson(e))
+          .toList();
+      return Right(courses);
+    } catch (e) {
+      if (e is Failure) return Left(e);
+      return Left(ServerFailure(errMessage: e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, SubjectModel>> createCourse({
+    required String name,
+    required int levelId,
+    List<int> instructorIds = const [],
+  }) async {
+    try {
+      final response = await apiService.post(
+        ApiPaths.createCourse,
+        data: {
+          'name': name,
+          'levelId': levelId,
+          'instructorIds': instructorIds,
+        },
+      );
+      return Right(SubjectModel.fromJson(response));
+    } catch (e) {
+      if (e is Failure) return Left(e);
+      return Left(ServerFailure(errMessage: e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> updateCourse({
+    required int id,
+    required String name,
+  }) async {
+    try {
+      await apiService.put(
+        '${ApiPaths.updateCourse}?id=$id',
+        data: {
+          'name': name,
+        },
+      );
+      return const Right(null);
+    } catch (e) {
+      if (e is Failure) return Left(e);
+      return Left(ServerFailure(errMessage: e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> deleteCourse({
+    required int id,
+  }) async {
+    try {
+      await apiService.delete(
+        '${ApiPaths.deleteCourse}?id=$id',
+      );
+      return const Right(null);
+    } catch (e) {
+      if (e is Failure) return Left(e);
+      return Left(ServerFailure(errMessage: e.toString()));
+    }
+  }
 }

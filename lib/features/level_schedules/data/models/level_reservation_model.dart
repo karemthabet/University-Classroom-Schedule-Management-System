@@ -66,7 +66,10 @@ class LevelReservationModel {
       startTimeSlotId: json['startTimeSlotId'] as int?,
       status: json['status'] as int,
       reservationType: json['reservationType'] as int,
-      departmentNames: List<String>.from(json['departmentNames'] ?? []),
+      departmentNames: (json['departmentNames'] as List?)
+              ?.map((e) => e.toString().trim())
+              .toList() ??
+          [],
       departmentIds: List<int>.from(json['departmentIds'] ?? []),
       instructorId: json['instructorId'] as int?,
       instName: json['instName'] ?? '',
@@ -75,7 +78,10 @@ class LevelReservationModel {
       levelId: json['levelId'] as int?,
       levelName: json['levelName'] ?? '',
       groupIds: List<int>.from(json['groupIds'] ?? []),
-      groupNames: List<String>.from(json['groupNames'] ?? []),
+      groupNames: (json['groupNames'] as List?)
+              ?.map((e) => e.toString().trim())
+              .toList() ??
+          [],
     );
   }
 }

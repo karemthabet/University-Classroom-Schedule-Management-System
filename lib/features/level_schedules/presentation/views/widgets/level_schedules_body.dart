@@ -204,7 +204,11 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
 
   Widget _buildTimetable(List<LevelReservationModel> reservations, List<Map<String, dynamic>> days, AppLocalizations l10n) {
 
-    final depts = reservations.expand((r) => r.departmentNames).toSet().toList();
+    final depts = reservations
+        .expand((r) => r.departmentNames)
+        .map((name) => name.trim())
+        .toSet()
+        .toList();
     if (depts.isEmpty) depts.add('General');
 
     final List<Map<String, dynamic>> rowDefinitions = [];
@@ -458,7 +462,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
             style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.bold),
             textAlign: TextAlign.center),
           if (r.groupNames.isNotEmpty)
-            Text(r.groupNames.join(' / '),
+            Text(r.groupNames.toSet().join(' / '),
                 style: GoogleFonts.poppins(fontSize: 10, fontWeight: FontWeight.w600, color: Colors.black87),
                 textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
         ],

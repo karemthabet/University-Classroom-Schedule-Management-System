@@ -144,10 +144,6 @@ class _CustomHallGridCardState extends State<CustomHallGridAssignCard> {
           }
         } else {
           setState(() => _isProcessing = false);
-          AppSnackBar.error(
-            context,
-            AppLocalizations.of(context)!.failedToDeleteHall,
-          );
         }
       }
     } catch (e) {

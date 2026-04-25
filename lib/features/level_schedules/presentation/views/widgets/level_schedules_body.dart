@@ -217,8 +217,8 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
       }
     }
 
-    const double dayColWidth = 80.0;
-    const double deptColWidth = 60.0;
+    const double dayColWidth = 100.0;
+    const double deptColWidth = 100.0;
     const double hierarchyWidth = dayColWidth + deptColWidth;
     const double slotWidth = 160.0;
     const double headerHeight = 70.0;
@@ -324,7 +324,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     );
   }
 
-  double get hierarchyWidth => 80.0 + 60.0;
+  double get hierarchyWidth => 100.0 + 100.0;
 
   Widget _buildHeaderCell(String label, double width, double height, {Color color = Colors.white, bool forceLtr = false}) {
     Widget textWidget = Text(label, style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13));
@@ -346,9 +346,10 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
       height: height,
       decoration: BoxDecoration(color: color, border: Border.all(color: Colors.black, width: 0.5)),
       alignment: Alignment.center,
-      child: RotatedBox(
-        quarterTurns: isDay ? 3 : 0,
-        child: Text(label, textAlign: TextAlign.center, style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13)),
+      child: Text(
+        label,
+        textAlign: TextAlign.center,
+        style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13),
       ),
     );
   }

@@ -49,11 +49,28 @@ class FacultyStructureBody extends StatelessWidget {
             // Map keys to localized strings
             if (message == 'levelAddedSuccessfully') {
               message = l10n.levelAddedSuccessfully;
-            } else if (message == 'levelUpdatedSuccessfully') message = l10n.levelUpdatedSuccessfully;
-            else if (message == 'levelDeletedSuccessfully') message = l10n.levelDeletedSuccessfully;
+            } else if (message == 'levelUpdatedSuccessfully') {
+              message = l10n.levelUpdatedSuccessfully;
+            } else if (message == 'levelDeletedSuccessfully') {
+              message = l10n.levelDeletedSuccessfully;
+            }
 
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(message), backgroundColor: AppColors.success),
+              SnackBar(
+                content: Text(message),
+                backgroundColor: AppColors.success,
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+          }
+
+          if (state.errorMessage != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.errorMessage!),
+                backgroundColor: AppColors.error,
+                behavior: SnackBarBehavior.floating,
+              ),
             );
           }
         },

@@ -49,17 +49,37 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
         if (state.successMessage != null) {
           String message = state.successMessage!;
           final l10n = AppLocalizations.of(context)!;
-          
+
           if (message == 'instructorAddedSuccessfully') {
             message = l10n.instructorAddedSuccessfully;
-          } else if (message == 'instructorUpdatedSuccessfully') message = l10n.instructorUpdatedSuccessfully;
-          else if (message == 'instructorDeletedSuccessfully') message = l10n.instructorDeletedSuccessfully;
-          else if (message == 'departmentAddedSuccessfully') message = l10n.departmentAddedSuccessfully;
-          else if (message == 'departmentUpdatedSuccessfully') message = l10n.departmentUpdatedSuccessfully;
-          else if (message == 'departmentDeletedSuccessfully') message = l10n.departmentDeletedSuccessfully;
+          } else if (message == 'instructorUpdatedSuccessfully') {
+            message = l10n.instructorUpdatedSuccessfully;
+          } else if (message == 'instructorDeletedSuccessfully') {
+            message = l10n.instructorDeletedSuccessfully;
+          } else if (message == 'departmentAddedSuccessfully') {
+            message = l10n.departmentAddedSuccessfully;
+          } else if (message == 'departmentUpdatedSuccessfully') {
+            message = l10n.departmentUpdatedSuccessfully;
+          } else if (message == 'departmentDeletedSuccessfully') {
+            message = l10n.departmentDeletedSuccessfully;
+          }
 
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(message), backgroundColor: AppColors.success),
+            SnackBar(
+              content: Text(message),
+              backgroundColor: AppColors.success,
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+
+        if (state.errorMessage != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.errorMessage!),
+              backgroundColor: AppColors.error,
+              behavior: SnackBarBehavior.floating,
+            ),
           );
         }
       },

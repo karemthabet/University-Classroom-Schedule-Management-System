@@ -485,7 +485,12 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
               32.h.ph,
 
               // ==================== RESULTS ====================
-              BlocBuilder<CollegeHallsCubit, CollegeHallsState>(
+              BlocConsumer<CollegeHallsCubit, CollegeHallsState>(
+                listener: (context, state) {
+                  if (state is CollegeHallsFailure) {
+                    AppSnackBar.error(context, state.errorMessage);
+                  }
+                },
                 builder: (context, state) {
                   return Container(
                     padding: EdgeInsets.all(24.h),
@@ -854,10 +859,6 @@ class _CustomHallGridCardState extends State<CustomHallGridCardFaculty> {
           context.read<CollegeHallsCubit>().getAllHalls();
         } else {
           setState(() => isProcessing = false);
-          AppSnackBar.error(
-            context,
-            AppLocalizations.of(context)!.failedToDeleteHall,
-          );
         }
       }
     } catch (e) {

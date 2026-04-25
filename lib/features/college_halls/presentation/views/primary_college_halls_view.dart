@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:whatsapp/core/helper/app_snack_bar.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/utils/colors/app_colors.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
@@ -355,7 +356,12 @@ class _PrimaryCollegeHallsViewState extends State<PrimaryCollegeHallsView> {
               32.h.ph,
 
               // ==================== RESULTS ====================
-              BlocBuilder<CollegeHallsCubit, CollegeHallsState>(
+              BlocConsumer<CollegeHallsCubit, CollegeHallsState>(
+                listener: (context, state) {
+                  if (state is CollegeHallsFailure) {
+                    AppSnackBar.error(context, state.errorMessage);
+                  }
+                },
                 builder: (context, state) {
                   return Container(
                     padding: EdgeInsets.all(24.h),

@@ -56,14 +56,34 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
           String message = state.successMessage!;
           if (message == 'subjectAddedSuccessfully') {
             message = l10n.subjectAddedSuccessfully;
-          } else if (message == 'subjectUpdatedSuccessfully') message = l10n.subjectUpdatedSuccessfully;
-          else if (message == 'subjectDeletedSuccessfully') message = l10n.subjectDeletedSuccessfully;
-          else if (message == 'groupsAddedSuccessfully') message = l10n.groupsAddedSuccessfully;
-          else if (message == 'groupUpdatedSuccessfully') message = l10n.groupUpdatedSuccessfully;
-          else if (message == 'groupDeletedSuccessfully') message = l10n.groupDeletedSuccessfully;
+          } else if (message == 'subjectUpdatedSuccessfully') {
+            message = l10n.subjectUpdatedSuccessfully;
+          } else if (message == 'subjectDeletedSuccessfully') {
+            message = l10n.subjectDeletedSuccessfully;
+          } else if (message == 'groupsAddedSuccessfully') {
+            message = l10n.groupsAddedSuccessfully;
+          } else if (message == 'groupUpdatedSuccessfully') {
+            message = l10n.groupUpdatedSuccessfully;
+          } else if (message == 'groupDeletedSuccessfully') {
+            message = l10n.groupDeletedSuccessfully;
+          }
 
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(message), backgroundColor: AppColors.success),
+            SnackBar(
+              content: Text(message),
+              backgroundColor: AppColors.success,
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+
+        if (state.errorMessage != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.errorMessage!),
+              backgroundColor: AppColors.error,
+              behavior: SnackBarBehavior.floating,
+            ),
           );
         }
       },

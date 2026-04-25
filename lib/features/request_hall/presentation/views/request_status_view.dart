@@ -174,10 +174,11 @@ class _RequestStausViewBodyState extends State<RequestStausViewBody>
       }
     } catch (e) {
       if (mounted) Navigator.of(context).pop();
-      AppSnackBar.error(
-        context,
-        AppLocalizations.of(context)!.failedToDeleteRequest,
-      );
+      String errorMessage = e.toString();
+      if (errorMessage.startsWith('Exception: ')) {
+        errorMessage = errorMessage.substring('Exception: '.length);
+      }
+      AppSnackBar.error(context, errorMessage);
     }
   }
 

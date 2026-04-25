@@ -12,6 +12,7 @@ import 'package:whatsapp/l10n/app_localizations.dart';
 import 'package:whatsapp/core/services/setup_service_locator.dart';
 import 'package:whatsapp/core/Cached/get_storage.dart';
 import 'package:whatsapp/core/utils/constants/app_constants.dart';
+import 'package:whatsapp/core/widgets/empty_state_widget.dart';
 
 class FacultyStructureView extends StatelessWidget {
   const FacultyStructureView({super.key});
@@ -136,7 +137,19 @@ class FacultyStructureBody extends StatelessWidget {
                   child: state.isLoading
                       ? const Center(child: CircularProgressIndicator(color: AppColors.primaryBlue))
                       : state.levels.isEmpty
-                          ? _buildEmptyState(context, l10n)
+                          ? EmptyStateWidget(
+                              title: state.errorMessage != null ? l10n.noResultFound : l10n.noLevelsAddedYet,
+                              description: state.errorMessage ?? l10n.startByAddingFirstLevel,
+                              icon: Icons.layers_clear_outlined,
+                              onRetry: () {
+                                if (state.errorMessage != null) {
+                                  context.read<FacultyManagementCubit>().fetchLevels();
+                                } else {
+                                  _showAddLevelDialog(context);
+                                }
+                              },
+                              retryText: state.errorMessage != null ? l10n.tryAgain : l10n.addLevel,
+                            )
                           : LayoutBuilder(
                               builder: (context, constraints) {
                                 final int crossAxisCount = constraints.maxWidth > 1000 ? 2 : 1;
@@ -163,26 +176,7 @@ class FacultyStructureBody extends StatelessWidget {
     );
   }
 
-  Widget _buildEmptyState(BuildContext context, AppLocalizations l10n) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.layers_clear_outlined, size: 80.sp, color: Colors.grey[300]),
-          24.h.ph,
-          Text(
-            l10n.noLevelsAddedYet,
-            style: GoogleFonts.cairo(fontSize: 18.sp, color: Colors.grey[600], fontWeight: FontWeight.bold),
-          ),
-          8.h.ph,
-          Text(
-            l10n.startByAddingFirstLevel,
-            style: GoogleFonts.cairo(fontSize: 14.sp, color: Colors.grey[400]),
-          ),
-        ],
-      ),
-    );
-  }
+
 
   void _showAddLevelDialog(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;

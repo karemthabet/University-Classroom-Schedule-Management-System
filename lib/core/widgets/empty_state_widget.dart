@@ -1,100 +1,107 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:whatsapp/core/utils/colors/app_colors.dart';
+import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/l10n/app_localizations.dart';
-
-extension SpacingExtension on num {
-  SizedBox get ph => SizedBox(height: toDouble().h);
-  SizedBox get pw => SizedBox(width: toDouble().w);
-}
 
 class EmptyStateWidget extends StatelessWidget {
   final String title;
-  final String message;
+  final String? description;
   final IconData icon;
-  final Color? iconColor;
-  final double? iconSize;
-  final EdgeInsets? padding;
-  final Widget? action;
+  final VoidCallback? onRetry;
+  final String? retryText;
 
   const EmptyStateWidget({
     super.key,
     required this.title,
-    required this.message,
+    this.description,
     this.icon = Icons.inbox_outlined,
-    this.iconColor,
-    this.iconSize,
-    this.padding,
-    this.action,
+    this.onRetry,
+    this.retryText,
   });
 
-  factory EmptyStateWidget.noHalls(
-    BuildContext context, {
-    String? facultyName,
-    Widget? action,
-  }) {
+  static Widget noHalls(BuildContext context, {String? facultyName}) {
+    final l10n = AppLocalizations.of(context);
     return EmptyStateWidget(
-      title: AppLocalizations.of(context)!.noHallsAvailable,
-      message: facultyName != null
-          ? 'There are no halls assigned to $facultyName yet.'
-          : AppLocalizations.of(context)!.thereAreNoHallsAvailableAtTheMoment,
+      title: l10n?.noHallsFound ?? 'No Halls Found',
+      description: facultyName != null 
+          ? l10n?.noHallsAvailableInThisFaculty ?? 'No halls available in this faculty.' 
+          : l10n?.noHallsAvailable ?? 'There are no halls available at this moment.',
       icon: Icons.meeting_room_outlined,
-      action: action,
-    );
-  }
-
-  factory EmptyStateWidget.noSearchResults(
-    BuildContext context, {
-    String? query,
-    Widget? action,
-  }) {
-    return EmptyStateWidget(
-      title: AppLocalizations.of(context)!.noResultsFound,
-      message: query != null
-          ? 'No halls found matching "$query". Try a different search term.'
-          : AppLocalizations.of(context)!.noResultsFoundForYourSearch,
-      icon: Icons.search_off_rounded,
-      action: action,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final textTheme = theme.textTheme;
-
-    return Padding(
-      padding: padding ?? EdgeInsets.all(24.r),
-      child: Center(
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.all(24.w),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              icon,
-              size: iconSize ?? 80.sp,
-              color: iconColor ?? colorScheme.primary.withOpacity(0.3),
+            // Animated-like Icon Container
+            Container(
+              padding: EdgeInsets.all(32.w),
+              decoration: BoxDecoration(
+                color: AppColors.primaryBlue.withOpacity(0.05),
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: AppColors.primaryBlue.withOpacity(0.1),
+                  width: 2,
+                ),
+              ),
+              child: Icon(
+                icon,
+                size: 80.sp,
+                color: AppColors.primaryBlue.withOpacity(0.5),
+              ),
             ),
-            const SizedBox(height: 24),
+            24.h.ph,
+            // Title
             Text(
               title,
               textAlign: TextAlign.center,
-              style: textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: colorScheme.onSurface.withOpacity(0.8),
+              style: GoogleFonts.cairo(
+                fontSize: 20.sp,
+                fontWeight: FontWeight.bold,
+                color: const Color(0xFF1E293B),
               ),
             ),
-            const SizedBox(height: 8),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 24.w),
-              child: Text(
-                message,
+            if (description != null) ...[
+              12.h.ph,
+              Text(
+                description!,
                 textAlign: TextAlign.center,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurface.withOpacity(0.6),
+                style: GoogleFonts.cairo(
+                  fontSize: 14.sp,
+                  color: const Color(0xFF64748B),
+                  height: 1.5,
                 ),
               ),
-            ),
-            if (action != null) ...[const SizedBox(height: 24), action!],
+            ],
+            if (onRetry != null) ...[
+              32.h.ph,
+              ElevatedButton(
+                onPressed: onRetry,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primaryBlue,
+                  foregroundColor: Colors.white,
+                  padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 12.h),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                  elevation: 0,
+                ),
+                child: Text(
+                  retryText ?? 'Retry',
+                  style: GoogleFonts.cairo(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14.sp,
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),

@@ -6,6 +6,8 @@ import 'package:whatsapp/core/utils/constants/api_constants.dart';
 import 'package:whatsapp/features/level_schedules/data/models/level_reservation_model.dart';
 import 'package:whatsapp/features/staff_schedules/data/models/instructor_schedule_model.dart';
 import 'package:whatsapp/l10n/app_localizations.dart';
+import 'package:whatsapp/core/helper/pdf_helper.dart';
+import 'package:whatsapp/core/widgets/empty_state_widget.dart';
 
 class StaffSchedulesBody extends StatefulWidget {
   const StaffSchedulesBody({super.key});
@@ -21,6 +23,11 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
   List<InstructorScheduleModel> _filteredInstructors = [];
   bool _isLoading = true;
   String? _error;
+  final Map<String, GlobalKey> _tableKeys = {};
+
+  GlobalKey _getOrTableKey(String name) {
+    return _tableKeys.putIfAbsent(name, () => GlobalKey());
+  }
 
   final List<Map<String, dynamic>> _fixedTimeSlots = [
     {'id': 1, 'label': '1', 'time': '08:45 - 09:35', 'startTimeText': '08:45:00'},
@@ -150,7 +157,13 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
                 : _error != null
                     ? Center(child: Text(_error!, style: GoogleFonts.cairo(color: Colors.red)))
                     : _filteredInstructors.isEmpty
-                        ? Center(child: Text(l10n.noSchedulesFound, style: GoogleFonts.cairo(color: Colors.grey)))
+                        ? EmptyStateWidget(
+                            title: l10n.noSchedulesFound,
+                            description: 'No faculty members found or they have no reservations.',
+                            icon: Icons.person_off_outlined,
+                            onRetry: _loadData,
+                            retryText: l10n.retry,
+                          )
                         : ListView.builder(
                             padding: const EdgeInsets.all(24),
                             itemCount: _filteredInstructors.length,
@@ -191,6 +204,15 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
                 child: Text('${inst.reservations.length} ${l10n.reservations}',
                     style: GoogleFonts.cairo(fontSize: 13, color: const Color(0xFF4338CA), fontWeight: FontWeight.w600)),
               ),
+              const SizedBox(width: 8),
+              IconButton(
+                onPressed: () => PdfHelper.generateAndOpenPdf(
+                  tableKey: _getOrTableKey(inst.instructorName),
+                  fileName: 'Schedule_${inst.instructorName}.pdf',
+                ),
+                icon: const Icon(Icons.picture_as_pdf, color: Colors.red),
+                tooltip: 'Download PDF',
+              ),
             ],
           ),
         ),
@@ -198,7 +220,10 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
         // Timetable
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          child: _buildTimetable(inst.reservations, days, l10n),
+          child: RepaintBoundary(
+            key: _getOrTableKey(inst.instructorName),
+            child: _buildTimetable(inst.reservations, days, l10n),
+          ),
         ),
 
         const SizedBox(height: 40),

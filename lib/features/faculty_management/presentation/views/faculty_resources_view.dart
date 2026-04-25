@@ -11,6 +11,7 @@ import 'package:whatsapp/features/faculty_management/presentation/manager/facult
 import 'package:whatsapp/features/faculty_management/presentation/manager/faculty_management_state.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/l10n/app_localizations.dart';
+import 'package:whatsapp/core/widgets/empty_state_widget.dart';
 
 class FacultyResourcesView extends StatelessWidget {
   const FacultyResourcesView({super.key});
@@ -252,7 +253,21 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
   }
 
   Widget _buildDoctorsList(BuildContext context, FacultyManagementState state, AppLocalizations l10n) {
-    if (state.doctors.isEmpty) return _buildEmptyState(Icons.people_outline, l10n.noFacultyStaffAdded);
+    if (state.doctors.isEmpty) {
+      return EmptyStateWidget(
+        title: state.errorMessage != null ? l10n.noResultFound : l10n.noFacultyStaffAdded,
+        description: state.errorMessage ?? l10n.latestAvailableResources,
+        icon: Icons.people_outline,
+        onRetry: () {
+          if (state.errorMessage != null) {
+            context.read<FacultyManagementCubit>().fetchInstructors();
+          } else {
+            _showAddDoctorDialog(context, state.departments);
+          }
+        },
+        retryText: state.errorMessage != null ? l10n.tryAgain : l10n.addFacultyStaff,
+      );
+    }
     
     return GridView.builder(
       padding: EdgeInsets.all(24.w),
@@ -276,7 +291,21 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
   }
 
   Widget _buildDepartmentsList(BuildContext context, FacultyManagementState state, AppLocalizations l10n) {
-    if (state.departments.isEmpty) return _buildEmptyState(Icons.account_balance_outlined, l10n.noDepartmentsAdded);
+    if (state.departments.isEmpty) {
+      return EmptyStateWidget(
+        title: state.errorMessage != null ? l10n.noResultFound : l10n.noDepartmentsAdded,
+        description: state.errorMessage ?? l10n.noDepartment,
+        icon: Icons.account_balance_outlined,
+        onRetry: () {
+          if (state.errorMessage != null) {
+            context.read<FacultyManagementCubit>().fetchDepartments();
+          } else {
+            _showAddDepartmentDialog(context);
+          }
+        },
+        retryText: state.errorMessage != null ? l10n.tryAgain : l10n.addNewDepartment,
+      );
+    }
 
     return GridView.builder(
       padding: EdgeInsets.all(24.w),
@@ -316,18 +345,7 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
     );
   }
 
-  Widget _buildEmptyState(IconData icon, String message) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, size: 80.sp, color: Colors.grey[200]),
-          24.h.ph,
-          Text(message, style: GoogleFonts.cairo(fontSize: 16.sp, color: Colors.grey[400])),
-        ],
-      ),
-    );
-  }
+
 
   void _showAddDoctorDialog(BuildContext context, List<DepartmentModel> departments) {
     _showMemberDialog(context, departments: departments);

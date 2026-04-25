@@ -8,6 +8,8 @@ import 'package:whatsapp/features/faculty_management/presentation/manager/facult
 import 'package:whatsapp/features/level_schedules/data/models/level_reservation_model.dart';
 import 'package:whatsapp/features/level_schedules/presentation/manager/level_schedules_cubit.dart';
 import 'package:whatsapp/l10n/app_localizations.dart';
+import 'package:whatsapp/core/helper/pdf_helper.dart';
+import 'package:whatsapp/core/widgets/empty_state_widget.dart';
 
 class LevelSchedulesBody extends StatefulWidget {
   const LevelSchedulesBody({super.key});
@@ -18,6 +20,11 @@ class LevelSchedulesBody extends StatefulWidget {
 
 class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
   int? _selectedLevelId;
+  final Map<int, GlobalKey> _tableKeys = {};
+
+  GlobalKey _getOrTableKey(int id) {
+    return _tableKeys.putIfAbsent(id, () => GlobalKey());
+  }
 
   final List<Map<String, dynamic>> _fixedTimeSlots = [
     {'id': 1, 'label': '1', 'time': '08:45 - 09:35', 'startTimeText': '08:45:00'},
@@ -77,12 +84,50 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                       return Center(child: Text(state.errorMessage ?? l10n.errorOccurred));
                     }
 
+                    if (state.reservations.isEmpty) {
+                      return EmptyStateWidget(
+                        title: l10n.noSchedulesFound,
+                        description: 'There are no schedules available for any level in this faculty.',
+                        icon: Icons.calendar_today_outlined,
+                      );
+                    }
+
                     if (_selectedLevelId != null) {
                       final filteredReservations = state.reservations.where((r) => r.levelId == _selectedLevelId).toList();
-                      if (filteredReservations.isEmpty) return Center(child: Text(l10n.noSchedulesFound));
+                      if (filteredReservations.isEmpty) {
+                        return EmptyStateWidget(
+                          title: l10n.noSchedulesFound,
+                          description: 'No reservations available for this level at the moment.',
+                          icon: Icons.calendar_today_outlined,
+                        );
+                      }
+                      final key = _getOrTableKey(_selectedLevelId!);
                       return SingleChildScrollView(
                         padding: const EdgeInsets.all(24),
-                        child: _buildTimetableWithScroll(filteredReservations, localizedDays, l10n),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  facultyState.levels.firstWhere((l) => l.id == _selectedLevelId).name,
+                                  style: GoogleFonts.cairo(fontSize: 22, fontWeight: FontWeight.bold, color: const Color(0xFF12527F)),
+                                ),
+                                IconButton(
+                                  onPressed: () => PdfHelper.generateAndOpenPdf(
+                                    tableKey: key,
+                                    fileName: 'Schedule_${facultyState.levels.firstWhere((l) => l.id == _selectedLevelId).name}.pdf',
+                                  ),
+                                  icon: const Icon(Icons.picture_as_pdf, color: Colors.red),
+                                  tooltip: 'Download PDF',
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
+                            _buildTimetableWithScroll(filteredReservations, localizedDays, l10n, tableKey: key),
+                          ],
+                        ),
                       );
                     }
 
@@ -96,25 +141,42 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
 
                         // Only show level if it has reservations or just show all levels' headers?
                         // User said show tables one after another.
+                        final key = _getOrTableKey(level.id);
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Padding(
                               padding: const EdgeInsets.symmetric(vertical: 16),
-                              child: Text(
-                                level.name,
-                                style: GoogleFonts.cairo(fontSize: 22, fontWeight: FontWeight.bold, color: const Color(0xFF12527F)),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    level.name,
+                                    style: GoogleFonts.cairo(fontSize: 22, fontWeight: FontWeight.bold, color: const Color(0xFF12527F)),
+                                  ),
+                                  IconButton(
+                                    onPressed: () => PdfHelper.generateAndOpenPdf(
+                                      tableKey: key,
+                                      fileName: 'Schedule_${level.name}.pdf',
+                                    ),
+                                    icon: const Icon(Icons.picture_as_pdf, color: Colors.red),
+                                    tooltip: 'Download PDF',
+                                  ),
+                                ],
                               ),
                             ),
                             if (levelReservations.isEmpty)
                               Padding(
                                 padding: const EdgeInsets.only(bottom: 24),
-                                child: Text(l10n.noSchedulesFound, style: GoogleFonts.cairo(color: Colors.grey)),
+                                child: EmptyStateWidget(
+                                  title: l10n.noSchedulesFound,
+                                  icon: Icons.calendar_month_outlined,
+                                ),
                               )
                             else
                               Padding(
                                 padding: const EdgeInsets.only(bottom: 40),
-                                child: _buildTimetableWithScroll(levelReservations, localizedDays, l10n),
+                                child: _buildTimetableWithScroll(levelReservations, localizedDays, l10n, tableKey: key),
                               ),
                           ],
                         );
@@ -130,12 +192,15 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     );
   }
 
-  Widget _buildTimetableWithScroll(List<LevelReservationModel> reservations, List<Map<String, dynamic>> days, AppLocalizations l10n) {
+  Widget _buildTimetableWithScroll(List<LevelReservationModel> reservations, List<Map<String, dynamic>> days, AppLocalizations l10n, {GlobalKey? tableKey}) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: ConstrainedBox(
         constraints: BoxConstraints(minWidth: MediaQuery.of(context).size.width - 48),
-        child: _buildTimetable(reservations, days, l10n),
+        child: RepaintBoundary(
+          key: tableKey,
+          child: _buildTimetable(reservations, days, l10n),
+        ),
       ),
     );
   }

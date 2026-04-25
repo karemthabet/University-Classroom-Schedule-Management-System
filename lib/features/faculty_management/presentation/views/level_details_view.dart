@@ -8,6 +8,7 @@ import 'package:whatsapp/features/faculty_management/data/models/faculty_structu
 import 'package:whatsapp/features/faculty_management/presentation/manager/faculty_management_cubit.dart';
 import 'package:whatsapp/features/faculty_management/presentation/manager/faculty_management_state.dart';
 import 'package:whatsapp/l10n/app_localizations.dart';
+import 'package:whatsapp/core/widgets/empty_state_widget.dart';
 
 class LevelDetailsView extends StatelessWidget {
   final LevelModel level;
@@ -282,7 +283,14 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
   }
 
   Widget _buildSubjectsContent(BuildContext context, AppLocalizations l10n, List<SubjectModel> subjects) {
-    if (subjects.isEmpty) return _buildEmptyState(Icons.menu_book_rounded, l10n.noSubjectsAddedYet);
+    if (subjects.isEmpty) {
+      return EmptyStateWidget(
+        title: l10n.noSubjectsAddedYet,
+        icon: Icons.menu_book_rounded,
+        onRetry: () => _showAddSubjectDialog(context, widget.levelId),
+        retryText: l10n.addSubject,
+      );
+    }
     
     return ListView.builder(
       padding: EdgeInsets.all(24.w),
@@ -328,7 +336,14 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
   }
 
   Widget _buildGroupsContent(BuildContext context, AppLocalizations l10n, List<GroupModel> groups) {
-    if (groups.isEmpty) return _buildEmptyState(Icons.groups_outlined, l10n.noReservationsYet); // Reusing existing or I can add a specific one
+    if (groups.isEmpty) {
+      return EmptyStateWidget(
+        title: l10n.noReservationsYet,
+        icon: Icons.groups_outlined,
+        onRetry: () => _showAddGroupDialog(context, widget.levelId, groups),
+        retryText: l10n.addGroups,
+      );
+    }
 
     return GridView.builder(
       padding: EdgeInsets.all(24.w),
@@ -432,18 +447,7 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
     );
   }
 
-  Widget _buildEmptyState(IconData icon, String message) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, size: 80.sp, color: Colors.grey[200]),
-          24.h.ph,
-          Text(message, style: GoogleFonts.cairo(fontSize: 16.sp, color: Colors.grey[400])),
-        ],
-      ),
-    );
-  }
+
 
   void _showAddSubjectDialog(BuildContext context, int levelId) {
     final l10n = AppLocalizations.of(context)!;

@@ -9,6 +9,7 @@ import 'package:whatsapp/core/utils/colors/app_colors.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 import 'package:whatsapp/features/create_schedule/data/reservation_service.dart';
 import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
+import 'package:whatsapp/features/request_hall/data/models/time_slot_model.dart';
 import 'package:whatsapp/l10n/app_localizations.dart';
 
 class HallScheduleBody extends StatefulWidget {
@@ -24,6 +25,7 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
   late final ReservationService _reservationService;
 
   List<ReservationModel> _reservations = [];
+  List<TimeSlotModel> _allSlots = [];
   bool _isLoading = true;
 
   List<String> get _days => [
@@ -35,16 +37,8 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
     AppLocalizations.of(context)!.thursday,
   ];
 
-  // Fixed time slots from API
-  final List<Map<String, String>> _timeSlots = [
-    {'id': '1', 'time': '08:00 - 09:30'},
-    {'id': '2', 'time': '09:30 - 11:00'},
-    {'id': '3', 'time': '11:00 - 12:30'},
-    {'id': '4', 'time': '12:30 - 14:00'},
-    {'id': '5', 'time': '14:00 - 15:30'},
-    {'id': '6', 'time': '15:30 - 17:00'},
-    {'id': '7', 'time': '17:00 - 18:30'},
-  ];
+  // Will be fetched from API
+  // Removed hardcoded _timeSlots
 
   @override
   void initState() {
@@ -57,13 +51,15 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
     setState(() => _isLoading = true);
 
     try {
-      final reservations = await _reservationService.getReservationsByHallId(
-        widget.hallInfo.id,
-      );
+      final results = await Future.wait([
+        _reservationService.getReservationsByHallId(widget.hallInfo.id),
+        _reservationService.getAllSlots(),
+      ]);
 
       if (mounted) {
         setState(() {
-          _reservations = reservations;
+          _reservations = results[0] as List<ReservationModel>;
+          _allSlots = results[1] as List<TimeSlotModel>;
           _isLoading = false;
         });
       }
@@ -78,24 +74,26 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
     }
   }
 
-  Map<String, Map<String, ReservationModel?>> _organizeReservations() {
-    final Map<String, Map<String, ReservationModel?>> organized = {};
+  Map<int, Map<int, ReservationModel?>> _organizeReservations() {
+    final Map<int, Map<int, ReservationModel?>> organized = {};
 
-    // Initialize all days and time slots with null
-    for (final day in _days) {
-      organized[day] = {};
-      for (final slot in _timeSlots) {
-        organized[day]![slot['time']!] = null;
+    // Initialize day IDs (1 to 6 for Saturday to Thursday) and time slots
+    for (int i = 1; i <= 6; i++) {
+      organized[i] = {};
+      for (final slot in _allSlots) {
+        organized[i]![slot.id] = null;
       }
     }
 
     // Fill in reservations
     for (final reservation in _reservations) {
-      final day = reservation.dayName;
-      final timeKey = reservation.formattedTime;
-
-      if (organized.containsKey(day) && organized[day]!.containsKey(timeKey)) {
-        organized[day]![timeKey] = reservation;
+      final dayId = reservation.dayId;
+      if (organized.containsKey(dayId)) {
+        for (final slot in reservation.timeSlots) {
+          if (organized[dayId]!.containsKey(slot.id)) {
+            organized[dayId]![slot.id] = reservation;
+          }
+        }
       }
     }
 
@@ -323,13 +321,13 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final double availableWidth = constraints.maxWidth;
-        final int columnsCount = _timeSlots.length + 1; // Days + Slots
+        final int columnsCount = _allSlots.length + 1; // Days + Slots
 
         // Define minimum widths
         final double minDayWidth = 100.w;
         final double minSlotWidth = 120.w;
         final double totalMinWidth =
-            minDayWidth + (minSlotWidth * _timeSlots.length);
+            minDayWidth + (minSlotWidth * _allSlots.length);
 
         final bool canFit = availableWidth >= totalMinWidth;
 
@@ -400,9 +398,10 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
                       _buildTableHeader(dayWidth, slotWidth, isSmallScreen),
                       // Data Rows
                       ..._days.asMap().entries.map((entry) {
+                        final dayId = entry.key + 1; // 1-indexed (Sat=1, Sun=2...)
                         return _buildTableRow(
                           entry.value,
-                          organizedData[entry.value] ?? {},
+                          organizedData[dayId] ?? {},
                           dayWidth,
                           slotWidth,
                           isSmallScreen,
@@ -440,8 +439,8 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
             isSmallScreen,
             isFirst: true,
           ),
-          ..._timeSlots.map(
-            (slot) => _buildHeaderCell(slot['time']!, slotWidth, isSmallScreen),
+          ..._allSlots.map(
+            (slot) => _buildHeaderCell(slot.displayTime, slotWidth, isSmallScreen),
           ),
         ],
       ),
@@ -476,25 +475,43 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
 
   Widget _buildTableRow(
     String day,
-    Map<String, ReservationModel?> dayData,
+    Map<int, ReservationModel?> dayData,
     double dayWidth,
     double slotWidth,
     bool isSmallScreen, {
     required bool isEven,
   }) {
+    List<Widget> cells = [_buildDayCell(day, dayWidth, isSmallScreen)];
+
+    int i = 0;
+    while (i < _allSlots.length) {
+      final slot = _allSlots[i];
+      final reservation = dayData[slot.id];
+
+      int span = 1;
+      if (reservation != null) {
+        // Look ahead for the same reservation in consecutive slots
+        while (i + span < _allSlots.length &&
+            dayData[_allSlots[i + span].id]?.id == reservation.id) {
+          span++;
+        }
+      }
+
+      cells.add(_buildScheduleCell(
+        reservation,
+        slotWidth * span,
+        isSmallScreen,
+      ));
+      i += span;
+    }
+
     return Container(
       decoration: BoxDecoration(
         color: isEven ? Colors.white : Colors.grey[50]!.withOpacity(0.5),
         border: Border(bottom: BorderSide(color: Colors.grey[200]!)),
       ),
       child: Row(
-        children: [
-          _buildDayCell(day, dayWidth, isSmallScreen),
-          ..._timeSlots.map((slot) {
-            final reservation = dayData[slot['time']];
-            return _buildScheduleCell(reservation, slotWidth, isSmallScreen);
-          }),
-        ],
+        children: cells,
       ),
     );
   }
@@ -525,7 +542,7 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
   ) {
     return Container(
       width: width,
-      height: 110.h,
+      height: 150.h,
       padding: EdgeInsets.all(6.w),
       decoration: BoxDecoration(
         border: Border(
@@ -536,40 +553,71 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
           ? Container(
               padding: EdgeInsets.all(8.w),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [AppColors.primaryBlue, Color(0xFF6366F1)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                color: reservation.reservationType == 0
+                    ? const Color(0xFFA3E635) // Lecture
+                    : const Color(0xFFE2E8F0), // Section
                 borderRadius: BorderRadius.circular(12.r),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.primaryBlue.withOpacity(0.25),
-                    blurRadius: 8,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+                border: Border.all(color: Colors.black12, width: 1),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          reservation.subjectName.isNotEmpty
+                              ? reservation.subjectName
+                              : reservation.userName,
+                          style: GoogleFonts.inter(
+                            fontSize: isSmallScreen ? 10.sp : 11.sp,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.black87,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      // Type Indicator
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 4.w,
+                          vertical: 2.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withOpacity(0.05),
+                          borderRadius: BorderRadius.circular(4.r),
+                          border: Border.all(color: Colors.black12),
+                        ),
+                        child: Text(
+                          reservation.reservationType == 0 ? 'Lec' : 'Sec',
+                          style: GoogleFonts.inter(
+                            fontSize: 7.sp,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.black87,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  2.h.ph,
                   if (reservation.instName.isNotEmpty) ...[
                     Row(
                       children: [
                         Icon(
                           Icons.person_rounded,
-                          size: 14.sp,
-                          color: Colors.white,
+                          size: 10.sp,
+                          color: Colors.black54,
                         ),
                         4.w.pw,
                         Expanded(
                           child: Text(
                             reservation.instName,
                             style: GoogleFonts.inter(
-                              fontSize: isSmallScreen ? 10.sp : 11.sp,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
+                              fontSize: isSmallScreen ? 9.sp : 10.sp,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.black87,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -577,51 +625,54 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
                         ),
                       ],
                     ),
-                    4.h.ph,
+                    2.h.ph,
                   ],
-                  if (reservation.subjectName.isNotEmpty) ...[
+                  // Level and Groups
+                  if (reservation.levelName.isNotEmpty ||
+                      reservation.groupNames.isNotEmpty) ...[
                     Row(
                       children: [
                         Icon(
-                          Icons.book_rounded,
-                          size: 14.sp,
-                          color: Colors.white.withOpacity(0.9),
+                          Icons.groups_rounded,
+                          size: 10.sp,
+                          color: Colors.black54,
                         ),
                         4.w.pw,
                         Expanded(
                           child: Text(
-                            reservation.subjectName,
+                            '${reservation.levelName} (${reservation.groupNames.join(', ')})',
                             style: GoogleFonts.inter(
-                              fontSize: isSmallScreen ? 9.sp : 10.sp,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white.withOpacity(0.95),
+                              fontSize: isSmallScreen ? 8.sp : 9.sp,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black87,
                             ),
-                            maxLines: 2,
+                            maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ],
                     ),
+                    2.h.ph,
                   ],
-                  if (reservation.instName.isEmpty &&
-                      reservation.subjectName.isEmpty) ...[
+                  // Departments
+                  if (reservation.departmentNames.isNotEmpty) ...[
                     Row(
                       children: [
                         Icon(
-                          Icons.person_rounded,
-                          size: 14.sp,
-                          color: Colors.white,
+                          Icons.account_balance_rounded,
+                          size: 10.sp,
+                          color: Colors.black54,
                         ),
                         4.w.pw,
                         Expanded(
                           child: Text(
-                            reservation.userName,
+                            reservation.departmentNames.join(' - '),
                             style: GoogleFonts.inter(
-                              fontSize: isSmallScreen ? 10.sp : 11.sp,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
+                              fontSize: isSmallScreen ? 8.sp : 9.sp,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black87,
                             ),
-                            maxLines: 2,
+                            maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
@@ -631,6 +682,7 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
                 ],
               ),
             )
+
           : Center(
               child: Container(
                 width: 24.w,

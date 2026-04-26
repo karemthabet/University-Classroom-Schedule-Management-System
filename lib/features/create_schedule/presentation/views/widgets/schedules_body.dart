@@ -484,74 +484,106 @@ class _SchedulesBodyState extends State<SchedulesBody> {
             child: Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF8B5CF6), Color(0xFFA78BFA)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                color: reservation.reservationType == 0
+                    ? const Color(0xFFA3E635) // Lecture
+                    : const Color(0xFFE2E8F0), // Section
                 borderRadius: BorderRadius.circular(10),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF8B5CF6).withOpacity(0.3),
-                    blurRadius: 4,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
+                border: Border.all(color: Colors.black12, width: 1),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Hall Name Badge
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.meeting_room_rounded,
-                          color: Colors.white,
-                          size: 12,
+                  // Hall Name Badge & Type
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
                         ),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Hall ${reservation.hallName}',
+                        decoration: BoxDecoration(
+                          color: Colors.black.withOpacity(0.05),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(color: Colors.black12),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.meeting_room_rounded,
+                              color: Colors.black87,
+                              size: 12,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              'Hall ${reservation.hallName}',
+                              style: GoogleFonts.inter(
+                                fontSize: isSmallScreen ? 10 : 11,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.black87,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withOpacity(0.05),
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(color: Colors.black12),
+                        ),
+                        child: Text(
+                          reservation.reservationType == 0 ? 'Lec' : 'Sec',
                           style: GoogleFonts.inter(
-                            fontSize: isSmallScreen ? 10 : 11,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
+                            fontSize: 9,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.black87,
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 8),
 
                   // Subject Name
-                  if (reservation.subjectName.isNotEmpty) ...[
+                  Text(
+                    reservation.subjectName.isNotEmpty
+                        ? reservation.subjectName
+                        : reservation.userName,
+                    style: GoogleFonts.inter(
+                      fontSize: isSmallScreen ? 11 : 13,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.black87,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 6),
+
+                  // Instructor Name
+                  if (reservation.instName.isNotEmpty) ...[
                     Row(
                       children: [
                         Icon(
-                          Icons.menu_book_rounded,
-                          color: Colors.white.withOpacity(0.9),
-                          size: 14,
+                          Icons.person_rounded,
+                          color: Colors.black54,
+                          size: 12,
                         ),
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
-                            reservation.subjectName,
+                            reservation.instName,
                             style: GoogleFonts.inter(
-                              fontSize: isSmallScreen ? 11 : 13,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
+                              fontSize: isSmallScreen ? 10 : 12,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.black87,
                             ),
-                            maxLines: 2,
+                            maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
@@ -560,23 +592,51 @@ class _SchedulesBodyState extends State<SchedulesBody> {
                     const SizedBox(height: 4),
                   ],
 
-                  // Instructor Name
-                  if (reservation.instName.isNotEmpty) ...[
+                  // Level and Groups
+                  if (reservation.levelName.isNotEmpty ||
+                      reservation.groupNames.isNotEmpty) ...[
                     Row(
                       children: [
                         Icon(
-                          Icons.person_rounded,
-                          color: Colors.white.withOpacity(0.9),
-                          size: 14,
+                          Icons.groups_rounded,
+                          color: Colors.black54,
+                          size: 12,
                         ),
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
-                            reservation.instName,
+                            '${reservation.levelName} (${reservation.groupNames.join(', ')})',
                             style: GoogleFonts.inter(
-                              fontSize: isSmallScreen ? 10 : 12,
+                              fontSize: isSmallScreen ? 9 : 11,
                               fontWeight: FontWeight.w500,
-                              color: Colors.white.withOpacity(0.9),
+                              color: Colors.black87,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                  ],
+
+                  // Departments
+                  if (reservation.departmentNames.isNotEmpty) ...[
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.account_balance_rounded,
+                          color: Colors.black54,
+                          size: 12,
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            reservation.departmentNames.join(' - '),
+                            style: GoogleFonts.inter(
+                              fontSize: isSmallScreen ? 9 : 11,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black87,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,

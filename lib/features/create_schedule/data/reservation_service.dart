@@ -168,15 +168,22 @@ class ReservationModel {
   final String userName;
   final int hallId;
   final String hallName;
-  final int timeSlotId;
-  final String startTime;
-  final String endTime;
+  final List<TimeSlotModel> timeSlots;
+  final int slotCount;
   final int dayId;
   final String dayName;
-  final String createdAt;
   final int status;
+  final int reservationType;
+  final List<String> departmentNames;
+  final List<int> departmentIds;
+  final int instructorId;
   final String instName;
+  final int courseId;
   final String subjectName;
+  final int levelId;
+  final String levelName;
+  final List<int> groupIds;
+  final List<String> groupNames;
 
   ReservationModel({
     required this.id,
@@ -184,15 +191,22 @@ class ReservationModel {
     required this.userName,
     required this.hallId,
     required this.hallName,
-    required this.timeSlotId,
-    required this.startTime,
-    required this.endTime,
+    required this.timeSlots,
+    required this.slotCount,
     required this.dayId,
     required this.dayName,
-    required this.createdAt,
     required this.status,
+    required this.reservationType,
+    required this.departmentNames,
+    required this.departmentIds,
+    required this.instructorId,
     required this.instName,
+    required this.courseId,
     required this.subjectName,
+    required this.levelId,
+    required this.levelName,
+    required this.groupIds,
+    required this.groupNames,
   });
 
   factory ReservationModel.fromJson(Map<String, dynamic> json) {
@@ -202,35 +216,36 @@ class ReservationModel {
       userName: json['userName'] ?? '',
       hallId: json['hallId'] ?? 0,
       hallName: json['hallName'] ?? '',
-      timeSlotId: json['timeSlotId'] ?? 0,
-      startTime: json['startTime'] ?? '',
-      endTime: json['endTime'] ?? '',
+      timeSlots: (json['timeSlots'] as List?)
+              ?.map((x) => TimeSlotModel.fromJson(x))
+              .toList() ??
+          [],
+      slotCount: json['slotCount'] ?? 0,
       dayId: json['dayId'] ?? 0,
       dayName: json['dayName'] ?? '',
-      createdAt: json['createdAt'] ?? '',
-      instName: json['instName'] ?? '',
-      subjectName: json['subjectName'] ?? '',
       status: json['status'] ?? 0,
+      reservationType: json['reservationType'] ?? 0,
+      departmentNames: List<String>.from(json['departmentNames'] ?? []),
+      departmentIds: List<int>.from(json['departmentIds'] ?? []),
+      instructorId: json['instructorId'] ?? 0,
+      instName: json['instName'] ?? '',
+      courseId: json['courseId'] ?? 0,
+      subjectName: json['subjectName'] ?? '',
+      levelId: json['levelId'] ?? 0,
+      levelName: json['levelName'] ?? '',
+      groupIds: List<int>.from(json['groupIds'] ?? []),
+      groupNames: List<String>.from(json['groupNames'] ?? []),
     );
   }
 
   String get formattedTime {
-    final start = _formatTime(startTime);
-    final end = _formatTime(endTime);
+    if (timeSlots.isEmpty) return '';
+    final start = timeSlots.first.startTimeFormatted;
+    final end = timeSlots.last.endTimeFormatted; // Assuming they are ordered
     return '$start - $end';
   }
 
-  String _formatTime(String time) {
-    try {
-      final parts = time.split(':');
-      if (parts.length >= 2) {
-        final hour = int.parse(parts[0]);
-        final minute = parts[1];
-        return '${hour.toString().padLeft(2, '0')}:$minute';
-      }
-      return time;
-    } catch (e) {
-      return time;
-    }
-  }
+  // To maintain compatibility if needed, though we should use timeSlots
+  String get startTime => timeSlots.isNotEmpty ? timeSlots.first.startTime : '';
+  String get endTime => timeSlots.isNotEmpty ? timeSlots.last.endTime : '';
 }

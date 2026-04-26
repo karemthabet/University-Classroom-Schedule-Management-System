@@ -52,11 +52,15 @@ class _EditRequestDialogState extends State<EditRequestDialog> {
         .firstWhere((day) => day.name == widget.request.dayName)
         .id;
 
-    // Find time slot ID by matching start/end time
-    _selectedTimeSlotId = widget.timeSlots.firstWhere((slot) {
-      return slot.startTime == widget.request.startTime &&
-          slot.endTime == widget.request.endTime;
-    }).id;
+    // Find time slot ID by matching with the first slot in the request
+    if (widget.request.timeSlots.isNotEmpty) {
+      _selectedTimeSlotId = widget.timeSlots.firstWhere(
+        (slot) => slot.id == widget.request.timeSlots.first.id,
+        orElse: () => widget.timeSlots.first,
+      ).id;
+    } else {
+      _selectedTimeSlotId = widget.timeSlots.first.id;
+    }
   }
 
   @override

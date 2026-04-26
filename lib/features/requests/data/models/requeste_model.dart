@@ -1,17 +1,29 @@
+import 'package:whatsapp/features/request_hall/data/models/time_slot_model.dart';
+
 class RequestModel {
   final int id;
   final String createdAt;
   final String purpose;
   final int status; // 0 = Pending, 1 = Assigned, 2 = Cancelled/Rejected
   final String userName;
+  final String instName;
+  final String subjectName;
   final String hallTypeName;
   final String dayName;
-  final String startTime;
-  final String endTime;
+  final List<TimeSlotModel> timeSlots;
+  final int slotCount;
   final int capacity;
+  final int reservationType;
+  final List<int> departmentIds;
+  final List<String> departmentNames;
   final String facultyName;
   final String? assignedHallNumber;
-  final String? rejectionReason; // ✅ جديد - سبب الرفض
+  final String? rejectionReason;
+  final int courseId;
+  final int instructorId;
+  final int levelId;
+  final List<int> groupIds;
+  final List<String> groupNames;
 
   RequestModel({
     required this.id,
@@ -19,14 +31,24 @@ class RequestModel {
     required this.purpose,
     required this.status,
     required this.userName,
+    required this.instName,
+    required this.subjectName,
     required this.hallTypeName,
     required this.dayName,
-    required this.startTime,
-    required this.endTime,
+    required this.timeSlots,
+    required this.slotCount,
     required this.capacity,
+    required this.reservationType,
+    required this.departmentIds,
+    required this.departmentNames,
     required this.facultyName,
     this.assignedHallNumber,
-    this.rejectionReason, // ✅ جديد
+    this.rejectionReason,
+    required this.courseId,
+    required this.instructorId,
+    required this.levelId,
+    required this.groupIds,
+    required this.groupNames,
   });
 
   // ========== Getters ==========
@@ -49,21 +71,16 @@ class RequestModel {
   }
 
   String get formattedTime {
-    final start = _formatTime(startTime);
-    final end = _formatTime(endTime);
-    return '$start - $end';
-  }
+    if (timeSlots.isEmpty) return 'No Time';
+    
+    // Sort time slots by ID to ensure correct order
+    final sortedSlots = List<TimeSlotModel>.from(timeSlots)
+      ..sort((a, b) => a.id.compareTo(b.id));
 
-  String _formatTime(String time) {
-    final parts = time.split(':');
-    int hour = int.parse(parts[0]);
-    final minute = parts[1];
+    final startTimeFormatted = sortedSlots.first.startTimeFormatted;
+    final endTimeFormatted = sortedSlots.last.endTimeFormatted;
 
-    final period = hour >= 12 ? 'PM' : 'AM';
-    if (hour > 12) hour -= 12;
-    if (hour == 0) hour = 12;
-
-    return '$hour:$minute $period';
+    return '$startTimeFormatted - $endTimeFormatted';
   }
 
   String get formattedDate {
@@ -91,19 +108,32 @@ class RequestModel {
 
   factory RequestModel.fromJson(Map<String, dynamic> json) {
     return RequestModel(
-      id: json['id'] as int,
-      createdAt: json['createdAt'] as String,
-      purpose: json['purpose'] as String,
-      status: json['status'] as int,
-      userName: json['userName'] as String,
-      hallTypeName: json['hallTypeName'] as String,
-      dayName: json['dayName'] as String,
-      startTime: json['startTime'] as String,
-      endTime: json['endTime'] as String,
-      capacity: json['capacity'] as int,
-      facultyName: json['facultyName'] as String,
-      assignedHallNumber: json['assignedHallNumber'] as String?,
-      rejectionReason: json['rejectionReason'] as String?, // ✅ جديد
+      id: json['id'] ?? 0,
+      createdAt: json['createdAt'] ?? '',
+      purpose: json['purpose'] ?? '',
+      status: json['status'] ?? 0,
+      userName: json['userName'] ?? '',
+      instName: json['instName'] ?? '',
+      subjectName: json['subjectName'] ?? '',
+      hallTypeName: json['hallTypeName'] ?? '',
+      dayName: json['dayName'] ?? '',
+      timeSlots: (json['timeSlots'] as List<dynamic>?)
+              ?.map((e) => TimeSlotModel.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [],
+      slotCount: json['slotCount'] ?? 0,
+      capacity: json['capacity'] ?? 0,
+      reservationType: json['reservationType'] ?? 0,
+      departmentIds: List<int>.from(json['departmentIds'] ?? []),
+      departmentNames: List<String>.from(json['departmentNames'] ?? []),
+      facultyName: json['facultyName'] ?? '',
+      assignedHallNumber: json['assignedHallNumber'],
+      rejectionReason: json['rejectionReason'],
+      courseId: json['courseId'] ?? 0,
+      instructorId: json['instructorId'] ?? 0,
+      levelId: json['levelId'] ?? 0,
+      groupIds: List<int>.from(json['groupIds'] ?? []),
+      groupNames: List<String>.from(json['groupNames'] ?? []),
     );
   }
 
@@ -114,14 +144,24 @@ class RequestModel {
       'purpose': purpose,
       'status': status,
       'userName': userName,
+      'instName': instName,
+      'subjectName': subjectName,
       'hallTypeName': hallTypeName,
       'dayName': dayName,
-      'startTime': startTime,
-      'endTime': endTime,
+      'timeSlots': timeSlots.map((e) => e.toJson()).toList(),
+      'slotCount': slotCount,
       'capacity': capacity,
+      'reservationType': reservationType,
+      'departmentIds': departmentIds,
+      'departmentNames': departmentNames,
       'facultyName': facultyName,
       'assignedHallNumber': assignedHallNumber,
       'rejectionReason': rejectionReason,
+      'courseId': courseId,
+      'instructorId': instructorId,
+      'levelId': levelId,
+      'groupIds': groupIds,
+      'groupNames': groupNames,
     };
   }
 }

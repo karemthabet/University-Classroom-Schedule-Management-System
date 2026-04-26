@@ -1,9 +1,12 @@
 // lib/features/requests/presentation/views/widgets/faculty_requests_view_body.dart
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/core/helper/app_snack_bar.dart';
 import 'package:whatsapp/core/services/api_service.dart';
 import 'package:whatsapp/core/services/setup_service_locator.dart';
+import 'package:whatsapp/features/faculty_management/presentation/manager/faculty_management_cubit.dart';
+import 'package:whatsapp/features/request_hall/data/models/hall_request_model.dart';
 import 'package:whatsapp/features/request_hall/presentation/views/widgets/edit_request_dialog.dart';
 import 'package:whatsapp/features/requests/data/models/requeste_model.dart';
 import 'package:whatsapp/features/requests/data/services/request_service.dart';
@@ -238,22 +241,18 @@ class _RequestStausViewBodyState extends State<RequestStausViewBody>
 
       showDialog(
         context: context,
-        builder: (context) => EditRequestDialog(
-          request: request,
-          hallTypes: hallTypes,
-          days: days,
-          timeSlots: slots,
-          onUpdate: (purpose, hallTypeId, dayId, timeSlotId, capacity) async {
-            Navigator.of(context).pop();
-            await _updateRequest(
-              request.id,
-              purpose,
-              hallTypeId,
-              dayId,
-              timeSlotId,
-              capacity,
-            );
-          },
+        builder: (context) => BlocProvider(
+          create: (context) => getIt<FacultyManagementCubit>()..fetchLevels()..fetchInstructors()..fetchDepartments(),
+          child: EditRequestDialog(
+            request: request,
+            hallTypes: hallTypes,
+            days: days,
+            timeSlots: slots,
+            onUpdate: (updatedRequest) async {
+              Navigator.of(context).pop();
+              await _updateRequest(request.id, updatedRequest);
+            },
+          ),
         ),
       );
     } catch (e) {
@@ -267,21 +266,13 @@ class _RequestStausViewBodyState extends State<RequestStausViewBody>
 
   Future<void> _updateRequest(
     int requestId,
-    String purpose,
-    int hallTypeId,
-    int dayId,
-    int timeSlotId,
-    int capacity,
+    HallRequestModel request,
   ) async {
     try {
       _showLoadingDialog();
       final success = await _requestsService.updateRequest(
         requestId: requestId,
-        purpose: purpose,
-        hallTypeId: hallTypeId,
-        dayId: dayId,
-        timeSlotId: timeSlotId,
-        capacity: capacity,
+        request: request,
       );
 
       if (mounted) Navigator.of(context).pop();

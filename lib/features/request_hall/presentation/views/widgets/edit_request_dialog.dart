@@ -1,11 +1,16 @@
-// lib/features/requests/presentation/views/widgets/edit_request_dialog.dart
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:whatsapp/features/requests/data/models/requeste_model.dart';
+import 'package:whatsapp/core/helper/app_snack_bar.dart';
+import 'package:whatsapp/features/faculty_management/presentation/manager/faculty_management_cubit.dart';
+import 'package:whatsapp/features/faculty_management/presentation/manager/faculty_management_state.dart';
+import 'package:whatsapp/features/faculty_management/data/models/faculty_structure_models.dart';
 import 'package:whatsapp/features/request_hall/data/models/hall_type_model.dart';
 import 'package:whatsapp/features/request_hall/data/models/day_model.dart';
 import 'package:whatsapp/features/request_hall/data/models/time_slot_model.dart';
+import 'package:whatsapp/features/request_hall/data/models/hall_request_model.dart';
+import 'package:whatsapp/features/requests/data/models/requeste_model.dart';
 import 'package:whatsapp/l10n/app_localizations.dart';
 
 class EditRequestDialog extends StatefulWidget {
@@ -13,7 +18,7 @@ class EditRequestDialog extends StatefulWidget {
   final List<HallTypeModel> hallTypes;
   final List<DayModel> days;
   final List<TimeSlotModel> timeSlots;
-  final Function(String, int, int, int, int) onUpdate;
+  final Function(HallRequestModel) onUpdate;
 
   const EditRequestDialog({
     super.key,
@@ -29,314 +34,266 @@ class EditRequestDialog extends StatefulWidget {
 }
 
 class _EditRequestDialogState extends State<EditRequestDialog> {
-  late TextEditingController _purposeController;
-  late TextEditingController _capacityController;
+  HallTypeModel? _selectedHallType;
+  DayModel? _selectedDay;
+  TimeSlotModel? _selectedTimeSlot;
+  int? _levelId;
+  int? _courseId;
+  int? _instructorId;
+  int _reservationType = 0;
+  int _slotCount = 1;
+  final List<int> _selectedGroupIds = [];
+  final List<int> _selectedDepartmentIds = [];
 
-  int? _selectedHallTypeId;
-  int? _selectedDayId;
-  int? _selectedTimeSlotId;
+  late TextEditingController _capacityController;
 
   @override
   void initState() {
     super.initState();
-    _purposeController = TextEditingController(text: widget.request.purpose);
-    _capacityController = TextEditingController(
-      text: widget.request.capacity.toString(),
-    );
+    _capacityController = TextEditingController(text: widget.request.capacity.toString());
 
-    // Find IDs from names
-    _selectedHallTypeId = widget.hallTypes
-        .firstWhere((type) => type.typeName == widget.request.hallTypeName)
-        .typeId;
-    _selectedDayId = widget.days
-        .firstWhere((day) => day.name == widget.request.dayName)
-        .id;
-
-    // Find time slot ID by matching with the first slot in the request
+    _selectedHallType = widget.hallTypes.where((t) => t.typeName == widget.request.hallTypeName).firstOrNull;
+    _selectedDay = widget.days.where((d) => d.name == widget.request.dayName).firstOrNull;
+    
     if (widget.request.timeSlots.isNotEmpty) {
-      _selectedTimeSlotId = widget.timeSlots.firstWhere(
-        (slot) => slot.id == widget.request.timeSlots.first.id,
-        orElse: () => widget.timeSlots.first,
-      ).id;
-    } else {
-      _selectedTimeSlotId = widget.timeSlots.first.id;
+      _selectedTimeSlot = widget.timeSlots.where((s) => s.id == widget.request.timeSlots.first.id).firstOrNull;
+    }
+
+    _levelId = widget.request.levelId;
+    _courseId = widget.request.courseId;
+    _instructorId = widget.request.instructorId;
+    _reservationType = widget.request.reservationType;
+    _slotCount = widget.request.slotCount;
+    _selectedGroupIds.addAll(widget.request.groupIds);
+    _selectedDepartmentIds.addAll(widget.request.departmentIds);
+
+    if (_levelId != null) {
+      context.read<FacultyManagementCubit>().fetchCourses(_levelId!);
+      context.read<FacultyManagementCubit>().fetchGroups(_levelId!);
     }
   }
 
   @override
   void dispose() {
-    _purposeController.dispose();
     _capacityController.dispose();
     super.dispose();
   }
 
-  bool get _isValid {
-    return _purposeController.text.trim().isNotEmpty &&
-        _capacityController.text.trim().isNotEmpty &&
-        _selectedHallTypeId != null &&
-        _selectedDayId != null &&
-        _selectedTimeSlotId != null;
-  }
-
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    const primaryBlue = Color(0xFF2C6D9E);
+
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.r)),
       child: Container(
-        constraints: const BoxConstraints(maxWidth: 500, maxHeight: 700),
+        constraints: BoxConstraints(maxWidth: 800.w, maxHeight: 800.h),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
           children: [
-            // Header
             Container(
-              padding: const EdgeInsets.all(24),
+              padding: EdgeInsets.all(24.w),
               decoration: BoxDecoration(
-                color: const Color(0xFF2563EB).withOpacity(0.08),
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(20),
-                  topRight: Radius.circular(20),
+                color: const Color(0xFF1E293B),
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(24.r),
+                  topRight: Radius.circular(24.r),
                 ),
               ),
               child: Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF2563EB),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(
-                      Icons.edit_rounded,
-                      color: Colors.white,
-                      size: 24,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          AppLocalizations.of(context)!.editRequest,
-                          style: GoogleFonts.inter(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700,
-                            color: const Color(0xFF0F172A),
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          AppLocalizations.of(
-                            context,
-                          )!.updateYourBookingDetails,
-                          style: GoogleFonts.inter(
-                            fontSize: 13,
-                            color: const Color(0xFF64748B),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  Icon(Icons.edit_note, color: Colors.white, size: 28.sp),
+                  SizedBox(width: 12.w),
+                  Text('تعديل الطلب',
+                      style: GoogleFonts.cairo(
+                          color: Colors.white,
+                          fontSize: 20.sp,
+                          fontWeight: FontWeight.bold)),
+                  const Spacer(),
                   IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close_rounded),
-                    color: const Color(0xFF64748B),
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.close, color: Colors.white),
                   ),
                 ],
               ),
             ),
-
-            // Content
             Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Purpose
-                    _buildLabel(AppLocalizations.of(context)!.purpose),
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: _purposeController,
-                      decoration: _inputDecoration(
-                        AppLocalizations.of(context)!.enterPurpose,
-                      ),
-                      style: GoogleFonts.inter(fontSize: 14),
-                      onChanged: (_) => setState(() {}),
-                    ),
-                    const SizedBox(height: 20),
+              child: BlocBuilder<FacultyManagementCubit, FacultyManagementState>(
+                builder: (context, facultyState) {
+                  final selectedLevel = _levelId != null
+                      ? facultyState.levels.where((l) => l.id == _levelId).firstOrNull
+                      : null;
 
-                    // Hall Type
-                    _buildLabel(AppLocalizations.of(context)!.hallType),
-                    const SizedBox(height: 8),
-                    _buildDropdown<int>(
-                      value: _selectedHallTypeId,
-                      hint: AppLocalizations.of(context)!.selectHallType,
-                      items: widget.hallTypes.map((type) {
-                        return DropdownMenuItem<int>(
-                          value: type.typeId,
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.category_rounded,
-                                size: 16,
-                                color: Color(0xFF64748B),
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                type.typeName,
-                                style: GoogleFonts.inter(fontSize: 14),
-                              ),
-                            ],
+                  return SingleChildScrollView(
+                    padding: EdgeInsets.all(32.w),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildSectionCard(
+                          title: l10n.level,
+                          icon: Icons.layers_outlined,
+                          child: _buildLevelPicker(facultyState),
+                        ),
+                        SizedBox(height: 24.h),
+                        if (_levelId != null) ...[
+                          _buildSectionCard(
+                            title: l10n.courseInformation,
+                            icon: Icons.school_outlined,
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: _buildDropdown<DoctorModel>(
+                                    label: l10n.doctorName,
+                                    hint: l10n.enterDoctorName,
+                                    value: facultyState.doctors.any((d) => d.id == _instructorId)
+                                        ? facultyState.doctors.firstWhere((d) => d.id == _instructorId)
+                                        : null,
+                                    items: facultyState.doctors,
+                                    itemLabel: (d) => d.name,
+                                    onChanged: (val) => setState(() => _instructorId = val!.id),
+                                  ),
+                                ),
+                                SizedBox(width: 24.w),
+                                Expanded(
+                                  child: _buildDropdown<SubjectModel>(
+                                    label: l10n.courseName,
+                                    hint: l10n.enterCourseName,
+                                    value: selectedLevel?.subjects.any((s) => s.id == _courseId) ?? false
+                                        ? selectedLevel?.subjects.firstWhere((s) => s.id == _courseId)
+                                        : null,
+                                    items: selectedLevel?.subjects ?? [],
+                                    itemLabel: (s) => s.name,
+                                    onChanged: (val) => setState(() => _courseId = val!.id),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        );
-                      }).toList(),
-                      onChanged: (value) {
-                        setState(() {
-                          _selectedHallTypeId = value;
-                        });
-                      },
-                    ),
-                    const SizedBox(height: 20),
-
-                    // Day
-                    _buildLabel(AppLocalizations.of(context)!.day),
-                    const SizedBox(height: 8),
-                    _buildDropdown<int>(
-                      value: _selectedDayId,
-                      hint: AppLocalizations.of(context)!.selectDay,
-                      items: widget.days.map((day) {
-                        return DropdownMenuItem<int>(
-                          value: day.id,
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.calendar_today_rounded,
-                                size: 16,
-                                color: Color(0xFF64748B),
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                day.name,
-                                style: GoogleFonts.inter(fontSize: 14),
-                              ),
-                            ],
+                          SizedBox(height: 24.h),
+                          _buildSectionCard(
+                            title: 'التوقيت والمقر',
+                            icon: Icons.event_available_outlined,
+                            child: Column(
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: _buildDropdown<HallTypeModel>(
+                                        label: l10n.hallType,
+                                        hint: l10n.chooseHallType,
+                                        value: _selectedHallType,
+                                        items: widget.hallTypes,
+                                        itemLabel: (t) => t.typeName,
+                                        onChanged: (val) => setState(() => _selectedHallType = val),
+                                      ),
+                                    ),
+                                    SizedBox(width: 24.w),
+                                    Expanded(child: _buildCapacityField(l10n)),
+                                  ],
+                                ),
+                                SizedBox(height: 24.h),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: _buildDropdown<DayModel>(
+                                        label: l10n.day,
+                                        hint: l10n.chooseDay,
+                                        value: _selectedDay,
+                                        items: widget.days.where((d) => d.id != 7 && d.name != 'الجمعة' && d.name.toLowerCase() != 'friday').toList(),
+                                        itemLabel: (d) => d.name,
+                                        onChanged: (val) => setState(() => _selectedDay = val),
+                                      ),
+                                    ),
+                                    SizedBox(width: 24.w),
+                                    Expanded(
+                                      child: _buildDropdown<TimeSlotModel>(
+                                        label: l10n.startSlot,
+                                        hint: l10n.chooseTimeSlot,
+                                        value: _selectedTimeSlot,
+                                        items: widget.timeSlots,
+                                        itemLabel: (s) => s.startTimeFormatted,
+                                        onChanged: (val) => setState(() => _selectedTimeSlot = val),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                SizedBox(height: 24.h),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: _buildSimpleDropdown(
+                                        label: l10n.durationSlots,
+                                        value: _slotCount.toString(),
+                                        items: List.generate(8, (i) => (i + 1).toString()),
+                                        onChanged: (val) => setState(() => _slotCount = int.parse(val!)),
+                                      ),
+                                    ),
+                                    SizedBox(width: 24.w),
+                                    const Expanded(child: SizedBox()),
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
-                        );
-                      }).toList(),
-                      onChanged: (value) {
-                        setState(() {
-                          _selectedDayId = value;
-                        });
-                      },
-                    ),
-                    const SizedBox(height: 20),
-
-                    // Time Slot
-                    _buildLabel(AppLocalizations.of(context)!.timeSlot),
-                    const SizedBox(height: 8),
-                    _buildDropdown<int>(
-                      value: _selectedTimeSlotId,
-                      hint: AppLocalizations.of(context)!.selectTimeSlot,
-                      items: widget.timeSlots.map((slot) {
-                        return DropdownMenuItem<int>(
-                          value: slot.id,
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.access_time_rounded,
-                                size: 16,
-                                color: Color(0xFF64748B),
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                '${slot.startTime} - ${slot.endTime}',
-                                style: GoogleFonts.inter(fontSize: 14),
-                              ),
-                            ],
+                          SizedBox(height: 24.h),
+                          _buildSectionCard(
+                            title: l10n.groupsAndClassification,
+                            icon: Icons.groups_outlined,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _buildGroupChips(l10n, selectedLevel),
+                                SizedBox(height: 24.h),
+                                Row(
+                                  children: [
+                                    Expanded(child: _buildTypeDropdown(l10n)),
+                                    SizedBox(width: 24.w),
+                                    Expanded(child: _buildDepartmentChips(l10n, facultyState)),
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
-                        );
-                      }).toList(),
-                      onChanged: (value) {
-                        setState(() {
-                          _selectedTimeSlotId = value;
-                        });
-                      },
+                        ],
+                      ],
                     ),
-                    const SizedBox(height: 20),
-
-                    // Capacity
-                    _buildLabel(AppLocalizations.of(context)!.capacity),
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: _capacityController,
-                      decoration: _inputDecoration(
-                        AppLocalizations.of(context)!.enterCapacity,
-                      ),
-                      style: GoogleFonts.inter(fontSize: 14),
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      onChanged: (_) => setState(() {}),
-                    ),
-                  ],
-                ),
+                  );
+                },
               ),
             ),
-
-            // Footer
             Container(
-              padding: const EdgeInsets.all(24),
-              decoration: const BoxDecoration(
-                border: Border(top: BorderSide(color: Color(0xFFE2E8F0))),
+              padding: EdgeInsets.all(24.w),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                border: Border(top: BorderSide(color: const Color(0xFFE2E8F0))),
+                borderRadius: BorderRadius.only(
+                  bottomLeft: Radius.circular(24.r),
+                  bottomRight: Radius.circular(24.r),
+                ),
               ),
               child: Row(
                 children: [
                   Expanded(
                     child: OutlinedButton(
-                      onPressed: () => Navigator.of(context).pop(),
+                      onPressed: () => Navigator.pop(context),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF64748B),
-                        side: const BorderSide(color: Color(0xFFE2E8F0)),
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
+                        padding: EdgeInsets.symmetric(vertical: 16.h),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
                       ),
-                      child: Text(
-                        AppLocalizations.of(context)!.cancel,
-                        style: GoogleFonts.inter(fontWeight: FontWeight.w600),
-                      ),
+                      child: Text(l10n.cancel, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: 16.w),
                   Expanded(
-                    flex: 2,
                     child: ElevatedButton(
-                      onPressed: _isValid
-                          ? () {
-                              widget.onUpdate(
-                                _purposeController.text.trim(),
-                                _selectedHallTypeId!,
-                                _selectedDayId!,
-                                _selectedTimeSlotId!,
-                                int.parse(_capacityController.text.trim()),
-                              );
-                            }
-                          : null,
+                      onPressed: _submitForm,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF2563EB),
+                        backgroundColor: primaryBlue,
                         foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
+                        padding: EdgeInsets.symmetric(vertical: 16.h),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
                         elevation: 0,
-                        disabledBackgroundColor: const Color(0xFFE2E8F0),
                       ),
-                      child: Text(
-                        AppLocalizations.of(context)!.updateRequest,
-                        style: GoogleFonts.inter(fontWeight: FontWeight.w600),
-                      ),
+                      child: Text('تحديث', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
                     ),
                   ),
                 ],
@@ -348,61 +305,236 @@ class _EditRequestDialogState extends State<EditRequestDialog> {
     );
   }
 
-  Widget _buildLabel(String text) {
-    return Text(
-      text,
-      style: GoogleFonts.inter(
-        fontSize: 13,
-        fontWeight: FontWeight.w600,
-        color: const Color(0xFF0F172A),
+  Widget _buildSectionCard({required String title, required IconData icon, required Widget child}) {
+    return Container(
+      padding: EdgeInsets.all(24.w),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: const Color(0xFF2C6D9E), size: 24.sp),
+              SizedBox(width: 12.w),
+              Text(title, style: GoogleFonts.cairo(fontSize: 18.sp, fontWeight: FontWeight.bold, color: const Color(0xFF1E293B))),
+            ],
+          ),
+          SizedBox(height: 24.h),
+          child,
+        ],
       ),
     );
   }
 
-  InputDecoration _inputDecoration(String hint) {
-    return InputDecoration(
-      hintText: hint,
-      hintStyle: GoogleFonts.inter(
-        fontSize: 14,
-        color: const Color(0xFF94A3B8),
-      ),
-      filled: true,
-      fillColor: const Color(0xFFF8FAFC),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: Color(0xFF2563EB), width: 2),
-      ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+  Widget _buildLevelPicker(FacultyManagementState facultyState) {
+    return Wrap(
+      spacing: 12.w,
+      runSpacing: 12.h,
+      children: facultyState.levels.map((level) {
+        final isSelected = _levelId == level.id;
+        return ChoiceChip(
+          label: Text(level.name, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+          selected: isSelected,
+          onSelected: (selected) {
+            if (selected) {
+              setState(() {
+                _levelId = level.id;
+                _courseId = null;
+                _selectedGroupIds.clear();
+              });
+              context.read<FacultyManagementCubit>().fetchCourses(level.id);
+              context.read<FacultyManagementCubit>().fetchGroups(level.id);
+            }
+          },
+          selectedColor: const Color(0xFF2C6D9E),
+          labelStyle: TextStyle(color: isSelected ? Colors.white : const Color(0xFF64748B)),
+        );
+      }).toList(),
     );
   }
 
-  Widget _buildDropdown<T>({
-    required T? value,
-    required String hint,
-    required List<DropdownMenuItem<T>> items,
-    required Function(T?) onChanged,
-  }) {
-    return DropdownButtonFormField<T>(
-      value: value,
-      hint: Text(
-        hint,
-        style: GoogleFonts.inter(fontSize: 14, color: const Color(0xFF94A3B8)),
-      ),
-      items: items,
-      onChanged: onChanged,
-      decoration: _inputDecoration(''),
-      style: GoogleFonts.inter(fontSize: 14, color: const Color(0xFF0F172A)),
-      icon: const Icon(Icons.keyboard_arrow_down_rounded),
-      dropdownColor: Colors.white,
-      isExpanded: true,
+  Widget _buildDropdown<T>({required String label, required String hint, required T? value, required List<T> items, required String Function(T) itemLabel, required ValueChanged<T?> onChanged}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: GoogleFonts.cairo(fontSize: 14.sp, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
+        SizedBox(height: 8.h),
+        DropdownButtonFormField<T>(
+          value: value,
+          items: items.map((i) => DropdownMenuItem(value: i, child: Text(itemLabel(i), style: GoogleFonts.cairo()))).toList(),
+          onChanged: onChanged,
+          decoration: InputDecoration(
+            hintText: hint,
+            filled: true,
+            fillColor: Colors.white,
+            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
+            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: const BorderSide(color: Color(0xFF2C6D9E), width: 2)),
+          ),
+        ),
+      ],
     );
+  }
+
+  Widget _buildSimpleDropdown({required String label, required String? value, required List<String> items, required ValueChanged<String?> onChanged}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: GoogleFonts.cairo(fontSize: 14.sp, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
+        SizedBox(height: 8.h),
+        DropdownButtonFormField<String>(
+          value: value,
+          items: items.map((i) => DropdownMenuItem(value: i, child: Text(i, style: GoogleFonts.cairo()))).toList(),
+          onChanged: onChanged,
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: Colors.white,
+            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
+            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: const BorderSide(color: Color(0xFF2C6D9E), width: 2)),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTypeDropdown(AppLocalizations l10n) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.type, style: GoogleFonts.cairo(fontSize: 14.sp, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
+        SizedBox(height: 8.h),
+        DropdownButtonFormField<int>(
+          value: _reservationType,
+          items: [
+            DropdownMenuItem(value: 0, child: Text(l10n.lecture, style: GoogleFonts.cairo())),
+            DropdownMenuItem(value: 1, child: Text(l10n.section, style: GoogleFonts.cairo())),
+          ],
+          onChanged: (v) => setState(() => _reservationType = v!),
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: Colors.white,
+            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
+            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: const BorderSide(color: Color(0xFF2C6D9E), width: 2)),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildGroupChips(AppLocalizations l10n, LevelModel? selectedLevel) {
+    final groups = selectedLevel?.groups ?? [];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.groups, style: GoogleFonts.cairo(fontSize: 14.sp, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
+        SizedBox(height: 12.h),
+        Wrap(
+          spacing: 12.w,
+          runSpacing: 12.h,
+          children: groups.map((g) {
+            final isSelected = _selectedGroupIds.contains(g.id);
+            return FilterChip(
+              label: Text(g.name, style: GoogleFonts.cairo()),
+              selected: isSelected,
+              onSelected: (val) {
+                setState(() {
+                  if (val) _selectedGroupIds.add(g.id);
+                  else _selectedGroupIds.remove(g.id);
+                });
+              },
+              selectedColor: const Color(0xFF2C6D9E).withOpacity(0.1),
+              checkmarkColor: const Color(0xFF2C6D9E),
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDepartmentChips(AppLocalizations l10n, FacultyManagementState facultyState) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.departments, style: GoogleFonts.cairo(fontSize: 14.sp, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
+        SizedBox(height: 12.h),
+        Wrap(
+          spacing: 12.w,
+          runSpacing: 12.h,
+          children: facultyState.departments.map((d) {
+            final isSelected = _selectedDepartmentIds.contains(d.id);
+            return FilterChip(
+              label: Text(d.name, style: GoogleFonts.cairo()),
+              selected: isSelected,
+              onSelected: (val) {
+                setState(() {
+                  if (val) _selectedDepartmentIds.add(d.id);
+                  else _selectedDepartmentIds.remove(d.id);
+                });
+              },
+              selectedColor: const Color(0xFF2C6D9E).withOpacity(0.1),
+              checkmarkColor: const Color(0xFF2C6D9E),
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCapacityField(AppLocalizations l10n) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.capacity, style: GoogleFonts.cairo(fontSize: 14.sp, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
+        SizedBox(height: 8.h),
+        TextField(
+          controller: _capacityController,
+          keyboardType: TextInputType.number,
+          style: GoogleFonts.cairo(),
+          decoration: InputDecoration(
+            prefixIcon: Icon(Icons.people_outline, size: 20.sp),
+            hintText: 'عدد الطلاب المتوقع',
+            filled: true,
+            fillColor: Colors.white,
+            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
+            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: const BorderSide(color: Color(0xFF2C6D9E), width: 2)),
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _submitForm() {
+    if (_levelId == null ||
+        _courseId == null ||
+        _instructorId == null ||
+        _selectedHallType == null ||
+        _selectedDay == null ||
+        _selectedTimeSlot == null ||
+        _capacityController.text.trim().isEmpty ||
+        _selectedGroupIds.isEmpty ||
+        _selectedDepartmentIds.isEmpty) {
+      AppSnackBar.warning(context, 'يرجى إكمال جميع الحقول المطلوبة واختيار مجموعات وأقسام');
+      return;
+    }
+
+    final request = HallRequestModel(
+      purpose: 'جدول دراسي ',
+      hallTypeId: _selectedHallType!.typeId,
+      dayId: _selectedDay!.id,
+      startTimeSlotId: _selectedTimeSlot!.id,
+      slotCount: _slotCount,
+      capacity: int.tryParse(_capacityController.text.trim()) ?? 0,
+      reservationType: _reservationType,
+      departmentIds: _selectedDepartmentIds,
+      courseId: _courseId!,
+      instructorId: _instructorId!,
+      levelId: _levelId!,
+      groupIds: _selectedGroupIds,
+    );
+
+    widget.onUpdate(request);
   }
 }

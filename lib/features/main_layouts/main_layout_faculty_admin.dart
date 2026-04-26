@@ -9,7 +9,7 @@ import 'package:whatsapp/features/all_halls_faculty_admin/presentation/views/wid
 import 'package:whatsapp/features/create_schedule/presentation/views/create_schedule_view.dart';
 import 'package:whatsapp/features/home/presentation/views/widgets/home_faculty_view_body.dart';
 import 'package:whatsapp/features/request_hall/presentation/views/request_status_view.dart';
-import 'package:whatsapp/features/request_hall/presentation/views/widgets/request_hall_body.dart';
+import 'package:whatsapp/features/request_hall/presentation/views/request_hall_view.dart';
 import '../home/presentation/views/widgets/home_admin_view_body.dart';
 import 'package:whatsapp/features/staff_schedules/presentation/views/staff_schedules_view.dart';
 import 'package:whatsapp/core/widgets/header.dart';
@@ -63,7 +63,7 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutFacultyAdmin> {
           _currentBody = const StaffSchedulesView();
           break;
         case 5:
-          _currentBody = const RequestHallBody();
+          _currentBody = const RequestHallView();
           break;
         case 6:
           _currentBody = const RequestStausViewBody();

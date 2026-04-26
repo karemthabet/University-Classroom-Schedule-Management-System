@@ -342,23 +342,13 @@ class RequestsService {
   // ==========================================
   Future<bool> updateRequest({
     required int requestId,
-    required String purpose,
-    required int hallTypeId,
-    required int dayId,
-    required int timeSlotId,
-    required int capacity,
+    required HallRequestModel request,
   }) async {
     try {
       final headers = await _getAuthHeaders();
       final result = await _apiService.put(
         'api/Requests/UpdateRequest?requestId=$requestId',
-        data: {
-          'purpose': purpose,
-          'hallTypeId': hallTypeId,
-          'dayId': dayId,
-          'timeSlotId': timeSlotId,
-          'capacity': capacity,
-        },
+        data: request.toJson(),
         headers: headers,
       );
 

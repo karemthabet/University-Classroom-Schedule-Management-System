@@ -3,19 +3,29 @@ class HallRequestModel {
   final String purpose;
   final int hallTypeId;
   final int dayId;
-  final int timeSlotId;
+  final int startTimeSlotId;
+  final int slotCount;
   final int capacity;
-  final String instName;
-  final String subjectName;
+  final int reservationType;
+  final List<int> departmentIds;
+  final int courseId;
+  final int instructorId;
+  final int levelId;
+  final List<int> groupIds;
 
   HallRequestModel({
     required this.purpose,
     required this.hallTypeId,
     required this.dayId,
-    required this.timeSlotId,
+    required this.startTimeSlotId,
+    required this.slotCount,
     required this.capacity,
-    required this.instName,
-    required this.subjectName,
+    required this.reservationType,
+    required this.departmentIds,
+    required this.courseId,
+    required this.instructorId,
+    required this.levelId,
+    required this.groupIds,
   });
 
   Map<String, dynamic> toJson() {
@@ -23,10 +33,15 @@ class HallRequestModel {
       'purpose': purpose,
       'hallTypeId': hallTypeId,
       'dayId': dayId,
-      'timeSlotId': timeSlotId,
+      'startTimeSlotId': startTimeSlotId,
+      'slotCount': slotCount,
       'capacity': capacity,
-      'instName': instName,
-      'subjectName': subjectName,
+      'reservationType': reservationType,
+      'departmentIds': departmentIds,
+      'courseId': courseId,
+      'instructorId': instructorId,
+      'levelId': levelId,
+      'groupIds': groupIds,
     };
   }
 }

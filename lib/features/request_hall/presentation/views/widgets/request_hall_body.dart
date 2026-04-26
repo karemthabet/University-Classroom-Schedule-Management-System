@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:whatsapp/core/Cached/get_storage.dart';
 import 'package:whatsapp/core/helper/app_snack_bar.dart';
 import 'package:whatsapp/core/services/api_service.dart';
 import 'package:whatsapp/core/services/setup_service_locator.dart';
+import 'package:whatsapp/core/utils/constants/app_constants.dart';
 import 'package:whatsapp/features/faculty_management/presentation/manager/faculty_management_cubit.dart';
 import 'package:whatsapp/features/faculty_management/presentation/manager/faculty_management_state.dart';
 import 'package:whatsapp/features/faculty_management/data/models/faculty_structure_models.dart';
@@ -145,52 +147,43 @@ class _RequestHallBodyState extends State<RequestHallBody> {
                                   Row(
                                     children: [
                                       Expanded(
-                                        child: _buildDropdown<DoctorModel>(
+                                        child: _buildDropdownWithAdd<DoctorModel>(
                                           label: l10n.doctorName,
                                           hint: l10n.enterDoctorName,
                                           value:
                                               facultyState.doctors.any(
-                                                    (d) =>
-                                                        d.id == _instructorId,
+                                                    (d) => d.id == _instructorId,
                                                   )
-                                                  ? facultyState.doctors
-                                                      .firstWhere(
-                                                        (d) =>
-                                                            d.id ==
-                                                            _instructorId,
-                                                      )
+                                                  ? facultyState.doctors.firstWhere(
+                                                      (d) => d.id == _instructorId,
+                                                    )
                                                   : null,
                                           items: facultyState.doctors,
                                           itemLabel: (d) => d.name,
-                                          onChanged:
-                                              (val) => setState(
-                                                () => _instructorId = val!.id,
-                                              ),
+                                          onChanged: (val) => setState(() => _instructorId = val!.id),
+                                          onAdd: () => _showQuickAddDoctor(context),
                                         ),
                                       ),
                                       SizedBox(width: 24.w),
                                       Expanded(
-                                        child: _buildDropdown<SubjectModel>(
+                                        child: _buildDropdownWithAdd<SubjectModel>(
                                           label: l10n.courseName,
                                           hint: l10n.enterCourseName,
                                           value:
                                               selectedLevel?.subjects.any(
-                                                        (s) =>
-                                                            s.id == _courseId,
-                                                      ) ??
-                                                      false
-                                                  ? selectedLevel?.subjects
-                                                      .firstWhere(
-                                                        (s) =>
-                                                            s.id == _courseId,
-                                                      )
-                                                  : null,
+                                                    (s) => s.id == _courseId,
+                                                  ) ??
+                                                  false
+                                              ? selectedLevel?.subjects.firstWhere(
+                                                  (s) => s.id == _courseId,
+                                                )
+                                              : null,
                                           items: selectedLevel?.subjects ?? [],
                                           itemLabel: (s) => s.name,
-                                          onChanged:
-                                              (val) => setState(
-                                                () => _courseId = val!.id,
-                                              ),
+                                          onChanged: (val) => setState(() => _courseId = val!.id),
+                                          onAdd: _levelId != null
+                                              ? () => _showQuickAddSubject(context, _levelId!)
+                                              : () {},
                                         ),
                                       ),
                                     ],
@@ -554,38 +547,83 @@ class _RequestHallBodyState extends State<RequestHallBody> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          l10n.groups,
-          style: GoogleFonts.cairo(
-            fontSize: 14.sp,
-            fontWeight: FontWeight.w600,
-            color: const Color(0xFF64748B),
-          ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              l10n.groups,
+              style: GoogleFonts.cairo(
+                fontSize: 14.sp,
+                fontWeight: FontWeight.w600,
+                color: const Color(0xFF64748B),
+              ),
+            ),
+            if (selectedLevel != null)
+              IconButton(
+                onPressed: () => _showQuickAddGroup(context, selectedLevel.id),
+                icon: const Icon(Icons.add_circle_outline, color: Color(0xFF2C6D9E)),
+                tooltip: l10n.addGroups,
+              ),
+          ],
         ),
         SizedBox(height: 12.h),
-        Wrap(
-          spacing: 12.w,
-          runSpacing: 12.h,
-          children:
-              groups.map((g) {
-                final isSelected = _selectedGroupIds.contains(g.id);
-                return FilterChip(
-                  label: Text(g.name, style: GoogleFonts.cairo()),
-                  selected: isSelected,
-                  onSelected: (val) {
-                    setState(() {
-                      if (val) {
-                        _selectedGroupIds.add(g.id);
-                      } else {
-                        _selectedGroupIds.remove(g.id);
-                      }
-                    });
-                  },
-                  selectedColor: const Color(0xFF2C6D9E).withOpacity(0.1),
-                  checkmarkColor: const Color(0xFF2C6D9E),
-                );
-              }).toList(),
-        ),
+        if (groups.isEmpty)
+          Container(
+            padding: EdgeInsets.all(16.w),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF8FAFC),
+              borderRadius: BorderRadius.circular(12.r),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.info_outline, color: Colors.blueGrey, size: 20.sp),
+                SizedBox(width: 12.w),
+                Expanded(
+                  child: Text(
+                    'لا توجد مجموعات لهذا المستوى.',
+                    style: GoogleFonts.cairo(color: Colors.blueGrey, fontSize: 13.sp),
+                  ),
+                ),
+                if (selectedLevel != null)
+                  TextButton.icon(
+                    onPressed: () => _showQuickAddGroup(context, selectedLevel.id),
+                    icon: const Icon(Icons.add, size: 18),
+                    label: Text(l10n.add),
+                  ),
+              ],
+            ),
+          )
+        else
+          Wrap(
+            spacing: 12.w,
+            runSpacing: 12.h,
+            children: groups.map((g) {
+              final isSelected = _selectedGroupIds.contains(g.id);
+              return FilterChip(
+                label: Text(g.name, style: GoogleFonts.cairo()),
+                selected: isSelected,
+                onSelected: (val) {
+                  setState(() {
+                    if (val) {
+                      _selectedGroupIds.add(g.id);
+                    } else {
+                      _selectedGroupIds.remove(g.id);
+                    }
+                  });
+                },
+                selectedColor: const Color(0xFF2C6D9E).withOpacity(0.1),
+                checkmarkColor: const Color(0xFF2C6D9E),
+                backgroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8.r),
+                  side: BorderSide(
+                    color: isSelected ? const Color(0xFF2C6D9E) : const Color(0xFFE2E8F0),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
       ],
     );
   }
@@ -597,38 +635,81 @@ class _RequestHallBodyState extends State<RequestHallBody> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          l10n.departments,
-          style: GoogleFonts.cairo(
-            fontSize: 14.sp,
-            fontWeight: FontWeight.w600,
-            color: const Color(0xFF64748B),
-          ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              l10n.departments,
+              style: GoogleFonts.cairo(
+                fontSize: 14.sp,
+                fontWeight: FontWeight.w600,
+                color: const Color(0xFF64748B),
+              ),
+            ),
+            IconButton(
+              onPressed: () => _showQuickAddDepartment(context),
+              icon: const Icon(Icons.add_circle_outline, color: Color(0xFF2C6D9E)),
+              tooltip: l10n.addDepartment,
+            ),
+          ],
         ),
         SizedBox(height: 12.h),
-        Wrap(
-          spacing: 12.w,
-          runSpacing: 12.h,
-          children:
-              facultyState.departments.map((d) {
-                final isSelected = _selectedDepartmentIds.contains(d.id);
-                return FilterChip(
-                  label: Text(d.name, style: GoogleFonts.cairo()),
-                  selected: isSelected,
-                  onSelected: (val) {
-                    setState(() {
-                      if (val) {
-                        _selectedDepartmentIds.add(d.id);
-                      } else {
-                        _selectedDepartmentIds.remove(d.id);
-                      }
-                    });
-                  },
-                  selectedColor: const Color(0xFF2C6D9E).withOpacity(0.1),
-                  checkmarkColor: const Color(0xFF2C6D9E),
-                );
-              }).toList(),
-        ),
+        if (facultyState.departments.isEmpty)
+          Container(
+            padding: EdgeInsets.all(16.w),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF8FAFC),
+              borderRadius: BorderRadius.circular(12.r),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.account_balance_outlined, color: Colors.blueGrey, size: 20.sp),
+                SizedBox(width: 12.w),
+                Expanded(
+                  child: Text(
+                    'لا توجد أقسام.',
+                    style: GoogleFonts.cairo(color: Colors.blueGrey, fontSize: 13.sp),
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: () => _showQuickAddDepartment(context),
+                  icon: const Icon(Icons.add, size: 18),
+                  label: Text(l10n.add),
+                ),
+              ],
+            ),
+          )
+        else
+          Wrap(
+            spacing: 12.w,
+            runSpacing: 12.h,
+            children: facultyState.departments.map((d) {
+              final isSelected = _selectedDepartmentIds.contains(d.id);
+              return FilterChip(
+                label: Text(d.name, style: GoogleFonts.cairo()),
+                selected: isSelected,
+                onSelected: (val) {
+                  setState(() {
+                    if (val) {
+                      _selectedDepartmentIds.add(d.id);
+                    } else {
+                      _selectedDepartmentIds.remove(d.id);
+                    }
+                  });
+                },
+                selectedColor: const Color(0xFF2C6D9E).withOpacity(0.1),
+                checkmarkColor: const Color(0xFF2C6D9E),
+                backgroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8.r),
+                  side: BorderSide(
+                    color: isSelected ? const Color(0xFF2C6D9E) : const Color(0xFFE2E8F0),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
       ],
     );
   }
@@ -827,5 +908,199 @@ class _RequestHallBodyState extends State<RequestHallBody> {
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
+  }
+
+  // ── Dropdown with + button ──────────────────────────────────────────────
+  Widget _buildDropdownWithAdd<T>({
+    required String label,
+    required String hint,
+    required T? value,
+    required List<T> items,
+    required String Function(T) itemLabel,
+    required ValueChanged<T?> onChanged,
+    required VoidCallback onAdd,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: GoogleFonts.cairo(
+            fontSize: 14.sp,
+            fontWeight: FontWeight.w600,
+            color: const Color(0xFF64748B),
+          ),
+        ),
+        SizedBox(height: 8.h),
+        Row(
+          children: [
+            Expanded(
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 16.w),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF8FAFC),
+                  borderRadius: BorderRadius.circular(12.r),
+                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<T>(
+                    value: value,
+                    hint: Text(
+                      items.isEmpty ? 'لا يوجد عناصر' : hint,
+                      style: GoogleFonts.cairo(fontSize: 14.sp),
+                    ),
+                    isExpanded: true,
+                    items: items
+                        .map(
+                          (i) => DropdownMenuItem(
+                            value: i,
+                            child: Text(itemLabel(i), style: GoogleFonts.cairo()),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: items.isEmpty ? null : onChanged,
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(width: 10.w),
+            IconButton.filled(
+              onPressed: onAdd,
+              icon: const Icon(Icons.add_rounded),
+              style: IconButton.styleFrom(
+                backgroundColor: const Color(0xFF2C6D9E).withOpacity(0.1),
+                foregroundColor: const Color(0xFF2C6D9E),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12.r),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // ── Quick-add dialogs ───────────────────────────────────────────────────
+  void _showQuickAddDoctor(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final cubit = context.read<FacultyManagementCubit>();
+    final ctrl = TextEditingController();
+    final facultyId = GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.addNewMember, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+        content: TextField(
+          controller: ctrl,
+          decoration: InputDecoration(hintText: l10n.doctorName),
+          autofocus: true,
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
+          ElevatedButton(
+            onPressed: () {
+              if (ctrl.text.trim().isNotEmpty) {
+                cubit.addDoctor(ctrl.text.trim(), facultyId);
+                Navigator.pop(ctx);
+              }
+            },
+            child: Text(l10n.add),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showQuickAddSubject(BuildContext context, int levelId) {
+    final l10n = AppLocalizations.of(context)!;
+    final cubit = context.read<FacultyManagementCubit>();
+    final ctrl = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.addSubject, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+        content: TextField(
+          controller: ctrl,
+          decoration: InputDecoration(hintText: l10n.subjectName),
+          autofocus: true,
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
+          ElevatedButton(
+            onPressed: () {
+              if (ctrl.text.trim().isNotEmpty) {
+                cubit.addSubject(levelId, ctrl.text.trim());
+                Navigator.pop(ctx);
+              }
+            },
+            child: Text(l10n.add),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showQuickAddGroup(BuildContext context, int levelId) {
+    final l10n = AppLocalizations.of(context)!;
+    final cubit = context.read<FacultyManagementCubit>();
+    final ctrl = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.addGroups, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+        content: TextField(
+          controller: ctrl,
+          decoration: InputDecoration(hintText: l10n.groupName),
+          autofocus: true,
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
+          ElevatedButton(
+            onPressed: () {
+              if (ctrl.text.trim().isNotEmpty) {
+                cubit.addGroup(levelId, ctrl.text.trim());
+                Navigator.pop(ctx);
+              }
+            },
+            child: Text(l10n.add),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showQuickAddDepartment(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final cubit = context.read<FacultyManagementCubit>();
+    final ctrl = TextEditingController();
+    final facultyId = GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.addDepartment, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+        content: TextField(
+          controller: ctrl,
+          decoration: InputDecoration(hintText: l10n.departmentName),
+          autofocus: true,
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
+          ElevatedButton(
+            onPressed: () {
+              if (ctrl.text.trim().isNotEmpty) {
+                cubit.addDepartment(ctrl.text.trim(), facultyId);
+                Navigator.pop(ctx);
+              }
+            },
+            child: Text(l10n.add),
+          ),
+        ],
+      ),
+    );
   }
 }

@@ -214,197 +214,240 @@ class _AllHallsViewState extends State<AllHallsView> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding: EdgeInsets.all(24.h),
+                width: double.infinity,
+                padding: EdgeInsets.symmetric(horizontal: 40.w, vertical: 40.h),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16.r),
+                  borderRadius: BorderRadius.circular(32.r),
+                  gradient: const LinearGradient(
+                    colors: [
+                      Color(0xFF0F172A),
+                      Color(0xFF1E293B),
+                      Color(0xFF12527F),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.06),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
+                      color: const Color(0xFF12527F).withOpacity(0.3),
+                      blurRadius: 24,
+                      offset: const Offset(0, 12),
                     ),
                   ],
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.center,
+                child: Stack(
                   children: [
-                    // ✅ Left Side: Title & Description
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
+                    Positioned(
+                      top: -40,
+                      right: -40,
+                      child: Container(
+                        width: 150,
+                        height: 150,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withOpacity(0.05),
+                        ),
+                      ),
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Container(
-                                padding: EdgeInsets.all(12.h),
-                                decoration: BoxDecoration(
-                                  color: Colors.blue.shade900.withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(12.r),
-                                ),
-                                child: Icon(
-                                  Icons.hotel,
-                                  color: Colors.blue.shade900,
-                                  size: 28.sp,
-                                ),
-                              ),
-                              16.w.pw,
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                              Row(
                                 children: [
-                                  Text(
-                                    AppLocalizations.of(context)!.allHalls,
-                                    style: AppTextStyles.displayMedium(context)
-                                        .copyWith(
-                                          color: Colors.blue.shade900,
-                                          fontWeight: FontWeight.w700,
-                                        ),
+                                  Container(
+                                    padding: EdgeInsets.all(12.r),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withOpacity(0.1),
+                                      borderRadius: BorderRadius.circular(16.r),
+                                      border: Border.all(color: Colors.white24),
+                                    ),
+                                    child: Icon(
+                                      Icons.meeting_room_rounded,
+                                      color: Colors.white,
+                                      size: 28.sp,
+                                    ),
                                   ),
-                                  4.h.ph,
-                                  Text(
-                                    AppLocalizations.of(
-                                      context,
-                                    )!.exploreAllHalls,
-                                    style: AppTextStyles.bodyMedium(
-                                      context,
-                                    ).copyWith(color: Colors.grey.shade600),
+                                  20.w.pw,
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        AppLocalizations.of(context)!.allHalls,
+                                        style: GoogleFonts.cairo(
+                                          fontSize: 32.sp,
+                                          fontWeight: FontWeight.w800,
+                                          color: Colors.white,
+                                          height: 1.2,
+                                        ),
+                                      ),
+                                      Text(
+                                        AppLocalizations.of(context)!.exploreAllHalls,
+                                        style: GoogleFonts.cairo(
+                                          fontSize: 16.sp,
+                                          fontWeight: FontWeight.w400,
+                                          color: Colors.white70,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),
                             ],
                           ),
+                        ),
+                        GeneralButton(
+                          onPressed: () async {
+                            final result = await showDialog<bool>(
+                              context: context,
+                              builder: (context) => const AddHallDialog(),
+                            );
+                            if (result == true && mounted) {
+                              context.read<CollegeHallsCubit>().getAllHalls();
+                            }
+                          },
+                          text: AppLocalizations.of(context)!.addNewHall,
+                          icon: const Icon(Icons.add_rounded, color: Colors.white),
+                          isFullWidth: false,
+                          width: 200.w,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              32.h.ph,
+
+              // ==================== SEARCH & FILTERS ====================
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 2,
+                    child: Container(
+                      padding: EdgeInsets.all(24.r),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(24.r),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.04),
+                            blurRadius: 16,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            AppLocalizations.of(context)!.searchByHallNameOrNumber,
+                            style: GoogleFonts.cairo(
+                              fontSize: 18.sp,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFF1F2937),
+                            ),
+                          ),
+                          16.h.ph,
+                          CustomTextFormField(
+                            keyboardType: TextInputType.text,
+                            controller: _searchController,
+                            hintText: AppLocalizations.of(context)!.searchByHallNameOrNumber,
+                            prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF9CA3AF)),
+                            suffixIcon: _searchController.text.isNotEmpty
+                                ? IconButton(
+                                    onPressed: () {
+                                      _searchController.clear();
+                                      _onSearchChanged('');
+                                    },
+                                    icon: const Icon(Icons.clear_rounded, color: Color(0xFF9CA3AF)),
+                                  )
+                                : null,
+                            onChanged: _onSearchChanged,
+                          ),
                         ],
                       ),
                     ),
-
-                    16.w.pw,
-                    GeneralButton(
-                      onPressed: () async {
-                        final result = await showDialog<bool>(
-                          context: context,
-                          builder: (context) => const AddHallDialog(),
-                        );
-
-                        if (result == true && mounted) {
-                          context.read<CollegeHallsCubit>().getAllHalls();
-                        }
-                      },
-                      text: AppLocalizations.of(context)!.addNewHall,
-                      icon: const Icon(Icons.add, color: AppColors.white),
-                      isFullWidth: false,
-                      width: 180.w,
-                    ),
-                  ],
-                ),
-              ),
-              16.h.ph,
-
-              // ==================== SEARCH ====================
-              Container(
-                padding: EdgeInsets.all(16.h),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16.r),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.04),
-                      blurRadius: 10,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: CustomTextFormField(
-                  keyboardType: TextInputType.text,
-                  controller: _searchController,
-                  hintText: AppLocalizations.of(
-                    context,
-                  )!.searchByHallNameOrNumber,
-                  prefixIcon: const Icon(Icons.search, color: Colors.grey),
-                  suffixIcon: _searchController.text.isNotEmpty
-                      ? IconButton(
-                          onPressed: () {
-                            _searchController.clear();
-                            _onSearchChanged('');
-                          },
-                          icon: const Icon(Icons.clear, color: Colors.grey),
-                        )
-                      : null,
-                  onChanged: _onSearchChanged,
-                ),
-              ),
-
-              24.h.ph,
-
-              // ==================== ADVANCED FILTERS ====================
-              Container(
-                padding: EdgeInsets.all(20.h),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16.r),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.04),
-                      blurRadius: 10,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            Text(
-                              AppLocalizations.of(context)!.advancedFilters,
-                              style: AppTextStyles.titleLarge(
-                                context,
-                              ).copyWith(fontWeight: FontWeight.w600),
-                            ),
-                            if (_hasActiveFilters) ...[
-                              8.w.pw,
-                              Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 8.w,
-                                  vertical: 4.h,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.primaryBlue,
-                                  borderRadius: BorderRadius.circular(12.r),
-                                ),
-                                child: Text(
-                                  AppLocalizations.of(context)!.active,
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 10.sp,
-                                    fontWeight: FontWeight.w600,
+                  ),
+                  24.w.pw,
+                  Expanded(
+                    flex: 3,
+                    child: Container(
+                      padding: EdgeInsets.all(24.r),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(24.r),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.04),
+                            blurRadius: 16,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Row(
+                                children: [
+                                  Text(
+                                    AppLocalizations.of(context)!.advancedFilters,
+                                    style: GoogleFonts.cairo(
+                                      fontSize: 18.sp,
+                                      fontWeight: FontWeight.w700,
+                                      color: const Color(0xFF1F2937),
+                                    ),
+                                  ),
+                                  if (_hasActiveFilters) ...[
+                                    12.w.pw,
+                                    Container(
+                                      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFF12527F).withOpacity(0.1),
+                                        borderRadius: BorderRadius.circular(100.r),
+                                      ),
+                                      child: Text(
+                                        AppLocalizations.of(context)!.active,
+                                        style: GoogleFonts.cairo(
+                                          color: const Color(0xFF12527F),
+                                          fontSize: 12.sp,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                              if (_hasActiveFilters)
+                                TextButton.icon(
+                                  onPressed: _clearFilters,
+                                  icon: const Icon(Icons.refresh_rounded, size: 18),
+                                  label: Text(
+                                    AppLocalizations.of(context)!.clearAll,
+                                    style: GoogleFonts.cairo(fontWeight: FontWeight.w600),
+                                  ),
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: Colors.red[600],
                                   ),
                                 ),
-                              ),
                             ],
-                          ],
-                        ),
-                        if (_hasActiveFilters)
-                          TextButton.icon(
-                            onPressed: _clearFilters,
-                            icon: const Icon(Icons.clear_all, size: 18),
-                            label: Text(AppLocalizations.of(context)!.clearAll),
-                            style: TextButton.styleFrom(
-                              foregroundColor: Colors.red[400],
-                            ),
                           ),
-                      ],
+                          16.h.ph,
+                          AdvancedFiltersCard(
+                            onApplyFilters: _onApplyFilters,
+                            facultyId: widget.facultyId,
+                          ),
+                        ],
+                      ),
                     ),
-                    16.h.ph,
-                    AdvancedFiltersCard(
-                      onApplyFilters: _onApplyFilters,
-                      facultyId: widget.facultyId,
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
 
               32.h.ph,
@@ -418,15 +461,15 @@ class _AllHallsViewState extends State<AllHallsView> {
                 },
                 builder: (context, state) {
                   return Container(
-                    padding: EdgeInsets.all(24.h),
+                    padding: EdgeInsets.all(32.r),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(16.r),
+                      borderRadius: BorderRadius.circular(24.r),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withOpacity(0.04),
-                          blurRadius: 10,
-                          offset: const Offset(0, 2),
+                          blurRadius: 16,
+                          offset: const Offset(0, 4),
                         ),
                       ],
                     ),
@@ -436,51 +479,62 @@ class _AllHallsViewState extends State<AllHallsView> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              AppLocalizations.of(context)!.results,
-                              style: AppTextStyles.displayLarge(context),
+                            Row(
+                              children: [
+                                Container(
+                                  width: 4.w,
+                                  height: 24.h,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF12527F),
+                                    borderRadius: BorderRadius.circular(2.r),
+                                  ),
+                                ),
+                                12.w.pw,
+                                Text(
+                                  AppLocalizations.of(context)!.results,
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 22.sp,
+                                    fontWeight: FontWeight.w800,
+                                    color: const Color(0xFF111827),
+                                  ),
+                                ),
+                              ],
                             ),
                             if (state is CollegeHallsSuccess)
                               Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 12.w,
-                                  vertical: 6.h,
-                                ),
+                                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
                                 decoration: BoxDecoration(
-                                  color: AppColors.primaryBlue.withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(20.r),
+                                  color: const Color(0xFF12527F).withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(100.r),
                                 ),
                                 child: Text(
-                                  '${state.halls.length} Halls',
-                                  style: AppTextStyles.bodyMedium(context)
-                                      .copyWith(
-                                        color: AppColors.primaryBlue,
-                                        fontWeight: FontWeight.w600,
-                                      ),
+                                  '${state.halls.length} ${AppLocalizations.of(context)!.halls}',
+                                  style: GoogleFonts.cairo(
+                                    color: const Color(0xFF12527F),
+                                    fontSize: 14.sp,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               )
                             else if (state is CollegeHallsPaginationSuccess)
                               Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 12.w,
-                                  vertical: 6.h,
-                                ),
+                                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
                                 decoration: BoxDecoration(
-                                  color: AppColors.primaryBlue.withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(20.r),
+                                  color: const Color(0xFF12527F).withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(100.r),
                                 ),
                                 child: Text(
-                                  '${state.totalCount} Halls',
-                                  style: AppTextStyles.bodyMedium(context)
-                                      .copyWith(
-                                        color: AppColors.primaryBlue,
-                                        fontWeight: FontWeight.w600,
-                                      ),
+                                  '${state.totalCount} ${AppLocalizations.of(context)!.halls}',
+                                  style: GoogleFonts.cairo(
+                                    color: const Color(0xFF12527F),
+                                    fontSize: 14.sp,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ),
                           ],
                         ),
-                        24.h.ph,
+                        32.h.ph,
                         _buildStateContent(state),
                       ],
                     ),
@@ -495,17 +549,14 @@ class _AllHallsViewState extends State<AllHallsView> {
   }
 
   Widget _buildStateContent(CollegeHallsState state) {
-    print('🔍 Current state: ${state.runtimeType}');
-    if (state is CollegeHallsPaginationSuccess) {
-      print(
-        '📊 Halls count: ${state.halls.length}, Total: ${state.totalCount}',
-      );
-    }
-
     if (state is CollegeHallsLoading) {
       return SizedBox(
         height: 300.h,
-        child: const Center(child: CircularProgressIndicator()),
+        child: const Center(
+          child: CircularProgressIndicator(
+            color: Color(0xFF12527F),
+          ),
+        ),
       );
     } else if (state is CollegeHallsFailure) {
       return SizedBox(
@@ -514,28 +565,30 @@ class _AllHallsViewState extends State<AllHallsView> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.error_outline, size: 64.sp, color: Colors.red[300]),
+              Icon(Icons.error_outline_rounded, size: 64.sp, color: Colors.red[300]),
               16.h.ph,
               Text(
                 AppLocalizations.of(context)!.errorLoadingHalls,
-                style: AppTextStyles.titleLarge(
-                  context,
-                ).copyWith(fontWeight: FontWeight.w600),
+                style: GoogleFonts.cairo(
+                  fontSize: 20.sp,
+                  fontWeight: FontWeight.w700,
+                  color: const Color(0xFF1F2937),
+                ),
               ),
               8.h.ph,
               Text(
                 state.errorMessage,
-                style: AppTextStyles.bodyMedium(
-                  context,
-                ).copyWith(color: Colors.grey[600]),
+                style: GoogleFonts.cairo(
+                  fontSize: 14.sp,
+                  color: const Color(0xFF6B7280),
+                ),
                 textAlign: TextAlign.center,
               ),
               24.h.ph,
               GeneralButton(
                 text: AppLocalizations.of(context)!.retry,
-                onPressed: () =>
-                    context.read<CollegeHallsCubit>().getAllHalls(),
-                width: 120.w,
+                onPressed: () => context.read<CollegeHallsCubit>().getAllHalls(),
+                width: 140.w,
                 isFullWidth: false,
               ),
             ],
@@ -550,10 +603,10 @@ class _AllHallsViewState extends State<AllHallsView> {
       return HallsGridViewPrimaryAllHalls(
         halls: halls,
         onHallPressed: widget.onView,
+        facultyId: widget.facultyId,
       );
     } else if (state is CollegeHallsPaginationSuccess) {
       final halls = state.halls;
-      print('🎯 Rendering ${halls.length} halls');
       if (halls.isEmpty) {
         return _buildEmptyState();
       }
@@ -562,10 +615,15 @@ class _AllHallsViewState extends State<AllHallsView> {
           HallsGridViewPrimaryAllHalls(
             halls: halls,
             onHallPressed: widget.onView,
+            facultyId: widget.facultyId,
           ),
           if (state.isLoadingMore) ...[
-            24.h.ph,
-            const Center(child: CircularProgressIndicator()),
+            32.h.ph,
+            const Center(
+              child: CircularProgressIndicator(
+                color: Color(0xFF12527F),
+              ),
+            ),
           ],
         ],
       );
@@ -582,24 +640,27 @@ class _AllHallsViewState extends State<AllHallsView> {
           children: [
             Icon(
               Icons.meeting_room_outlined,
-              size: 64.sp,
-              color: Colors.grey[400],
+              size: 80.sp,
+              color: Colors.grey[300],
             ),
-            16.h.ph,
+            24.h.ph,
             Text(
               AppLocalizations.of(context)!.noHallsFound,
-              style: AppTextStyles.titleLarge(
-                context,
-              ).copyWith(fontWeight: FontWeight.w600),
+              style: GoogleFonts.cairo(
+                fontSize: 22.sp,
+                fontWeight: FontWeight.w700,
+                color: const Color(0xFF374151),
+              ),
             ),
             8.h.ph,
             Text(
               _hasActiveFilters
                   ? AppLocalizations.of(context)!.tryAdjustingYourFilters
                   : AppLocalizations.of(context)!.noHallsAvailableInThisFaculty,
-              style: AppTextStyles.bodyMedium(
-                context,
-              ).copyWith(color: Colors.grey[600]),
+              style: GoogleFonts.cairo(
+                fontSize: 15.sp,
+                color: const Color(0xFF6B7280),
+              ),
             ),
           ],
         ),
@@ -622,25 +683,19 @@ class HallsGridViewPrimaryAllHalls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (halls.isEmpty) {
-      return Center(
-        child: Text(AppLocalizations.of(context)!.noHallsAvailable),
-      );
-    }
-
     return GridView.builder(
       physics: const NeverScrollableScrollPhysics(),
       shrinkWrap: true,
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+      padding: EdgeInsets.zero,
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: MediaQuery.of(context).size.width > 1200
+        crossAxisCount: MediaQuery.of(context).size.width > 1400
             ? 5
-            : MediaQuery.of(context).size.width > 800
-            ? 4
-            : 3,
-        crossAxisSpacing: 16.w,
-        mainAxisSpacing: 16.h,
-        childAspectRatio: 1.1,
+            : MediaQuery.of(context).size.width > 1000
+                ? 4
+                : 3,
+        crossAxisSpacing: 24.w,
+        mainAxisSpacing: 24.h,
+        childAspectRatio: 0.85,
       ),
       itemCount: halls.length,
       itemBuilder: (context, index) {
@@ -684,136 +739,19 @@ class _CustomHallGridCardState extends State<CustomHallGridCardAllHalls> {
   bool _isHovered = false;
   bool _isProcessing = false;
 
-  void _showDeleteConfirmation() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16.r),
-        ),
-        title: Row(
-          children: [
-            Icon(
-              Icons.warning_amber_rounded,
-              color: Colors.red[400],
-              size: 28.sp,
-            ),
-            12.w.pw,
-            Text(
-              AppLocalizations.of(context)!.deleteHall,
-              style: AppTextStyles.titleLarge(
-                context,
-              ).copyWith(fontWeight: FontWeight.bold),
-            ),
-          ],
-        ),
-        content: Text(
-          'Are you sure you want to delete Hall ${widget.hallInfo.hallNumber}? This action cannot be undone.',
-          style: AppTextStyles.bodyMedium(context),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(
-              AppLocalizations.of(context)!.cancel,
-              style: AppTextStyles.bodyMedium(
-                context,
-              ).copyWith(color: Colors.grey[600], fontWeight: FontWeight.w600),
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              Navigator.pop(context);
-              await _deleteHall();
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red[400],
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8.r),
-              ),
-            ),
-            child: Text(
-              AppLocalizations.of(context)!.delete,
-              style: AppTextStyles.bodyMedium(
-                context,
-              ).copyWith(color: Colors.white, fontWeight: FontWeight.w600),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _deleteHall() async {
-    setState(() => _isProcessing = true);
-
-    try {
-      final success = await context.read<CollegeHallsCubit>().deleteHall(
-        id: widget.hallInfo.id,
-        facultyId: widget.facultyId!,
-      );
-
-      if (mounted) {
-        if (success) {
-          AppSnackBar.success(
-            context,
-            AppLocalizations.of(context)!.hallDeletedSuccessfully,
-          );
-          if (widget.facultyId != null) {
-            context.read<CollegeHallsCubit>().getAllHalls();
-          }
-        } else {
-          setState(() => _isProcessing = false);
-        }
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() => _isProcessing = false);
-        AppSnackBar.error(context, 'Error: ${e.toString()}');
-      }
-    }
-  }
-
-  void _showEditDialog() {
-    showDialog(
-      context: context,
-      builder: (dialogContext) => BlocProvider.value(
-        value: context.read<CollegeHallsCubit>(),
-        child: EditHallDialogAllHalls(
-          hallInfo: widget.hallInfo,
-          facultyId: widget.facultyId!,
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     if (_isProcessing) {
       return Container(
-        padding: EdgeInsets.all(20.h),
         decoration: BoxDecoration(
-          color: Colors.grey[100],
-          borderRadius: BorderRadius.circular(16.r),
+          color: const Color(0xFFF9FAFB),
+          borderRadius: BorderRadius.circular(24.r),
+          border: Border.all(color: const Color(0xFFE5E7EB)),
         ),
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const CircularProgressIndicator(
-                strokeWidth: 2,
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  AppColors.primaryBlue,
-                ),
-              ),
-              12.h.ph,
-              Text(
-                AppLocalizations.of(context)!.processing,
-                style: AppTextStyles.bodySmall(
-                  context,
-                ).copyWith(color: Colors.grey[600]),
-              ),
-            ],
+        child: const Center(
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            color: Color(0xFF12527F),
           ),
         ),
       );
@@ -823,185 +761,130 @@ class _CustomHallGridCardState extends State<CustomHallGridCardAllHalls> {
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: EdgeInsets.all(20.h),
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOutCubic,
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(16.r),
+          borderRadius: BorderRadius.circular(24.r),
           border: Border.all(
-            color: _isHovered
-                ? AppColors.primaryBlue.withOpacity(0.3)
-                : Colors.transparent,
-            width: 2,
+            color: _isHovered ? const Color(0xFF12527F).withOpacity(0.3) : const Color(0xFFE5E7EB),
+            width: 1.5,
           ),
           boxShadow: [
             BoxShadow(
               color: _isHovered
-                  ? AppColors.primaryBlue.withOpacity(0.15)
-                  : Colors.black.withOpacity(0.04),
-              blurRadius: _isHovered ? 20 : 10,
-              offset: Offset(0, _isHovered ? 8 : 4),
+                  ? const Color(0xFF12527F).withOpacity(0.12)
+                  : Colors.black.withOpacity(0.02),
+              blurRadius: _isHovered ? 24 : 12,
+              offset: Offset(0, _isHovered ? 12 : 4),
             ),
           ],
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            // Hall Number Badge
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    AppColors.primaryBlue,
-                    AppColors.primaryBlue.withOpacity(0.8),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(12.r),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.meeting_room, color: Colors.white, size: 16.sp),
-                  6.w.pw,
-                  Flexible(
-                    child: Text(
-                      'Hall ${widget.hallInfo.hallNumber}',
-                      style: AppTextStyles.titleMedium(context).copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        fontSize: 14.sp,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            16.h.ph,
-
-            // Hall Details
-            Column(
+        child: InkWell(
+          onTap: widget.onTap,
+          borderRadius: BorderRadius.circular(24.r),
+          child: Padding(
+            padding: EdgeInsets.all(20.r),
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Capacity
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Container(
+                      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF12527F), Color(0xFF28658F)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(12.r),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF12527F).withOpacity(0.2),
+                            blurRadius: 8,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.meeting_room_rounded, color: Colors.white, size: 16.sp),
+                          8.w.pw,
+                          Text(
+                            '${AppLocalizations.of(context)!.hall} ${widget.hallInfo.hallNumber}',
+                            style: GoogleFonts.cairo(
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                              fontSize: 14.sp,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      Icons.info_outline_rounded,
+                      color: _isHovered ? const Color(0xFF12527F) : Colors.grey[300],
+                      size: 20.sp,
+                    ),
+                  ],
+                ),
+                24.h.ph,
                 _buildInfoRow(
-                  icon: 'assets/icons/users.svg',
+                  iconData: Icons.people_alt_rounded,
                   label: AppLocalizations.of(context)!.capacity,
                   value: widget.hallInfo.capacity,
-                  color: Colors.green[600]!,
+                  color: const Color(0xFF10B981),
                 ),
-
-                12.h.ph,
-
-                // Type
+                16.h.ph,
                 _buildInfoRow(
-                  icon: 'assets/icons/type.svg',
+                  iconData: Icons.category_rounded,
                   label: AppLocalizations.of(context)!.type,
                   value: widget.hallInfo.type,
-                  color: Colors.orange[600]!,
+                  color: const Color(0xFFF59E0B),
+                ),
+                const Spacer(),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => HallScheduleView(hallInfo: widget.hallInfo),
+                        ),
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _isHovered ? const Color(0xFF12527F) : const Color(0xFFF3F4F6),
+                      foregroundColor: _isHovered ? Colors.white : const Color(0xFF4B5563),
+                      elevation: 0,
+                      padding: EdgeInsets.symmetric(vertical: 12.h),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.calendar_today_rounded, size: 14.sp),
+                        8.w.pw,
+                        Text(
+                          AppLocalizations.of(context)!.viewSchedule,
+                          style: GoogleFonts.cairo(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12.sp,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ],
             ),
-
-            const Spacer(),
-
-            16.h.ph,
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) =>
-                          HallScheduleView(hallInfo: widget.hallInfo),
-                    ),
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryBlue,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10.r),
-                  ),
-                  padding: EdgeInsets.symmetric(vertical: 11.h),
-                  elevation: 0,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.calendar_month_rounded, size: 16.sp),
-                    8.w.pw,
-                    Text(
-                      AppLocalizations.of(context)!.viewSchedule,
-                      style: AppTextStyles.bodyMedium(context).copyWith(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 12.sp,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            // // Action Buttons
-            // Row(
-            //   children: [
-            //     // Edit Button
-            //     Expanded(
-            //       child: OutlinedButton.icon(
-            //         onPressed: _showEditDialog,
-            //         style: OutlinedButton.styleFrom(
-            //           foregroundColor: Colors.blue[600],
-            //           side: BorderSide(color: Colors.blue[200]!, width: 1.5),
-            //           shape: RoundedRectangleBorder(
-            //             borderRadius: BorderRadius.circular(10.r),
-            //           ),
-            //           padding: EdgeInsets.symmetric(vertical: 10.h),
-            //         ),
-            //         icon: Icon(Icons.edit, size: 16.sp),
-            //         label: Text(
-            //           AppLocalizations.of(context)!.edit,
-            //           style: AppTextStyles.bodySmall(context).copyWith(
-            //             fontWeight: FontWeight.w600,
-            //             fontSize: 12.sp,
-            //           ),
-            //         ),
-            //       ),
-            //     ),
-
-            //     8.w.pw,
-
-            //     // Delete Button
-            //     Expanded(
-            //       child: OutlinedButton.icon(
-            //         onPressed: _showDeleteConfirmation,
-            //         style: OutlinedButton.styleFrom(
-            //           foregroundColor: Colors.red[400],
-            //           side: BorderSide(color: Colors.red[200]!, width: 1.5),
-            //           shape: RoundedRectangleBorder(
-            //             borderRadius: BorderRadius.circular(10.r),
-            //           ),
-            //           padding: EdgeInsets.symmetric(vertical: 10.h),
-            //         ),
-            //         icon: Icon(Icons.delete, size: 16.sp),
-            //         label: Text(
-            //           AppLocalizations.of(context)!.delete,
-            //           style: AppTextStyles.bodySmall(context).copyWith(
-            //             fontWeight: FontWeight.w600,
-            //             fontSize: 12.sp,
-            //           ),
-            //         ),
-            //       ),
-            //     ),
-            //   ],
-            // ),
-          ],
+          ),
         ),
       ),
     );
@@ -1016,44 +899,46 @@ class _CustomHallGridCardState extends State<CustomHallGridCardAllHalls> {
   }) {
     return Row(
       children: [
-        // Icon Container
         Container(
-          padding: EdgeInsets.all(8.h),
+          padding: EdgeInsets.all(8.r),
           decoration: BoxDecoration(
             color: color.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(8.r),
+            borderRadius: BorderRadius.circular(10.r),
           ),
           child: icon != null
               ? SvgPicture.asset(
                   icon,
-                  width: 14.w,
-                  height: 14.h,
+                  width: 16.w,
+                  height: 16.h,
                   colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
                 )
-              : Icon(iconData, size: 14.sp, color: color),
+              : Icon(iconData, size: 16.sp, color: color),
         ),
-        12.w.pw,
-        // Text Info
+        16.w.pw,
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 label,
-                style: AppTextStyles.bodySmall(
-                  context,
-                ).copyWith(color: Colors.grey[600], fontSize: 10.sp),
+                style: GoogleFonts.cairo(
+                  fontSize: 11.sp,
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF9CA3AF),
+                  height: 1.2,
+                ),
               ),
               2.h.ph,
               Text(
                 value,
-                style: AppTextStyles.bodyMedium(context).copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black87,
-                  fontSize: 13.sp,
+                style: GoogleFonts.cairo(
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w700,
+                  color: const Color(0xFF374151),
+                  height: 1.2,
                 ),
-                overflow: TextOverflow.ellipsis,
                 maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ],
           ),

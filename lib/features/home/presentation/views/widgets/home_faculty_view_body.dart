@@ -31,132 +31,160 @@ class _HomeFacultyViewBodyState extends State<HomeFacultyViewBody> {
           children: [
             Container(
               width: double.infinity,
-              height: 340.h,
+              height: 320.h,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16.r),
+                borderRadius: BorderRadius.circular(32.r),
                 gradient: const LinearGradient(
                   colors: [
-                    Color(0xff12527F),
-                    Color(0xff12527F),
-                    Color(0xFF28658F),
-                    Color(0xFF12527f),
+                    Color(0xFF0F172A),
+                    Color(0xFF1E293B),
+                    Color(0xFF12527F),
                   ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  stops: [0.0, 0.4, 0.7, 1.0],
                 ),
-                boxShadow: const [
+                boxShadow: [
                   BoxShadow(
-                    color: Color(0x40000000),
-                    blurRadius: 4,
-                    offset: Offset(0, 4),
+                    color: const Color(0xFF12527F).withOpacity(0.3),
+                    blurRadius: 24,
+                    offset: const Offset(0, 12),
                   ),
                 ],
               ),
-              child: Stack(
-                children: [
-                  // Logo
-                  Positioned(
-                    top: 40.h,
-                    left: 60.w,
-                    child: Row(
-                      children: [
-                        Image.asset(
-                          'assets/images/logo.png',
-                          width: 50.w,
-                          height: 50.h,
-                          fit: BoxFit.contain,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(32.r),
+                child: Stack(
+                  children: [
+                    // Decorative circles
+                    Positioned(
+                      top: -50,
+                      right: -50,
+                      child: Container(
+                        width: 200,
+                        height: 200,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withOpacity(0.05),
                         ),
-                        16.w.pw,
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              AppLocalizations.of(context)!.university6October,
+                      ),
+                    ),
+                    Positioned(
+                      bottom: -80,
+                      left: -20,
+                      child: Container(
+                        width: 250,
+                        height: 250,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: const Color(0xFF28658F).withOpacity(0.1),
+                        ),
+                      ),
+                    ),
+                    // Content
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 40.w, vertical: 40.h),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                padding: EdgeInsets.all(8.r),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(12.r),
+                                ),
+                                child: Image.asset(
+                                  'assets/images/logo.png',
+                                  width: 40.w,
+                                  height: 40.h,
+                                  fit: BoxFit.contain,
+                                ),
+                              ),
+                              16.w.pw,
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    AppLocalizations.of(context)!.university6October,
+                                    style: GoogleFonts.cairo(
+                                      fontSize: 18.sp,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.white,
+                                      height: 1.2,
+                                    ),
+                                  ),
+                                  Text(
+                                    AppLocalizations.of(context)!.october6University,
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 11.sp,
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.white70,
+                                      letterSpacing: 1.1,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                          const Spacer(),
+                          Text(
+                            AppLocalizations.of(context)!.universityHallManagementSystem,
+                            style: GoogleFonts.cairo(
+                              fontSize: 32.sp,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                              height: 1.2,
+                            ),
+                          ),
+                          12.h.ph,
+                          SizedBox(
+                            width: 500.w,
+                            child: Text(
+                              AppLocalizations.of(context)!.welcomeToTheFacultyAdminPortal,
                               style: GoogleFonts.cairo(
-                                fontSize: 20.sp,
-                                fontWeight: FontWeight.w600,
-                                color: const Color(0xFFF5F6F7),
-                                height: 1.2.h,
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w400,
+                                color: Colors.white.withOpacity(0.8),
+                                height: 1.4,
                               ),
                             ),
-                            4.h.ph,
-                            Text(
-                              AppLocalizations.of(context)!.october6University,
-                              style: GoogleFonts.poppins(
-                                fontSize: 12.sp,
-                                fontWeight: FontWeight.w500,
-                                color: const Color(0xFFF5F6F7),
-                                height: 1.0.h,
-                                letterSpacing: 1.2,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  Positioned(
-                    top: 120.h,
-                    left: 60.w,
-                    right: 60.w,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          AppLocalizations.of(
-                            context,
-                          )!.universityHallManagementSystem,
-                          style: GoogleFonts.poppins(
-                            fontSize: 28.sp,
-                            fontWeight: FontWeight.w700,
-                            color: const Color(0xFFF5F6F7),
-                            height: 1.3.h,
                           ),
-                        ),
-                        20.h.ph,
-                        SizedBox(
-                          width: 600,
-                          child: Text(
-                            AppLocalizations.of(
-                              context,
-                            )!.welcomeToTheFacultyAdminPortal,
-                            style: GoogleFonts.poppins(
-                              fontSize: 16.sp,
-                              fontWeight: FontWeight.w400,
-                              color: const Color(
-                                0xFFF5F6F7,
-                              ).withValues(alpha: .9),
-                              height: 1.5.h,
-                            ),
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-            96.h.ph,
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.symmetric(horizontal: 12.h),
+            60.h.ph,
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 8.w),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Padding(
-                    padding: EdgeInsets.only(left: 8.w, bottom: 24.h),
-                    child: Text(
-                      AppLocalizations.of(context)!.quickAccess,
-                      style: GoogleFonts.poppins(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 24.sp,
-                        color: const Color(0xFF061023),
-                        height: 1.0.h,
+                  Row(
+                    children: [
+                      Container(
+                        width: 4.w,
+                        height: 24.h,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF12527F),
+                          borderRadius: BorderRadius.circular(2.r),
+                        ),
                       ),
-                    ),
+                      12.w.pw,
+                      Text(
+                        AppLocalizations.of(context)!.quickAccess,
+                        style: GoogleFonts.cairo(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 26.sp,
+                          color: const Color(0xFF111827),
+                        ),
+                      ),
+                    ],
                   ),
+                  32.h.ph,
 
                   LayoutBuilder(
                     builder: (context, constraints) {

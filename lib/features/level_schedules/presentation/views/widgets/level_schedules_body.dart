@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/core/Cached/get_storage.dart';
 import 'package:whatsapp/core/utils/constants/app_constants.dart';
@@ -10,6 +11,7 @@ import 'package:whatsapp/features/level_schedules/presentation/manager/level_sch
 import 'package:whatsapp/l10n/app_localizations.dart';
 import 'package:whatsapp/core/helper/pdf_helper.dart';
 import 'package:whatsapp/core/widgets/empty_state_widget.dart';
+import 'package:whatsapp/core/helper/extensions.dart';
 
 class LevelSchedulesBody extends StatefulWidget {
   const LevelSchedulesBody({super.key});
@@ -25,6 +27,13 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
   GlobalKey _getOrTableKey(int id) {
     return _tableKeys.putIfAbsent(id, () => GlobalKey());
   }
+
+  static const double _dayColWidth = 100.0;
+  static const double _deptColWidth = 100.0;
+  static const double _hierarchyWidth = _dayColWidth + _deptColWidth;
+  static const double _slotWidth = 180.0;
+  static const double _headerHeight = 70.0;
+  static const double _rowHeight = 120.0;
 
   final List<Map<String, dynamic>> _fixedTimeSlots = [
     {'id': 1, 'label': '1', 'time': '08:45 - 09:35', 'startTimeText': '08:45:00'},
@@ -63,124 +72,173 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
-      appBar: AppBar(
-        title: Text(l10n.levelSchedules, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.white,
-        elevation: 0,
-        centerTitle: true,
-      ),
-      body: Column(
-        children: [
-          _buildFilters(l10n),
-          Expanded(
-            child: BlocBuilder<FacultyManagementCubit, FacultyManagementState>(
+      body: CustomScrollView(
+        slivers: [
+          // ==================== PREMIUM HEADER ====================
+          SliverToBoxAdapter(
+            child: Container(
+              width: double.infinity,
+              padding: EdgeInsets.fromLTRB(40.w, 80.h, 40.w, 50.h),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    Color(0xFF0F172A),
+                    Color(0xFF1E293B),
+                    Color(0xFF12527F),
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+              ),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned(
+                    top: -60.h,
+                    right: -40.w,
+                    child: Container(
+                      width: 220.r,
+                      height: 220.r,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.white.withOpacity(0.04),
+                      ),
+                    ),
+                  ),
+                  Row(
+                    children: [
+                      Container(
+                        padding: EdgeInsets.all(18.r),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(24.r),
+                          border: Border.all(color: Colors.white24, width: 1.5),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.15),
+                              blurRadius: 20,
+                              offset: const Offset(0, 8),
+                            ),
+                          ],
+                        ),
+                        child: Icon(
+                          Icons.grid_view_rounded,
+                          color: Colors.white,
+                          size: 32.sp,
+                        ),
+                      ),
+                      28.w.pw,
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.levelSchedules,
+                            style: GoogleFonts.cairo(
+                              fontSize: 32.sp,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.white,
+                              height: 1.1,
+                            ),
+                          ),
+                          4.h.ph,
+                          Text(
+                            'استعرض جداول المستويات الدراسية والقاعات',
+                            style: GoogleFonts.cairo(
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w400,
+                              color: Colors.white.withOpacity(0.7),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          SliverToBoxAdapter(child: _buildFilters(l10n)),
+
+          SliverPadding(
+            padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 32.h),
+            sliver: BlocBuilder<FacultyManagementCubit, FacultyManagementState>(
               builder: (context, facultyState) {
                 return BlocBuilder<LevelSchedulesCubit, LevelSchedulesState>(
                   builder: (context, state) {
                     if (state.status == LevelSchedulesStatus.loading) {
-                      return const Center(child: CircularProgressIndicator());
+                      return const SliverFillRemaining(
+                        child: Center(child: CircularProgressIndicator(color: Color(0xFF12527F))),
+                      );
                     }
                     if (state.status == LevelSchedulesStatus.failure) {
-                      return Center(child: Text(state.errorMessage ?? l10n.errorOccurred));
+                      return SliverFillRemaining(
+                        child: Center(child: Text(state.errorMessage ?? l10n.errorOccurred)),
+                      );
                     }
 
                     if (state.reservations.isEmpty) {
-                      return EmptyStateWidget(
-                        title: l10n.noSchedulesFound,
-                        description: 'There are no schedules available for any level in this faculty.',
-                        icon: Icons.calendar_today_outlined,
+                      return SliverFillRemaining(
+                        child: EmptyStateWidget(
+                          title: l10n.noSchedulesFound,
+                          description: 'لا توجد جداول متاحة حالياً لهذه الكلية.',
+                          icon: Icons.calendar_today_outlined,
+                        ),
                       );
                     }
 
                     if (_selectedLevelId != null) {
-                      final filteredReservations = state.reservations.where((r) => r.levelId == _selectedLevelId).toList();
+                      final filteredReservations =
+                          state.reservations.where((r) => r.levelId == _selectedLevelId).toList();
                       if (filteredReservations.isEmpty) {
-                        return EmptyStateWidget(
-                          title: l10n.noSchedulesFound,
-                          description: 'No reservations available for this level at the moment.',
-                          icon: Icons.calendar_today_outlined,
+                        return SliverFillRemaining(
+                          child: EmptyStateWidget(
+                            title: l10n.noSchedulesFound,
+                            description: 'لا توجد حجوزات متاحة لهذا المستوى في الوقت الحالي.',
+                            icon: Icons.calendar_today_outlined,
+                          ),
                         );
                       }
                       final key = _getOrTableKey(_selectedLevelId!);
-                      return SingleChildScrollView(
-                        padding: const EdgeInsets.all(24),
+                      return SliverToBoxAdapter(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  facultyState.levels.firstWhere((l) => l.id == _selectedLevelId).name,
-                                  style: GoogleFonts.cairo(fontSize: 22, fontWeight: FontWeight.bold, color: const Color(0xFF12527F)),
-                                ),
-                                IconButton(
-                                  onPressed: () => PdfHelper.generateAndOpenPdf(
-                                    tableKey: key,
-                                    fileName: 'Schedule_${facultyState.levels.firstWhere((l) => l.id == _selectedLevelId).name}.pdf',
-                                  ),
-                                  icon: const Icon(Icons.picture_as_pdf, color: Colors.red),
-                                  tooltip: 'Download PDF',
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 16),
+                            _buildLevelHeader(
+                                facultyState.levels.firstWhere((l) => l.id == _selectedLevelId).name, key),
+                            32.h.ph,
                             _buildTimetableWithScroll(filteredReservations, localizedDays, l10n, tableKey: key),
                           ],
                         ),
                       );
                     }
 
-                    // "All" mode: Show each level's timetable one after another
-                    return ListView.builder(
-                      padding: const EdgeInsets.all(24),
-                      itemCount: facultyState.levels.length,
-                      itemBuilder: (context, index) {
-                        final level = facultyState.levels[index];
-                        final levelReservations = state.reservations.where((r) => r.levelId == level.id).toList();
-
-                        // Only show level if it has reservations or just show all levels' headers?
-                        // User said show tables one after another.
-                        final key = _getOrTableKey(level.id);
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    level.name,
-                                    style: GoogleFonts.cairo(fontSize: 22, fontWeight: FontWeight.bold, color: const Color(0xFF12527F)),
-                                  ),
-                                  IconButton(
-                                    onPressed: () => PdfHelper.generateAndOpenPdf(
-                                      tableKey: key,
-                                      fileName: 'Schedule_${level.name}.pdf',
-                                    ),
-                                    icon: const Icon(Icons.picture_as_pdf, color: Colors.red),
-                                    tooltip: 'Download PDF',
-                                  ),
-                                ],
-                              ),
+                    return SliverList(
+                      delegate: SliverChildBuilderDelegate(
+                        (context, index) {
+                          final level = facultyState.levels[index];
+                          final levelReservations = state.reservations.where((r) => r.levelId == level.id).toList();
+                          final key = _getOrTableKey(level.id);
+                          return Padding(
+                            padding: EdgeInsets.only(bottom: 60.h),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _buildLevelHeader(level.name, key),
+                                24.h.ph,
+                                if (levelReservations.isEmpty)
+                                  EmptyStateWidget(
+                                    title: l10n.noSchedulesFound,
+                                    icon: Icons.calendar_month_outlined,
+                                  )
+                                else
+                                  _buildTimetableWithScroll(levelReservations, localizedDays, l10n, tableKey: key),
+                              ],
                             ),
-                            if (levelReservations.isEmpty)
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 24),
-                                child: EmptyStateWidget(
-                                  title: l10n.noSchedulesFound,
-                                  icon: Icons.calendar_month_outlined,
-                                ),
-                              )
-                            else
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 40),
-                                child: _buildTimetableWithScroll(levelReservations, localizedDays, l10n, tableKey: key),
-                              ),
-                          ],
-                        );
-                      },
+                          );
+                        },
+                        childCount: facultyState.levels.length,
+                      ),
                     );
                   },
                 );
@@ -205,43 +263,99 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     );
   }
 
+  Widget _buildLevelHeader(String name, GlobalKey key) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Container(
+          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
+          decoration: BoxDecoration(
+            color: const Color(0xFF12527F).withOpacity(0.08),
+            borderRadius: BorderRadius.circular(12.r),
+            border: Border.all(color: const Color(0xFF12527F).withOpacity(0.1)),
+          ),
+          child: Text(
+            name,
+            style: GoogleFonts.cairo(
+              fontSize: 20.sp,
+              fontWeight: FontWeight.w800,
+              color: const Color(0xFF12527F),
+            ),
+          ),
+        ),
+        ElevatedButton.icon(
+          onPressed: () => PdfHelper.generateAndOpenPdf(
+            tableKey: key,
+            fileName: 'Schedule_$name.pdf',
+          ),
+          icon: const Icon(Icons.picture_as_pdf_rounded, size: 20),
+          label: Text('تحميل PDF', style: GoogleFonts.cairo(fontWeight: FontWeight.w700)),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFFE11D48),
+            foregroundColor: Colors.white,
+            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+            elevation: 0,
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildFilters(AppLocalizations l10n) {
     return BlocBuilder<FacultyManagementCubit, FacultyManagementState>(
       builder: (context, facultyState) {
         return Container(
-          padding: const EdgeInsets.all(20),
+          padding: EdgeInsets.fromLTRB(40.w, 32.h, 40.w, 24.h),
           decoration: BoxDecoration(
             color: Colors.white,
-            border: Border(bottom: BorderSide(color: Colors.grey[200]!)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.03),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l10n.selectLevel, style: GoogleFonts.cairo(fontWeight: FontWeight.w600, color: Colors.blueGrey)),
-              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Icon(Icons.filter_list_rounded, size: 18.sp, color: const Color(0xFF64748B)),
+                  10.w.pw,
+                  Text(
+                    l10n.selectLevel,
+                    style: GoogleFonts.cairo(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14.sp,
+                      color: const Color(0xFF64748B),
+                    ),
+                  ),
+                ],
+              ),
+              16.h.ph,
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
                 child: Row(
                   children: [
-                    ChoiceChip(
-                      label: Text(l10n.all),
-                      selected: _selectedLevelId == null,
+                    _buildFilterChip(
+                      label: l10n.all,
+                      isSelected: _selectedLevelId == null,
                       onSelected: (_) {
                         setState(() => _selectedLevelId = null);
                         final facultyId = GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
                         context.read<LevelSchedulesCubit>().fetchFacultySchedules(facultyId);
                       },
-                      selectedColor: const Color(0xFF12527F),
-                      labelStyle: TextStyle(color: _selectedLevelId == null ? Colors.white : Colors.black),
                     ),
-                    const SizedBox(width: 8),
                     ...facultyState.levels.map((level) {
                       final isSelected = _selectedLevelId == level.id;
                       return Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: ChoiceChip(
-                          label: Text(level.name),
-                          selected: isSelected,
+                        padding: EdgeInsets.only(right: 12.w),
+                        child: _buildFilterChip(
+                          label: level.name,
+                          isSelected: isSelected,
                           onSelected: (selected) {
                             if (selected) {
                               setState(() => _selectedLevelId = level.id);
@@ -252,8 +366,6 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                               context.read<LevelSchedulesCubit>().fetchFacultySchedules(facultyId);
                             }
                           },
-                          selectedColor: const Color(0xFF12527F),
-                          labelStyle: TextStyle(color: isSelected ? Colors.white : Colors.black),
                         ),
                       );
                     }),
@@ -264,6 +376,34 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildFilterChip({
+    required String label,
+    required bool isSelected,
+    required ValueChanged<bool> onSelected,
+  }) {
+    return ChoiceChip(
+      label: Text(label),
+      selected: isSelected,
+      onSelected: onSelected,
+      selectedColor: const Color(0xFF12527F),
+      backgroundColor: const Color(0xFFF1F5F9),
+      labelStyle: GoogleFonts.cairo(
+        color: isSelected ? Colors.white : const Color(0xFF475569),
+        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+        fontSize: 13.sp,
+      ),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12.r),
+        side: BorderSide(
+          color: isSelected ? const Color(0xFF12527F) : Colors.transparent,
+        ),
+      ),
+      elevation: isSelected ? 4 : 0,
+      pressElevation: 0,
     );
   }
 
@@ -286,14 +426,14 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
       }
     }
 
-    const double dayColWidth = 100.0;
-    const double deptColWidth = 100.0;
-    const double hierarchyWidth = dayColWidth + deptColWidth;
-    const double slotWidth = 160.0;
-    const double headerHeight = 70.0;
-    const double rowHeight = 80.0;
+    const double dayColWidth = _dayColWidth;
+    const double deptColWidth = _deptColWidth;
+    const double hierarchyWidth = _hierarchyWidth;
+    const double slotWidth = _slotWidth;
+    const double headerHeight = _headerHeight;
+    const double rowHeight = _rowHeight;
 
-    const double totalWidth = hierarchyWidth + (slotWidth * 8);
+    final double totalWidth = hierarchyWidth + (slotWidth * 8);
     final double totalHeight = headerHeight + (rowDefinitions.length * rowHeight);
 
     final textDir = Directionality.of(context);
@@ -303,8 +443,17 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
       height: totalHeight,
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(color: Colors.black, width: 1),
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(color: const Color(0xFFE2E8F0), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          ),
+        ],
       ),
+      clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
           _buildGridLines(rowDefinitions.length, hierarchyWidth, slotWidth, headerHeight, rowHeight, totalWidth, totalHeight, textDir),
@@ -323,14 +472,14 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
           top: headerHeight + (i * rowHeight),
           start: 0,
           end: 0,
-          child: Container(height: 0.5, color: Colors.black),
+          child: Container(height: 1, color: const Color(0xFFF1F5F9)),
         )),
         ...List.generate(9, (i) => Positioned.directional(
           textDirection: textDir,
           start: hierarchyWidth + (i * slotWidth),
           top: 0,
           bottom: 0,
-          child: Container(width: 0.5, color: Colors.black),
+          child: Container(width: 1, color: const Color(0xFFF1F5F9)),
         )),
       ],
     );
@@ -346,8 +495,8 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
           child: Row(
             children: _fixedTimeSlots.map((s) => Column(
               children: [
-                _buildHeaderCell(s['time'], slotW, 40, color: const Color(0xFFCBD5E1), forceLtr: true),
-                _buildHeaderCell(s['label'], slotW, 30, color: const Color(0xFFE2E8F0)),
+                _buildHeaderCell(s['time'], slotW, 40, color: const Color(0xFF0F172A), textColor: Colors.white.withOpacity(0.7), forceLtr: true),
+                _buildHeaderCell(s['label'], slotW, 30, color: const Color(0xFF1E293B), textColor: Colors.white),
               ],
             )).toList(),
           ),
@@ -358,8 +507,8 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
           start: 0,
           child: Row(
             children: [
-              _buildHeaderCell(l10n.day, dayW, 70, color: const Color(0xFFE2E8F0)),
-              _buildHeaderCell(l10n.department, deptW, 70, color: const Color(0xFFE2E8F0)),
+              _buildHeaderCell(l10n.day, dayW, 70, color: const Color(0xFF0F172A), textColor: Colors.white),
+              _buildHeaderCell(l10n.department, deptW, 70, color: const Color(0xFF0F172A), textColor: Colors.white),
             ],
           ),
         ),
@@ -393,17 +542,27 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     );
   }
 
-  double get hierarchyWidth => 100.0 + 100.0;
+  double get hierarchyWidth => _hierarchyWidth;
 
-  Widget _buildHeaderCell(String label, double width, double height, {Color color = Colors.white, bool forceLtr = false}) {
-    Widget textWidget = Text(label, style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13));
+  Widget _buildHeaderCell(String label, double width, double height, {Color color = Colors.white, Color textColor = Colors.black, bool forceLtr = false}) {
+    Widget textWidget = Text(
+      label,
+      style: GoogleFonts.cairo(
+        fontWeight: FontWeight.w800,
+        fontSize: 13.sp,
+        color: textColor,
+      ),
+    );
     if (forceLtr) {
       textWidget = Directionality(textDirection: TextDirection.ltr, child: textWidget);
     }
     return Container(
       width: width,
       height: height,
-      decoration: BoxDecoration(color: color, border: Border.all(color: Colors.black, width: 0.2)),
+      decoration: BoxDecoration(
+        color: color,
+        border: Border.all(color: Colors.white.withOpacity(0.05), width: 0.5),
+      ),
       alignment: Alignment.center,
       child: textWidget,
     );
@@ -413,12 +572,19 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     return Container(
       width: width,
       height: height,
-      decoration: BoxDecoration(color: color, border: Border.all(color: Colors.black, width: 0.5)),
+      decoration: BoxDecoration(
+        color: color,
+        border: Border.all(color: const Color(0xFFF1F5F9), width: 1),
+      ),
       alignment: Alignment.center,
       child: Text(
         label,
         textAlign: TextAlign.center,
-        style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13),
+        style: GoogleFonts.cairo(
+          fontWeight: isDay ? FontWeight.w900 : FontWeight.w700,
+          fontSize: 13.sp,
+          color: isDay ? const Color(0xFF1E293B) : const Color(0xFF475569),
+        ),
       ),
     );
   }
@@ -455,8 +621,10 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
       final List<int> matchingRowIndices = [];
       for (int i = 0; i < rowDefinitions.length; i++) {
         final row = rowDefinitions[i];
+        final String rowDept = (row['dept'] as String).trim().toLowerCase();
+        
         if (row['day']['id'] == res.dayId &&
-            res.departmentNames.contains(row['dept'])) {
+            res.departmentNames.any((d) => d.trim().toLowerCase() == rowDept)) {
           matchingRowIndices.add(i);
         }
       }
@@ -505,31 +673,100 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
 
   Widget _buildReservationCard(LevelReservationModel r) {
     final isLecture = r.reservationType == 0;
-    final cardColor = isLecture ? const Color(0xFFA3E635) : const Color(0xFFE2E8F0);
+    final primaryColor = isLecture ? const Color(0xFF10B981) : const Color(0xFF64748B);
+    final bgColor = isLecture ? const Color(0xFFECFDF5) : const Color(0xFFF8FAFC);
 
     return Container(
-      margin: const EdgeInsets.all(0.5),
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+      margin: EdgeInsets.all(4.r),
+      padding: EdgeInsets.all(8.r),
       decoration: BoxDecoration(
-        color: cardColor,
-        border: Border.all(color: Colors.black, width: 0.5),
+        color: bgColor,
+        borderRadius: BorderRadius.circular(12.r),
+        border: Border.all(color: primaryColor.withOpacity(0.2), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: primaryColor.withOpacity(0.08),
+            blurRadius: 8,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+      child: Stack(
         children: [
-          Text(r.subjectName, 
-            style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold),
-            textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis),
-          Text(r.instName, 
-            style: GoogleFonts.cairo(fontSize: 9, fontWeight: FontWeight.w600),
-            textAlign: TextAlign.center, maxLines: 1),
-          Text(r.hallName, 
-            style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.bold),
-            textAlign: TextAlign.center),
-          if (r.groupNames.isNotEmpty)
-            Text(r.groupNames.toSet().join(' / '),
-                style: GoogleFonts.poppins(fontSize: 10, fontWeight: FontWeight.w600, color: Colors.black87),
-                textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
+          Positioned(
+            top: 0,
+            right: 0,
+            child: Container(
+              width: 4.r,
+              height: 20.r,
+              decoration: BoxDecoration(
+                color: primaryColor,
+                borderRadius: BorderRadius.circular(2.r),
+              ),
+            ),
+          ),
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                r.subjectName,
+                style: GoogleFonts.cairo(
+                  fontSize: 11.sp,
+                  fontWeight: FontWeight.w900,
+                  color: const Color(0xFF1E293B),
+                ),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              4.h.ph,
+              Text(
+                r.instName,
+                style: GoogleFonts.cairo(
+                  fontSize: 10.sp,
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF64748B),
+                ),
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              Divider(height: 12.h, color: primaryColor.withOpacity(0.1)),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.location_on_rounded, size: 10.sp, color: primaryColor),
+                    4.w.pw,
+                    Text(
+                      r.hallName,
+                      style: GoogleFonts.poppins(
+                        fontSize: 11.sp,
+                        fontWeight: FontWeight.w800,
+                        color: primaryColor,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
+              if (r.groupNames.isNotEmpty) ...[
+                4.h.ph,
+                Text(
+                  r.groupNames.toSet().join(' / '),
+                  style: GoogleFonts.poppins(
+                    fontSize: 9.sp,
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFF94A3B8),
+                  ),
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ],
+          ),
         ],
       ),
     );

@@ -31,9 +31,9 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
   static const double _dayColWidth = 100.0;
   static const double _deptColWidth = 100.0;
   static const double _hierarchyWidth = _dayColWidth + _deptColWidth;
-  static const double _slotWidth = 180.0;
-  static const double _headerHeight = 70.0;
-  static const double _rowHeight = 120.0;
+  static const double _slotWidth = 150.0;
+  static const double _headerHeight = 60.0;
+  static const double _rowHeight = 100.0;
 
   final List<Map<String, dynamic>> _fixedTimeSlots = [
     {'id': 1, 'label': '1', 'time': '08:45 - 09:35', 'startTimeText': '08:45:00'},
@@ -495,8 +495,8 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
           child: Row(
             children: _fixedTimeSlots.map((s) => Column(
               children: [
-                _buildHeaderCell(s['time'], slotW, 40, color: const Color(0xFF0F172A), textColor: Colors.white.withOpacity(0.7), forceLtr: true),
-                _buildHeaderCell(s['label'], slotW, 30, color: const Color(0xFF1E293B), textColor: Colors.white),
+                _buildHeaderCell(s['time'], slotW, 35, color: const Color(0xFF0F172A), textColor: Colors.white.withOpacity(0.7), forceLtr: true),
+                _buildHeaderCell(s['label'], slotW, 25, color: const Color(0xFF1E293B), textColor: Colors.white),
               ],
             )).toList(),
           ),
@@ -507,8 +507,8 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
           start: 0,
           child: Row(
             children: [
-              _buildHeaderCell(l10n.day, dayW, 70, color: const Color(0xFF0F172A), textColor: Colors.white),
-              _buildHeaderCell(l10n.department, deptW, 70, color: const Color(0xFF0F172A), textColor: Colors.white),
+              _buildHeaderCell(l10n.day, dayW, 60, color: const Color(0xFF0F172A), textColor: Colors.white),
+              _buildHeaderCell(l10n.department, deptW, 60, color: const Color(0xFF0F172A), textColor: Colors.white),
             ],
           ),
         ),

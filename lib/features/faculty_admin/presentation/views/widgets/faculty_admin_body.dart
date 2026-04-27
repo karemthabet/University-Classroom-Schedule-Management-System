@@ -40,6 +40,29 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
     AppLocalizations.of(context)!.facultyOfTourismAndHotels: 14,
   };
 
+  String _getLocalizedFacultyName(String name) {
+    if (_faculties.containsKey(name)) return name;
+
+    final Map<String, String> nameMapping = {
+      'Faculty of Medicine and Surgery': AppLocalizations.of(context)!.facultyOfMedicineAndSurgery,
+      'Faculty of Dentistry': AppLocalizations.of(context)!.facultyOfDentistry,
+      'Faculty of Pharmacy': AppLocalizations.of(context)!.facultyOfPharmacy,
+      'Faculty of Physical Therapy': AppLocalizations.of(context)!.facultyOfPhysicalTherapy,
+      'Faculty of Applied Health Sciences Technology': AppLocalizations.of(context)!.facultyOfAppliedHealthSciencesTechnology,
+      'Faculty of Nursing': AppLocalizations.of(context)!.facultyOfNursing,
+      'Faculty of Engineering': AppLocalizations.of(context)!.facultyOfEngineering,
+      'Faculty of Information Systems and Computer Science': AppLocalizations.of(context)!.facultyOfInformationSystemsAndComputerSc,
+      'Faculty of Applied Arts': AppLocalizations.of(context)!.facultyOfAppliedArts,
+      'Faculty of Economics': AppLocalizations.of(context)!.facultyOfEconomics,
+      'Faculty of Languages and Translation': AppLocalizations.of(context)!.facultyOfLanguagesAndTranslation,
+      'Faculty of Media and Communication Arts': AppLocalizations.of(context)!.facultyOfMediaAndCommunicationArts,
+      'Faculty of Education': AppLocalizations.of(context)!.facultyOfEducation,
+      'Faculty of Tourism and Hotels': AppLocalizations.of(context)!.facultyOfTourismAndHotels,
+    };
+
+    return nameMapping[name] ?? (_faculties.keys.isNotEmpty ? _faculties.keys.first : name);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -52,10 +75,9 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
     final formKey = GlobalKey<FormState>();
     final nameController = TextEditingController(text: user.userName);
     final passwordController = TextEditingController();
-    String selectedFacultyName = user.facultyName;
+    String selectedFacultyName = _getLocalizedFacultyName(user.facultyName);
     bool obscurePassword = true;
     bool showPasswordRequirements = false;
-    bool hasChanges = false; // ✅ Track if any changes were made
 
     final Map<String, bool> passwordValidations = {
       'length': false,
@@ -97,7 +119,6 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
       barrierDismissible: false,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) {
-          // ✅ Calculate if save button should be enabled
           final canSave =
               checkForChanges() &&
               isPasswordValid() &&
@@ -124,9 +145,10 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
                 const SizedBox(width: 12),
                 Text(
                   AppLocalizations.of(context)!.editAdmin,
-                  style: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 20,
+                  style: GoogleFonts.cairo(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 22,
+                    color: const Color(0xFF111827),
                   ),
                 ),
               ],
@@ -153,9 +175,7 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
                           return null;
                         },
                         onChanged: (value) {
-                          setDialogState(() {
-                            hasChanges = checkForChanges();
-                          });
+                          setDialogState(() {});
                         },
                       ),
                       const SizedBox(height: 20),
@@ -230,7 +250,6 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
                         }),
                         onChanged: (value) => setDialogState(() {
                           validatePassword(value);
-                          hasChanges = checkForChanges();
                         }),
                       ),
                       if (showPasswordRequirements) ...[
@@ -341,40 +360,39 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
                             ),
                           );
                         }).toList(),
-                        onChanged: (value) {
-                          setDialogState(() {
-                            selectedFacultyName = value!;
-                            hasChanges = checkForChanges();
-                          });
-                        },
-                        decoration: InputDecoration(
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(
-                              color: Color(0xFFCECECE),
+                          onChanged: (value) {
+                            setDialogState(() {
+                              selectedFacultyName = value!;
+                            });
+                          },
+                          decoration: InputDecoration(
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: const BorderSide(
+                                color: Color(0xFFE5E7EB),
+                              ),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: const BorderSide(
+                                color: Color(0xFFE5E7EB),
+                              ),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: const BorderSide(
+                                color: Color(0xFF12527F),
+                                width: 2,
+                              ),
                             ),
                           ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(
-                              color: Color(0xFFCECECE),
-                            ),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(
-                              color: Color(0xFF12527F),
-                              width: 2,
-                            ),
-                          ),
+                          isExpanded: true,
                         ),
-                        isExpanded: true,
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -409,11 +427,11 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
                 ),
                 child: Text(
                   AppLocalizations.of(context)!.saveChanges,
-                  style: GoogleFonts.poppins(
+                  style: GoogleFonts.cairo(
                     color: checkForChanges() && isPasswordValid()
                         ? Colors.white
                         : Colors.grey[500], // ✅ Gray text when disabled
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -538,9 +556,10 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
               const SizedBox(width: 12),
               Text(
                 AppLocalizations.of(context)!.addNewAdmin,
-                style: GoogleFonts.poppins(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 20,
+                style: GoogleFonts.cairo(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 22,
+                  color: const Color(0xFF111827),
                 ),
               ),
             ],
@@ -588,49 +607,49 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
                         }
                         return null;
                       },
-                      decoration: InputDecoration(
-                        hintText: AppLocalizations.of(context)!.enterPassword,
-                        hintStyle: GoogleFonts.poppins(
-                          color: const Color(0xFF7E7E7E),
-                          fontSize: 14,
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(
-                            color: Color(0xFFCECECE),
+                        decoration: InputDecoration(
+                          hintText: AppLocalizations.of(context)!.enterPassword,
+                          hintStyle: GoogleFonts.cairo(
+                            color: const Color(0xFF9CA3AF),
+                            fontSize: 14,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFE5E7EB),
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFE5E7EB),
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(
+                              color: Color(0xFF12527F),
+                              width: 2,
+                            ),
+                          ),
+                          errorBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(color: Colors.red),
+                          ),
+                          suffixIcon: IconButton(
+                            icon: Icon(
+                              obscurePassword
+                                  ? Icons.visibility_off
+                                  : Icons.visibility,
+                              color: const Color(0xFF6B7280),
+                            ),
+                            onPressed: () {
+                              setDialogState(() {
+                                obscurePassword = !obscurePassword;
+                              });
+                            },
                           ),
                         ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(
-                            color: Color(0xFFCECECE),
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(
-                            color: Color(0xFF12527F),
-                            width: 2,
-                          ),
-                        ),
-                        errorBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(color: Colors.red),
-                        ),
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            obscurePassword
-                                ? Icons.visibility_off
-                                : Icons.visibility,
-                            color: const Color(0xFF7E7E7E),
-                          ),
-                          onPressed: () {
-                            setDialogState(() {
-                              obscurePassword = !obscurePassword;
-                            });
-                          },
-                        ),
-                      ),
                       onTap: () => setDialogState(() {
                         showPasswordRequirements = true;
                       }),
@@ -698,17 +717,17 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
                                         : null,
                                   ),
                                   const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Text(
-                                      text,
-                                      style: GoogleFonts.poppins(
-                                        fontSize: 13,
-                                        color: entry.value
-                                            ? const Color(0xFF10B981)
-                                            : const Color(0xFF7E7E7E),
+                                    Expanded(
+                                      child: Text(
+                                        text,
+                                        style: GoogleFonts.cairo(
+                                          fontSize: 13,
+                                          color: entry.value
+                                              ? const Color(0xFF10B981)
+                                              : const Color(0xFF6B7280),
+                                        ),
                                       ),
                                     ),
-                                  ),
                                 ],
                               ),
                             );
@@ -751,24 +770,24 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
                       },
                       decoration: InputDecoration(
                         hintText: AppLocalizations.of(context)!.selectFaculty,
-                        hintStyle: GoogleFonts.poppins(
-                          color: const Color(0xFF7E7E7E),
+                        hintStyle: GoogleFonts.cairo(
+                          color: const Color(0xFF9CA3AF),
                           fontSize: 14,
                         ),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(12),
                           borderSide: const BorderSide(
-                            color: Color(0xFFCECECE),
+                            color: Color(0xFFE5E7EB),
                           ),
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(12),
                           borderSide: const BorderSide(
-                            color: Color(0xFFCECECE),
+                            color: Color(0xFFE5E7EB),
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(12),
                           borderSide: const BorderSide(
                             color: Color(0xFF12527F),
                             width: 2,
@@ -787,9 +806,9 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
               onPressed: () => Navigator.of(dialogContext).pop(false),
               child: Text(
                 AppLocalizations.of(context)!.cancel,
-                style: GoogleFonts.poppins(
-                  color: Colors.grey[600],
-                  fontWeight: FontWeight.w500,
+                style: GoogleFonts.cairo(
+                  color: const Color(0xFF6B7280),
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -807,14 +826,14 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
                   vertical: 12,
                 ),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(12),
                 ),
               ),
               child: Text(
                 AppLocalizations.of(context)!.createAccount,
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.cairo(
                   color: Colors.white,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
@@ -861,9 +880,10 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
             const SizedBox(width: 12),
             Text(
               AppLocalizations.of(context)!.deleteAdmin,
-              style: GoogleFonts.poppins(
-                fontWeight: FontWeight.w600,
-                fontSize: 20,
+              style: GoogleFonts.cairo(
+                fontWeight: FontWeight.w800,
+                fontSize: 22,
+                color: const Color(0xFF111827),
               ),
             ),
           ],
@@ -874,43 +894,58 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
           children: [
             Text(
               AppLocalizations.of(context)!.areYouSureYouWantToDeleteThisAdmin,
-              style: GoogleFonts.poppins(fontSize: 15),
+              style: GoogleFonts.cairo(fontSize: 15, color: const Color(0xFF4B5563)),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.grey[100],
-                borderRadius: BorderRadius.circular(8),
+                color: const Color(0xFFF9FAFB),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFE5E7EB)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'User: ${user.userName}',
-                    style: GoogleFonts.poppins(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
-                    ),
+                  Row(
+                    children: [
+                      const Icon(Icons.person_rounded, size: 16, color: Color(0xFF6B7280)),
+                      const SizedBox(width: 8),
+                      Text(
+                        user.userName,
+                        style: GoogleFonts.cairo(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 15,
+                          color: const Color(0xFF111827),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Faculty: ${user.facultyName}',
-                    style: GoogleFonts.poppins(
-                      fontSize: 13,
-                      color: Colors.grey[700],
-                    ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      const Icon(Icons.school_rounded, size: 16, color: Color(0xFF6B7280)),
+                      const SizedBox(width: 8),
+                      Text(
+                        user.facultyName,
+                        style: GoogleFonts.cairo(
+                          fontSize: 14,
+                          color: const Color(0xFF4B5563),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             Text(
               AppLocalizations.of(context)!.thisActionCannotBeUndone,
-              style: GoogleFonts.poppins(
+              style: GoogleFonts.cairo(
                 fontSize: 13,
                 color: Colors.red,
-                fontWeight: FontWeight.w500,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ],
@@ -937,9 +972,9 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
             ),
             child: Text(
               AppLocalizations.of(context)!.delete,
-              style: GoogleFonts.poppins(
+              style: GoogleFonts.cairo(
                 color: Colors.white,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -978,9 +1013,10 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
             const SizedBox(width: 12),
             Text(
               user.isActive ? AppLocalizations.of(context)!.lockAccount : AppLocalizations.of(context)!.unlockAccount,
-              style: GoogleFonts.poppins(
-                fontWeight: FontWeight.w600,
-                fontSize: 20,
+              style: GoogleFonts.cairo(
+                fontWeight: FontWeight.w800,
+                fontSize: 22,
+                color: const Color(0xFF111827),
               ),
             ),
           ],
@@ -989,7 +1025,7 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
           user.isActive
               ? 'Are you sure you want to lock ${user.userName}\'s account? They will not be able to access the system.'
               : 'Are you sure you want to unlock ${user.userName}\'s account? They will regain access to the system.',
-          style: GoogleFonts.poppins(fontSize: 15),
+          style: GoogleFonts.cairo(fontSize: 15, color: const Color(0xFF4B5563)),
         ),
         actions: [
           TextButton(
@@ -1013,9 +1049,9 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
             ),
             child: Text(
               user.isActive ? AppLocalizations.of(context)!.lock : AppLocalizations.of(context)!.unlock,
-              style: GoogleFonts.poppins(
+              style: GoogleFonts.cairo(
                 color: Colors.white,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -1089,7 +1125,7 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildHeader(),
-              const SizedBox(height: 40),
+              const SizedBox(height: 32),
               Expanded(
                 child: MultiBlocListener(
                   listeners: [
@@ -1183,55 +1219,163 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
   }
 
   Widget _buildHeader() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                AppLocalizations.of(context)!.facultyAdminAccounts,
-                style: GoogleFonts.poppins(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w600,
-                  color: const Color(0xFF061023),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                AppLocalizations.of(context)!.createAndManageFacultyAdministratorAccou,
-                style: GoogleFonts.poppins(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w400,
-                  color: const Color(0xFF7E7E7E),
-                ),
+    return BlocBuilder<FacultyAdminsCubit, FacultyAdminsState>(
+      builder: (context, state) {
+        int adminCount = 0;
+        if (state is UsersListLoaded) adminCount = state.users.length;
+
+        return Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 32),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(28),
+            gradient: const LinearGradient(
+              colors: [Color(0xFF0F172A), Color(0xFF1E293B), Color(0xFF12527F)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF12527F).withOpacity(0.30),
+                blurRadius: 32,
+                offset: const Offset(0, 14),
               ),
             ],
           ),
-        ),
-        const SizedBox(width: 20),
-        ElevatedButton.icon(
-          onPressed: () => _showAddDialog(context),
-          icon: const Icon(Icons.add, size: 20),
-          label: Text(
-            AppLocalizations.of(context)!.addAdmin,
-            style: GoogleFonts.poppins(
-              fontWeight: FontWeight.w600,
-              fontSize: 15,
-            ),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                top: -50, right: -50,
+                child: Container(
+                  width: 180, height: 180,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withOpacity(0.04),
+                  ),
+                ),
+              ),
+              Positioned(
+                bottom: -30, right: 90,
+                child: Container(
+                  width: 100, height: 100,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withOpacity(0.03),
+                  ),
+                ),
+              ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  // Icon
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.12),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: Colors.white.withOpacity(0.2)),
+                    ),
+                    child: const Icon(Icons.manage_accounts_rounded, color: Colors.white, size: 30),
+                  ),
+                  const SizedBox(width: 20),
+                  // Title & subtitle
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          AppLocalizations.of(context)!.facultyAdminAccounts,
+                          style: GoogleFonts.cairo(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                            height: 1.2,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          AppLocalizations.of(context)!.createAndManageFacultyAdministratorAccou,
+                          style: GoogleFonts.cairo(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w400,
+                            color: Colors.white60,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  // Count badge
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.12),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: Colors.white.withOpacity(0.2)),
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          '$adminCount',
+                          style: GoogleFonts.cairo(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                            height: 1,
+                          ),
+                        ),
+                        Text(
+                          AppLocalizations.of(context)!.admins,
+                          style: GoogleFonts.cairo(
+                            fontSize: 11,
+                            color: Colors.white60,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  // Add Admin Button
+                  GestureDetector(
+                    onTap: () => _showAddDialog(context),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.15),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.person_add_rounded, color: Color(0xFF12527F), size: 20),
+                          const SizedBox(width: 10),
+                          Text(
+                            AppLocalizations.of(context)!.addAdmin,
+                            style: GoogleFonts.cairo(
+                              color: const Color(0xFF12527F),
+                              fontWeight: FontWeight.w700,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF12527F),
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            elevation: 2,
-          ),
-        ),
-      ],
+        );
+      },
     );
   }
 
@@ -1292,78 +1436,81 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey[200]!),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFE5E7EB)),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.08),
-            spreadRadius: 0,
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
       child: Row(
         children: [
+          // Avatar
           Container(
-            width: 56,
-            height: 56,
+            width: 54,
+            height: 54,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  const Color(0xFF12527F),
-                  const Color(0xFF12527F).withOpacity(0.7),
-                ],
+              gradient: const LinearGradient(
+                colors: [Color(0xFF0F172A), Color(0xFF12527F)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(16),
             ),
             child: Center(
               child: Text(
                 user.userName.isNotEmpty ? user.userName[0].toUpperCase() : '?',
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.cairo(
                   color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 22,
                 ),
               ),
             ),
           ),
           const SizedBox(width: 16),
+          // Info
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   user.userName,
-                  style: GoogleFonts.poppins(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
-                    color: const Color(0xFF061023),
+                  style: GoogleFonts.cairo(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFF111827),
                   ),
                 ),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.school_outlined,
-                      size: 16,
-                      color: Colors.grey[600],
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        user.facultyName,
-                        style: GoogleFonts.poppins(
-                          fontSize: 14,
-                          color: Colors.grey[600],
+                const SizedBox(height: 6),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF12527F).withOpacity(0.07),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.school_rounded, size: 13, color: Color(0xFF12527F)),
+                      const SizedBox(width: 5),
+                      Flexible(
+                        child: Text(
+                          user.facultyName,
+                          style: GoogleFonts.cairo(
+                            fontSize: 12,
+                            color: const Color(0xFF12527F),
+                            fontWeight: FontWeight.w600,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -1381,30 +1528,48 @@ class _FacultyAdminViewBodyState extends State<FacultyAdminViewBody> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          decoration: BoxDecoration(
-            color: const Color(0xFF12527F).withOpacity(0.05),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Row(
-            children: [
-              const Icon(
-                Icons.people_outline,
-                color: Color(0xFF12527F),
-                size: 20,
+        // Results header
+        Row(
+          children: [
+            Container(
+              width: 4,
+              height: 24,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF12527F), Color(0xFF1A6B9A)],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                ),
+                borderRadius: BorderRadius.circular(3),
               ),
-              const SizedBox(width: 8),
-              Text(
-                '${users.length} ${users.length == 1 ? AppLocalizations.of(context)!.admin : AppLocalizations.of(context)!.admins}',
-                style: GoogleFonts.poppins(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
+            ),
+            const SizedBox(width: 14),
+            Text(
+              AppLocalizations.of(context)!.admins,
+              style: GoogleFonts.cairo(
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                color: const Color(0xFF111827),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+              decoration: BoxDecoration(
+                color: const Color(0xFF12527F).withOpacity(0.08),
+                borderRadius: BorderRadius.circular(100),
+                border: Border.all(color: const Color(0xFF12527F).withOpacity(0.2)),
+              ),
+              child: Text(
+                '${users.length}',
+                style: GoogleFonts.cairo(
                   color: const Color(0xFF12527F),
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
         const SizedBox(height: 20),
         Expanded(

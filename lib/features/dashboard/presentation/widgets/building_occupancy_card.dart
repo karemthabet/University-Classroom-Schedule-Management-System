@@ -1,11 +1,13 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/utils/constants/app_colors.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 import 'package:whatsapp/features/dashboard/data/models/building_model.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class BuildingCard extends StatelessWidget {
   final BuildingModel building;
@@ -109,20 +111,19 @@ class BuildingOccupancyCardNew extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CupertinoButton(
-      padding: EdgeInsets.zero,
-      onPressed: onPressed,
+    return GestureDetector(
+      onTap: onPressed,
       child: Container(
-        padding: EdgeInsets.all(14.w),
+        padding: EdgeInsets.all(20.r),
         decoration: BoxDecoration(
-          color: AppColors.backgroundColor,
-          borderRadius: BorderRadius.circular(14.r),
-          border: Border.all(color: color.withOpacity(0.25), width: 1.2),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(24.r),
+          border: Border.all(color: const Color(0xFFF1F5F9), width: 1.5),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.06),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
+              color: const Color(0xFF0F172A).withValues(alpha: 0.04),
+              blurRadius: 20,
+              offset: const Offset(0, 8),
             ),
           ],
         ),
@@ -134,27 +135,39 @@ class BuildingOccupancyCardNew extends StatelessWidget {
             Row(
               children: [
                 Container(
-                  width: 24.w,
-                  height: 24.w,
+                  width: 32.r,
+                  height: 32.r,
                   decoration: BoxDecoration(
-                    color: color,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: color.withOpacity(0.25),
-                        blurRadius: 6,
-                        offset: const Offset(0, 2),
+                    color: color.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(10.r),
+                  ),
+                  child: Center(
+                    child: Container(
+                      width: 12.r,
+                      height: 12.r,
+                      decoration: BoxDecoration(
+                        color: color,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: color.withValues(alpha: 0.4),
+                            blurRadius: 6,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
-                10.w.pw,
+                12.w.pw,
                 Expanded(
                   child: Text(
                     buildingName,
-                    style: AppTextStyles.titleMedium(
-                      context,
-                    ).copyWith(fontWeight: FontWeight.w600),
+                    style: GoogleFonts.cairo(
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF1E293B),
+                    ),
                     overflow: TextOverflow.ellipsis,
                     maxLines: 1,
                   ),
@@ -162,86 +175,97 @@ class BuildingOccupancyCardNew extends StatelessWidget {
               ],
             ),
 
-            14.h.ph,
+            20.h.ph,
 
             // Occupied / Total Halls
             Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                SvgPicture.asset(
-                  'assets/icons/hall.svg',
-                  height: 18.w,
-                  colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
-                ),
-                8.w.pw,
-                Expanded(
-                  child: RichText(
-                    text: TextSpan(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      AppLocalizations.of(context)!.halls,
+                      style: GoogleFonts.cairo(
+                        fontSize: 12.sp,
+                        color: const Color(0xFF94A3B8),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    Row(
                       children: [
-                        TextSpan(
-                          text: '$occupiedHalls',
-                          style: AppTextStyles.titleLarge(context).copyWith(
-                            fontWeight: FontWeight.bold,
+                        Text(
+                          '$occupiedHalls',
+                          style: GoogleFonts.cairo(
+                            fontSize: 20.sp,
+                            fontWeight: FontWeight.w800,
                             color: color,
                             height: 1.2,
                           ),
                         ),
-                        TextSpan(
-                          text: ' / ',
-                          style: AppTextStyles.bodyMedium(
-                            context,
-                          ).copyWith(color: Colors.grey.shade500, height: 1.2),
-                        ),
-                        TextSpan(
-                          text: '$totalHalls',
-                          style: AppTextStyles.bodyMedium(context).copyWith(
-                            color: Colors.grey.shade600,
-                            fontWeight: FontWeight.w500,
+                        Text(
+                          ' / $totalHalls',
+                          style: GoogleFonts.cairo(
+                            fontSize: 14.sp,
+                            color: const Color(0xFF64748B),
+                            fontWeight: FontWeight.w600,
                             height: 1.2,
                           ),
                         ),
-                        TextSpan(
-                          text: ' Halls',
-                          style: AppTextStyles.bodySmall(
-                            context,
-                          ).copyWith(color: Colors.grey.shade500, height: 1.2),
-                        ),
                       ],
+                    ),
+                  ],
+                ),
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                  decoration: BoxDecoration(
+                    color: _getOccupancyColor(occupancyPercentage),
+                    borderRadius: BorderRadius.circular(10.r),
+                  ),
+                  child: Text(
+                    '${occupancyPercentage.toStringAsFixed(1)}%',
+                    style: GoogleFonts.cairo(
+                      fontSize: 13.sp,
+                      color: _getOccupancyTextColor(occupancyPercentage),
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                 ),
               ],
             ),
 
-            12.h.ph,
-
-            // Occupancy Percentage Badge
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
-              decoration: BoxDecoration(
-                color: _getOccupancyColor(occupancyPercentage),
-                borderRadius: BorderRadius.circular(10.r),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    occupancyPercentage > 50
-                        ? Icons.trending_up_rounded
-                        : Icons.trending_down_rounded,
-                    size: 14.sp,
-                    color: _getOccupancyTextColor(occupancyPercentage),
+            16.h.ph,
+            
+            // Progress Bar
+            Stack(
+              children: [
+                Container(
+                  height: 8.h,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF1F5F9),
+                    borderRadius: BorderRadius.circular(4.r),
                   ),
-                  4.w.pw,
-                  Text(
-                    '${occupancyPercentage.toStringAsFixed(1)}% Occupied',
-                    style: AppTextStyles.bodySmall(context).copyWith(
-                      color: _getOccupancyTextColor(occupancyPercentage),
-                      fontWeight: FontWeight.w600,
+                ),
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 500),
+                  height: 8.h,
+                  width: (occupancyPercentage / 100) * 180.w, // Rough width estimate
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [color, color.withValues(alpha: 0.7)],
                     ),
+                    borderRadius: BorderRadius.circular(4.r),
+                    boxShadow: [
+                      BoxShadow(
+                        color: color.withValues(alpha: 0.2),
+                        blurRadius: 4,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ],
         ),
@@ -250,26 +274,16 @@ class BuildingOccupancyCardNew extends StatelessWidget {
   }
 
   Color _getOccupancyColor(double percentage) {
-    if (percentage == 0) {
-      return const Color(0xFFE8F5E9); // Light green
-    } else if (percentage < 30) {
-      return const Color(0xFFFFF3E0); // Light orange
-    } else if (percentage < 70) {
-      return const Color(0xFFFFEBEE); // Light red
-    } else {
-      return const Color(0xFFFFCDD2); // Red
-    }
+    if (percentage == 0) return const Color(0xFFECFDF5);
+    if (percentage < 30) return const Color(0xFFFFF7ED);
+    if (percentage < 70) return const Color(0xFFFEF2F2);
+    return const Color(0xFFFEF2F2);
   }
 
   Color _getOccupancyTextColor(double percentage) {
-    if (percentage == 0) {
-      return const Color(0xFF2E7D32); // Dark green
-    } else if (percentage < 30) {
-      return const Color(0xFFE65100); // Dark orange
-    } else if (percentage < 70) {
-      return const Color(0xFFC62828); // Dark red
-    } else {
-      return const Color(0xFFB71C1C); // Darker red
-    }
+    if (percentage == 0) return const Color(0xFF059669);
+    if (percentage < 30) return const Color(0xFFD97706);
+    if (percentage < 70) return const Color(0xFFDC2626);
+    return const Color(0xFFDC2626);
   }
 }

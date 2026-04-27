@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/utils/colors/app_colors.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
@@ -61,16 +62,16 @@ class _BuildingOccupancySectionState extends State<BuildingOccupancySection> {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 24.w),
       child: Container(
-        padding: EdgeInsets.all(32.w),
+        padding: EdgeInsets.all(32.r),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(20.r),
-          border: Border.all(color: const Color(0xffCECECE)),
+          borderRadius: BorderRadius.circular(32.r),
+          border: Border.all(color: const Color(0xFFF1F5F9), width: 1.5),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
-              blurRadius: 16,
-              offset: const Offset(0, 4),
+              color: const Color(0xFF0F172A).withValues(alpha: 0.06),
+              blurRadius: 32,
+              offset: const Offset(0, 12),
             ),
           ],
         ),
@@ -85,37 +86,57 @@ class _BuildingOccupancySectionState extends State<BuildingOccupancySection> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        AppLocalizations.of(context)!.buildingOccupancyRate,
-                        style: AppTextStyles.titleMedium(
-                          context,
-                        ).copyWith(fontWeight: FontWeight.w600),
+                      Row(
+                        children: [
+                          Container(
+                            width: 4.w,
+                            height: 24.h,
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFF0F172A), Color(0xFF12527F)],
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                              ),
+                              borderRadius: BorderRadius.circular(2.r),
+                            ),
+                          ),
+                          12.w.pw,
+                          Text(
+                            AppLocalizations.of(context)!.buildingOccupancyRate,
+                            style: GoogleFonts.cairo(
+                              fontSize: 18.sp,
+                              fontWeight: FontWeight.w800,
+                              color: const Color(0xFF1E293B),
+                            ),
+                          ),
+                        ],
                       ),
                       8.h.ph,
                       Text(
-                        AppLocalizations.of(
-                          context,
-                        )!.clickOnABuildingToViewDetailedHallOccupa,
-                        style: AppTextStyles.bodyMedium(
-                          context,
-                        ).copyWith(color: AppColors.greyDark),
+                        AppLocalizations.of(context)!.clickOnABuildingToViewDetailedHallOccupa,
+                        style: GoogleFonts.cairo(
+                          fontSize: 14.sp,
+                          color: const Color(0xFF64748B),
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ],
                   ),
                 ),
                 16.w.pw,
                 SizedBox(
-                  width: 140.w,
+                  width: 160.w,
                   child: AppDropdownField<int>(
                     enabled: !widget.isLoadingBuildings,
-                    backgroundColor: Colors.white,
+                    backgroundColor: const Color(0xFFF8FAFC),
                     value: widget.selectedDayId,
                     hintText: AppLocalizations.of(context)!.selectDay,
-                    hintStyle: AppTextStyles.bodyMedium(
-                      context,
-                    ).copyWith(color: AppColors.greyDark),
+                    hintStyle: GoogleFonts.cairo(
+                      fontSize: 14.sp,
+                      color: const Color(0xFF94A3B8),
+                    ),
                     contentPadding: EdgeInsets.symmetric(
-                      horizontal: 14.w,
+                      horizontal: 16.w,
                       vertical: 12.h,
                     ),
                     items: getDayNames(context).entries.map((entry) {
@@ -123,9 +144,11 @@ class _BuildingOccupancySectionState extends State<BuildingOccupancySection> {
                         value: entry.key,
                         child: Text(
                           entry.value,
-                          style: AppTextStyles.bodyMedium(
-                            context,
-                          ).copyWith(color: Colors.black),
+                          style: GoogleFonts.cairo(
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF1E293B),
+                          ),
                         ),
                       );
                     }).toList(),
@@ -139,7 +162,7 @@ class _BuildingOccupancySectionState extends State<BuildingOccupancySection> {
               ],
             ),
 
-            32.h.ph,
+            40.h.ph,
 
             if (widget.buildings.isEmpty && !widget.isLoadingBuildings)
               Center(
@@ -180,16 +203,20 @@ class _BuildingOccupancySectionState extends State<BuildingOccupancySection> {
                             24.h.ph,
                             Text(
                               AppLocalizations.of(context)!.totalDistribution,
-                              style: AppTextStyles.titleMedium(
-                                context,
-                              ).copyWith(fontWeight: FontWeight.w600),
+                              style: GoogleFonts.cairo(
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w700,
+                                color: const Color(0xFF1E293B),
+                              ),
                             ),
-                            8.h.ph,
+                            4.h.ph,
                             Text(
                               '${widget.buildings.length} Buildings',
-                              style: AppTextStyles.bodyMedium(
-                                context,
-                              ).copyWith(color: AppColors.greyDark),
+                              style: GoogleFonts.cairo(
+                                fontSize: 14.sp,
+                                color: const Color(0xFF64748B),
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                           ],
                         ),

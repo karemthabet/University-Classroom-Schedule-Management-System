@@ -28,93 +28,83 @@ class DashboardStatCard extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(20.r),
       decoration: BoxDecoration(
-        color: cardBackground,
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: accentColor.withOpacity(0.3), width: 1.5),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24.r),
+        border: Border.all(color: const Color(0xFFF1F5F9), width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: accentColor.withOpacity(0.1),
+            color: const Color(0xFF0F172A).withValues(alpha: 0.04),
             blurRadius: 20,
-            offset: const Offset(0, 4),
-            spreadRadius: 0,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                width: 56.w,
-                height: 56.w,
+                width: 48.r,
+                height: 48.r,
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [accentColor, accentColor.withOpacity(0.7)],
+                    colors: [accentColor, accentColor.withValues(alpha: 0.7)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
-                  borderRadius: BorderRadius.circular(12.r),
+                  borderRadius: BorderRadius.circular(14.r),
                   boxShadow: [
                     BoxShadow(
-                      color: accentColor.withOpacity(0.3),
-                      blurRadius: 8,
+                      color: accentColor.withValues(alpha: 0.25),
+                      blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),
                   ],
                 ),
-                padding: EdgeInsets.all(12.r),
+                padding: EdgeInsets.all(10.r),
                 child: SvgPicture.asset(
                   svgAsset,
-                  width: 28.w,
-                  height: 28.w,
-                  fit: BoxFit.contain,
+                  colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
                 ),
               ),
               if (icon != null)
                 Container(
-                  padding: EdgeInsets.all(6.r),
+                  padding: EdgeInsets.all(8.r),
                   decoration: BoxDecoration(
-                    color: accentColor.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(8.r),
+                    color: accentColor.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
                   ),
                   child: Icon(
                     icon,
                     size: 16.sp,
-                    color: accentColor.withOpacity(0.8),
+                    color: accentColor,
                   ),
                 ),
             ],
           ),
-          16.h.ph,
+          20.h.ph,
           Text(
             title,
-            style: GoogleFonts.inter(
-              fontSize: 13.sp,
+            style: GoogleFonts.cairo(
+              fontSize: 14.sp,
               fontWeight: FontWeight.w600,
               color: const Color(0xFF64748B),
-              letterSpacing: 0.2,
+              height: 1.2,
             ),
-            maxLines: 2,
+            maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          8.h.ph,
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                value,
-                style: GoogleFonts.inter(
-                  fontSize: 32.sp,
-                  fontWeight: FontWeight.w800,
-                  color: const Color(0xFF0F172A),
-                  height: 1,
-                  letterSpacing: -0.5,
-                ),
-              ),
-            ],
+          4.h.ph,
+          Text(
+            value,
+            style: GoogleFonts.cairo(
+              fontSize: 28.sp,
+              fontWeight: FontWeight.w800,
+              color: const Color(0xFF0F172A),
+              height: 1.2,
+            ),
           ),
         ],
       ),

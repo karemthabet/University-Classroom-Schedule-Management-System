@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/utils/constants/app_colors.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
@@ -37,121 +38,168 @@ class _HallOccupancyByTimeScreenState extends State<HallOccupancyByTimeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 24.w),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            48.h.ph,
-            Text(
-              AppLocalizations.of(context)!.dashboard,
-              style: AppTextStyles.displayMedium(context),
-            ),
-            12.h.ph,
-            Text(
-              AppLocalizations.of(
-                context,
-              )!.anOverviewOfUniversityHallManagementSyst,
-              style: AppTextStyles.bodyLarge(
-                context,
-              ).copyWith(color: const Color(0xff7E7E7E)),
-            ),
-            72.h.ph,
-            CupertinoButton(
-              onPressed: widget.onBack,
-              child: Container(
-                width: 230.w,
-                height: 56.h,
-                decoration: BoxDecoration(
-                  border: Border.all(color: const Color(0xffCECECE)),
-                  borderRadius: BorderRadius.circular(16.r),
-                ),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16.w),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.arrow_back,
-                        size: 18.sp,
-                        color: AppColors.primaryTextColor,
-                      ),
-                      12.w.pw,
-                      Text(
-                        AppLocalizations.of(context)!.backToBuildings,
-                        style: AppTextStyles.titleLarge(context),
-                      ),
-                    ],
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8FAFC),
+      body: BlocBuilder<BuildingOccupancyTimeCubit, BuildingOccupancyTimeState>(
+        builder: (context, state) {
+          if (state is BuildingOccupancyTimeLoading) {
+            return Column(
+              children: [
+                _buildPremiumHeader(context),
+                const Expanded(child: Center(child: CircularProgressIndicator())),
+              ],
+            );
+          }
+
+          if (state is BuildingOccupancyTimeError) {
+            return Column(
+              children: [
+                _buildPremiumHeader(context),
+                Expanded(child: _buildErrorState(state)),
+              ],
+            );
+          }
+
+          if (state is BuildingOccupancyTimeLoaded) {
+            return SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildPremiumHeader(context),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 32.h),
+                    child: HallOccupancyTimeTable(
+                      buildingName: state.buildingName,
+                      hallTimeOccupancy: state.hallTimeOccupancy,
+                    ),
                   ),
+                  44.h.ph,
+                ],
+              ),
+            );
+          }
+
+          return const SizedBox.shrink();
+        },
+      ),
+    );
+  }
+
+  Widget _buildPremiumHeader(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.only(
+        top: MediaQuery.of(context).padding.top + 20.h,
+        bottom: 32.h,
+        left: 24.w,
+        right: 24.w,
+      ),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF0F172A), Color(0xFF1E293B), Color(0xFF12527F)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.only(
+          bottomLeft: Radius.circular(32.r),
+          bottomRight: Radius.circular(32.r),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF12527F).withValues(alpha: 0.3),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              GestureDetector(
+                onTap: widget.onBack,
+                child: Container(
+                  padding: EdgeInsets.all(12.r),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(16.r),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+                  ),
+                  child: Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20.sp),
                 ),
               ),
-            ),
-            24.h.ph,
-            BlocBuilder<BuildingOccupancyTimeCubit, BuildingOccupancyTimeState>(
-              builder: (context, state) {
-                if (state is BuildingOccupancyTimeLoading) {
-                  return const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(40.0),
-                      child: CircularProgressIndicator(),
-                    ),
-                  );
-                }
-
-                if (state is BuildingOccupancyTimeError) {
-                  return Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(40.h),
-                      child: Column(
-                        children: [
-                          const Icon(
-                            Icons.error_outline,
-                            size: 48,
-                            color: Colors.red,
-                          ),
-                          16.h.ph,
-                          Text(
-                            AppLocalizations.of(
-                              context,
-                            )!.errorLoadingBuildingData,
-                            style: AppTextStyles.titleLarge(context),
-                          ),
-                          8.h.ph,
-                          Text(
-                            state.message,
-                            style: AppTextStyles.bodyMedium(context),
-                            textAlign: TextAlign.center,
-                          ),
-                          24.h.ph,
-                          ElevatedButton(
-                            onPressed: () {
-                              context
-                                  .read<BuildingOccupancyTimeCubit>()
-                                  .loadBuildingOccupancyTime(
-                                    widget.buildingName,
-                                  );
-                            },
-                            child: Text(AppLocalizations.of(context)!.retry),
-                          ),
-                        ],
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(20.r),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.apartment_rounded, color: Colors.white.withValues(alpha: 0.7), size: 16.sp),
+                    8.w.pw,
+                    Text(
+                      widget.buildingName,
+                      style: GoogleFonts.cairo(
+                        fontSize: 14.sp,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                  );
-                }
-
-                if (state is BuildingOccupancyTimeLoaded) {
-                  return HallOccupancyTimeTable(
-                    buildingName: state.buildingName,
-                    hallTimeOccupancy: state.hallTimeOccupancy,
-                  );
-                }
-
-                return const SizedBox.shrink();
-              },
+                  ],
+                ),
+              ),
+            ],
+          ),
+          24.h.ph,
+          Text(
+            AppLocalizations.of(context)!.dashboard,
+            style: GoogleFonts.cairo(
+              fontSize: 28.sp,
+              fontWeight: FontWeight.w800,
+              color: Colors.white,
+              height: 1.2,
             ),
-            44.h.ph,
-          ],
-        ),
+          ),
+          8.h.ph,
+          Text(
+            AppLocalizations.of(context)!.anOverviewOfUniversityHallManagementSyst,
+            style: GoogleFonts.cairo(
+              fontSize: 14.sp,
+              color: Colors.white.withValues(alpha: 0.6),
+              fontWeight: FontWeight.w400,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildErrorState(BuildingOccupancyTimeState state) {
+    String message = state is BuildingOccupancyTimeError ? state.message : '';
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.error_outline_rounded, size: 64.sp, color: Colors.red.shade300),
+          16.h.ph,
+          Text(
+            AppLocalizations.of(context)!.errorLoadingBuildingData,
+            style: GoogleFonts.cairo(fontSize: 18.sp, fontWeight: FontWeight.bold),
+          ),
+          8.h.ph,
+          Text(message, style: GoogleFonts.cairo(fontSize: 14.sp, color: Colors.grey)),
+          24.h.ph,
+          ElevatedButton(
+            onPressed: () {
+              context.read<BuildingOccupancyTimeCubit>().loadBuildingOccupancyTime(widget.buildingName);
+            },
+            child: Text(AppLocalizations.of(context)!.retry),
+          ),
+        ],
       ),
     );
   }

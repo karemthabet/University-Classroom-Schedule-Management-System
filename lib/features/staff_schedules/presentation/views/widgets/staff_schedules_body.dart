@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/core/services/api_service.dart';
 import 'package:whatsapp/core/services/setup_service_locator.dart';
@@ -8,6 +9,7 @@ import 'package:whatsapp/features/staff_schedules/data/models/instructor_schedul
 import 'package:whatsapp/l10n/app_localizations.dart';
 import 'package:whatsapp/core/helper/pdf_helper.dart';
 import 'package:whatsapp/core/widgets/empty_state_widget.dart';
+import 'package:whatsapp/core/helper/extensions.dart';
 
 class StaffSchedulesBody extends StatefulWidget {
   const StaffSchedulesBody({super.key});
@@ -24,6 +26,11 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
   bool _isLoading = true;
   String? _error;
   final Map<String, GlobalKey> _tableKeys = {};
+
+  static const double _dayColWidth = 80.0;
+  static const double _slotWidth = 150.0;
+  static const double _headerHeight = 60.0;
+  static const double _rowHeight = 100.0;
 
   GlobalKey _getOrTableKey(String name) {
     return _tableKeys.putIfAbsent(name, () => GlobalKey());
@@ -96,81 +103,182 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
       {'id': 6, 'name': l10n.thursday},
     ];
 
-    return Container(
-      color: const Color(0xFFF8FAFC),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // ─── Header + Search ───────────────────────────────────────
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-            color: Colors.white,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF12527F),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: const Icon(Icons.people_alt_rounded, color: Colors.white, size: 22),
-                    ),
-                    const SizedBox(width: 14),
-                    Text(l10n.staffSchedules,
-                        style: GoogleFonts.cairo(fontSize: 26, fontWeight: FontWeight.bold, color: const Color(0xFF0F172A))),
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8FAFC),
+      body: CustomScrollView(
+        slivers: [
+          // ==================== PREMIUM HEADER ====================
+          SliverToBoxAdapter(
+            child: Container(
+              width: double.infinity,
+              padding: EdgeInsets.fromLTRB(40.w, 80.h, 40.w, 50.h),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    Color(0xFF0F172A),
+                    Color(0xFF1E293B),
+                    Color(0xFF12527F),
                   ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                 ),
-                const SizedBox(height: 16),
-                // Search bar
-                TextField(
-                  controller: _searchController,
-                  decoration: InputDecoration(
-                    hintText: l10n.searchFacultyMember,
-                    hintStyle: GoogleFonts.cairo(color: Colors.grey),
-                    prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF12527F)),
-                    suffixIcon: _searchController.text.isNotEmpty
-                        ? IconButton(
-                            icon: const Icon(Icons.close_rounded),
-                            onPressed: () {
-                              _searchController.clear();
-                              _onSearch();
-                            },
-                          )
-                        : null,
-                    filled: true,
-                    fillColor: const Color(0xFFF1F5F9),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              ),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned(
+                    top: -60.h,
+                    right: -40.w,
+                    child: Container(
+                      width: 220.r,
+                      height: 220.r,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.white.withOpacity(0.04),
+                      ),
+                    ),
                   ),
-                ),
-              ],
+                  Row(
+                    children: [
+                      Container(
+                        padding: EdgeInsets.all(18.r),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(24.r),
+                          border: Border.all(color: Colors.white24, width: 1.5),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.15),
+                              blurRadius: 20,
+                              offset: const Offset(0, 8),
+                            ),
+                          ],
+                        ),
+                        child: Icon(
+                          Icons.people_alt_rounded,
+                          color: Colors.white,
+                          size: 32.sp,
+                        ),
+                      ),
+                      28.w.pw,
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.staffSchedules,
+                            style: GoogleFonts.cairo(
+                              fontSize: 32.sp,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.white,
+                              height: 1.1,
+                            ),
+                          ),
+                          4.h.ph,
+                          Text(
+                            'استعرض جداول أعضاء هيئة التدريس والقاعات',
+                            style: GoogleFonts.cairo(
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w400,
+                              color: Colors.white.withOpacity(0.7),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
 
-          // ─── Body ──────────────────────────────────────────────────
-          Expanded(
-            child: _isLoading
-                ? const Center(child: CircularProgressIndicator())
+          // ==================== SEARCH SECTION ====================
+          SliverToBoxAdapter(
+            child: Container(
+              padding: EdgeInsets.fromLTRB(40.w, 32.h, 40.w, 24.h),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.03),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'البحث عن عضو هيئة تدريس',
+                    style: GoogleFonts.cairo(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14.sp,
+                      color: const Color(0xFF64748B),
+                    ),
+                  ),
+                  16.h.ph,
+                  TextField(
+                    controller: _searchController,
+                    onChanged: (v) => _onSearch(),
+                    decoration: InputDecoration(
+                      hintText: l10n.searchFacultyMember,
+                      hintStyle: GoogleFonts.cairo(color: const Color(0xFF94A3B8), fontSize: 14.sp),
+                      prefixIcon: Icon(Icons.search_rounded, color: const Color(0xFF12527F), size: 22.sp),
+                      suffixIcon: _searchController.text.isNotEmpty
+                          ? IconButton(
+                              icon: const Icon(Icons.close_rounded),
+                              onPressed: () {
+                                _searchController.clear();
+                                _onSearch();
+                              },
+                            )
+                          : null,
+                      filled: true,
+                      fillColor: const Color(0xFFF8FAFC),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16.r),
+                        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16.r),
+                        borderSide: const BorderSide(color: Color(0xFF12527F), width: 1.5),
+                      ),
+                      contentPadding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          // ==================== BODY SECTION ====================
+          SliverPadding(
+            padding: EdgeInsets.all(32.r),
+            sliver: _isLoading
+                ? const SliverFillRemaining(child: Center(child: CircularProgressIndicator(color: Color(0xFF12527F))))
                 : _error != null
-                    ? Center(child: Text(_error!, style: GoogleFonts.cairo(color: Colors.red)))
+                    ? SliverFillRemaining(child: Center(child: Text(_error!, style: GoogleFonts.cairo(color: Colors.red))))
                     : _filteredInstructors.isEmpty
-                        ? EmptyStateWidget(
-                            title: l10n.noSchedulesFound,
-                            description: 'No faculty members found or they have no reservations.',
-                            icon: Icons.person_off_outlined,
-                            onRetry: _loadData,
-                            retryText: l10n.retry,
+                        ? SliverFillRemaining(
+                            child: EmptyStateWidget(
+                              title: l10n.noSchedulesFound,
+                              description: 'لا يوجد أعضاء هيئة تدريس بهذا الاسم.',
+                              icon: Icons.person_off_outlined,
+                              onRetry: _loadData,
+                              retryText: l10n.retry,
+                            ),
                           )
-                        : ListView.builder(
-                            padding: const EdgeInsets.all(24),
-                            itemCount: _filteredInstructors.length,
-                            itemBuilder: (context, index) {
-                              final inst = _filteredInstructors[index];
-                              return _buildInstructorSection(inst, localizedDays, l10n);
-                            },
+                        : SliverList(
+                            delegate: SliverChildBuilderDelegate(
+                              (context, index) {
+                                final inst = _filteredInstructors[index];
+                                return Padding(
+                                  padding: EdgeInsets.only(bottom: 48.h),
+                                  child: _buildInstructorSection(inst, localizedDays, l10n),
+                                );
+                              },
+                              childCount: _filteredInstructors.length,
+                            ),
                           ),
           ),
         ],
@@ -179,63 +287,92 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
   }
 
   Widget _buildInstructorSection(InstructorScheduleModel inst, List<Map<String, dynamic>> days, AppLocalizations l10n) {
+    final key = _getOrTableKey(inst.instructorName);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Name Banner
         Container(
-          margin: const EdgeInsets.only(bottom: 16),
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+          padding: EdgeInsets.all(20.r),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: [Color(0xFFE0E7FF), Color(0xFFEEF2FF)]),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFC7D2FE), width: 1.5),
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20.r),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.02),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
           child: Row(
             children: [
-              const Icon(Icons.school_rounded, color: Color(0xFF4338CA), size: 26),
-              const SizedBox(width: 14),
-              Text(inst.instructorName,
-                  style: GoogleFonts.cairo(fontSize: 22, fontWeight: FontWeight.bold, color: const Color(0xFF312E81))),
-              const Spacer(),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(color: const Color(0xFF4338CA).withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)),
-                child: Text('${inst.reservations.length} ${l10n.reservations}',
-                    style: GoogleFonts.cairo(fontSize: 13, color: const Color(0xFF4338CA), fontWeight: FontWeight.w600)),
+                padding: EdgeInsets.all(12.r),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF12527F).withOpacity(0.08),
+                  borderRadius: BorderRadius.circular(14.r),
+                ),
+                child: Icon(Icons.school_rounded, color: const Color(0xFF12527F), size: 24.sp),
               ),
-              const SizedBox(width: 8),
-              IconButton(
+              20.w.pw,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      inst.instructorName,
+                      style: GoogleFonts.cairo(fontSize: 20.sp, fontWeight: FontWeight.w800, color: const Color(0xFF1E293B)),
+                    ),
+                    Text(
+                      '${inst.reservations.length} حجز مؤكد',
+                      style: GoogleFonts.cairo(fontSize: 12.sp, color: const Color(0xFF64748B), fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+              ),
+              ElevatedButton.icon(
                 onPressed: () => PdfHelper.generateAndOpenPdf(
-                  tableKey: _getOrTableKey(inst.instructorName),
+                  tableKey: key,
                   fileName: 'Schedule_${inst.instructorName}.pdf',
                 ),
-                icon: const Icon(Icons.picture_as_pdf, color: Colors.red),
-                tooltip: 'Download PDF',
+                icon: const Icon(Icons.picture_as_pdf_rounded, size: 20),
+                label: Text('تحميل PDF', style: GoogleFonts.cairo(fontWeight: FontWeight.w700)),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFE11D48),
+                  foregroundColor: Colors.white,
+                  padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+                  elevation: 0,
+                ),
               ),
             ],
           ),
         ),
-
+        24.h.ph,
         // Timetable
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: RepaintBoundary(
-            key: _getOrTableKey(inst.instructorName),
-            child: _buildTimetable(inst.reservations, days, l10n),
-          ),
-        ),
-
-        const SizedBox(height: 40),
+        _buildTimetableWithScroll(inst.reservations, days, l10n, key),
       ],
     );
   }
 
+  Widget _buildTimetableWithScroll(List<LevelReservationModel> reservations, List<Map<String, dynamic>> days, AppLocalizations l10n, GlobalKey tableKey) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      physics: const BouncingScrollPhysics(),
+      child: RepaintBoundary(
+        key: tableKey,
+        child: _buildTimetable(reservations, days, l10n),
+      ),
+    );
+  }
+
   Widget _buildTimetable(List<LevelReservationModel> reservations, List<Map<String, dynamic>> days, AppLocalizations l10n) {
-    const double dayColW = 90.0;
-    const double slotW   = 160.0;
-    const double headerH = 70.0;
-    const double rowH    = 80.0;
+    const double dayColW = _dayColWidth;
+    const double slotW   = _slotWidth;
+    const double headerH = _headerHeight;
+    const double rowH    = _rowHeight;
 
     const double totalW = dayColW + (slotW * 8);
     final double totalH = headerH + (days.length * rowH);
@@ -247,9 +384,17 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
       height: totalH,
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(color: Colors.black, width: 1),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(color: const Color(0xFFE2E8F0), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          ),
+        ],
       ),
+      clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
           // Grid lines
@@ -262,8 +407,8 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
             child: Row(
               children: _fixedTimeSlots.map((s) => Column(
                 children: [
-                  _cell(s['time'] as String, slotW, 40, color: const Color(0xFFCBD5E1), forceLtr: true),
-                  _cell(s['label'], slotW, 30, color: const Color(0xFFE2E8F0)),
+                  _cell(s['time'] as String, slotW, 35, color: const Color(0xFF0F172A), textColor: Colors.white.withOpacity(0.7), forceLtr: true),
+                  _cell(s['label'], slotW, 25, color: const Color(0xFF1E293B), textColor: Colors.white),
                 ],
               )).toList(),
             ),
@@ -273,7 +418,7 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
             textDirection: textDir,
             top: 0, start: 0,
             child: Row(children: [
-              _cell(l10n.day, dayColW, 70, color: const Color(0xFFE2E8F0)),
+              _cell(l10n.day, dayColW, 60, color: const Color(0xFF0F172A), textColor: Colors.white),
             ]),
           ),
 
@@ -299,25 +444,36 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
       ...List.generate(rowCount + 1, (i) => Positioned.directional(
         textDirection: textDir,
         top: headH + (i * rowH), start: 0, end: 0,
-        child: Container(height: 0.5, color: Colors.black),
+        child: Container(height: 1, color: const Color(0xFFF1F5F9)),
       )),
       ...List.generate(9, (i) => Positioned.directional(
         textDirection: textDir,
         start: dayW + (i * slotW), top: 0, bottom: 0,
-        child: Container(width: 0.5, color: Colors.black),
+        child: Container(width: 1, color: const Color(0xFFF1F5F9)),
       )),
     ]);
   }
 
-  Widget _cell(String title, double w, double h, {Color color = Colors.white, bool forceLtr = false}) {
-    Widget textWidget = Text(title, textAlign: TextAlign.center, style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13));
+  Widget _cell(String title, double w, double h, {Color color = Colors.white, Color textColor = Colors.black, bool forceLtr = false}) {
+    Widget textWidget = Text(
+      title,
+      textAlign: TextAlign.center,
+      style: GoogleFonts.cairo(
+        fontWeight: FontWeight.w800,
+        fontSize: 13.sp,
+        color: textColor,
+      ),
+    );
     if (forceLtr) {
       textWidget = Directionality(textDirection: TextDirection.ltr, child: textWidget);
     }
     return Container(
       width: w, height: h,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: color, border: Border.all(color: Colors.black, width: 0.2)),
+      decoration: BoxDecoration(
+        color: color,
+        border: Border.all(color: Colors.white.withOpacity(0.05), width: 0.5),
+      ),
       child: textWidget,
     );
   }
@@ -325,10 +481,20 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
   Widget _dayCell(String name, double width, double height) {
     return Container(
       width: width, height: height,
-      color: const Color(0xFFF1F5F9),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: const Color(0xFFF1F5F9), width: 1),
+      ),
       alignment: Alignment.center,
-      child: Text(name, textAlign: TextAlign.center,
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13, color: const Color(0xFF1E293B))),
+      child: Text(
+        name,
+        textAlign: TextAlign.center,
+        style: GoogleFonts.cairo(
+          fontWeight: FontWeight.w900,
+          fontSize: 13.sp,
+          color: const Color(0xFF1E293B),
+        ),
+      ),
     );
   }
 
@@ -367,31 +533,101 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
       final double w = slotCount * slotW;
 
       final isLecture = res.reservationType == 0;
-      final cardColor = isLecture ? const Color(0xFFA3E635) : const Color(0xFFBFDBFE);
+      final primaryColor = isLecture ? const Color(0xFF10B981) : const Color(0xFF3B82F6);
+      final bgColor = isLecture ? const Color(0xFFECFDF5) : const Color(0xFFEFF6FF);
 
       return Positioned.directional(
         textDirection: textDir,
         top: y, start: x, width: w, height: rowH,
         child: Container(
-          margin: const EdgeInsets.all(1),
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-          decoration: BoxDecoration(color: cardColor, border: Border.all(color: Colors.black26)),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+          margin: EdgeInsets.all(4.r),
+          padding: EdgeInsets.all(8.r),
+          decoration: BoxDecoration(
+            color: bgColor,
+            borderRadius: BorderRadius.circular(12.r),
+            border: Border.all(color: primaryColor.withOpacity(0.2), width: 1.5),
+            boxShadow: [
+              BoxShadow(
+                color: primaryColor.withOpacity(0.08),
+                blurRadius: 8,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Stack(
             children: [
-              Text(res.subjectName,
-                  style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold),
-                  textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis),
-              Text(res.levelName,
-                  style: GoogleFonts.cairo(fontSize: 9, color: Colors.black54),
-                  textAlign: TextAlign.center),
-              Text(res.hallName,
-                  style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.bold),
-                  textAlign: TextAlign.center),
-              if (res.groupNames.isNotEmpty)
-                Text(res.groupNames.join(' / '),
-                    style: GoogleFonts.poppins(fontSize: 10, fontWeight: FontWeight.w600, color: Colors.black87),
-                    textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
+              Positioned(
+                top: 0,
+                right: 0,
+                child: Container(
+                  width: 4.r,
+                  height: 20.r,
+                  decoration: BoxDecoration(
+                    color: primaryColor,
+                    borderRadius: BorderRadius.circular(2.r),
+                  ),
+                ),
+              ),
+              Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    res.subjectName,
+                    style: GoogleFonts.cairo(
+                      fontSize: 11.sp,
+                      fontWeight: FontWeight.w900,
+                      color: const Color(0xFF1E293B),
+                    ),
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  4.h.ph,
+                  Text(
+                    res.levelName,
+                    style: GoogleFonts.cairo(
+                      fontSize: 10.sp,
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFF64748B),
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  Divider(height: 12.h, color: primaryColor.withOpacity(0.1)),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.location_on_rounded, size: 10.sp, color: primaryColor),
+                        4.w.pw,
+                        Text(
+                          res.hallName,
+                          style: GoogleFonts.poppins(
+                            fontSize: 11.sp,
+                            fontWeight: FontWeight.w800,
+                            color: primaryColor,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (res.groupNames.isNotEmpty) ...[
+                    2.h.ph,
+                    Text(
+                      res.groupNames.join(' / '),
+                      style: GoogleFonts.poppins(
+                        fontSize: 9.sp,
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF94A3B8),
+                      ),
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ],
+              ),
             ],
           ),
         ),

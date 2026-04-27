@@ -321,132 +321,143 @@ class _RequestStausViewBodyState extends State<RequestStausViewBody>
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final isSmallScreen = screenWidth < 800;
+
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: const Color(0xFFF8FAFC),
       body: RefreshIndicator(
         onRefresh: _loadRequests,
-        color: const Color(0xFF2563EB),
+        color: const Color(0xFF12527F),
         child: CustomScrollView(
           slivers: [
-            // ============================
-            // HEADER
-            // ============================
+            // ==================== PREMIUM HEADER ====================
             SliverToBoxAdapter(
               child: Container(
-                padding: EdgeInsets.fromLTRB(
-                  isSmallScreen ? 20 : 32,
-                  isSmallScreen ? 20 : 32,
-                  isSmallScreen ? 20 : 32,
-                  isSmallScreen ? 16 : 24,
-                ),
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(40, 80, 40, 50),
                 decoration: const BoxDecoration(
-                  color: Colors.white,
-                  border: Border(
-                    bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1),
+                  gradient: LinearGradient(
+                    colors: [
+                      Color(0xFF0F172A),
+                      Color(0xFF1E293B),
+                      Color(0xFF12527F),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
                   ),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Stack(
+                  clipBehavior: Clip.none,
                   children: [
+                    Positioned(
+                      top: -60,
+                      right: -40,
+                      child: Container(
+                        width: 220,
+                        height: 220,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withOpacity(0.04),
+                        ),
+                      ),
+                    ),
                     Row(
                       children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                AppLocalizations.of(context)!.myRequests,
-                                style: GoogleFonts.inter(
-                                  fontSize: isSmallScreen ? 24 : 32,
-                                  fontWeight: FontWeight.w800,
-                                  color: const Color(0xFF0F172A),
-                                  letterSpacing: -0.5,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                AppLocalizations.of(
-                                  context,
-                                )!.trackYourHallBookingRequests,
-                                style: GoogleFonts.inter(
-                                  fontSize: 14,
-                                  color: const Color(0xFF64748B),
-                                  fontWeight: FontWeight.w500,
-                                ),
+                        Container(
+                          padding: const EdgeInsets.all(18),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(24),
+                            border: Border.all(color: Colors.white24, width: 1.5),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.15),
+                                blurRadius: 20,
+                                offset: const Offset(0, 8),
                               ),
                             ],
                           ),
+                          child: const Icon(
+                            Icons.assignment_ind_rounded,
+                            color: Colors.white,
+                            size: 32,
+                          ),
                         ),
+                        const SizedBox(width: 28),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              AppLocalizations.of(context)!.myRequests,
+                              style: GoogleFonts.cairo(
+                                fontSize: 32,
+                                fontWeight: FontWeight.w900,
+                                color: Colors.white,
+                                height: 1.1,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              AppLocalizations.of(context)!.trackYourHallBookingRequests,
+                              style: GoogleFonts.cairo(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w400,
+                                color: Colors.white.withOpacity(0.7),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const Spacer(),
                         Container(
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF1F5F9),
-                            borderRadius: BorderRadius.circular(10),
+                            color: Colors.white.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: Colors.white10),
                           ),
                           child: IconButton(
-                            icon: const Icon(
-                              Icons.refresh_rounded,
-                              color: Color(0xFF475569),
-                            ),
+                            icon: const Icon(Icons.refresh_rounded, color: Colors.white),
                             onPressed: _isLoading ? null : _loadRequests,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 24),
-                    _buildStatsCards(isSmallScreen),
                   ],
                 ),
               ),
             ),
 
-            // ============================
-            // FILTER CHIPS
-            // ============================
+            // ==================== STATS SECTION ====================
             SliverToBoxAdapter(
               child: Container(
-                color: Colors.white,
-                padding: EdgeInsets.fromLTRB(
-                  isSmallScreen ? 20 : 32,
-                  16,
-                  isSmallScreen ? 20 : 32,
-                  20,
-                ),
+                padding: const EdgeInsets.all(32),
+                child: _buildStatsCards(isSmallScreen),
+              ),
+            ),
+
+            // ==================== FILTER SECTION ====================
+            SliverToBoxAdapter(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 32),
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
                   child: Row(
                     children: [
-                      _buildFilterChip(
-                        AppLocalizations.of(context)!.all,
-                        'all',
-                        totalRequests,
-                      ),
-                      const SizedBox(width: 8),
-                      _buildFilterChip(
-                        AppLocalizations.of(context)!.pending,
-                        'pending',
-                        pendingRequests,
-                      ),
-                      const SizedBox(width: 8),
-                      _buildFilterChip(
-                        AppLocalizations.of(context)!.assigned,
-                        'assigned',
-                        assignedRequests,
-                      ),
-                      const SizedBox(width: 8),
-                      _buildFilterChip(
-                        AppLocalizations.of(context)!.rejected,
-                        'rejected',
-                        rejectedRequests,
-                      ),
+                      _buildFilterChip(AppLocalizations.of(context)!.all, 'all', totalRequests),
+                      const SizedBox(width: 12),
+                      _buildFilterChip(AppLocalizations.of(context)!.pending, 'pending', pendingRequests),
+                      const SizedBox(width: 12),
+                      _buildFilterChip(AppLocalizations.of(context)!.assigned, 'assigned', assignedRequests),
+                      const SizedBox(width: 12),
+                      _buildFilterChip(AppLocalizations.of(context)!.rejected, 'rejected', rejectedRequests),
                     ],
                   ),
                 ),
               ),
             ),
 
-            // ============================
-            // CONTENT
-            // ============================
+            const SliverToBoxAdapter(child: SizedBox(height: 32)),
+
+            // ==================== CONTENT SECTION ====================
             if (_isLoading)
               SliverFillRemaining(child: buildLoadingStateRequest(context))
             else if (_allRequests.isEmpty)
@@ -455,6 +466,8 @@ class _RequestStausViewBodyState extends State<RequestStausViewBody>
               SliverFillRemaining(child: _buildEmptyState())
             else
               _buildContent(isSmallScreen),
+            
+            const SliverToBoxAdapter(child: SizedBox(height: 40)),
           ],
         ),
       ),
@@ -467,7 +480,7 @@ class _RequestStausViewBodyState extends State<RequestStausViewBody>
         'label': AppLocalizations.of(context)!.total,
         'count': totalRequests,
         'icon': Icons.layers_rounded,
-        'color': const Color(0xFF3B82F6),
+        'color': const Color(0xFF12527F),
       },
       {
         'label': AppLocalizations.of(context)!.pending,
@@ -485,68 +498,72 @@ class _RequestStausViewBodyState extends State<RequestStausViewBody>
         'label': AppLocalizations.of(context)!.rejected,
         'count': rejectedRequests,
         'icon': Icons.cancel_rounded,
-        'color': const Color(0xFFEF4444),
+        'color': const Color(0xFFE11D48),
       },
     ];
 
-    return Wrap(
-      spacing: 12,
-      runSpacing: 12,
-      children: stats.map((stat) {
-        return Container(
-          width: isSmallScreen
-              ? (MediaQuery.of(context).size.width - 52) / 2
-              : (MediaQuery.of(context).size.width - 88) / 4,
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: (stat['color'] as Color).withOpacity(0.08),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: (stat['color'] as Color).withOpacity(0.2),
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: stat['color'] as Color,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Icon(
-                      stat['icon'] as IconData,
-                      color: Colors.white,
-                      size: 18,
-                    ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final double cardWidth = (constraints.maxWidth - (isSmallScreen ? 12 : 36)) / (isSmallScreen ? 2 : 4);
+        return Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: stats.map((stat) {
+            final color = stat['color'] as Color;
+            return Container(
+              width: cardWidth,
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.02),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
                   ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: color.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(stat['icon'] as IconData, color: color, size: 20),
+                      ),
+                      Text(
+                        '${stat['count']}',
+                        style: GoogleFonts.cairo(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w900,
+                          color: const Color(0xFF1E293B),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
                   Text(
-                    '${stat['count']}',
-                    style: GoogleFonts.inter(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w800,
-                      color: stat['color'] as Color,
-                      height: 1,
+                    stat['label'] as String,
+                    style: GoogleFonts.cairo(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF64748B),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
-              Text(
-                stat['label'] as String,
-                style: GoogleFonts.inter(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: const Color(0xFF475569),
-                ),
-              ),
-            ],
-          ),
+            );
+          }).toList(),
         );
-      }).toList(),
+      },
     );
   }
 
@@ -562,10 +579,10 @@ class _RequestStausViewBodyState extends State<RequestStausViewBody>
         color = const Color(0xFF10B981);
         break;
       case 'rejected':
-        color = const Color(0xFFEF4444);
+        color = const Color(0xFFE11D48);
         break;
       default:
-        color = const Color(0xFF3B82F6);
+        color = const Color(0xFF12527F);
     }
 
     return GestureDetector(
@@ -576,21 +593,22 @@ class _RequestStausViewBodyState extends State<RequestStausViewBody>
         _animationController.forward(from: 0);
       },
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeInOut,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
         decoration: BoxDecoration(
           color: isSelected ? color : Colors.white,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: isSelected ? color : const Color(0xFFE2E8F0),
-            width: isSelected ? 2 : 1,
+            width: 1.5,
           ),
           boxShadow: isSelected
               ? [
                   BoxShadow(
                     color: color.withOpacity(0.2),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
                   ),
                 ]
               : null,
@@ -600,25 +618,25 @@ class _RequestStausViewBodyState extends State<RequestStausViewBody>
           children: [
             Text(
               label,
-              style: GoogleFonts.inter(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: isSelected ? Colors.white : const Color(0xFF475569),
+              style: GoogleFonts.cairo(
+                fontSize: 14,
+                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                color: isSelected ? Colors.white : const Color(0xFF64748B),
               ),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: 8),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? Colors.white.withOpacity(0.25)
+                    ? Colors.white.withOpacity(0.2)
                     : color.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
                 '$count',
                 style: GoogleFonts.inter(
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                   color: isSelected ? Colors.white : color,
                 ),
@@ -639,16 +657,12 @@ class _RequestStausViewBodyState extends State<RequestStausViewBody>
       case 'pending':
         icon = Icons.pending_actions_outlined;
         title = AppLocalizations.of(context)!.noPendingRequests;
-        subtitle = AppLocalizations.of(
-          context,
-        )!.yourPendingRequestsWillAppearHere;
+        subtitle = AppLocalizations.of(context)!.yourPendingRequestsWillAppearHere;
         break;
       case 'assigned':
         icon = Icons.check_circle_outline;
         title = AppLocalizations.of(context)!.noAssignedRequests;
-        subtitle = AppLocalizations.of(
-          context,
-        )!.yourApprovedRequestsWillShowHere;
+        subtitle = AppLocalizations.of(context)!.yourApprovedRequestsWillShowHere;
         break;
       case 'rejected':
         icon = Icons.cancel_outlined;
@@ -658,110 +672,76 @@ class _RequestStausViewBodyState extends State<RequestStausViewBody>
       default:
         icon = Icons.inbox_outlined;
         title = AppLocalizations.of(context)!.noRequestsYet;
-        subtitle = AppLocalizations.of(
-          context,
-        )!.createYourFirstHallBookingRequest;
+        subtitle = AppLocalizations.of(context)!.createYourFirstHallBookingRequest;
     }
 
-    return SingleChildScrollView(
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 32.0, horizontal: 24.0),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 400),
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(24.0),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16.0),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(20.0),
-                    decoration: const BoxDecoration(
-                      color: Color(0xFFF1F5F9),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      icon,
-                      size: 48.0,
-                      color: const Color(0xFF94A3B8),
-                    ),
-                  ),
-                  const SizedBox(height: 16.0),
-                  Text(
-                    title,
-                    style: GoogleFonts.inter(
-                      fontSize: 18.0,
-                      fontWeight: FontWeight.w700,
-                      color: const Color(0xFF0F172A),
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 8.0),
-                  Text(
-                    subtitle,
-                    style: GoogleFonts.inter(
-                      fontSize: 14.0,
-                      color: const Color(0xFF64748B),
-                      height: 1.5,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF1F5F9),
+              borderRadius: BorderRadius.circular(32),
+            ),
+            child: Icon(icon, size: 64, color: const Color(0xFF94A3B8)),
+          ),
+          const SizedBox(height: 24),
+          Text(
+            title,
+            style: GoogleFonts.cairo(
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
+              color: const Color(0xFF1E293B),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 40),
+            child: Text(
+              subtitle,
+              textAlign: TextAlign.center,
+              style: GoogleFonts.cairo(
+                fontSize: 16,
+                fontWeight: FontWeight.w400,
+                color: const Color(0xFF64748B),
               ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
 
   Widget _buildContent(bool isSmallScreen) {
-    final requests = _currentRequests;
-
     return SliverPadding(
-      padding: EdgeInsets.all(isSmallScreen ? 20 : 32),
+      padding: const EdgeInsets.symmetric(horizontal: 40),
       sliver: SliverList(
-        delegate: SliverChildBuilderDelegate((context, index) {
-          final request = requests[index];
-          return FadeTransition(
-            opacity: Tween<double>(begin: 0.0, end: 1.0).animate(
-              CurvedAnimation(
-                parent: _animationController,
-                curve: Interval(
-                  (index / requests.length).clamp(0.0, 1.0) * 0.3,
-                  1.0,
-                  curve: Curves.easeOut,
-                ),
-              ),
-            ),
-            child: SlideTransition(
-              position:
-                  Tween<Offset>(
-                    begin: const Offset(0, 0.05),
-                    end: Offset.zero,
-                  ).animate(
-                    CurvedAnimation(
-                      parent: _animationController,
-                      curve: Interval(
-                        (index / requests.length).clamp(0.0, 1.0) * 0.3,
-                        1.0,
-                        curve: Curves.easeOut,
-                      ),
-                    ),
+        delegate: SliverChildBuilderDelegate(
+          (context, index) {
+            final request = _currentRequests[index];
+            return AnimatedBuilder(
+              animation: _animationController,
+              builder: (context, child) {
+                final delay = (index * 0.1).clamp(0.0, 1.0);
+                final animation = CurvedAnimation(
+                  parent: _animationController,
+                  curve: Interval(delay, 1.0, curve: Curves.easeOutQuart),
+                );
+                return FadeTransition(
+                  opacity: animation,
+                  child: Transform.translate(
+                    offset: Offset(0, 30 * (1 - animation.value)),
+                    child: child,
                   ),
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: _buildRequestCard(request),
-              ),
-            ),
-          );
-        }, childCount: requests.length),
+                );
+              },
+              child: _buildRequestCard(request),
+            );
+          },
+          childCount: _currentRequests.length,
+        ),
       ),
     );
   }
@@ -780,453 +760,289 @@ class _RequestStausViewBodyState extends State<RequestStausViewBody>
       statusText = AppLocalizations.of(context)!.approved;
       statusIcon = Icons.check_circle_rounded;
     } else {
-      statusColor = const Color(0xFFEF4444);
+      statusColor = const Color(0xFFE11D48);
       statusText = AppLocalizations.of(context)!.rejected;
       statusIcon = Icons.cancel_rounded;
     }
 
     return Container(
+      margin: const EdgeInsets.only(bottom: 24),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(color: const Color(0xFFE2E8F0)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
+            color: statusColor.withOpacity(0.05),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: statusColor.withOpacity(0.08),
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(16),
-                topRight: Radius.circular(16),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Status Indicator Strip
+              Container(
+                width: 10,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [statusColor, statusColor.withOpacity(0.7)],
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                  ),
+                ),
               ),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: statusColor,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Icon(statusIcon, size: 16, color: Colors.white),
-                ),
-                const SizedBox(width: 10),
-                Text(
-                  statusText,
-                  style: GoogleFonts.inter(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: statusColor,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-                const Spacer(),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: statusColor.withOpacity(0.3)),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(28),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(Icons.calendar_today, size: 12, color: statusColor),
-                      const SizedBox(width: 4),
-                      Text(
-                        request.formattedDate,
-                        style: GoogleFonts.inter(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: statusColor,
-                        ),
+                      // Header: Status & Date
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: statusColor.withOpacity(0.12),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: statusColor.withOpacity(0.2)),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(statusIcon, size: 14, color: statusColor),
+                                const SizedBox(width: 6),
+                                Text(
+                                  statusText,
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w800,
+                                    color: statusColor,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Spacer(),
+                          Text(
+                            request.formattedDate,
+                            style: GoogleFonts.inter(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF94A3B8),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+                      const SizedBox(height: 20),
 
-          // Content
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Purpose Section
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF8B5CF6).withOpacity(0.08),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: const Color(0xFF8B5CF6).withOpacity(0.2),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF8B5CF6),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: const Icon(
-                          Icons.flag_rounded,
-                          size: 14,
-                          color: Colors.white,
+                      // Purpose Title
+                      Text(
+                        request.purpose,
+                        style: GoogleFonts.cairo(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w900,
+                          color: const Color(0xFF0F172A),
+                          height: 1.2,
                         ),
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                      const SizedBox(height: 4),
+                      Text(
+                        request.facultyName,
+                        style: GoogleFonts.cairo(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFF64748B),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+
+                      // Info Grid
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        children: [
+                          _buildInfoChip(Icons.calendar_today_rounded, request.dayName, const Color(0xFF3B82F6)),
+                          _buildInfoChip(Icons.access_time_rounded, request.formattedTime, const Color(0xFF06B6D4)),
+                          _buildInfoChip(Icons.category_rounded, request.hallTypeName, const Color(0xFFEC4899)),
+                          _buildInfoChip(Icons.people_rounded, '${request.capacity}', const Color(0xFF10B981)),
+                        ],
+                      ),
+
+                      // Results: Assigned Hall
+                      if (request.isAssigned) ...[
+                        const SizedBox(height: 24),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF0FDF4),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: const Color(0xFFDCFCE7), width: 1.5),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF10B981),
+                                  borderRadius: BorderRadius.circular(12),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: const Color(0xFF10B981).withOpacity(0.3),
+                                      blurRadius: 10,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ],
+                                ),
+                                child: const Icon(Icons.meeting_room_rounded, color: Colors.white, size: 24),
+                              ),
+                              const SizedBox(width: 20),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    AppLocalizations.of(context)!.assignedHall,
+                                    style: GoogleFonts.cairo(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: const Color(0xFF10B981),
+                                    ),
+                                  ),
+                                  Text(
+                                    'Hall ${request.assignedHallNumber ?? "N/A"}',
+                                    style: GoogleFonts.cairo(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w900,
+                                      color: const Color(0xFF166534),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+
+                      // Rejection Reason
+                      if (request.isRejected && request.rejectionReason != null) ...[
+                        const SizedBox(height: 24),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFEF2F2),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: const Color(0xFFFEE2E2), width: 1.5),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  const Icon(Icons.info_outline_rounded, color: Color(0xFFE11D48), size: 18),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    AppLocalizations.of(context)!.rejectionReason,
+                                    style: GoogleFonts.cairo(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: const Color(0xFFE11D48),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                request.rejectionReason!,
+                                style: GoogleFonts.cairo(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                  color: const Color(0xFF991B1B),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+
+                      // Actions for Pending
+                      if (request.isPending) ...[
+                        const SizedBox(height: 32),
+                        Row(
                           children: [
-                            Text(
-                              AppLocalizations.of(context)!.purpose,
-                              style: GoogleFonts.inter(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: const Color(0xFF64748B),
-                                letterSpacing: 0.5,
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: () => _showDeleteConfirmDialog(request.id),
+                                icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                                label: Text(
+                                  AppLocalizations.of(context)!.delete,
+                                  style: GoogleFonts.cairo(fontWeight: FontWeight.w800),
+                                ),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: const Color(0xFFE11D48),
+                                  side: const BorderSide(color: Color(0xFFE11D48), width: 1.5),
+                                  padding: const EdgeInsets.symmetric(vertical: 16),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                ),
                               ),
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              request.purpose,
-                              style: GoogleFonts.inter(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                                color: const Color(0xFF0F172A),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              flex: 2,
+                              child: ElevatedButton.icon(
+                                onPressed: () => _showEditDialog(request),
+                                icon: const Icon(Icons.edit_rounded, size: 18),
+                                label: Text(
+                                  AppLocalizations.of(context)!.editRequest,
+                                  style: GoogleFonts.cairo(fontWeight: FontWeight.w800),
+                                ),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color(0xFF12527F),
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(vertical: 16),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                  elevation: 0,
+                                ),
                               ),
                             ),
                           ],
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
-
-                // Info Grid
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 12,
-                  children: [
-                    _buildInfoChip(
-                      Icons.calendar_today_rounded,
-                      request.dayName,
-                      const Color(0xFF3B82F6),
-                    ),
-                    _buildInfoChip(
-                      Icons.access_time_rounded,
-                      request.formattedTime,
-                      const Color(0xFF06B6D4),
-                    ),
-                    _buildInfoChip(
-                      Icons.category_rounded,
-                      request.hallTypeName,
-                      const Color(0xFFEC4899),
-                    ),
-                    _buildInfoChip(
-                      Icons.people_rounded,
-                      '${request.capacity}',
-                      const Color(0xFF10B981),
-                    ),
-                  ],
-                ),
-
-                // Assigned Hall Message
-                if (request.isAssigned) ...[
-                  const SizedBox(height: 16),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          const Color(0xFF10B981).withOpacity(0.1),
-                          const Color(0xFF10B981).withOpacity(0.05),
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: const Color(0xFF10B981).withOpacity(0.3),
-                        width: 1.5,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF10B981),
-                            borderRadius: BorderRadius.circular(10),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFF10B981).withOpacity(0.3),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: const Icon(
-                            Icons.meeting_room_rounded,
-                            size: 24,
-                            color: Colors.white,
-                          ),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                AppLocalizations.of(
-                                  context,
-                                )!.hallAssignedSuccessfully,
-                                style: GoogleFonts.inter(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: const Color(0xFF10B981),
-                                  letterSpacing: 0.5,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'Your request has been approved and assigned to Hall ${request.assignedHallNumber ?? "N/A"}',
-                                style: GoogleFonts.inter(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
-                                  color: const Color(0xFF0F172A),
-                                  height: 1.3,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-
-                // Rejection Reason
-                if (request.isRejected &&
-                    request.rejectionReason != null &&
-                    request.rejectionReason!.isNotEmpty) ...[
-                  const SizedBox(height: 16),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          const Color(0xFFEF4444).withOpacity(0.1),
-                          const Color(0xFFEF4444).withOpacity(0.05),
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: const Color(0xFFEF4444).withOpacity(0.3),
-                        width: 1.5,
-                      ),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFEF4444),
-                            borderRadius: BorderRadius.circular(10),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFFEF4444).withOpacity(0.3),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: const Icon(
-                            Icons.info_outline_rounded,
-                            size: 24,
-                            color: Colors.white,
-                          ),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                AppLocalizations.of(context)!.rejectionReason,
-                                style: GoogleFonts.inter(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: const Color(0xFFEF4444),
-                                  letterSpacing: 0.5,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                request.rejectionReason!,
-                                style: GoogleFonts.inter(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  color: const Color(0xFF0F172A),
-                                  height: 1.5,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-
-                // Pending Status - With Edit/Delete Actions
-                if (request.isPending) ...[
-                  const SizedBox(height: 16),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF59E0B).withOpacity(0.08),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: const Color(0xFFF59E0B).withOpacity(0.2),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(6),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF59E0B),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: const Icon(
-                            Icons.schedule_rounded,
-                            size: 16,
-                            color: Colors.white,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            AppLocalizations.of(
-                              context,
-                            )!.yourRequestIsBeingReviewedByTheAdmin,
-                            style: GoogleFonts.inter(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: const Color(0xFF0F172A),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  // Edit and Delete Buttons
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: () => _showDeleteConfirmDialog(request.id),
-                          icon: const Icon(
-                            Icons.delete_outline_rounded,
-                            size: 18,
-                          ),
-                          label: Text(
-                            AppLocalizations.of(context)!.delete,
-                            style: GoogleFonts.inter(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: const Color(0xFFEF4444),
-                            side: const BorderSide(
-                              color: Color(0xFFEF4444),
-                              width: 1.5,
-                            ),
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        flex: 2,
-                        child: ElevatedButton.icon(
-                          onPressed: () => _showEditDialog(request),
-                          icon: const Icon(Icons.edit_rounded, size: 18),
-                          label: Text(
-                            AppLocalizations.of(context)!.editRequest,
-                            style: GoogleFonts.inter(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF2563EB),
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            elevation: 0,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 
   Widget _buildInfoChip(IconData icon, String text, Color color) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: color.withOpacity(0.08),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withOpacity(0.2)),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withOpacity(0.15)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: color),
-          const SizedBox(width: 6),
+          Icon(icon, size: 16, color: color),
+          const SizedBox(width: 10),
           Text(
             text,
-            style: GoogleFonts.inter(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: const Color(0xFF0F172A),
+            style: GoogleFonts.cairo(
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+              color: const Color(0xFF1E293B),
             ),
           ),
         ],

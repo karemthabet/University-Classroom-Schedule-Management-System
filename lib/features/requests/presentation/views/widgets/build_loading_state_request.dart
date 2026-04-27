@@ -11,16 +11,16 @@ Widget buildLoadingStateRequest(BuildContext context) {
           width: 48,
           height: 48,
           child: CircularProgressIndicator(
-            strokeWidth: 3,
-            valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF2563EB)),
+            strokeWidth: 4,
+            valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF12527F)),
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 24),
         Text(
           AppLocalizations.of(context)!.loadingRequests,
-          style: GoogleFonts.inter(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
+          style: GoogleFonts.cairo(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
             color: const Color(0xFF64748B),
           ),
         ),

@@ -71,9 +71,16 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
 
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(message),
+              content: Row(
+                children: [
+                  const Icon(Icons.check_circle_outline, color: Colors.white),
+                  12.w.pw,
+                  Expanded(child: Text(message, style: GoogleFonts.cairo())),
+                ],
+              ),
               backgroundColor: AppColors.success,
               behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
             ),
           );
         }
@@ -81,9 +88,16 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
         if (state.errorMessage != null) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(state.errorMessage!),
+              content: Row(
+                children: [
+                  const Icon(Icons.error_outline, color: Colors.white),
+                  12.w.pw,
+                  Expanded(child: Text(state.errorMessage!, style: GoogleFonts.cairo())),
+                ],
+              ),
               backgroundColor: AppColors.error,
               behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
             ),
           );
         }
@@ -123,20 +137,15 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
       backgroundColor: Colors.white,
       elevation: 0,
       centerTitle: false,
-      automaticallyImplyLeading: false,
-      title: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l10n.levelName, style: GoogleFonts.cairo(fontSize: 12.sp, color: const Color(0xFF64748B))),
-          Text(levelName, style: GoogleFonts.cairo(fontSize: 20.sp, fontWeight: FontWeight.bold, color: const Color(0xFF1E293B))),
-        ],
-      ),
+      automaticallyImplyLeading: true,
+      title: Text(levelName, 
+        style: GoogleFonts.cairo(fontSize: 20.sp, fontWeight: FontWeight.bold, color: const Color(0xFF1E293B))),
       actions: [
         IconButton(
           onPressed: () {},
-          icon: const Icon(Icons.settings_suggest_outlined, color: Color(0xFF64748B)),
+          icon: const Icon(Icons.info_outline_rounded, color: Color(0xFF64748B)),
         ),
-        20.w.pw,
+        12.w.pw,
       ],
     );
   }
@@ -144,76 +153,55 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
   Widget _buildHeaderStats(BuildContext context, AppLocalizations l10n, LevelModel level) {
     return Container(
       width: double.infinity,
-      margin: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
-      padding: EdgeInsets.all(40.w),
+      margin: EdgeInsets.all(24.w),
+      padding: EdgeInsets.all(32.w),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF2C6D9E), Color(0xFF1B4D73)], // Professional Steel Blue Gradient
+        gradient: LinearGradient(
+          colors: [AppColors.primaryBlue, AppColors.primaryBlue.withBlue(160)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(60.r),
-          topRight: Radius.circular(20.r),
-          bottomLeft: Radius.circular(20.r),
-          bottomRight: Radius.circular(60.r),
-        ),
+        borderRadius: BorderRadius.circular(24.r),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF2C6D9E).withOpacity(0.25),
-            blurRadius: 30,
-            offset: const Offset(0, 15),
+            color: AppColors.primaryBlue.withOpacity(0.2),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
           ),
         ],
       ),
-      child: Stack(
-        children: [
-          // Decorative background elements
-          Positioned(
-            right: -30.w,
-            top: -30.h,
-            child: Icon(Icons.blur_on_rounded, size: 150.sp, color: Colors.white.withOpacity(0.08)),
-          ),
-          Row(
-            children: [
-              _buildStatItem(Icons.auto_awesome_motion_rounded, level.subjects.length.toString(), l10n.subjects),
-              Container(width: 1, height: 50, color: Colors.white24, margin: EdgeInsets.symmetric(horizontal: 40.w)),
-              _buildStatItem(Icons.grid_view_rounded, level.groups.length.toString(), l10n.groups),
-              const Spacer(),
-              _buildModernAddButton(context, level),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildModernAddButton(BuildContext context, LevelModel level) {
-    final l10n = AppLocalizations.of(context)!;
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20.r),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: ElevatedButton.icon(
-        onPressed: () => _selectedTab == 0 
-          ? _showAddSubjectDialog(context, widget.levelId) 
-          : _showAddGroupDialog(context, widget.levelId, level.groups),
-        icon: const Icon(Icons.add_rounded, size: 22, color: Color(0xFF2C6D9E)),
-        label: Text(_selectedTab == 0 ? l10n.addSubject : l10n.addGroups, 
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16.sp, color: const Color(0xFF2C6D9E))),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.white,
-          foregroundColor: const Color(0xFF2C6D9E),
-          padding: EdgeInsets.symmetric(horizontal: 28.w, vertical: 20.h),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
-          elevation: 0,
+      child: IntrinsicHeight(
+        child: Row(
+          children: [
+            _buildStatItem(Icons.auto_awesome_motion_rounded, level.subjects.length.toString(), l10n.subjects),
+            VerticalDivider(color: Colors.white.withOpacity(0.2), indent: 8.h, endIndent: 8.h, width: 48.w),
+            _buildStatItem(Icons.grid_view_rounded, level.groups.length.toString(), l10n.groups),
+            const Spacer(),
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                ElevatedButton.icon(
+                  onPressed: () => _selectedTab == 0 
+                    ? _showAddSubjectDialog(context, widget.levelId) 
+                    : _showAddGroupDialog(context, widget.levelId, level.groups),
+                  icon: const Icon(Icons.add_rounded, size: 20),
+                  label: Text(_selectedTab == 0 ? l10n.addSubject : l10n.addGroups, 
+                    style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: AppColors.primaryBlue,
+                    padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 14.h),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+                    elevation: 0,
+                  ),
+                ),
+                8.h.ph,
+                Text(l10n.latestAvailableResources, 
+                  style: GoogleFonts.cairo(color: Colors.white.withOpacity(0.7), fontSize: 11.sp)),
+              ],
+            ),
+          ],
         ),
       ),
     );
@@ -222,13 +210,21 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
   Widget _buildStatItem(IconData icon, String count, String label) {
     return Row(
       children: [
-        Icon(icon, color: Colors.white70, size: 24.sp),
+        Container(
+          padding: EdgeInsets.all(12.w),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.15), 
+            borderRadius: BorderRadius.circular(14.r)
+          ),
+          child: Icon(icon, color: Colors.white, size: 24.sp),
+        ),
         16.w.pw,
         Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(count, style: GoogleFonts.poppins(fontSize: 24.sp, fontWeight: FontWeight.bold, color: Colors.white)),
-            Text(label, style: GoogleFonts.cairo(fontSize: 14.sp, color: Colors.white70)),
+            Text(count, style: GoogleFonts.poppins(fontSize: 24.sp, fontWeight: FontWeight.bold, color: Colors.white, height: 1.1)),
+            Text(label, style: GoogleFonts.cairo(fontSize: 13.sp, color: Colors.white.withOpacity(0.8), height: 1.1)),
           ],
         ),
       ],
@@ -236,44 +232,49 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
   }
 
   Widget _buildCustomTabPicker(AppLocalizations l10n) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 24.w),
-      child: Container(
-        padding: EdgeInsets.all(6.w),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16.r)),
-        child: Row(
-          children: [
-            Expanded(child: _buildTabItem(0, l10n.subjects, Icons.book_outlined, Icons.book_rounded)),
-            Expanded(child: _buildTabItem(1, l10n.groups, Icons.groups_outlined, Icons.groups_rounded)),
-          ],
-        ),
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: 24.w),
+      padding: EdgeInsets.all(6.w),
+      decoration: BoxDecoration(
+        color: Colors.grey[200], 
+        borderRadius: BorderRadius.circular(16.r)
+      ),
+      child: Row(
+        children: [
+          Expanded(child: _buildTabItem(0, l10n.subjects, Icons.book_rounded)),
+          Expanded(child: _buildTabItem(1, l10n.groups, Icons.groups_rounded)),
+        ],
       ),
     );
   }
 
-  Widget _buildTabItem(int index, String label, IconData icon, IconData activeIcon) {
+  Widget _buildTabItem(int index, String label, IconData icon) {
     final isSelected = _selectedTab == index;
-    return InkWell(
+    return GestureDetector(
       onTap: () => setState(() => _selectedTab = index),
-      borderRadius: BorderRadius.circular(12.r),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
+        duration: const Duration(milliseconds: 250),
         padding: EdgeInsets.symmetric(vertical: 12.h),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primaryBlue.withOpacity(0.05) : Colors.transparent,
+          color: isSelected ? Colors.white : Colors.transparent,
           borderRadius: BorderRadius.circular(12.r),
+          boxShadow: isSelected ? [
+            BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 4, offset: const Offset(0, 2))
+          ] : null,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(isSelected ? activeIcon : icon, color: isSelected ? AppColors.primaryBlue : Colors.grey[400], size: 20.sp),
-            12.w.pw,
+            Icon(icon, 
+              color: isSelected ? AppColors.primaryBlue : Colors.grey[500], 
+              size: 20.sp),
+            10.w.pw,
             Text(
               label,
               style: GoogleFonts.cairo(
-                fontSize: 16.sp,
+                fontSize: 15.sp,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                color: isSelected ? AppColors.primaryBlue : Colors.grey[500],
+                color: isSelected ? AppColors.primaryBlue : Colors.grey[600],
               ),
             ),
           ],
@@ -298,34 +299,47 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
       itemBuilder: (context, index) {
         final subject = subjects[index];
         return Container(
-          margin: EdgeInsets.only(bottom: 16.h),
-          child: HoverContainer(
-            padding: EdgeInsets.all(20.w),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16.r),
-              boxShadow: [
-                BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 10, offset: const Offset(0, 4)),
-              ],
-            ),
+          margin: EdgeInsets.only(bottom: 12.h),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16.r),
+            boxShadow: [
+              BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 10, offset: const Offset(0, 4)),
+            ],
+          ),
+          child: Padding(
+            padding: EdgeInsets.all(16.w),
             child: Row(
               children: [
-                _buildIndexBadge(index + 1),
+                Container(
+                  width: 45.w,
+                  height: 45.w,
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryBlue.withOpacity(0.08),
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                  child: Center(
+                    child: Text(
+                      '${index + 1}',
+                      style: GoogleFonts.poppins(fontWeight: FontWeight.bold, color: AppColors.primaryBlue, fontSize: 16.sp),
+                    ),
+                  ),
+                ),
                 20.w.pw,
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(subject.name, 
-                        style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 18.sp, color: const Color(0xFF1E293B))),
+                        style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16.sp, color: const Color(0xFF1E293B))),
                       Text(l10n.certifiedSubject, 
-                        style: GoogleFonts.cairo(fontSize: 12.sp, color: const Color(0xFF64748B))),
+                        style: GoogleFonts.cairo(fontSize: 11.sp, color: const Color(0xFF64748B))),
                     ],
                   ),
                 ),
                 _buildQuickActions(
                   onEdit: () => _showEditSubjectDialog(context, widget.levelId, subject),
-                  onDelete: () => context.read<FacultyManagementCubit>().deleteSubject(widget.levelId, subject.id),
+                  onDelete: () => _showDeleteSubjectConfirmation(context, subject),
                 ),
               ],
             ),
@@ -338,7 +352,7 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
   Widget _buildGroupsContent(BuildContext context, AppLocalizations l10n, List<GroupModel> groups) {
     if (groups.isEmpty) {
       return EmptyStateWidget(
-        title: l10n.noReservationsYet,
+        title: l10n.noGroupsFound,
         icon: Icons.groups_outlined,
         onRetry: () => _showAddGroupDialog(context, widget.levelId, groups),
         retryText: l10n.addGroups,
@@ -348,38 +362,31 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
     return GridView.builder(
       padding: EdgeInsets.all(24.w),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: MediaQuery.of(context).size.width > 1200 ? 5 : (MediaQuery.of(context).size.width > 800 ? 3 : 2),
-        crossAxisSpacing: 20.w,
-        mainAxisSpacing: 20.h,
-        childAspectRatio: 1,
+        crossAxisCount: MediaQuery.of(context).size.width > 1200 ? 6 : (MediaQuery.of(context).size.width > 800 ? 4 : 2),
+        crossAxisSpacing: 16.w,
+        mainAxisSpacing: 16.h,
+        mainAxisExtent: 160.h,
       ),
       itemCount: groups.length,
       itemBuilder: (context, index) {
         final group = groups[index];
-        return HoverContainer(
+        return Container(
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(24.r),
-            border: Border.all(color: const Color(0xFFF1F5F9)),
+            borderRadius: BorderRadius.circular(20.r),
             boxShadow: [
-              BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 10, offset: const Offset(0, 4)),
+              BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 10, offset: const Offset(0, 4)),
             ],
           ),
           child: Stack(
             children: [
               Positioned(
-                top: 8.h,
-                left: 8.w,
+                top: 5,
+                right: 5,
                 child: Row(
                   children: [
-                    IconButton(
-                      icon: Icon(Icons.edit_note_rounded, color: Colors.blue[300], size: 18),
-                      onPressed: () => _showEditGroupDialog(context, widget.levelId, group),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.close_rounded, color: Color(0xFFCBD5E1), size: 18),
-                      onPressed: () => context.read<FacultyManagementCubit>().deleteGroup(widget.levelId, group.id),
-                    ),
+                    _buildSmallActionBtn(Icons.edit_outlined, Colors.blue[600]!, () => _showEditGroupDialog(context, widget.levelId, group)),
+                    _buildSmallActionBtn(Icons.delete_outline_rounded, Colors.red[400]!, () => _showDeleteGroupConfirmation(context, group)),
                   ],
                 ),
               ),
@@ -388,29 +395,22 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Container(
-                      width: 70.w,
-                      height: 70.w,
+                      width: 50.w,
+                      height: 50.w,
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFFFB923C), Color(0xFFEA580C)], // Modern Orange
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
+                        color: AppColors.primaryBlue.withOpacity(0.08),
                         shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(color: const Color(0xFFEA580C).withOpacity(0.3), blurRadius: 12, offset: const Offset(0, 6)),
-                        ],
                       ),
                       child: Center(
                         child: Text(
                           group.name,
-                          style: GoogleFonts.poppins(fontSize: 32.sp, fontWeight: FontWeight.bold, color: Colors.white),
+                          style: GoogleFonts.poppins(fontSize: 22.sp, fontWeight: FontWeight.bold, color: AppColors.primaryBlue),
                         ),
                       ),
                     ),
-                    16.h.ph,
+                    12.h.ph,
                     Text('${l10n.group} ${group.name}', 
-                      style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16.sp, color: const Color(0xFF1E293B))),
+                      style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 14.sp, color: const Color(0xFF1E293B))),
                   ],
                 ),
               ),
@@ -421,13 +421,13 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
     );
   }
 
-  Widget _buildIndexBadge(int index) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
-      decoration: BoxDecoration(color: const Color(0xFFF1F5F9), borderRadius: BorderRadius.circular(10.r)),
-      child: Text(
-        index < 10 ? '0$index' : '$index',
-        style: GoogleFonts.poppins(fontWeight: FontWeight.bold, color: const Color(0xFF334155), fontSize: 16.sp),
+  Widget _buildSmallActionBtn(IconData icon, Color color, VoidCallback onTap) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8.r),
+      child: Container(
+        padding: EdgeInsets.all(6.w),
+        child: Icon(icon, color: color, size: 16.sp),
       ),
     );
   }
@@ -435,19 +435,60 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
   Widget _buildQuickActions({required VoidCallback onEdit, required VoidCallback onDelete}) {
     return Row(
       children: [
-        IconButton(
-          icon: Icon(Icons.edit_note_rounded, color: Colors.blue[300]),
-          onPressed: onEdit,
-        ),
-        IconButton(
-          icon: Icon(Icons.delete_sweep_rounded, color: Colors.red[300]),
-          onPressed: onDelete,
-        ),
+        _buildSmallActionBtn(Icons.edit_outlined, Colors.blue[600]!, onEdit),
+        8.w.pw,
+        _buildSmallActionBtn(Icons.delete_outline_rounded, Colors.red[400]!, onDelete),
       ],
     );
   }
 
+  void _showDeleteSubjectConfirmation(BuildContext context, SubjectModel subject) {
+    final l10n = AppLocalizations.of(context)!;
+    final cubit = context.read<FacultyManagementCubit>();
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
+        title: Text(l10n.delete, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+        content: Text(l10n.thisActionCannotBeUndone, style: GoogleFonts.cairo()),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(l10n.cancel, style: GoogleFonts.cairo())),
+          ElevatedButton(
+            onPressed: () {
+              cubit.deleteSubject(widget.levelId, subject.id);
+              Navigator.pop(dialogContext);
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
+            child: Text(l10n.delete, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+  }
 
+  void _showDeleteGroupConfirmation(BuildContext context, GroupModel group) {
+    final l10n = AppLocalizations.of(context)!;
+    final cubit = context.read<FacultyManagementCubit>();
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
+        title: Text(l10n.delete, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+        content: Text(l10n.thisActionCannotBeUndone, style: GoogleFonts.cairo()),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(l10n.cancel, style: GoogleFonts.cairo())),
+          ElevatedButton(
+            onPressed: () {
+              cubit.deleteGroup(widget.levelId, group.id);
+              Navigator.pop(dialogContext);
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
+            child: Text(l10n.delete, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+  }
 
   void _showAddSubjectDialog(BuildContext context, int levelId) {
     final l10n = AppLocalizations.of(context)!;
@@ -457,11 +498,12 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
       title: l10n.addNewSubject,
       content: TextField(
         controller: controller,
+        autofocus: true,
         decoration: InputDecoration(
           hintText: l10n.subjectName,
           hintStyle: GoogleFonts.cairo(color: Colors.grey[400]),
           filled: true,
-          fillColor: Colors.grey[50],
+          fillColor: Colors.grey[100],
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: BorderSide.none),
           prefixIcon: const Icon(Icons.book_rounded, color: AppColors.primaryBlue),
         ),
@@ -484,9 +526,10 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
       title: l10n.editSubject,
       content: TextField(
         controller: controller,
+        autofocus: true,
         decoration: InputDecoration(
           filled: true,
-          fillColor: Colors.grey[50],
+          fillColor: Colors.grey[100],
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: BorderSide.none),
         ),
         style: GoogleFonts.cairo(),
@@ -547,15 +590,15 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
                         height: 50.w,
                         decoration: BoxDecoration(
                           color: isSelected 
-                            ? const Color(0xFF0EA5E9) 
+                            ? AppColors.primaryBlue 
                             : (isExisting ? Colors.grey[100] : Colors.white),
                           borderRadius: BorderRadius.circular(12.r),
                           border: Border.all(
                             color: isSelected 
-                              ? const Color(0xFF0EA5E9) 
+                              ? AppColors.primaryBlue 
                               : (isExisting ? Colors.grey[200]! : Colors.grey[300]!),
                           ),
-                          boxShadow: isSelected ? [BoxShadow(color: const Color(0xFF0EA5E9).withOpacity(0.3), blurRadius: 8, offset: const Offset(0, 4))] : [],
+                          boxShadow: isSelected ? [BoxShadow(color: AppColors.primaryBlue.withOpacity(0.3), blurRadius: 8, offset: const Offset(0, 4))] : [],
                         ),
                         child: Center(
                           child: Text(
@@ -612,16 +655,17 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
         content: content,
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: Text(l10n.cancel, style: GoogleFonts.cairo(color: Colors.grey)),
           ),
           ElevatedButton(
             onPressed: onConfirm,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primaryBlue,
+              foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
             ),
-            child: Text(l10n.saveChanges, style: GoogleFonts.cairo(fontWeight: FontWeight.bold, color: Colors.white)),
+            child: Text(l10n.saveChanges, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -635,9 +679,10 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
       title: 'تعديل المجموعة',
       content: TextField(
         controller: controller,
+        autofocus: true,
         decoration: InputDecoration(
           filled: true,
-          fillColor: Colors.grey[50],
+          fillColor: Colors.grey[100],
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: BorderSide.none),
         ),
         style: GoogleFonts.cairo(),

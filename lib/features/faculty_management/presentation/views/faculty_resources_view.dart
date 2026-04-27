@@ -67,9 +67,18 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
 
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(message),
+              content: Row(
+                children: [
+                  const Icon(Icons.check_circle_rounded, color: Colors.white),
+                  12.w.pw,
+                  Expanded(child: Text(message, style: GoogleFonts.cairo(fontWeight: FontWeight.w500))),
+                ],
+              ),
               backgroundColor: AppColors.success,
               behavior: SnackBarBehavior.floating,
+              margin: EdgeInsets.all(16.w),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
+              elevation: 8,
             ),
           );
         }
@@ -77,173 +86,209 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
         if (state.errorMessage != null) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(state.errorMessage!),
+              content: Row(
+                children: [
+                  const Icon(Icons.error_rounded, color: Colors.white),
+                  12.w.pw,
+                  Expanded(child: Text(state.errorMessage!, style: GoogleFonts.cairo(fontWeight: FontWeight.w500))),
+                ],
+              ),
               backgroundColor: AppColors.error,
               behavior: SnackBarBehavior.floating,
+              margin: EdgeInsets.all(16.w),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
+              elevation: 8,
             ),
           );
         }
       },
       builder: (context, state) {
         return Scaffold(
-          backgroundColor: const Color(0xFFF8FAFC),
-          appBar: _buildAppBar(l10n),
-          body: state.isLoading 
-            ? const Center(child: CircularProgressIndicator(color: AppColors.primaryBlue))
-            : Column(
-                children: [
-                  _buildHeaderStats(l10n, state),
-                  _buildCustomTabPicker(l10n),
-                  Expanded(
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 300),
+          backgroundColor: const Color(0xFFF0F2F5),
+          appBar: _buildModernAppBar(l10n),
+          body: Column(
+            children: [
+              _buildModernHeader(l10n, state),
+              16.h.ph,
+              _buildCustomTabPicker(l10n),
+              Expanded(
+                child: state.isLoading 
+                  ? const Center(child: CircularProgressIndicator(color: AppColors.primaryBlue))
+                  : AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 400),
                       child: _selectedTab == 0 
                         ? _buildDoctorsList(context, state, l10n)
                         : _buildDepartmentsList(context, state, l10n),
                     ),
-                  ),
-                ],
               ),
+            ],
+          ),
         );
       },
     );
   }
 
-  PreferredSizeWidget _buildAppBar(AppLocalizations l10n) {
+  PreferredSizeWidget _buildModernAppBar(AppLocalizations l10n) {
     return AppBar(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.primaryBlue,
       elevation: 0,
       centerTitle: false,
-      automaticallyImplyLeading: false,
+      automaticallyImplyLeading: true,
       title: Text(l10n.facultyResources, 
-        style: GoogleFonts.cairo(fontSize: 22.sp, fontWeight: FontWeight.bold, color: const Color(0xFF1E293B))),
+        style: GoogleFonts.cairo(fontSize: 22.sp, fontWeight: FontWeight.bold, color: Colors.white)),
       actions: [
         IconButton(
           onPressed: () {},
-          icon: const Icon(Icons.help_outline_rounded, color: Color(0xFF64748B)),
+          icon: const Icon(Icons.help_outline_rounded, color: Colors.white70),
         ),
-        20.w.pw,
+        12.w.pw,
       ],
     );
   }
 
-  Widget _buildHeaderStats(AppLocalizations l10n, FacultyManagementState state) {
+  Widget _buildModernHeader(AppLocalizations l10n, FacultyManagementState state) {
     return Container(
       width: double.infinity,
-      margin: EdgeInsets.all(24.w),
-      padding: EdgeInsets.all(40.w),
+      padding: EdgeInsets.fromLTRB(24.w, 8.h, 24.w, 32.h),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF2C6D9E), Color(0xFF1B4D73)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: AppColors.primaryBlue,
         borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(60.r),
-          topRight: Radius.circular(15.r),
-          bottomLeft: Radius.circular(15.r),
-          bottomRight: Radius.circular(60.r),
+          bottomLeft: Radius.circular(40.r),
+          bottomRight: Radius.circular(40.r),
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF2C6D9E).withOpacity(0.25),
-            blurRadius: 30,
-            offset: const Offset(0, 15),
+            color: AppColors.primaryBlue.withOpacity(0.3),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
           ),
         ],
       ),
-      child: Row(
-        children: [
-          _buildStatItem(Icons.person_outline_rounded, state.doctors.length.toString(), l10n.doctors),
-          Container(width: 1, height: 50, color: Colors.white12, margin: EdgeInsets.symmetric(horizontal: 40.w)),
-          _buildStatItem(Icons.business_center_outlined, state.departments.length.toString(), l10n.departments),
-          const Spacer(),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              ElevatedButton.icon(
-                onPressed: () => _selectedTab == 0 
-                  ? _showAddDoctorDialog(context, state.departments) 
-                  : _showAddDepartmentDialog(context),
-                icon: const Icon(Icons.add_rounded, size: 20, color: Color(0xFF2C6D9E)),
-                label: Text(_selectedTab == 0 ? l10n.addFacultyStaff : l10n.addNewDepartment, 
-                  style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 14.sp, color: const Color(0xFF2C6D9E))),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: const Color(0xFF2C6D9E),
-                  padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 18.h),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
-                  elevation: 0,
-                ),
-              ),
-              12.h.ph,
-              Text(l10n.latestAvailableResources, style: GoogleFonts.cairo(color: Colors.white60, fontSize: 12.sp)),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatItem(IconData icon, String count, String label) {
-    return Row(
-      children: [
-        Container(
-          padding: EdgeInsets.all(12.w),
-          decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(16.r)),
-          child: Icon(icon, color: Colors.white70, size: 28.sp),
+      child: Container(
+        padding: EdgeInsets.all(24.w),
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.12),
+          borderRadius: BorderRadius.circular(30.r),
+          border: Border.all(color: Colors.white.withOpacity(0.2)),
         ),
-        20.w.pw,
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Column(
           children: [
-            Text(count, style: GoogleFonts.poppins(fontSize: 28.sp, fontWeight: FontWeight.bold, color: Colors.white)),
-            Text(label, style: GoogleFonts.cairo(fontSize: 14.sp, color: Colors.white60)),
+            Row(
+              children: [
+                Container(
+                  padding: EdgeInsets.all(16.w),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20.r),
+                    boxShadow: [
+                      BoxShadow(color: Colors.black12, blurRadius: 10, offset: const Offset(0, 5)),
+                    ],
+                  ),
+                  child: Icon(
+                    _selectedTab == 0 ? Icons.people_alt_rounded : Icons.account_balance_rounded, 
+                    color: AppColors.primaryBlue, 
+                    size: 30.sp
+                  ),
+                ),
+                20.w.pw,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _selectedTab == 0 ? l10n.doctors : l10n.departments,
+                        style: GoogleFonts.cairo(
+                          fontSize: 22.sp,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                      Text(
+                        _selectedTab == 0 
+                          ? '${state.doctors.length} ${l10n.doctors}' 
+                          : '${state.departments.length} ${l10n.departments}',
+                        style: GoogleFonts.cairo(
+                          fontSize: 13.sp,
+                          color: Colors.white.withOpacity(0.7),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                ElevatedButton.icon(
+                  onPressed: () => _selectedTab == 0 
+                    ? _showAddDoctorDialog(context, state.departments) 
+                    : _showAddDepartmentDialog(context),
+                  icon: const Icon(Icons.add_circle_outline_rounded, size: 20),
+                  label: Text(_selectedTab == 0 ? l10n.addFacultyStaff : l10n.addNewDepartment, 
+                    style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: AppColors.primaryBlue,
+                    padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
+                    elevation: 0,
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
-      ],
+      ),
     );
   }
 
   Widget _buildCustomTabPicker(AppLocalizations l10n) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 24.w),
-      child: Container(
-        padding: EdgeInsets.all(6.w),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16.r)),
-        child: Row(
-          children: [
-            Expanded(child: _buildTabItem(0, l10n.doctors, Icons.person_search_outlined)),
-            Expanded(child: _buildTabItem(1, l10n.departments, Icons.account_balance_outlined)),
-          ],
-        ),
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: 24.w),
+      padding: EdgeInsets.all(8.w),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22.r),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 10, offset: const Offset(0, 4)),
+        ],
+      ),
+      child: Row(
+        children: [
+          Expanded(child: _buildTabItem(0, l10n.doctors, Icons.person_search_rounded)),
+          Expanded(child: _buildTabItem(1, l10n.departments, Icons.account_balance_rounded)),
+        ],
       ),
     );
   }
 
   Widget _buildTabItem(int index, String label, IconData icon) {
     final isSelected = _selectedTab == index;
-    return InkWell(
+    return GestureDetector(
       onTap: () => setState(() => _selectedTab = index),
-      borderRadius: BorderRadius.circular(12.r),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
+        duration: const Duration(milliseconds: 300),
         padding: EdgeInsets.symmetric(vertical: 14.h),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF2C6D9E).withOpacity(0.08) : Colors.transparent,
-          borderRadius: BorderRadius.circular(12.r),
+          gradient: isSelected ? LinearGradient(
+            colors: [AppColors.primaryBlue, AppColors.primaryBlue.withBlue(180)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ) : null,
+          borderRadius: BorderRadius.circular(16.r),
+          boxShadow: isSelected ? [
+            BoxShadow(color: AppColors.primaryBlue.withOpacity(0.3), blurRadius: 12, offset: const Offset(0, 6))
+          ] : null,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: isSelected ? const Color(0xFF2C6D9E) : Colors.grey[400], size: 22.sp),
+            Icon(icon, 
+              color: isSelected ? Colors.white : Colors.grey[400], 
+              size: 20.sp),
             12.w.pw,
             Text(
               label,
               style: GoogleFonts.cairo(
-                fontSize: 16.sp,
+                fontSize: 15.sp,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                color: isSelected ? const Color(0xFF2C6D9E) : Colors.grey[500],
+                color: isSelected ? Colors.white : Colors.grey[500],
               ),
             ),
           ],
@@ -275,7 +320,7 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
         crossAxisCount: MediaQuery.of(context).size.width > 1200 ? 5 : (MediaQuery.of(context).size.width > 800 ? 3 : 1),
         crossAxisSpacing: 20.w,
         mainAxisSpacing: 20.h,
-        mainAxisExtent: 320.h, // Significantly increased for responsiveness
+        mainAxisExtent: 290.h,
       ),
       itemCount: state.doctors.length,
       itemBuilder: (context, index) {
@@ -284,7 +329,7 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
           name: doctor.name,
           department: doctor.department,
           onEdit: () => _showEditDoctorDialog(context, doctor, state.departments),
-          onDelete: () => context.read<FacultyManagementCubit>().deleteDoctor(doctor.id),
+          onDelete: () => _showDeleteMemberConfirmation(context, doctor),
         );
       },
     );
@@ -313,7 +358,7 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
         crossAxisCount: MediaQuery.of(context).size.width > 1200 ? 5 : (MediaQuery.of(context).size.width > 800 ? 3 : 1),
         crossAxisSpacing: 20.w,
         mainAxisSpacing: 20.h,
-        mainAxisExtent: 320.h, // Standardized to 320 to prevent any overflow
+        mainAxisExtent: 290.h,
       ),
       itemCount: state.departments.length,
       itemBuilder: (context, index) {
@@ -321,31 +366,73 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
         return DepartmentCard(
           name: dept.name,
           onEdit: () => _showEditDepartmentDialog(context, dept),
-          onDelete: () => context.read<FacultyManagementCubit>().deleteDepartment(dept.id),
+          onDelete: () => _showDeleteDeptConfirmation(context, dept),
         );
       },
     );
   }
 
-  Widget _buildIconBox(IconData icon, Color color) {
-    return Container(
-      padding: EdgeInsets.all(12.w),
-      decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(12.r)),
-      child: Icon(icon, color: color, size: 24.sp),
+  void _showDeleteMemberConfirmation(BuildContext context, DoctorModel doctor) {
+    final l10n = AppLocalizations.of(context)!;
+    final cubit = context.read<FacultyManagementCubit>();
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.r)),
+        title: Text(l10n.delete, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+        content: Text(l10n.thisActionCannotBeUndone, style: GoogleFonts.cairo()),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(l10n.cancel, style: GoogleFonts.cairo(color: Colors.grey[600], fontWeight: FontWeight.bold))),
+          ElevatedButton(
+            onPressed: () {
+              cubit.deleteDoctor(doctor.id);
+              Navigator.pop(dialogContext);
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red, 
+              foregroundColor: Colors.white,
+              padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+              elevation: 0,
+            ),
+            child: Text(l10n.delete, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+          ),
+          12.w.pw,
+        ],
+      ),
     );
   }
 
-  Widget _buildActionMenu({required VoidCallback onEdit, required VoidCallback onDelete}) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        IconButton(icon: const Icon(Icons.edit_note_rounded, color: Colors.blue), onPressed: onEdit),
-        IconButton(icon: const Icon(Icons.delete_sweep_rounded, color: Colors.red), onPressed: onDelete),
-      ],
+  void _showDeleteDeptConfirmation(BuildContext context, DepartmentModel dept) {
+    final l10n = AppLocalizations.of(context)!;
+    final cubit = context.read<FacultyManagementCubit>();
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.r)),
+        title: Text(l10n.delete, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+        content: Text(l10n.thisActionCannotBeUndone, style: GoogleFonts.cairo()),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(l10n.cancel, style: GoogleFonts.cairo(color: Colors.grey[600], fontWeight: FontWeight.bold))),
+          ElevatedButton(
+            onPressed: () {
+              cubit.deleteDepartment(dept.id);
+              Navigator.pop(dialogContext);
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red, 
+              foregroundColor: Colors.white,
+              padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+              elevation: 0,
+            ),
+            child: Text(l10n.delete, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+          ),
+          12.w.pw,
+        ],
+      ),
     );
   }
-
-
 
   void _showAddDoctorDialog(BuildContext context, List<DepartmentModel> departments) {
     _showMemberDialog(context, departments: departments);
@@ -363,8 +450,8 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
 
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.r)),
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26.r)),
         title: Text(doctor == null ? l10n.addNewMember : l10n.editData, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -375,15 +462,17 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
               decoration: InputDecoration(
                 hintText: l10n.doctorName,
                 filled: true,
-                fillColor: const Color(0xFFF8FAFC),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(16.r), borderSide: BorderSide.none),
-                prefixIcon: const Icon(Icons.person_outline_rounded, color: Color(0xFF2C6D9E)),
+                fillColor: Colors.grey[50],
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(16.r), borderSide: BorderSide(color: Colors.grey[200]!)),
+                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16.r), borderSide: const BorderSide(color: AppColors.primaryBlue, width: 2)),
+                prefixIcon: const Icon(Icons.person_rounded, color: AppColors.primaryBlue),
               ),
+              style: GoogleFonts.cairo(),
             ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel, style: GoogleFonts.cairo(color: Colors.grey))),
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(l10n.cancel, style: GoogleFonts.cairo(color: Colors.grey[600], fontWeight: FontWeight.bold))),
           ElevatedButton(
             onPressed: () {
               if (nameController.text.isNotEmpty) {
@@ -392,15 +481,19 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
                 } else {
                   cubit.updateDoctor(doctor.id, nameController.text, facultyId);
                 }
-                Navigator.pop(context);
+                Navigator.pop(dialogContext);
               }
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF2C6D9E),
+              backgroundColor: AppColors.primaryBlue,
+              foregroundColor: Colors.white,
+              padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+              elevation: 0,
             ),
-            child: Text(l10n.saveChanges, style: GoogleFonts.cairo(color: Colors.white, fontWeight: FontWeight.bold)),
+            child: Text(l10n.saveChanges, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
           ),
+          12.w.pw,
         ],
       ),
     );
@@ -422,20 +515,24 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
 
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.r)),
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26.r)),
         title: Text(dept == null ? l10n.addNewDepartment : l10n.editDepartment, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
         content: TextField(
           controller: controller,
+          autofocus: true,
           decoration: InputDecoration(
             hintText: l10n.departmentName,
             filled: true,
-            fillColor: const Color(0xFFF8FAFC),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(16.r), borderSide: BorderSide.none),
+            fillColor: Colors.grey[50],
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(16.r), borderSide: BorderSide(color: Colors.grey[200]!)),
+            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16.r), borderSide: const BorderSide(color: AppColors.primaryBlue, width: 2)),
+            prefixIcon: const Icon(Icons.business_rounded, color: AppColors.primaryBlue),
           ),
+          style: GoogleFonts.cairo(),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel, style: GoogleFonts.cairo(color: Colors.grey))),
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(l10n.cancel, style: GoogleFonts.cairo(color: Colors.grey[600], fontWeight: FontWeight.bold))),
           ElevatedButton(
             onPressed: () {
               if (controller.text.isNotEmpty) {
@@ -444,22 +541,26 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
                 } else {
                   cubit.updateDepartment(dept.id, controller.text, facultyId);
                 }
-                Navigator.pop(context);
+                Navigator.pop(dialogContext);
               }
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF2C6D9E),
+              backgroundColor: AppColors.primaryBlue,
+              foregroundColor: Colors.white,
+              padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+              elevation: 0,
             ),
-            child: Text(l10n.saveChanges, style: GoogleFonts.cairo(color: Colors.white, fontWeight: FontWeight.bold)),
+            child: Text(l10n.saveChanges, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
           ),
+          12.w.pw,
         ],
       ),
     );
   }
 }
 
-class MemberCard extends StatelessWidget {
+class MemberCard extends StatefulWidget {
   final String name;
   final String? department;
   final VoidCallback onEdit;
@@ -474,101 +575,120 @@ class MemberCard extends StatelessWidget {
   });
 
   @override
+  State<MemberCard> createState() => _MemberCardState();
+}
+
+class _MemberCardState extends State<MemberCard> {
+  bool _isHovered = false;
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(30.r),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2C6D9E).withOpacity(0.05),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
-        border: Border.all(color: const Color(0xFFF1F5F9), width: 1.5),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(30.r),
-        child: Stack(
-          children: [
-            // Top Accent
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: 60.h,
-              child: Container(color: const Color(0xFFF8FAFC)),
-            ),
-            Padding(
-              padding: EdgeInsets.all(20.w),
-              child: Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _buildActionCircle(Icons.edit_note_rounded, Colors.blue, onEdit),
-                      _buildActionCircle(Icons.delete_sweep_rounded, Colors.red, onDelete),
-                    ],
-                  ),
-                  CircleAvatar(
-                    radius: 40.r,
-                    backgroundColor: Colors.white,
-                    child: CircleAvatar(
-                      radius: 36.r,
-                      backgroundColor: const Color(0xFFF1F5F9),
-                      child: Icon(Icons.person_rounded, size: 45.sp, color: const Color(0xFF2C6D9E)),
-                    ),
-                  ),
-                  16.h.ph,
-                  Text(
-                    name, 
-                    style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16.sp, color: const Color(0xFF1E293B)), 
-                    textAlign: TextAlign.center, 
-                    maxLines: 2, 
-                    overflow: TextOverflow.ellipsis
-                  ),
-                  if (department != null && department!.isNotEmpty) ...[
-                    8.h.ph,
-                    Container(
-                      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF2C6D9E).withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(20.r),
-                      ),
-                      child: Text(
-                        department!, 
-                        style: GoogleFonts.cairo(fontSize: 10.sp, color: const Color(0xFF2C6D9E), fontWeight: FontWeight.bold)
-                      ),
-                    ),
-                  ] else ...[
-                    8.h.ph,
-                    Text(l10n.facultyStaff, style: GoogleFonts.cairo(fontSize: 12.sp, color: Colors.grey[400])),
-                  ],
-                ],
-              ),
+    return MouseRegion(
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 300),
+        transform: Matrix4.translationValues(0, _isHovered ? -8 : 0, 0),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(28.r),
+          boxShadow: [
+            BoxShadow(
+              color: _isHovered ? AppColors.primaryBlue.withOpacity(0.12) : Colors.black.withOpacity(0.04),
+              blurRadius: _isHovered ? 25 : 15,
+              offset: Offset(0, _isHovered ? 12 : 8),
             ),
           ],
+          border: Border.all(color: _isHovered ? AppColors.primaryBlue.withOpacity(0.3) : Colors.white, width: 2),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(28.r),
+          child: Stack(
+            children: [
+              Positioned(
+                top: -15,
+                right: -15,
+                child: Icon(
+                  Icons.person_rounded,
+                  size: 110.sp,
+                  color: AppColors.primaryBlue.withOpacity(0.04),
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.all(20.w),
+                child: Column(
+                  children: [
+                    Container(
+                      width: 55.w,
+                      height: 55.w,
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryBlue.withOpacity(0.08),
+                        borderRadius: BorderRadius.circular(18.r),
+                      ),
+                      child: Icon(Icons.person_rounded, color: AppColors.primaryBlue, size: 28.sp),
+                    ),
+                    18.h.ph,
+                    Text(
+                      widget.name, 
+                      style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 17.sp, color: const Color(0xFF1E293B), height: 1.2), 
+                      textAlign: TextAlign.center, 
+                      maxLines: 2, 
+                      overflow: TextOverflow.ellipsis
+                    ),
+                    8.h.ph,
+                    if (widget.department != null && widget.department!.isNotEmpty) 
+                      Container(
+                        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryBlue.withOpacity(0.06),
+                          borderRadius: BorderRadius.circular(12.r),
+                          border: Border.all(color: AppColors.primaryBlue.withOpacity(0.1)),
+                        ),
+                        child: Text(
+                          widget.department!, 
+                          style: GoogleFonts.cairo(fontSize: 11.sp, color: AppColors.primaryBlue, fontWeight: FontWeight.bold)
+                        ),
+                      )
+                    else
+                      Text(l10n.facultyStaff, style: GoogleFonts.cairo(fontSize: 13.sp, color: Colors.grey[400])),
+                    const Spacer(),
+                    const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _buildActionBtn(Icons.edit_note_rounded, Colors.blue[600]!, widget.onEdit),
+                        16.w.pw,
+                        _buildActionBtn(Icons.delete_outline_rounded, Colors.red[400]!, widget.onDelete),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildActionCircle(IconData icon, Color color, VoidCallback onTap) {
+  Widget _buildActionBtn(IconData icon, Color color, VoidCallback onTap) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12.r),
       child: Container(
-        padding: EdgeInsets.all(8.w),
-        decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.all(color: const Color(0xFFF1F5F9))),
-        child: Icon(icon, color: color, size: 20.sp),
+        padding: EdgeInsets.all(10.w),
+        decoration: BoxDecoration(
+          color: color.withOpacity(0.08),
+          borderRadius: BorderRadius.circular(12.r),
+        ),
+        child: Icon(icon, color: color, size: 22.sp),
       ),
     );
   }
 }
 
-class DepartmentCard extends StatelessWidget {
+class DepartmentCard extends StatefulWidget {
   final String name;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
@@ -581,84 +701,100 @@ class DepartmentCard extends StatelessWidget {
   });
 
   @override
+  State<DepartmentCard> createState() => _DepartmentCardState();
+}
+
+class _DepartmentCardState extends State<DepartmentCard> {
+  bool _isHovered = false;
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(30.r),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2C6D9E).withOpacity(0.05),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
-        border: Border.all(color: const Color(0xFFF1F5F9), width: 1.5),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(30.r),
-        child: Stack(
-          children: [
-            // Top Accent
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: 60.h,
-              child: Container(color: const Color(0xFFF8FAFC)),
-            ),
-            Padding(
-              padding: EdgeInsets.all(20.w),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _buildActionCircle(Icons.edit_note_rounded, Colors.blue, onEdit),
-                      _buildActionCircle(Icons.delete_sweep_rounded, Colors.red, onDelete),
-                    ],
-                  ),
-                  10.h.ph,
-                  Container(
-                    padding: EdgeInsets.all(16.w),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10),
-                      ],
-                    ),
-                    child: Icon(Icons.account_balance_rounded, color: const Color(0xFF2C6D9E), size: 35.sp),
-                  ),
-                  20.h.ph,
-                  Text(
-                    name, 
-                    style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 18.sp, color: const Color(0xFF1E293B)), 
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  8.h.ph,
-                  Text(l10n.certifiedDepartment, style: GoogleFonts.cairo(fontSize: 12.sp, color: Colors.grey[400])),
-                ],
-              ),
+    return MouseRegion(
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 300),
+        transform: Matrix4.translationValues(0, _isHovered ? -8 : 0, 0),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(28.r),
+          boxShadow: [
+            BoxShadow(
+              color: _isHovered ? AppColors.primaryBlue.withOpacity(0.12) : Colors.black.withOpacity(0.04),
+              blurRadius: _isHovered ? 25 : 15,
+              offset: Offset(0, _isHovered ? 12 : 8),
             ),
           ],
+          border: Border.all(color: _isHovered ? AppColors.primaryBlue.withOpacity(0.3) : Colors.white, width: 2),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(28.r),
+          child: Stack(
+            children: [
+              Positioned(
+                top: -15,
+                right: -15,
+                child: Icon(
+                  Icons.account_balance_rounded,
+                  size: 110.sp,
+                  color: AppColors.primaryBlue.withOpacity(0.04),
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.all(20.w),
+                child: Column(
+                  children: [
+                    Container(
+                      width: 55.w,
+                      height: 55.w,
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryBlue.withOpacity(0.08),
+                        borderRadius: BorderRadius.circular(18.r),
+                      ),
+                      child: Icon(Icons.account_balance_rounded, color: AppColors.primaryBlue, size: 28.sp),
+                    ),
+                    20.h.ph,
+                    Text(
+                      widget.name, 
+                      style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 18.sp, color: const Color(0xFF1E293B), height: 1.2), 
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    8.h.ph,
+                    Text(l10n.certifiedDepartment, style: GoogleFonts.cairo(fontSize: 13.sp, color: Colors.grey[400])),
+                    const Spacer(),
+                    const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _buildActionBtn(Icons.edit_note_rounded, Colors.blue[600]!, widget.onEdit),
+                        16.w.pw,
+                        _buildActionBtn(Icons.delete_outline_rounded, Colors.red[400]!, widget.onDelete),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildActionCircle(IconData icon, Color color, VoidCallback onTap) {
+  Widget _buildActionBtn(IconData icon, Color color, VoidCallback onTap) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12.r),
       child: Container(
-        padding: EdgeInsets.all(8.w),
-        decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.all(color: const Color(0xFFF1F5F9))),
-        child: Icon(icon, color: color, size: 20.sp),
+        padding: EdgeInsets.all(10.w),
+        decoration: BoxDecoration(
+          color: color.withOpacity(0.08),
+          borderRadius: BorderRadius.circular(12.r),
+        ),
+        child: Icon(icon, color: color, size: 22.sp),
       ),
     );
   }

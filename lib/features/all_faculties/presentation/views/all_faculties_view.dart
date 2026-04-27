@@ -28,104 +28,100 @@ class _AllFacultiesViewState extends State<AllFacultiesView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF0F2F5),
-      appBar: _buildModernAppBar(context),
+      backgroundColor: const Color(0xFFF8FAFC),
       body: Column(
         children: [
-          _buildModernHeader(context),
+          _buildPremiumHeader(context),
           Expanded(child: _buildFacultiesGrid()),
         ],
       ),
     );
   }
 
-  PreferredSizeWidget _buildModernAppBar(BuildContext context) {
-    return AppBar(
-      backgroundColor: const Color(0xFF12527F), // AppColors.primaryBlue
-      elevation: 0,
-      centerTitle: false,
-      automaticallyImplyLeading: false, // Since it's a main layout page
-      title: Text(
-        AppLocalizations.of(context)!.allFaculties,
-        style: GoogleFonts.cairo(
-          fontSize: 22.sp,
-          fontWeight: FontWeight.bold,
-          color: Colors.white,
-        ),
-      ),
-      actions: [
-        IconButton(
-          onPressed: () {},
-          icon: const Icon(Icons.help_outline_rounded, color: Colors.white70),
-        ),
-        12.w.pw,
-      ],
-    );
-  }
-
-  Widget _buildModernHeader(BuildContext context) {
+  Widget _buildPremiumHeader(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.fromLTRB(24.w, 8.h, 24.w, 32.h),
+      padding: EdgeInsets.only(
+        top: MediaQuery.of(context).padding.top + 20.h,
+        bottom: 32.h,
+        left: 24.w,
+        right: 24.w,
+      ),
       decoration: BoxDecoration(
-        color: const Color(0xFF12527F),
+        gradient: const LinearGradient(
+          colors: [Color(0xFF0F172A), Color(0xFF1E293B), Color(0xFF12527F)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
         borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(40.r),
-          bottomRight: Radius.circular(40.r),
+          bottomLeft: Radius.circular(32.r),
+          bottomRight: Radius.circular(32.r),
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF12527F).withOpacity(0.3),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
+            color: const Color(0xFF12527F).withValues(alpha: 0.3),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
-      child: Container(
-        padding: EdgeInsets.all(24.w),
-        decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.12),
-          borderRadius: BorderRadius.circular(30.r),
-          border: Border.all(color: Colors.white.withOpacity(0.2)),
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: EdgeInsets.all(16.w),
+      child: Stack(
+        children: [
+          Positioned(
+            top: -50,
+            right: -50,
+            child: Container(
+              width: 150.r,
+              height: 150.r,
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20.r),
-                boxShadow: [
-                  BoxShadow(color: Colors.black12, blurRadius: 10, offset: const Offset(0, 5)),
-                ],
+                shape: BoxShape.circle,
+                color: Colors.white.withValues(alpha: 0.04),
               ),
-              child: Icon(Icons.account_balance_rounded, color: const Color(0xFF12527F), size: 30.sp),
             ),
-            20.w.pw,
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    AppLocalizations.of(context)!.allFaculties,
-                    style: GoogleFonts.cairo(
-                      fontSize: 22.sp,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                  Container(
+                    padding: EdgeInsets.all(12.r),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(16.r),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
                     ),
+                    child: Icon(Icons.account_balance_rounded, color: Colors.white, size: 28.sp),
                   ),
-                  Text(
-                    AppLocalizations.of(context)!.exploreAllFacultiesAndTheirLectureHalls,
-                    style: GoogleFonts.cairo(
-                      fontSize: 13.sp,
-                      color: Colors.white.withOpacity(0.7),
-                    ),
+                  IconButton(
+                    onPressed: () {},
+                    icon: Icon(Icons.help_outline_rounded, color: Colors.white.withValues(alpha: 0.7), size: 24.sp),
                   ),
                 ],
               ),
-            ),
-          ],
-        ),
+              24.h.ph,
+              Text(
+                AppLocalizations.of(context)!.allFaculties,
+                style: GoogleFonts.cairo(
+                  fontSize: 28.sp,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                  height: 1.2,
+                ),
+              ),
+              8.h.ph,
+              Text(
+                AppLocalizations.of(context)!.exploreAllFacultiesAndTheirLectureHalls,
+                style: GoogleFonts.cairo(
+                  fontSize: 14.sp,
+                  color: Colors.white.withValues(alpha: 0.6),
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -150,16 +146,22 @@ class _AllFacultiesViewState extends State<AllFacultiesView> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          CircularProgressIndicator(
-            valueColor: AlwaysStoppedAnimation<Color>(Colors.blue.shade700),
-            strokeWidth: 3,
+          SizedBox(
+            width: 40.r,
+            height: 40.r,
+            child: CircularProgressIndicator(
+              valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF12527F)),
+              strokeWidth: 3,
+              backgroundColor: const Color(0xFF12527F).withValues(alpha: 0.1),
+            ),
           ),
           24.h.ph,
           Text(
             AppLocalizations.of(context)!.loadingFaculties,
-            style: AppTextStyles.bodyLarge(context).copyWith(
-              color: Colors.grey.shade600,
-              fontWeight: FontWeight.w500,
+            style: GoogleFonts.cairo(
+              fontSize: 16.sp,
+              color: const Color(0xFF64748B),
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
@@ -170,16 +172,17 @@ class _AllFacultiesViewState extends State<AllFacultiesView> {
   Widget _buildErrorState(AllFacultiesStateFailure state) {
     return Center(
       child: Container(
-        padding: EdgeInsets.all(32.h),
+        padding: EdgeInsets.all(32.r),
         margin: EdgeInsets.symmetric(horizontal: 40.w),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(16.r),
+          borderRadius: BorderRadius.circular(24.r),
+          border: Border.all(color: const Color(0xFFFEE2E2)),
           boxShadow: [
             BoxShadow(
-              color: Colors.red.withOpacity(0.1),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
+              color: Colors.red.withValues(alpha: 0.05),
+              blurRadius: 20,
+              offset: const Offset(0, 8),
             ),
           ],
         ),
@@ -187,15 +190,15 @@ class _AllFacultiesViewState extends State<AllFacultiesView> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              padding: EdgeInsets.all(16.h),
+              padding: EdgeInsets.all(20.r),
               decoration: BoxDecoration(
-                color: Colors.red.shade50,
+                color: const Color(0xFFFEF2F2),
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 Icons.error_outline_rounded,
-                size: 64.h,
-                color: Colors.red.shade400,
+                size: 50.r,
+                color: const Color(0xFFEF4444),
               ),
             ),
             24.h.ph,

@@ -52,12 +52,14 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutUniversityAdmin> {
                     facultyName: faculty.name ?? 'Unknown Faculty',
                     facultyId: faculty.id ?? 1,
                     onView: (hallInfo) {},
+                    onBack: () => _updateBodyFromIndex(1),
                   );
                 } else {
                   _currentBody = AssignedCollegeHallsView(
                     facultyName: faculty.name ?? 'Unknown Faculty',
                     facultyId: faculty.id ?? 1,
                     onView: (hallInfo) {},
+                    onBack: () => _updateBodyFromIndex(1),
                   );
                 }
               });

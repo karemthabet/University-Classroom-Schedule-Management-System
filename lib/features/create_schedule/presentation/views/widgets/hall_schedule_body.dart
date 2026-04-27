@@ -182,7 +182,7 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      AppLocalizations.of(context)!.hallSchedule,
+                                      AppLocalizations.of(context)!.weeklySchedule,
                                       style: GoogleFonts.cairo(
                                         fontSize: 32.sp,
                                         fontWeight: FontWeight.w800,
@@ -309,173 +309,143 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
     );
   }
 
-  Widget _buildScheduleTable(bool isSmallScreen) {
+  Widget _buildScheduleTable() {
     final organizedData = _organizeReservations();
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final double availableWidth = constraints.maxWidth;
-        final int columnsCount = _allSlots.length + 1; // Days + Slots
-
-        // Define minimum widths
-        final double minDayWidth = 100.w;
-        final double minSlotWidth = 120.w;
-        final double totalMinWidth =
-            minDayWidth + (minSlotWidth * _allSlots.length);
-
+        final double minDayWidth = 120.w;
+        final double minSlotWidth = 160.w;
+        final double totalMinWidth = minDayWidth + (minSlotWidth * _allSlots.length);
         final bool canFit = availableWidth >= totalMinWidth;
 
-        double dayWidth;
-        double slotWidth;
+        double dayWidth = canFit ? availableWidth / (_allSlots.length + 1) : minDayWidth;
+        double slotWidth = canFit ? availableWidth / (_allSlots.length + 1) : minSlotWidth;
 
-        if (canFit) {
-          // Distribute width
-          final double unitWidth = availableWidth / columnsCount;
-          dayWidth = unitWidth;
-          slotWidth = unitWidth;
-        } else {
-          dayWidth = minDayWidth;
-          slotWidth = minSlotWidth;
-        }
-
-        return Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16.r),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.05),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Legend
+            _buildLegend(),
+            24.h.ph,
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(24.r),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.04),
+                    blurRadius: 16,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+                border: Border.all(color: const Color(0xFFE2E8F0)),
               ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(16.r),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Title
-                Padding(
-                  padding: EdgeInsets.all(20.w),
-                  child: Row(
-                    children: [
-                      Text(
-                        AppLocalizations.of(context)!.weeklySchedule,
-                        style: GoogleFonts.inter(
-                          fontSize: 18.sp,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.grey[800],
-                        ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(24.r),
+                child: Column(
+                  children: [
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      physics: const BouncingScrollPhysics(),
+                      child: Column(
+                        children: [
+                          _buildTableHeader(dayWidth, slotWidth),
+                          ..._days.asMap().entries.map((entry) {
+                            final dayId = entry.key + 1;
+                            return _buildTableRow(
+                              entry.value,
+                              organizedData[dayId] ?? {},
+                              dayWidth,
+                              slotWidth,
+                              isEven: entry.key % 2 == 0,
+                            );
+                          }),
+                        ],
                       ),
-                      const Spacer(),
-                      if (!canFit)
-                        Icon(
-                          Icons.swipe_left_rounded,
-                          color: Colors.grey[400],
-                          size: 20.sp,
-                        ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                Divider(height: 1, color: Colors.grey[200]),
-
-                // Table
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  physics: canFit
-                      ? const NeverScrollableScrollPhysics()
-                      : const BouncingScrollPhysics(),
-                  child: Column(
-                    children: [
-                      // Header Row
-                      _buildTableHeader(dayWidth, slotWidth, isSmallScreen),
-                      // Data Rows
-                      ..._days.asMap().entries.map((entry) {
-                        final dayId = entry.key + 1; // 1-indexed (Sat=1, Sun=2...)
-                        return _buildTableRow(
-                          entry.value,
-                          organizedData[dayId] ?? {},
-                          dayWidth,
-                          slotWidth,
-                          isSmallScreen,
-                          isEven: entry.key % 2 == 0,
-                        );
-                      }),
-                    ],
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
+          ],
         );
       },
     );
   }
 
-  Widget _buildTableHeader(
-    double dayWidth,
-    double slotWidth,
-    bool isSmallScreen,
-  ) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.primaryBlue.withOpacity(0.08),
-        border: Border(
-          bottom: BorderSide(color: AppColors.primaryBlue.withOpacity(0.1)),
+  Widget _buildLegend() {
+    return Row(
+      children: [
+        _legendItem(const Color(0xFF10B981), AppLocalizations.of(context)!.lecture),
+        24.w.pw,
+        _legendItem(const Color(0xFF64748B), AppLocalizations.of(context)!.section),
+      ],
+    );
+  }
+
+  Widget _legendItem(Color color, String label) {
+    return Row(
+      children: [
+        Container(
+          width: 12.r,
+          height: 12.r,
+          decoration: BoxDecoration(
+            color: color,
+            shape: BoxShape.circle,
+          ),
         ),
+        8.w.pw,
+        Text(
+          label,
+          style: GoogleFonts.cairo(
+            fontSize: 14.sp,
+            fontWeight: FontWeight.w600,
+            color: const Color(0xFF475569),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTableHeader(double dayWidth, double slotWidth) {
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Color(0xFFF8FAFC), Color(0xFFF1F5F9)],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        ),
+        border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0))),
       ),
       child: Row(
         children: [
-          _buildHeaderCell(
-            AppLocalizations.of(context)!.day,
-            dayWidth,
-            isSmallScreen,
-            isFirst: true,
-          ),
-          ..._allSlots.map(
-            (slot) => _buildHeaderCell(slot.displayTime, slotWidth, isSmallScreen),
-          ),
+          _buildHeaderCell(AppLocalizations.of(context)!.day, dayWidth),
+          ..._allSlots.map((slot) => _buildHeaderCell(slot.displayTime, slotWidth)),
         ],
       ),
     );
   }
 
-  Widget _buildHeaderCell(
-    String text,
-    double width,
-    bool isSmallScreen, {
-    bool isFirst = false,
-  }) {
+  Widget _buildHeaderCell(String text, double width) {
     return Container(
       width: width,
-      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 16.h),
-      decoration: BoxDecoration(
-        border: Border(
-          right: BorderSide(color: Colors.grey[300]!.withOpacity(0.5)),
-        ),
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
+      alignment: Alignment.center,
       child: Text(
         text,
-        textAlign: TextAlign.center,
-        style: GoogleFonts.inter(
-          fontSize: isSmallScreen ? 11.sp : 12.sp,
-          fontWeight: FontWeight.w700,
-          color: AppColors.primaryBlue,
+        style: GoogleFonts.cairo(
+          fontSize: 14.sp,
+          fontWeight: FontWeight.w800,
+          color: const Color(0xFF1E293B),
         ),
       ),
     );
   }
 
-  Widget _buildTableRow(
-    String day,
-    Map<int, ReservationModel?> dayData,
-    double dayWidth,
-    double slotWidth,
-    bool isSmallScreen, {
-    required bool isEven,
-  }) {
-    List<Widget> cells = [_buildDayCell(day, dayWidth, isSmallScreen)];
+  Widget _buildTableRow(String day, Map<int, ReservationModel?> dayData, double dayWidth, double slotWidth, {required bool isEven}) {
+    List<Widget> cells = [_buildDayCell(day, dayWidth)];
 
     int i = 0;
     while (i < _allSlots.length) {
@@ -484,74 +454,65 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
 
       int span = 1;
       if (reservation != null) {
-        // Look ahead for the same reservation in consecutive slots
-        while (i + span < _allSlots.length &&
-            dayData[_allSlots[i + span].id]?.id == reservation.id) {
+        while (i + span < _allSlots.length && dayData[_allSlots[i + span].id]?.id == reservation.id) {
           span++;
         }
       }
 
-      cells.add(_buildScheduleCell(
-        reservation,
-        slotWidth * span,
-        isSmallScreen,
-      ));
+      cells.add(_buildScheduleCell(reservation, slotWidth * span));
       i += span;
     }
 
     return Container(
       decoration: BoxDecoration(
-        color: isEven ? Colors.white : Colors.grey[50]!.withOpacity(0.5),
-        border: Border(bottom: BorderSide(color: Colors.grey[200]!)),
+        color: isEven ? Colors.white : const Color(0xFFF8FAFC),
+        border: const Border(bottom: BorderSide(color: Color(0xFFF1F5F9))),
       ),
-      child: Row(
-        children: cells,
-      ),
+      child: Row(children: cells),
     );
   }
 
-  Widget _buildDayCell(String day, double width, bool isSmallScreen) {
+  Widget _buildDayCell(String day, double width) {
     return Container(
       width: width,
-      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 12.h),
-      decoration: BoxDecoration(
-        border: Border(right: BorderSide(color: Colors.grey[200]!)),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 24.h),
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(
+        border: Border(right: BorderSide(color: Color(0xFFF1F5F9))),
       ),
       child: Text(
         day,
-        textAlign: TextAlign.center,
-        style: GoogleFonts.inter(
-          fontSize: isSmallScreen ? 12.sp : 13.sp,
+        style: GoogleFonts.cairo(
+          fontSize: 15.sp,
           fontWeight: FontWeight.w700,
-          color: Colors.grey[800],
+          color: const Color(0xFF475569),
         ),
       ),
     );
   }
 
-  Widget _buildScheduleCell(
-    ReservationModel? reservation,
-    double width,
-    bool isSmallScreen,
-  ) {
+  Widget _buildScheduleCell(ReservationModel? reservation, double width) {
     return Container(
       width: width,
-      height: 150.h,
-      padding: EdgeInsets.all(6.w),
-      decoration: BoxDecoration(
-        border: Border(
-          right: BorderSide(color: Colors.grey[200]!.withOpacity(0.5)),
-        ),
+      height: 180.h,
+      padding: EdgeInsets.all(8.r),
+      decoration: const BoxDecoration(
+        border: Border(right: BorderSide(color: Color(0xFFF1F5F9))),
       ),
       child: reservation != null
           ? Container(
-              padding: EdgeInsets.all(8.w),
+              padding: EdgeInsets.all(12.r),
               decoration: BoxDecoration(
                 color: reservation.reservationType == 0
-                    ? const Color(0xFFA3E635) // Lecture
-                    : const Color(0xFFE2E8F0), // Section
-                borderRadius: BorderRadius.circular(12.r),
-                border: Border.all(color: Colors.black12, width: 1),
+                    ? const Color(0xFF10B981).withOpacity(0.08)
+                    : const Color(0xFF64748B).withOpacity(0.08),
+                borderRadius: BorderRadius.circular(16.r),
+                border: Border.all(
+                  color: reservation.reservationType == 0
+                      ? const Color(0xFF10B981).withOpacity(0.3)
+                      : const Color(0xFF64748B).withOpacity(0.3),
+                  width: 1.5,
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -559,134 +520,82 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
                 children: [
                   Row(
                     children: [
-                      Expanded(
-                        child: Text(
-                          reservation.subjectName.isNotEmpty
-                              ? reservation.subjectName
-                              : reservation.userName,
-                          style: GoogleFonts.inter(
-                            fontSize: isSmallScreen ? 10.sp : 11.sp,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.black87,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      // Type Indicator
                       Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 4.w,
-                          vertical: 2.h,
-                        ),
+                        padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
                         decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.05),
-                          borderRadius: BorderRadius.circular(4.r),
-                          border: Border.all(color: Colors.black12),
+                          color: reservation.reservationType == 0 ? const Color(0xFF10B981) : const Color(0xFF64748B),
+                          borderRadius: BorderRadius.circular(8.r),
                         ),
                         child: Text(
-                          reservation.reservationType == 0 ? 'Lec' : 'Sec',
-                          style: GoogleFonts.inter(
-                            fontSize: 7.sp,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.black87,
+                          reservation.reservationType == 0
+                              ? AppLocalizations.of(context)!.lecture
+                              : AppLocalizations.of(context)!.section,
+                          style: GoogleFonts.cairo(
+                            fontSize: 10.sp,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
                           ),
                         ),
                       ),
+                      const Spacer(),
+                      if (reservation.status == 1)
+                        const Icon(Icons.check_circle_rounded, color: Color(0xFF10B981), size: 16),
                     ],
                   ),
-                  2.h.ph,
-                  if (reservation.instName.isNotEmpty) ...[
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.person_rounded,
-                          size: 10.sp,
-                          color: Colors.black54,
-                        ),
-                        4.w.pw,
-                        Expanded(
-                          child: Text(
-                            reservation.instName,
-                            style: GoogleFonts.inter(
-                              fontSize: isSmallScreen ? 9.sp : 10.sp,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.black87,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
+                  12.h.ph,
+                  Text(
+                    reservation.subjectName.isNotEmpty ? reservation.subjectName : reservation.userName,
+                    style: GoogleFonts.cairo(
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w800,
+                      color: const Color(0xFF1E293B),
+                      height: 1.2,
                     ),
-                    2.h.ph,
-                  ],
-                  // Level and Groups
-                  if (reservation.levelName.isNotEmpty ||
-                      reservation.groupNames.isNotEmpty) ...[
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.groups_rounded,
-                          size: 10.sp,
-                          color: Colors.black54,
-                        ),
-                        4.w.pw,
-                        Expanded(
-                          child: Text(
-                            '${reservation.levelName} (${reservation.groupNames.join(', ')})',
-                            style: GoogleFonts.inter(
-                              fontSize: isSmallScreen ? 8.sp : 9.sp,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.black87,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                    2.h.ph,
-                  ],
-                  // Departments
-                  if (reservation.departmentNames.isNotEmpty) ...[
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.account_balance_rounded,
-                          size: 10.sp,
-                          color: Colors.black54,
-                        ),
-                        4.w.pw,
-                        Expanded(
-                          child: Text(
-                            reservation.departmentNames.join(' - '),
-                            style: GoogleFonts.inter(
-                              fontSize: isSmallScreen ? 8.sp : 9.sp,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.black87,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  8.h.ph,
+                  _cardInfoRow(Icons.person_rounded, reservation.instName),
+                  4.h.ph,
+                  _cardInfoRow(
+                    Icons.groups_rounded,
+                    '${reservation.levelName} (${reservation.groupNames.join(', ')})',
+                  ),
                 ],
               ),
             )
-
           : Center(
               child: Container(
-                width: 24.w,
-                height: 4.h,
+                width: 20.w,
+                height: 2.h,
                 decoration: BoxDecoration(
-                  color: Colors.grey[200],
+                  color: const Color(0xFFCBD5E1),
                   borderRadius: BorderRadius.circular(2.r),
                 ),
               ),
             ),
+    );
+  }
+
+  Widget _cardInfoRow(IconData icon, String text) {
+    if (text.isEmpty) return const SizedBox.shrink();
+    return Row(
+      children: [
+        Icon(icon, size: 12.sp, color: const Color(0xFF64748B)),
+        8.w.pw,
+        Expanded(
+          child: Text(
+            text,
+            style: GoogleFonts.cairo(
+              fontSize: 11.sp,
+              fontWeight: FontWeight.w600,
+              color: const Color(0xFF475569),
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 import 'package:whatsapp/features/all_faculties/data/models/all_faculties_model/all_faculties_model.dart';
@@ -26,116 +27,105 @@ class _AllFacultiesViewState extends State<AllFacultiesView> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Colors.blue.shade50, Colors.white],
-        ),
-      ),
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: SafeArea(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildHeaderSection(context),
-                32.h.ph,
-                Expanded(child: _buildFacultiesGrid()),
-              ],
-            ),
-          ),
-        ),
+    return Scaffold(
+      backgroundColor: const Color(0xFFF0F2F5),
+      appBar: _buildModernAppBar(context),
+      body: Column(
+        children: [
+          _buildModernHeader(context),
+          Expanded(child: _buildFacultiesGrid()),
+        ],
       ),
     );
   }
 
-  Widget _buildHeaderSection(BuildContext context) {
+  PreferredSizeWidget _buildModernAppBar(BuildContext context) {
+    return AppBar(
+      backgroundColor: const Color(0xFF12527F), // AppColors.primaryBlue
+      elevation: 0,
+      centerTitle: false,
+      automaticallyImplyLeading: false, // Since it's a main layout page
+      title: Text(
+        AppLocalizations.of(context)!.allFaculties,
+        style: GoogleFonts.cairo(
+          fontSize: 22.sp,
+          fontWeight: FontWeight.bold,
+          color: Colors.white,
+        ),
+      ),
+      actions: [
+        IconButton(
+          onPressed: () {},
+          icon: const Icon(Icons.help_outline_rounded, color: Colors.white70),
+        ),
+        12.w.pw,
+      ],
+    );
+  }
+
+  Widget _buildModernHeader(BuildContext context) {
     return Container(
-      padding: EdgeInsets.all(24.h),
+      width: double.infinity,
+      padding: EdgeInsets.fromLTRB(24.w, 8.h, 24.w, 32.h),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16.r),
+        color: const Color(0xFF12527F),
+        borderRadius: BorderRadius.only(
+          bottomLeft: Radius.circular(40.r),
+          bottomRight: Radius.circular(40.r),
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.06),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+            color: const Color(0xFF12527F).withOpacity(0.3),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
           ),
         ],
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          // ✅ Left Side: Title & Description
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: EdgeInsets.all(12.h),
-                      decoration: BoxDecoration(
-                        color: Colors.blue.shade900.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(12.r),
-                      ),
-                      child: Icon(
-                        Icons.account_balance,
-                        color: Colors.blue.shade900,
-                        size: 28.sp,
-                      ),
-                    ),
-                    16.w.pw,
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          AppLocalizations.of(context)!.allFaculties,
-                          style: AppTextStyles.displayMedium(context).copyWith(
-                            color: Colors.blue.shade900,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        4.h.ph,
-                        Text(
-                          AppLocalizations.of(
-                            context,
-                          )!.exploreAllFacultiesAndTheirLectureHalls,
-                          style: AppTextStyles.bodyMedium(
-                            context,
-                          ).copyWith(color: Colors.grey.shade600),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ],
+      child: Container(
+        padding: EdgeInsets.all(24.w),
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.12),
+          borderRadius: BorderRadius.circular(30.r),
+          border: Border.all(color: Colors.white.withOpacity(0.2)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: EdgeInsets.all(16.w),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20.r),
+                boxShadow: [
+                  BoxShadow(color: Colors.black12, blurRadius: 10, offset: const Offset(0, 5)),
+                ],
+              ),
+              child: Icon(Icons.account_balance_rounded, color: const Color(0xFF12527F), size: 30.sp),
             ),
-          ),
-
-          16.w.pw,
-          // GeneralButton(
-          //   onPressed: () async {
-          //     final result = await showDialog<bool>(
-          //       context: context,
-          //       builder: (context) => const AddHallDialog(),
-          //     );
-
-          //     if (result == true && mounted) {
-          //       context.read<AllFacultiesCubit>().fetchAllFaculties();
-          //     }
-          //   },
-          //   text: AppLocalizations.of(context)!.addNewHall,
-          //   icon: const Icon(Icons.add, color: AppColors.white),
-          //   isFullWidth: false,
-          //   width: 180.w,
-          // ),
-        ],
+            20.w.pw,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    AppLocalizations.of(context)!.allFaculties,
+                    style: GoogleFonts.cairo(
+                      fontSize: 22.sp,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                  Text(
+                    AppLocalizations.of(context)!.exploreAllFacultiesAndTheirLectureHalls,
+                    style: GoogleFonts.cairo(
+                      fontSize: 13.sp,
+                      color: Colors.white.withOpacity(0.7),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -257,12 +247,13 @@ class _AllFacultiesViewState extends State<AllFacultiesView> {
             : 1;
 
         return GridView.builder(
+          padding: EdgeInsets.all(24.w),
           physics: const BouncingScrollPhysics(),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: crossAxisCount,
             crossAxisSpacing: 20.w,
             mainAxisSpacing: 20.h,
-            childAspectRatio: 1.5,
+            mainAxisExtent: 320.h,
           ),
           itemCount: state.faculties.length,
           itemBuilder: (context, index) {

@@ -185,10 +185,15 @@ class _LoginViewBodyState extends State<LoginViewBody> {
                                         context,
                                         Routes.mainLayoutUniversityAdmin,
                                       );
-                                    } else {
+                                    } else if (role != null && role.startsWith('Faculty_Admin')) {
                                       Navigator.pushReplacementNamed(
                                         context,
                                         Routes.mainLayoutFacultyAdmin,
+                                      );
+                                    } else {
+                                      Navigator.pushReplacementNamed(
+                                        context,
+                                        Routes.mainLayoutUniversityAdmin,
                                       );
                                     }
                                   }

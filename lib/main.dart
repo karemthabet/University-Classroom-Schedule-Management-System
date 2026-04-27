@@ -13,7 +13,6 @@ import 'package:whatsapp/features/faculty_admin/presentation/cubit/create_cubit.
 import 'package:whatsapp/features/faculty_admin/presentation/cubit/faculty_admins_cubit.dart';
 import 'package:whatsapp/my_app.dart';
 
-String? globalToken;
 String? globalRole;
 
 void main() async {

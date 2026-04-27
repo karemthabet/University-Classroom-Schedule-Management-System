@@ -14,6 +14,7 @@ import 'package:whatsapp/core/widgets/custom_text_form_field.dart';
 import 'package:whatsapp/core/widgets/general_button.dart';
 import 'package:whatsapp/features/college_halls/data/models/college_hall.dart';
 import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_cubit.dart';
+import 'package:whatsapp/features/create_schedule/presentation/views/hall_schedule_view.dart';
 import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_state.dart';
 import 'package:whatsapp/features/college_halls/presentation/widgets/add_hall_dialog.dart';
 import 'package:whatsapp/features/create_schedule/presentation/views/hall_schedule_view.dart';
@@ -602,7 +603,14 @@ class _AllHallsViewState extends State<AllHallsView> {
       }
       return HallsGridViewPrimaryAllHalls(
         halls: halls,
-        onHallPressed: widget.onView,
+        onHallPressed: (hall) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => HallScheduleView(hallInfo: hall),
+            ),
+          );
+        },
         facultyId: widget.facultyId,
       );
     } else if (state is CollegeHallsPaginationSuccess) {
@@ -614,7 +622,14 @@ class _AllHallsViewState extends State<AllHallsView> {
         children: [
           HallsGridViewPrimaryAllHalls(
             halls: halls,
-            onHallPressed: widget.onView,
+            onHallPressed: (hall) {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => HallScheduleView(hallInfo: hall),
+                ),
+              );
+            },
             facultyId: widget.facultyId,
           ),
           if (state.isLoadingMore) ...[

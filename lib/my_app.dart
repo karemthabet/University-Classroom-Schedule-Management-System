@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:whatsapp/core/utils/routers/routers.dart';
 import 'package:whatsapp/core/utils/routers/routes_name.dart';
 import 'package:whatsapp/l10n/app_localizations.dart';
+import 'package:whatsapp/core/Cached/get_storage.dart';
 
 String? globalToken;
 
@@ -72,17 +73,17 @@ class _MyAppState extends State<MyApp> {
   }
 
   String _getInitialRoute() {
-    return Routes.mainLayoutFacultyAdmin;
-    // if (globalToken == null || globalToken!.isEmpty) {
-    //   return Routes.login;
-    // }
-    // final role = GetStoragePrefs.getRole();
-    // log('role is = $role');
+    if (globalToken == null || globalToken!.isEmpty) {
+      return Routes.login;
+    }
+    
+    final role = GetStoragePrefs.getRole();
+    debugPrint('role is = $role');
 
-    // if (role == 'UniversityAdmin') {
-    //   return Routes.mainLayoutUniversityAdmin;
-    // } else {
-    //   return Routes.mainLayoutFacultyAdmin;
-    // }
+    if (role != null && role.startsWith('Faculty_Admin')) {
+      return Routes.mainLayoutFacultyAdmin;
+    } else {
+      return Routes.mainLayoutUniversityAdmin;
+    }
   }
 }

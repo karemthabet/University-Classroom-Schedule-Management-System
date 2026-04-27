@@ -13,7 +13,7 @@ import 'package:whatsapp/core/utils/constants/app_constants.dart';
 import 'package:whatsapp/features/login/data/models/login_request_model.dart';
 import 'package:whatsapp/features/login/data/models/login_response_model.dart';
 import 'package:whatsapp/features/login/data/repositories/login_repo.dart';
-import 'package:whatsapp/main.dart';
+import 'package:whatsapp/my_app.dart';
 
 class LoginRepoImpl extends BaseRepo implements LoginRepo {
   final ApiService apiService;

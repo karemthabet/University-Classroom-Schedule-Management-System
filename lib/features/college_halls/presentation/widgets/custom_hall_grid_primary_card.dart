@@ -370,6 +370,7 @@ class _CustomHallGridCardState extends State<CustomHallGridPrimaryCard> {
                           ),
                           8.h.ph,
 
+                          // Action Buttons - Fixed at bottom
                           // Edit and Delete Buttons Row
                           Row(
                             children: [

@@ -3,7 +3,7 @@ import 'package:whatsapp/core/errors/custom_exception.dart';
 import 'package:whatsapp/core/helper/app_logger.dart';
 import 'package:whatsapp/core/services/dio_logger.dart';
 import 'package:whatsapp/core/utils/constants/api_constants.dart';
-import 'package:whatsapp/main.dart';
+import 'package:whatsapp/my_app.dart';
 import '../errors/server_failure.dart';
 import 'api_service.dart';
 

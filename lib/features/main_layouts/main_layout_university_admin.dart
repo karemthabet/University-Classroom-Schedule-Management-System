@@ -24,6 +24,7 @@ class MainLayoutUniversityAdmin extends StatefulWidget {
 
 class _MainLayoutUniversityAdminState extends State<MainLayoutUniversityAdmin> {
   int _currentIndex = 0;
+  bool _isSidebarVisible = true;
   late Widget _currentBody;
   final int _requestCount = 5;
 
@@ -136,16 +137,22 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutUniversityAdmin> {
         backgroundColor: const Color(0xFFF5F6F7),
         body: Row(
           children: [
-            SidebarAdmin(
-              currentIndex: _currentIndex,
-              onItemSelected: _onItemSelected,
-              requestCount: _requestCount,
-              // Removed onLocaleChange parameter
-            ),
+            if (_isSidebarVisible)
+              SidebarAdmin(
+                currentIndex: _currentIndex,
+                onItemSelected: _onItemSelected,
+                requestCount: _requestCount,
+                // Removed onLocaleChange parameter
+              ),
             Expanded(
               child: Column(
                 children: [
-                  Header(onMenuTap: () {}),
+                  Header(
+                    onMenuTap: () {
+                      setState(() => _isSidebarVisible = !_isSidebarVisible);
+                    },
+                    isMenuOpen: _isSidebarVisible,
+                  ),
                   Expanded(child: _currentBody),
                 ],
               ),

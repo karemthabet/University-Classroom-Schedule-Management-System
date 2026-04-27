@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/l10n/app_localizations.dart';
 
@@ -45,13 +46,13 @@ class _CustomFacultyCardState extends State<CustomFacultyCard>
         child: Container(
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(18.r),
-            border: Border.all(color: Colors.grey.shade200, width: 1.2),
+            borderRadius: BorderRadius.circular(24.r),
+            border: Border.all(color: _isHovered ? const Color(0xFF12527F).withOpacity(0.3) : Colors.transparent, width: 2),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(_isHovered ? 0.1 : 0.04),
-                blurRadius: _isHovered ? 20 : 10,
-                offset: Offset(0, _isHovered ? 8 : 4),
+                color: _isHovered ? const Color(0xFF12527F).withOpacity(0.12) : Colors.black.withOpacity(0.04),
+                blurRadius: _isHovered ? 25 : 15,
+                offset: Offset(0, _isHovered ? 12 : 8),
               ),
             ],
           ),
@@ -59,7 +60,7 @@ class _CustomFacultyCardState extends State<CustomFacultyCard>
             children: [
               Expanded(
                 child: Padding(
-                  padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 16.h),
+                  padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 12.h),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -68,93 +69,47 @@ class _CustomFacultyCardState extends State<CustomFacultyCard>
                           Container(
                             padding: EdgeInsets.all(12.h),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF12527F),
-                              borderRadius: BorderRadius.circular(14.r),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(
-                                    0xFF12527F,
-                                  ).withOpacity(0.3),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
+                              color: const Color(0xFF12527F).withOpacity(0.08),
+                              borderRadius: BorderRadius.circular(16.r),
                             ),
                             child: SvgPicture.asset(
                               'assets/icons/college.svg',
                               height: 26.h,
                               colorFilter: const ColorFilter.mode(
-                                Colors.white,
+                                Color(0xFF12527F),
                                 BlendMode.srcIn,
                               ),
                             ),
                           ),
-                          const Spacer(),
-
-                          // Container(
-                          //   padding: EdgeInsets.symmetric(
-                          //     horizontal: 12.w,
-                          //     vertical: 6.h,
-                          //   ),
-                          //   decoration: BoxDecoration(
-                          //     color: const Color(0xFF12527F).withOpacity(0.1),
-                          //     borderRadius: BorderRadius.circular(20.r),
-                          //     border: Border.all(
-                          //       color: const Color(0xFF12527F).withOpacity(0.25),
-                          //     ),
-                          //   ),
-                          //   child: Row(
-                          //     mainAxisSize: MainAxisSize.min,
-                          //     children: [
-                          //       Icon(Icons.meeting_room_rounded,
-                          //           size: 15.sp, color: const Color(0xFF12527F)),
-                          //       6.w.pw,
-                          //       Text(
-                          //         '${widget.halls}',
-                          //         style: TextStyle(
-                          //           fontSize: 13.sp,
-                          //           fontWeight: FontWeight.w600,
-                          //           color: const Color(0xFF12527F),
-                          //         ),
-                          //       ),
-                          //     ],
-                          //   ),
-                          // ),
                         ],
                       ),
-
-                      20.h.ph,
-
-                      // اسم الكلية
+                      12.h.ph,
                       Text(
                         widget.name,
-                        style: TextStyle(
-                          fontSize: 19.sp,
-                          fontWeight: FontWeight.w700,
+                        style: GoogleFonts.cairo(
+                          fontSize: 18.sp,
+                          fontWeight: FontWeight.bold,
                           color: const Color(0xFF1E293B),
                           height: 1.3,
                         ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
-
-                      12.h.ph,
-
-                      // المبنى
+                      8.h.ph,
                       Row(
                         children: [
                           Icon(
                             Icons.business_rounded,
                             size: 16.sp,
-                            color: Colors.grey.shade600,
+                            color: Colors.grey.shade500,
                           ),
                           8.w.pw,
                           Expanded(
                             child: Text(
                               widget.buildingName,
-                              style: TextStyle(
-                                fontSize: 14.sp,
-                                color: Colors.grey.shade700,
+                              style: GoogleFonts.cairo(
+                                fontSize: 13.sp,
+                                color: Colors.grey.shade600,
                                 fontWeight: FontWeight.w500,
                               ),
                               maxLines: 1,
@@ -167,103 +122,29 @@ class _CustomFacultyCardState extends State<CustomFacultyCard>
                   ),
                 ),
               ),
-
-              // === الخط السفلي + الأزرار ===
-              Container(
-                height: 72.h,
-                decoration: BoxDecoration(
-                  color: _isHovered
-                      ? const Color(0xFF12527F).withOpacity(0.06)
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.only(
-                    bottomLeft: Radius.circular(18.r),
-                    bottomRight: Radius.circular(18.r),
-                  ),
-                  border: Border(
-                    top: BorderSide(
-                      color: _isHovered
-                          ? const Color(0xFF12527F).withOpacity(0.3)
-                          : Colors.grey.shade300,
-                      width: _isHovered ? 2 : 1.5,
-                    ),
-                  ),
-                ),
+              const Divider(height: 1, color: Color(0xFFF1F5F9)),
+              Padding(
+                padding: EdgeInsets.all(16.w),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    // ✅ زر Primary Halls
-                    ElevatedButton(
-                      onPressed: widget.onViewPrimaryHalls,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF12527F),
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        shadowColor: Colors.transparent,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 16.w,
-                          vertical: 12.h,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12.r),
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            AppLocalizations.of(context)!.viewPrimaryHalls,
-                            style: TextStyle(
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          8.w.pw,
-                          Text(
-                            '${widget.primaryHallsCount}',
-                            style: TextStyle(
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
+                    Expanded(
+                      child: _buildActionButton(
+                        context,
+                        title: AppLocalizations.of(context)!.viewPrimaryHalls,
+                        count: widget.primaryHallsCount,
+                        color: const Color(0xFF12527F),
+                        onTap: widget.onViewPrimaryHalls,
                       ),
                     ),
-
-                    // ✅ زر Assigned Halls
-                    ElevatedButton(
-                      onPressed: widget.onViewAssignedHalls,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF12527F),
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        shadowColor: Colors.transparent,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 16.w,
-                          vertical: 12.h,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12.r),
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            AppLocalizations.of(context)!.viewAssignedHalls,
-                            style: TextStyle(
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          8.w.pw,
-                          Text(
-                            '${widget.assignedHallsCount}',
-                            style: TextStyle(
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
+                    12.w.pw,
+                    Expanded(
+                      child: _buildActionButton(
+                        context,
+                        title: AppLocalizations.of(context)!.viewAssignedHalls,
+                        count: widget.assignedHallsCount,
+                        color: const Color(0xFF12527F),
+                        isOutlined: true,
+                        onTap: widget.onViewAssignedHalls,
                       ),
                     ),
                   ],
@@ -271,6 +152,53 @@ class _CustomFacultyCardState extends State<CustomFacultyCard>
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActionButton(BuildContext context, {required String title, required int count, required Color color, required VoidCallback onTap, bool isOutlined = false}) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12.r),
+      child: Container(
+        padding: EdgeInsets.symmetric(vertical: 10.h),
+        decoration: BoxDecoration(
+          color: isOutlined ? Colors.white : color,
+          borderRadius: BorderRadius.circular(12.r),
+          border: Border.all(color: isOutlined ? color.withOpacity(0.3) : color),
+          boxShadow: isOutlined ? [] : [
+            BoxShadow(color: color.withOpacity(0.3), blurRadius: 8, offset: const Offset(0, 4)),
+          ],
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              title,
+              style: GoogleFonts.cairo(
+                fontSize: 12.sp,
+                fontWeight: FontWeight.bold,
+                color: isOutlined ? color : Colors.white,
+              ),
+            ),
+            6.w.pw,
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+              decoration: BoxDecoration(
+                color: isOutlined ? color.withOpacity(0.1) : Colors.white.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(6.r),
+              ),
+              child: Text(
+                '$count',
+                style: GoogleFonts.poppins(
+                  fontSize: 11.sp,
+                  fontWeight: FontWeight.bold,
+                  color: isOutlined ? color : Colors.white,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

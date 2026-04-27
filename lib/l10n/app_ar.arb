@@ -503,5 +503,6 @@
   "levelSchedules": "جداول المستويات",
   "selectLevel": "اختر المستوى",
   "noSchedulesFound": "لم يتم العثور على جداول",
-  "errorOccurred": "حدث خطأ ما"
+  "errorOccurred": "حدث خطأ ما",
+  "noGroupsFound": "لا توجد مجموعات لهذا المستوى."
 }

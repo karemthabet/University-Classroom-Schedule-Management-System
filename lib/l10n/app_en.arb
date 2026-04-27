@@ -505,5 +505,6 @@
   "levelSchedules": "Level Schedules",
   "selectLevel": "Select Level",
   "noSchedulesFound": "No schedules found",
-  "errorOccurred": "An error occurred"
+  "errorOccurred": "An error occurred",
+  "noGroupsFound": "No groups found for this level."
 }

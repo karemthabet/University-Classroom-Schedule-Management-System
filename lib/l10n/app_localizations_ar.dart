@@ -1496,4 +1496,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errorOccurred => 'حدث خطأ ما';
+
+  @override
+  String get noGroupsFound => 'لا توجد مجموعات لهذا المستوى.';
 }

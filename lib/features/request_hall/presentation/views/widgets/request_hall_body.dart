@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/core/Cached/get_storage.dart';
 import 'package:whatsapp/core/helper/app_snack_bar.dart';
+import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/services/api_service.dart';
 import 'package:whatsapp/core/services/setup_service_locator.dart';
 import 'package:whatsapp/core/utils/constants/app_constants.dart';
@@ -16,6 +17,7 @@ import 'package:whatsapp/features/request_hall/data/models/time_slot_model.dart'
 import 'package:whatsapp/features/request_hall/data/models/hall_request_model.dart';
 import 'package:whatsapp/features/requests/data/services/request_service.dart';
 import 'package:whatsapp/l10n/app_localizations.dart';
+import 'package:dropdown_button2/dropdown_button2.dart';
 
 class RequestHallBody extends StatefulWidget {
   const RequestHallBody({super.key});
@@ -105,26 +107,92 @@ class _RequestHallBodyState extends State<RequestHallBody> {
         return Scaffold(
           backgroundColor: backgroundGray,
           body: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(horizontal: 40.w, vertical: 32.h),
+            padding: EdgeInsets.symmetric(horizontal: 40.w, vertical: 40.h),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  l10n.newHallRequest,
-                  style: GoogleFonts.cairo(
-                    fontSize: 32.sp,
-                    fontWeight: FontWeight.bold,
-                    color: const Color(0xFF1E293B),
+                // ==================== PREMIUM HEADER ====================
+                Container(
+                  width: double.infinity,
+                  margin: EdgeInsets.only(bottom: 32.h),
+                  padding: EdgeInsets.fromLTRB(40.w, 60.h, 40.w, 40.h),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(32.r),
+                    gradient: const LinearGradient(
+                      colors: [
+                        Color(0xFF0F172A),
+                        Color(0xFF1E293B),
+                        Color(0xFF2C6D9E),
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF0F172A).withOpacity(0.2),
+                        blurRadius: 20,
+                        offset: const Offset(0, 10),
+                      ),
+                    ],
+                  ),
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Positioned(
+                        top: -40.h,
+                        right: -30.w,
+                        child: Container(
+                          width: 180.r,
+                          height: 180.r,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white.withOpacity(0.04),
+                          ),
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          Container(
+                            padding: EdgeInsets.all(16.r),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.12),
+                              borderRadius: BorderRadius.circular(20.r),
+                              border: Border.all(color: Colors.white24, width: 1.5),
+                            ),
+                            child: Icon(
+                              Icons.add_task_rounded,
+                              color: Colors.white,
+                              size: 28.sp,
+                            ),
+                          ),
+                          24.w.pw,
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.newHallRequest,
+                                style: GoogleFonts.cairo(
+                                  fontSize: 32.sp,
+                                  fontWeight: FontWeight.w900,
+                                  color: Colors.white,
+                                  height: 1.1,
+                                ),
+                              ),
+                              Text(
+                                l10n.fillInTheDetailsBelowToRequestAHallFromA,
+                                style: GoogleFonts.cairo(
+                                  fontSize: 15.sp,
+                                  fontWeight: FontWeight.w400,
+                                  color: Colors.white.withOpacity(0.7),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
-                Text(
-                  l10n.fillInTheDetailsBelowToRequestAHallFromA,
-                  style: GoogleFonts.cairo(
-                    fontSize: 16.sp,
-                    color: const Color(0xFF64748B),
-                  ),
-                ),
-                SizedBox(height: 32.h),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -326,17 +394,18 @@ class _RequestHallBodyState extends State<RequestHallBody> {
     required Widget child,
   }) {
     return Container(
-      padding: EdgeInsets.all(32.w),
+      padding: EdgeInsets.all(32.r),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24.r),
+        borderRadius: BorderRadius.circular(28.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: Colors.black.withOpacity(0.03),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
         ],
+        border: Border.all(color: const Color(0xFFF1F5F9)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -422,29 +491,60 @@ class _RequestHallBodyState extends State<RequestHallBody> {
           ),
         ),
         SizedBox(height: 10.h),
-        DropdownButtonFormField<T>(
-          value: value,
-          items:
-              items
-                  .map(
-                    (i) => DropdownMenuItem(
-                      value: i,
-                      child: Text(itemLabel(i), style: GoogleFonts.cairo()),
-                    ),
-                  )
-                  .toList(),
-          onChanged: onChanged,
-          decoration: InputDecoration(
-            hintText: hint,
-            filled: true,
-            fillColor: const Color(0xFFF8FAFC),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12.r),
-              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+        DropdownButtonHideUnderline(
+          child: DropdownButton2<T>(
+            isExpanded: true,
+            hint: Text(
+              hint,
+              style: GoogleFonts.cairo(fontSize: 14.sp, color: Colors.grey),
             ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12.r),
-              borderSide: const BorderSide(color: Color(0xFF2C6D9E), width: 2),
+            items: items
+                .map((T item) => DropdownMenuItem<T>(
+                      value: item,
+                      child: Text(
+                        itemLabel(item),
+                        style: GoogleFonts.cairo(
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w500,
+                          color: const Color(0xFF1E293B),
+                        ),
+                      ),
+                    ))
+                .toList(),
+            value: value,
+            onChanged: onChanged,
+            buttonStyleData: ButtonStyleData(
+              height: 56.h,
+              padding: EdgeInsets.only(left: 14.w, right: 14.w),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12.r),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+                color: const Color(0xFFF8FAFC),
+              ),
+            ),
+            iconStyleData: const IconStyleData(
+              icon: Icon(Icons.keyboard_arrow_down_rounded),
+              iconSize: 24,
+              iconEnabledColor: Color(0xFF64748B),
+            ),
+            dropdownStyleData: DropdownStyleData(
+              maxHeight: 300.h,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16.r),
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.08),
+                    blurRadius: 24,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              offset: const Offset(0, -4),
+            ),
+            menuItemStyleData: MenuItemStyleData(
+              height: 48.h,
+              padding: EdgeInsets.symmetric(horizontal: 16.w),
             ),
           ),
         ),
@@ -470,28 +570,56 @@ class _RequestHallBodyState extends State<RequestHallBody> {
           ),
         ),
         SizedBox(height: 10.h),
-        DropdownButtonFormField<String>(
-          value: value,
-          items:
-              items
-                  .map(
-                    (i) => DropdownMenuItem(
-                      value: i,
-                      child: Text(i, style: GoogleFonts.cairo()),
-                    ),
-                  )
-                  .toList(),
-          onChanged: onChanged,
-          decoration: InputDecoration(
-            filled: true,
-            fillColor: const Color(0xFFF8FAFC),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12.r),
-              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+        DropdownButtonHideUnderline(
+          child: DropdownButton2<String>(
+            isExpanded: true,
+            items: items
+                .map((String item) => DropdownMenuItem<String>(
+                      value: item,
+                      child: Text(
+                        item,
+                        style: GoogleFonts.cairo(
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w500,
+                          color: const Color(0xFF1E293B),
+                        ),
+                      ),
+                    ))
+                .toList(),
+            value: value,
+            onChanged: onChanged,
+            buttonStyleData: ButtonStyleData(
+              height: 56.h,
+              padding: EdgeInsets.only(left: 14.w, right: 14.w),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12.r),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+                color: const Color(0xFFF8FAFC),
+              ),
             ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12.r),
-              borderSide: const BorderSide(color: Color(0xFF2C6D9E), width: 2),
+            iconStyleData: const IconStyleData(
+              icon: Icon(Icons.keyboard_arrow_down_rounded),
+              iconSize: 24,
+              iconEnabledColor: Color(0xFF64748B),
+            ),
+            dropdownStyleData: DropdownStyleData(
+              maxHeight: 300.h,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16.r),
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.08),
+                    blurRadius: 24,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              offset: const Offset(0, -4),
+            ),
+            menuItemStyleData: MenuItemStyleData(
+              height: 48.h,
+              padding: EdgeInsets.symmetric(horizontal: 16.w),
             ),
           ),
         ),
@@ -512,29 +640,67 @@ class _RequestHallBodyState extends State<RequestHallBody> {
           ),
         ),
         SizedBox(height: 10.h),
-        DropdownButtonFormField<int>(
-          value: _reservationType,
-          items: [
-            DropdownMenuItem(
-              value: 0,
-              child: Text(l10n.lecture, style: GoogleFonts.cairo()),
+        DropdownButtonHideUnderline(
+          child: DropdownButton2<int>(
+            isExpanded: true,
+            items: [
+              DropdownMenuItem(
+                value: 0,
+                child: Text(
+                  l10n.lecture,
+                  style: GoogleFonts.cairo(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w500,
+                    color: const Color(0xFF1E293B),
+                  ),
+                ),
+              ),
+              DropdownMenuItem(
+                value: 1,
+                child: Text(
+                  l10n.section,
+                  style: GoogleFonts.cairo(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w500,
+                    color: const Color(0xFF1E293B),
+                  ),
+                ),
+              ),
+            ],
+            value: _reservationType,
+            onChanged: (v) => setState(() => _reservationType = v!),
+            buttonStyleData: ButtonStyleData(
+              height: 56.h,
+              padding: EdgeInsets.only(left: 14.w, right: 14.w),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12.r),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+                color: const Color(0xFFF8FAFC),
+              ),
             ),
-            DropdownMenuItem(
-              value: 1,
-              child: Text(l10n.section, style: GoogleFonts.cairo()),
+            iconStyleData: const IconStyleData(
+              icon: Icon(Icons.keyboard_arrow_down_rounded),
+              iconSize: 24,
+              iconEnabledColor: Color(0xFF64748B),
             ),
-          ],
-          onChanged: (v) => setState(() => _reservationType = v!),
-          decoration: InputDecoration(
-            filled: true,
-            fillColor: const Color(0xFFF8FAFC),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12.r),
-              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+            dropdownStyleData: DropdownStyleData(
+              maxHeight: 300.h,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16.r),
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.08),
+                    blurRadius: 24,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              offset: const Offset(0, -4),
             ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12.r),
-              borderSide: const BorderSide(color: Color(0xFF2C6D9E), width: 2),
+            menuItemStyleData: MenuItemStyleData(
+              height: 48.h,
+              padding: EdgeInsets.symmetric(horizontal: 16.w),
             ),
           ),
         ),
@@ -935,30 +1101,60 @@ class _RequestHallBodyState extends State<RequestHallBody> {
         Row(
           children: [
             Expanded(
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 16.w),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(12.r),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
-                ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<T>(
-                    value: value,
-                    hint: Text(
-                      items.isEmpty ? 'لا يوجد عناصر' : hint,
-                      style: GoogleFonts.cairo(fontSize: 14.sp),
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton2<T>(
+                  isExpanded: true,
+                  hint: Text(
+                    items.isEmpty ? 'لا يوجد عناصر' : hint,
+                    style: GoogleFonts.cairo(fontSize: 14.sp, color: Colors.grey),
+                  ),
+                  items: items
+                      .map((T item) => DropdownMenuItem<T>(
+                            value: item,
+                            child: Text(
+                              itemLabel(item),
+                              style: GoogleFonts.cairo(
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w500,
+                                color: const Color(0xFF1E293B),
+                              ),
+                            ),
+                          ))
+                      .toList(),
+                  value: value,
+                  onChanged: items.isEmpty ? null : onChanged,
+                  buttonStyleData: ButtonStyleData(
+                    height: 56.h,
+                    padding: EdgeInsets.only(left: 14.w, right: 14.w),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12.r),
+                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                      color: const Color(0xFFF8FAFC),
                     ),
-                    isExpanded: true,
-                    items: items
-                        .map(
-                          (i) => DropdownMenuItem(
-                            value: i,
-                            child: Text(itemLabel(i), style: GoogleFonts.cairo()),
-                          ),
-                        )
-                        .toList(),
-                    onChanged: items.isEmpty ? null : onChanged,
+                  ),
+                  iconStyleData: const IconStyleData(
+                    icon: Icon(Icons.keyboard_arrow_down_rounded),
+                    iconSize: 24,
+                    iconEnabledColor: Color(0xFF64748B),
+                  ),
+                  dropdownStyleData: DropdownStyleData(
+                    maxHeight: 300.h,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16.r),
+                      color: Colors.white,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.08),
+                          blurRadius: 24,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    offset: const Offset(0, -4),
+                  ),
+                  menuItemStyleData: MenuItemStyleData(
+                    height: 48.h,
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
                   ),
                 ),
               ),

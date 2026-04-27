@@ -16,6 +16,8 @@ import 'package:whatsapp/features/request_hall/data/models/day_model.dart';
 import 'package:whatsapp/features/request_hall/data/models/time_slot_model.dart';
 import 'package:whatsapp/l10n/app_localizations.dart';
 import 'package:whatsapp/core/widgets/empty_state_widget.dart';
+import 'package:whatsapp/core/helper/extensions.dart';
+import 'package:dropdown_button2/dropdown_button2.dart';
 
 class CreateScheduleBody extends StatefulWidget {
   const CreateScheduleBody({super.key});
@@ -47,26 +49,24 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
   @override
   Widget build(BuildContext context) {
     const primaryBlue = Color(0xFF12527F);
-    const backgroundGray = Color(0xFFF5F6F7);
+    const backgroundGray = Color(0xFFF8FAFC);
 
     return BlocBuilder<FacultyManagementCubit, FacultyManagementState>(
       builder: (context, facultyState) {
         return BlocBuilder<CreateScheduleCubit, CreateScheduleState>(
           builder: (context, state) {
             final l10n = AppLocalizations.of(context)!;
-            final selectedLevel =
-                state.levelId != null
-                    ? facultyState.levels.firstWhere(
-                      (l) => l.id == state.levelId,
-                      orElse: () => facultyState.levels.first,
-                    )
-                    : null;
+            final selectedLevel = state.levelId != null
+                ? facultyState.levels.firstWhere(
+                    (l) => l.id == state.levelId,
+                    orElse: () => facultyState.levels.first,
+                  )
+                : null;
 
             return Scaffold(
               backgroundColor: backgroundGray,
               body: BlocListener<CreateScheduleCubit, CreateScheduleState>(
                 listener: (context, state) {
-                  final l10n = AppLocalizations.of(context)!;
                   if (state.status == CreateScheduleStatus.success) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
@@ -77,205 +77,239 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                   } else if (state.status == CreateScheduleStatus.failure) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text(
-                          state.errorMessage ?? 'An error occurred',
-                        ),
+                        content: Text(state.errorMessage ?? 'An error occurred'),
                         backgroundColor: Colors.red,
                       ),
                     );
                   }
                 },
-                child: SingleChildScrollView(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 24.w,
-                    vertical: 16.h,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildHeader(l10n, primaryBlue),
-                      SizedBox(height: 32.h),
-
-                      _buildSectionCard(
-                        title: l10n.level,
-                        icon: Icons.layers_outlined,
-                        child: _buildLevelPicker(
-                          context,
-                          facultyState,
-                          state,
-                          primaryBlue,
+                child: CustomScrollView(
+                  slivers: [
+                    // ==================== PREMIUM HEADER ====================
+                    SliverToBoxAdapter(
+                      child: Container(
+                        width: double.infinity,
+                        padding: EdgeInsets.fromLTRB(40.w, 80.h, 40.w, 50.h),
+                        decoration: const BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              Color(0xFF0F172A),
+                              Color(0xFF1E293B),
+                              Color(0xFF12527F),
+                            ],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                        ),
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            Positioned(
+                              top: -60.h,
+                              right: -40.w,
+                              child: Container(
+                                width: 220.r,
+                                height: 220.r,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Colors.white.withOpacity(0.04),
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              bottom: -30.h,
+                              left: 60.w,
+                              child: Container(
+                                width: 140.r,
+                                height: 140.r,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Colors.white.withOpacity(0.02),
+                                ),
+                              ),
+                            ),
+                            Row(
+                              children: [
+                                Container(
+                                  padding: EdgeInsets.all(18.r),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withOpacity(0.1),
+                                    borderRadius: BorderRadius.circular(24.r),
+                                    border: Border.all(color: Colors.white24, width: 1.5),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.15),
+                                        blurRadius: 20,
+                                        offset: const Offset(0, 8),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Icon(
+                                    Icons.calendar_today_rounded,
+                                    color: Colors.white,
+                                    size: 32.sp,
+                                  ),
+                                ),
+                                28.w.pw,
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      l10n.createSchedule,
+                                      style: GoogleFonts.cairo(
+                                        fontSize: 36.sp,
+                                        fontWeight: FontWeight.w900,
+                                        color: Colors.white,
+                                        height: 1.1,
+                                      ),
+                                    ),
+                                    4.h.ph,
+                                    Text(
+                                      l10n.createNewSchedulesForFacultyHallsAndClas,
+                                      style: GoogleFonts.cairo(
+                                        fontSize: 16.sp,
+                                        fontWeight: FontWeight.w400,
+                                        color: Colors.white.withOpacity(0.7),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
+                    ),
 
-                      if (facultyState.isLoading &&
-                          facultyState.levels.isEmpty) ...[
-                        SizedBox(height: 40.h),
-                        const Center(child: CircularProgressIndicator()),
-                      ] else if (facultyState.levels.isEmpty) ...[
-                        SizedBox(height: 24.h),
-                        EmptyStateWidget(
-                          title: l10n.noLevelsAddedYet,
-                          description: l10n.startByAddingFirstLevel,
-                          icon: Icons.layers_clear_outlined,
-                          onRetry: () => _showAddLevelDialog(context),
-                          retryText: l10n.addLevel,
-                        ),
-                      ] else if (state.levelId != null) ...[
-                        SizedBox(height: 24.h),
-                        _buildSectionCard(
-                          title: l10n.courseInformation,
-                          icon: Icons.school_outlined,
-                          child: Column(
-                            children: [
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: _buildDropdownWithAdd<DoctorModel>(
-                                      label: l10n.doctorName,
-                                      hint: l10n.enterDoctorName,
-                                      value:
-                                          facultyState.doctors.any(
-                                                (d) =>
-                                                    d.id == state.instructorId,
-                                              )
-                                              ? facultyState.doctors.firstWhere(
-                                                (d) =>
-                                                    d.id == state.instructorId,
-                                              )
-                                              : null,
-                                      items: facultyState.doctors,
-                                      itemLabel: (d) => d.name,
-                                      onChanged:
-                                          (val) => context
-                                              .read<CreateScheduleCubit>()
-                                              .updateInstructorId(val!.id),
-                                      onAdd: () => _showQuickAddDoctor(context),
-                                    ),
-                                  ),
-                                  SizedBox(width: 24.w),
-                                  Expanded(
-                                    child: _buildDropdownWithAdd<SubjectModel>(
-                                      label: l10n.courseName,
-                                      hint: l10n.enterCourseName,
-                                      value:
-                                          selectedLevel?.subjects.any(
-                                                    (s) =>
-                                                        s.id == state.courseId,
-                                                  ) ??
-                                                  false
-                                              ? selectedLevel?.subjects
-                                                  .firstWhere(
-                                                    (s) =>
-                                                        s.id == state.courseId,
-                                                  )
-                                              : null,
-                                      items: selectedLevel?.subjects ?? [],
-                                      itemLabel: (s) => s.name,
-                                      onChanged:
-                                          (val) => context
-                                              .read<CreateScheduleCubit>()
-                                              .updateCourseId(val!.id),
-                                      onAdd:
-                                          () => _showQuickAddSubject(
-                                            context,
-                                            state.levelId!,
-                                          ),
-                                    ),
-                                  ),
-                                ],
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 40.w, vertical: 40.h),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Step 1: Level Selection
+                            _buildSectionCard(
+                              title: l10n.level,
+                              icon: Icons.layers_rounded,
+                              child: _buildLevelPicker(context, facultyState, state, primaryBlue),
+                            ),
+
+                            if (facultyState.isLoading && facultyState.levels.isEmpty) ...[
+                              40.h.ph,
+                              const Center(child: CircularProgressIndicator(color: primaryBlue)),
+                            ] else if (facultyState.levels.isEmpty) ...[
+                              24.h.ph,
+                              EmptyStateWidget(
+                                title: l10n.noLevelsAddedYet,
+                                description: l10n.startByAddingFirstLevel,
+                                icon: Icons.layers_clear_outlined,
+                                onRetry: () => _showAddLevelDialog(context),
+                                retryText: l10n.addLevel,
                               ),
+                            ] else if (state.levelId != null) ...[
+                              32.h.ph,
+                              // Step 2: Course Information
+                              _buildSectionCard(
+                                title: l10n.courseInformation,
+                                icon: Icons.school_rounded,
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: _buildDropdownWithAdd<DoctorModel>(
+                                        label: l10n.doctorName,
+                                        hint: l10n.enterDoctorName,
+                                        value: facultyState.doctors.any((d) => d.id == state.instructorId)
+                                            ? facultyState.doctors.firstWhere((d) => d.id == state.instructorId)
+                                            : null,
+                                        items: facultyState.doctors,
+                                        itemLabel: (d) => d.name,
+                                        onChanged: (val) =>
+                                            context.read<CreateScheduleCubit>().updateInstructorId(val!.id),
+                                        onAdd: () => _showQuickAddDoctor(context),
+                                      ),
+                                    ),
+                                    24.w.pw,
+                                    Expanded(
+                                      child: _buildDropdownWithAdd<SubjectModel>(
+                                        label: l10n.courseName,
+                                        hint: l10n.enterCourseName,
+                                        value: selectedLevel?.subjects.any((s) => s.id == state.courseId) ?? false
+                                            ? selectedLevel?.subjects.firstWhere((s) => s.id == state.courseId)
+                                            : null,
+                                        items: selectedLevel?.subjects ?? [],
+                                        itemLabel: (s) => s.name,
+                                        onChanged: (val) => context.read<CreateScheduleCubit>().updateCourseId(val!.id),
+                                        onAdd: () => _showQuickAddSubject(context, state.levelId!),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+
+                              32.h.ph,
+                              // Step 3: Logistics
+                              _buildSectionCard(
+                                title: l10n.logisticsDetails,
+                                icon: Icons.location_on_rounded,
+                                child: Column(
+                                  children: [
+                                    _buildHallSelector(context, l10n, state),
+                                    24.h.ph,
+                                    _buildDayChips(context, primaryBlue),
+                                    24.h.ph,
+                                    _buildTimeSlotPickers(context, l10n, state, primaryBlue),
+                                  ],
+                                ),
+                              ),
+
+                              32.h.ph,
+                              // Step 4: Groups & Classification
+                              _buildSectionCard(
+                                title: l10n.groupsAndClassification,
+                                icon: Icons.groups_rounded,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    _buildGroupChips(context, l10n, selectedLevel, primaryBlue),
+                                    32.h.ph,
+                                    Divider(color: Colors.grey[200], thickness: 1),
+                                    24.h.ph,
+                                    Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Expanded(
+                                          flex: 1,
+                                          child: _buildTypeDropdown(context, l10n, state),
+                                        ),
+                                        32.w.pw,
+                                        Expanded(
+                                          flex: 2,
+                                          child: _buildDepartmentChips(context, l10n, facultyState, primaryBlue),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+
+                              48.h.ph,
+                              _buildSubmitButton(context, l10n, state, primaryBlue),
+                            ] else ...[
+                              32.h.ph,
+                              _buildEmptyStepPlaceholder(l10n.chooseLevelToContinue),
                             ],
-                          ),
+                            60.h.ph,
+                          ],
                         ),
-
-                        SizedBox(height: 24.h),
-                        _buildSectionCard(
-                          title: l10n.logisticsDetails,
-                          icon: Icons.location_on_outlined,
-                          child: Column(
-                            children: [
-                              _buildHallSelector(context, l10n, state),
-                              SizedBox(height: 24.h),
-                              _buildDayChips(context, primaryBlue),
-                              SizedBox(height: 24.h),
-                              _buildTimeSlotPickers(
-                                context,
-                                l10n,
-                                state,
-                                primaryBlue,
-                              ),
-                            ],
-                          ),
-                        ),
-
-                        SizedBox(height: 24.h),
-                        // Step 4: Groups & Type
-                        _buildSectionCard(
-                          title: l10n.groupsAndClassification,
-                          icon: Icons.groups_outlined,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _buildGroupChips(
-                                context,
-                                l10n,
-                                selectedLevel,
-                                primaryBlue,
-                              ),
-                              SizedBox(height: 24.h),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: _buildTypeDropdown(
-                                      context,
-                                      l10n,
-                                      state,
-                                    ),
-                                  ),
-                                  SizedBox(width: 24.w),
-                                  Expanded(
-                                    child: _buildDepartmentChips(
-                                      context,
-                                      l10n,
-                                      facultyState,
-                                      primaryBlue,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-
-                        SizedBox(height: 48.h),
-                        _buildSubmitButton(context, l10n, state, primaryBlue),
-                      ] else ...[
-                        _buildEmptyStepPlaceholder(l10n.chooseLevelToContinue),
-                      ],
-                      SizedBox(height: 40.h),
-                    ],
-                  ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             );
           },
         );
       },
-    );
-  }
-
-  Widget _buildHeader(AppLocalizations l10n, Color color) {
-    return Row(
-      children: [
-        Text(
-          l10n.createSchedule,
-          style: GoogleFonts.poppins(
-            fontSize: 24.sp,
-            fontWeight: FontWeight.bold,
-            color: color,
-          ),
-        ),
-      ],
     );
   }
 
@@ -286,36 +320,44 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
   }) {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(28.w),
+      padding: EdgeInsets.all(32.r),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20.r),
+        borderRadius: BorderRadius.circular(24.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.03),
-            blurRadius: 15,
-            offset: const Offset(0, 5),
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
           ),
         ],
+        border: Border.all(color: const Color(0xFFF1F5F9)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, color: const Color(0xFF2C6D9E), size: 22.sp),
-              SizedBox(width: 12.w),
+              Container(
+                padding: EdgeInsets.all(8.r),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF12527F).withOpacity(0.08),
+                  borderRadius: BorderRadius.circular(10.r),
+                ),
+                child: Icon(icon, color: const Color(0xFF12527F), size: 20.sp),
+              ),
+              16.w.pw,
               Text(
                 title,
                 style: GoogleFonts.cairo(
                   fontSize: 18.sp,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w700,
                   color: const Color(0xFF1E293B),
                 ),
               ),
             ],
           ),
-          Divider(height: 40.h, color: const Color(0xFFF1F5F9)),
+          24.h.ph,
           child,
         ],
       ),
@@ -331,39 +373,38 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
     return Wrap(
       spacing: 12.w,
       runSpacing: 12.h,
-      children:
-          facultyState.levels.map((level) {
-            final isSelected = state.levelId == level.id;
-            return ChoiceChip(
-              label: Text(
-                level.name,
-                style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
-              ),
-              selected: isSelected,
-              onSelected: (selected) {
-                if (selected) {
-                  context.read<CreateScheduleCubit>().updateLevel(level.id);
-                  context.read<FacultyManagementCubit>().fetchCourses(level.id);
-                  context.read<FacultyManagementCubit>().fetchGroups(level.id);
-                }
-              },
-              selectedColor: const Color(0xFF2C6D9E),
-              labelStyle: TextStyle(
-                color: isSelected ? Colors.white : const Color(0xFF64748B),
-              ),
-              backgroundColor: Colors.white,
-              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12.r),
-                side: BorderSide(
-                  color:
-                      isSelected
-                          ? const Color(0xFF2C6D9E)
-                          : const Color(0xFFE2E8F0),
-                ),
-              ),
-            );
-          }).toList(),
+      children: facultyState.levels.map((level) {
+        final isSelected = state.levelId == level.id;
+        return ChoiceChip(
+          label: Text(
+            level.name,
+            style: GoogleFonts.cairo(
+              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+              fontSize: 14.sp,
+            ),
+          ),
+          selected: isSelected,
+          onSelected: (selected) {
+            if (selected) {
+              context.read<CreateScheduleCubit>().updateLevel(level.id);
+              context.read<FacultyManagementCubit>().fetchCourses(level.id);
+              context.read<FacultyManagementCubit>().fetchGroups(level.id);
+            }
+          },
+          selectedColor: const Color(0xFF12527F),
+          labelStyle: TextStyle(
+            color: isSelected ? Colors.white : const Color(0xFF64748B),
+          ),
+          backgroundColor: const Color(0xFFF8FAFC),
+          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12.r),
+            side: BorderSide(
+              color: isSelected ? const Color(0xFF12527F) : const Color(0xFFE2E8F0),
+            ),
+          ),
+        );
+      }).toList(),
     );
   }
 
@@ -383,53 +424,85 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
           label,
           style: GoogleFonts.cairo(
             fontSize: 14.sp,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
             color: const Color(0xFF64748B),
           ),
         ),
-        SizedBox(height: 8.h),
+        8.h.ph,
         Row(
           children: [
             Expanded(
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 16.w),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(12.r),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
-                ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<T>(
-                    value: value,
-                    hint: Text(
-                      items.isEmpty ? 'No items available' : hint,
-                      style: GoogleFonts.cairo(fontSize: 14.sp),
-                    ),
-                    isExpanded: true,
-                    items:
-                        items
-                            .map(
-                              (i) => DropdownMenuItem(
-                                value: i,
-                                child: Text(
-                                  itemLabel(i),
-                                  style: GoogleFonts.cairo(),
-                                ),
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton2<T>(
+                  isExpanded: true,
+                  hint: Text(
+                    items.isEmpty ? 'No items' : hint,
+                    style: GoogleFonts.cairo(fontSize: 14.sp, color: Colors.grey),
+                  ),
+                  items: items
+                      .map((T item) => DropdownMenuItem<T>(
+                            value: item,
+                            child: Text(
+                              itemLabel(item),
+                              style: GoogleFonts.cairo(
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w500,
+                                color: const Color(0xFF1E293B),
                               ),
-                            )
-                            .toList(),
-                    onChanged: items.isEmpty ? null : onChanged,
+                            ),
+                          ))
+                      .toList(),
+                  value: value,
+                  onChanged: items.isEmpty ? null : onChanged,
+                  buttonStyleData: ButtonStyleData(
+                    height: 56.h,
+                    padding: EdgeInsets.only(left: 14.w, right: 14.w),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12.r),
+                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                      color: const Color(0xFFF8FAFC),
+                    ),
+                  ),
+                  iconStyleData: const IconStyleData(
+                    icon: Icon(Icons.keyboard_arrow_down_rounded),
+                    iconSize: 24,
+                    iconEnabledColor: Color(0xFF64748B),
+                  ),
+                  dropdownStyleData: DropdownStyleData(
+                    maxHeight: 300.h,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16.r),
+                      color: Colors.white,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.08),
+                          blurRadius: 24,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    offset: const Offset(0, -4),
+                    scrollbarTheme: ScrollbarThemeData(
+                      radius: Radius.circular(40.r),
+                      thickness: WidgetStateProperty.all(6),
+                      thumbVisibility: WidgetStateProperty.all(true),
+                    ),
+                  ),
+                  menuItemStyleData: MenuItemStyleData(
+                    height: 48.h,
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
                   ),
                 ),
               ),
             ),
-            SizedBox(width: 12.w),
+            12.w.pw,
             IconButton.filled(
               onPressed: onAdd,
               icon: const Icon(Icons.add_rounded),
               style: IconButton.styleFrom(
-                backgroundColor: const Color(0xFF2C6D9E).withOpacity(0.1),
-                foregroundColor: const Color(0xFF2C6D9E),
+                backgroundColor: const Color(0xFF12527F).withOpacity(0.1),
+                foregroundColor: const Color(0xFF12527F),
+                fixedSize: Size(56.h, 56.h),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12.r),
                 ),
@@ -453,37 +526,31 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
           l10n.selectHall,
           style: GoogleFonts.cairo(
             fontSize: 14.sp,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
             color: const Color(0xFF64748B),
           ),
         ),
-        SizedBox(height: 12.h),
+        12.h.ph,
         BlocBuilder<CollegeHallsCubit, CollegeHallsState>(
           builder: (context, hallState) {
             String hallText = l10n.selectHall;
-            if (scheduleState.hallId != null &&
-                hallState is CollegeHallsPaginationSuccess) {
+            if (scheduleState.hallId != null && hallState is CollegeHallsPaginationSuccess) {
               try {
-                hallText =
-                    hallState.halls
-                        .firstWhere((h) => h.id == scheduleState.hallId)
-                        .number;
+                hallText = hallState.halls.firstWhere((h) => h.id == scheduleState.hallId).number;
               } catch (_) {}
             }
             return GestureDetector(
               onTap: () async {
                 final selectedHall = await showDialog<CollegeHall>(
                   context: context,
-                  builder:
-                      (ctx) => BlocProvider.value(
-                        value: context.read<CollegeHallsCubit>(),
-                        child: const _HallSelectionDialog(),
-                      ),
+                  builder: (ctx) => BlocProvider.value(
+                    value: context.read<CollegeHallsCubit>(),
+                    child: const _HallSelectionDialog(),
+                  ),
                 );
-                if (selectedHall != null && mounted)
-                  context.read<CreateScheduleCubit>().updateHallId(
-                    selectedHall.id,
-                  );
+                if (selectedHall != null && mounted) {
+                  context.read<CreateScheduleCubit>().updateHallId(selectedHall.id);
+                }
               },
               child: Container(
                 padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
@@ -498,14 +565,12 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                     Text(
                       hallText,
                       style: GoogleFonts.cairo(
-                        color:
-                            scheduleState.hallId != null
-                                ? Colors.black
-                                : Colors.grey,
+                        color: scheduleState.hallId != null ? const Color(0xFF1E293B) : Colors.grey,
                         fontSize: 16.sp,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
-                    const Icon(Icons.arrow_drop_down, color: Colors.grey),
+                    const Icon(Icons.arrow_drop_down_rounded, color: Colors.grey),
                   ],
                 ),
               ),
@@ -533,43 +598,41 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
           l10n.selectDay,
           style: GoogleFonts.cairo(
             fontSize: 14.sp,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
             color: const Color(0xFF64748B),
           ),
         ),
-        SizedBox(height: 12.h),
+        12.h.ph,
         BlocBuilder<CreateScheduleCubit, CreateScheduleState>(
           builder: (context, state) {
             return Wrap(
-              spacing: 10.w,
-              runSpacing: 10.h,
-              children:
-                  days.map((day) {
-                    final isSelected = state.dayId == day.id;
-                    return ChoiceChip(
-                      label: Text(day.name),
-                      selected: isSelected,
-                      onSelected:
-                          (_) => context
-                              .read<CreateScheduleCubit>()
-                              .updateDayId(day.id),
-                      selectedColor: const Color(0xFF2C6D9E),
-                      labelStyle: TextStyle(
-                        color:
-                            isSelected ? Colors.white : const Color(0xFF64748B),
-                      ),
-                      backgroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10.r),
-                        side: BorderSide(
-                          color:
-                              isSelected
-                                  ? const Color(0xFF2C6D9E)
-                                  : const Color(0xFFE2E8F0),
-                        ),
-                      ),
-                    );
-                  }).toList(),
+              spacing: 12.w,
+              runSpacing: 12.h,
+              children: days.map((day) {
+                final isSelected = state.dayId == day.id;
+                return ChoiceChip(
+                  label: Text(
+                    day.name,
+                    style: GoogleFonts.cairo(
+                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                    ),
+                  ),
+                  selected: isSelected,
+                  onSelected: (_) => context.read<CreateScheduleCubit>().updateDayId(day.id),
+                  selectedColor: const Color(0xFF12527F),
+                  labelStyle: TextStyle(
+                    color: isSelected ? Colors.white : const Color(0xFF64748B),
+                  ),
+                  backgroundColor: const Color(0xFFF8FAFC),
+                  padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10.r),
+                    side: BorderSide(
+                      color: isSelected ? const Color(0xFF12527F) : const Color(0xFFE2E8F0),
+                    ),
+                  ),
+                );
+              }).toList(),
             );
           },
         ),
@@ -588,31 +651,22 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
         Expanded(
           child: _buildModelDropdown<TimeSlotModel>(
             label: l10n.startSlot,
-            value:
-                state.slots.any((s) => s.id == state.startTimeSlotId)
-                    ? state.slots.firstWhere(
-                      (s) => s.id == state.startTimeSlotId,
-                    )
-                    : null,
+            value: state.slots.any((s) => s.id == state.startTimeSlotId)
+                ? state.slots.firstWhere((s) => s.id == state.startTimeSlotId)
+                : null,
             items: state.slots,
             itemLabel: (s) => s.startTimeFormatted,
-            onChanged:
-                (val) => context.read<CreateScheduleCubit>().updateStartSlotId(
-                  val!.id,
-                ),
+            onChanged: (val) => context.read<CreateScheduleCubit>().updateStartSlotId(val!.id),
             hint: l10n.chooseTimeSlot,
           ),
         ),
-        SizedBox(width: 20.w),
+        20.w.pw,
         Expanded(
           child: _buildSimpleDropdown(
             label: l10n.durationSlots,
             value: state.duration?.toString(),
             items: List.generate(8, (i) => (i + 1).toString()),
-            onChanged:
-                (val) => context.read<CreateScheduleCubit>().updateDuration(
-                  int.parse(val!),
-                ),
+            onChanged: (val) => context.read<CreateScheduleCubit>().updateDuration(int.parse(val!)),
           ),
         ),
       ],
@@ -630,37 +684,71 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: GoogleFonts.cairo(
-            fontSize: 14.sp,
-            fontWeight: FontWeight.w600,
-            color: const Color(0xFF64748B),
+        if (label.isNotEmpty) ...[
+          Text(
+            label,
+            style: GoogleFonts.cairo(
+              fontSize: 14.sp,
+              fontWeight: FontWeight.w700,
+              color: const Color(0xFF64748B),
+            ),
           ),
-        ),
-        SizedBox(height: 8.h),
-        Container(
-          padding: EdgeInsets.symmetric(horizontal: 16.w),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF8FAFC),
-            borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
-          ),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<T>(
-              value: value,
-              isExpanded: true,
-              hint: Text(hint, style: GoogleFonts.cairo(fontSize: 14.sp)),
-              items:
-                  items
-                      .map(
-                        (i) => DropdownMenuItem(
-                          value: i,
-                          child: Text(itemLabel(i), style: GoogleFonts.cairo()),
+          8.h.ph,
+        ],
+        DropdownButtonHideUnderline(
+          child: DropdownButton2<T>(
+            isExpanded: true,
+            hint: Text(
+              hint,
+              style: GoogleFonts.cairo(fontSize: 14.sp, color: Colors.grey),
+            ),
+            items: items
+                .map((T item) => DropdownMenuItem<T>(
+                      value: item,
+                      child: Text(
+                        itemLabel(item),
+                        style: GoogleFonts.cairo(
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w500,
+                          color: const Color(0xFF1E293B),
                         ),
-                      )
-                      .toList(),
-              onChanged: onChanged,
+                      ),
+                    ))
+                .toList(),
+            value: value,
+            onChanged: onChanged,
+            buttonStyleData: ButtonStyleData(
+              height: 56.h,
+              padding: EdgeInsets.only(left: 14.w, right: 14.w),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12.r),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+                color: const Color(0xFFF8FAFC),
+              ),
+            ),
+            iconStyleData: const IconStyleData(
+              icon: Icon(Icons.keyboard_arrow_down_rounded),
+              iconSize: 24,
+              iconEnabledColor: Color(0xFF64748B),
+            ),
+            dropdownStyleData: DropdownStyleData(
+              maxHeight: 300.h,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16.r),
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.08),
+                    blurRadius: 24,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              offset: const Offset(0, -4),
+            ),
+            menuItemStyleData: MenuItemStyleData(
+              height: 48.h,
+              padding: EdgeInsets.symmetric(horizontal: 16.w),
             ),
           ),
         ),
@@ -681,27 +769,61 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
           label,
           style: GoogleFonts.cairo(
             fontSize: 14.sp,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
             color: const Color(0xFF64748B),
           ),
         ),
-        SizedBox(height: 8.h),
-        Container(
-          padding: EdgeInsets.symmetric(horizontal: 16.w),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF8FAFC),
-            borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
-          ),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<String>(
-              value: value,
-              isExpanded: true,
-              items:
-                  items
-                      .map((i) => DropdownMenuItem(value: i, child: Text(i)))
-                      .toList(),
-              onChanged: onChanged,
+        8.h.ph,
+        DropdownButtonHideUnderline(
+          child: DropdownButton2<String>(
+            isExpanded: true,
+            items: items
+                .map((String item) => DropdownMenuItem<String>(
+                      value: item,
+                      child: Text(
+                        item,
+                        style: GoogleFonts.cairo(
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w500,
+                          color: const Color(0xFF1E293B),
+                        ),
+                      ),
+                    ))
+                .toList(),
+            value: value,
+            onChanged: onChanged,
+            buttonStyleData: ButtonStyleData(
+              height: 56.h,
+              padding: EdgeInsets.only(left: 14.w, right: 14.w),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12.r),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+                color: const Color(0xFFF8FAFC),
+              ),
+            ),
+            iconStyleData: const IconStyleData(
+              icon: Icon(Icons.keyboard_arrow_down_rounded),
+              iconSize: 24,
+              iconEnabledColor: Color(0xFF64748B),
+            ),
+            dropdownStyleData: DropdownStyleData(
+              maxHeight: 300.h,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16.r),
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.08),
+                    blurRadius: 24,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              offset: const Offset(0, -4),
+            ),
+            menuItemStyleData: MenuItemStyleData(
+              height: 48.h,
+              padding: EdgeInsets.symmetric(horizontal: 16.w),
             ),
           ),
         ),
@@ -725,60 +847,48 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
               l10n.groups,
               style: GoogleFonts.cairo(
                 fontSize: 14.sp,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w700,
                 color: const Color(0xFF64748B),
               ),
             ),
             if (selectedLevel != null)
               IconButton(
                 onPressed: () => _showQuickAddGroup(context, selectedLevel.id),
-                icon: const Icon(
-                  Icons.add_circle_outline,
-                  color: Color(0xFF2C6D9E),
-                ),
+                icon: const Icon(Icons.add_circle_outline_rounded, color: Color(0xFF12527F)),
               ),
           ],
         ),
-        SizedBox(height: 12.h),
+        12.h.ph,
         BlocBuilder<CreateScheduleCubit, CreateScheduleState>(
           builder: (context, state) {
             final groups = selectedLevel?.groups ?? [];
             if (groups.isEmpty) {
               return Container(
-                padding: EdgeInsets.all(16.w),
+                padding: EdgeInsets.all(20.r),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(12.r),
-                  border: Border.all(
-                    color: const Color(0xFFE2E8F0),
-                    style: BorderStyle.solid,
-                  ),
+                  borderRadius: BorderRadius.circular(16.r),
+                  border: Border.all(color: const Color(0xFFE2E8F0), style: BorderStyle.solid),
                 ),
                 child: Row(
                   children: [
-                    Icon(
-                      Icons.info_outline,
-                      color: Colors.blueGrey,
-                      size: 20.sp,
-                    ),
-                    SizedBox(width: 12.w),
+                    Icon(Icons.info_outline_rounded, color: const Color(0xFF64748B), size: 20.sp),
+                    12.w.pw,
                     Expanded(
                       child: Text(
-                        'No groups found for this level.',
+                        l10n.noGroupsFound,
                         style: GoogleFonts.cairo(
-                          color: Colors.blueGrey,
+                          color: const Color(0xFF64748B),
                           fontSize: 13.sp,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ),
                     TextButton.icon(
                       onPressed:
-                          selectedLevel != null
-                              ? () =>
-                                  _showQuickAddGroup(context, selectedLevel.id)
-                              : null,
-                      icon: const Icon(Icons.add, size: 18),
-                      label: Text(l10n.add),
+                          selectedLevel != null ? () => _showQuickAddGroup(context, selectedLevel.id) : null,
+                      icon: const Icon(Icons.add_rounded, size: 18),
+                      label: Text(l10n.add, style: GoogleFonts.cairo(fontWeight: FontWeight.w700)),
                     ),
                   ],
                 ),
@@ -787,30 +897,32 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
             return Wrap(
               spacing: 12.w,
               runSpacing: 12.h,
-              children:
-                  groups.map((g) {
-                    final isSelected = state.selectedGroupIds.contains(g.id);
-                    return FilterChip(
-                      label: Text(g.name),
-                      selected: isSelected,
-                      onSelected:
-                          (_) => context
-                              .read<CreateScheduleCubit>()
-                              .toggleGroup(g.id),
-                      selectedColor: const Color(0xFF2C6D9E).withOpacity(0.1),
-                      checkmarkColor: const Color(0xFF2C6D9E),
-                      backgroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8.r),
-                        side: BorderSide(
-                          color:
-                              isSelected
-                                  ? const Color(0xFF2C6D9E)
-                                  : const Color(0xFFE2E8F0),
-                        ),
-                      ),
-                    );
-                  }).toList(),
+              children: groups.map((g) {
+                final isSelected = state.selectedGroupIds.contains(g.id);
+                return FilterChip(
+                  label: Text(
+                    g.name,
+                    style: GoogleFonts.cairo(
+                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                    ),
+                  ),
+                  selected: isSelected,
+                  onSelected: (_) => context.read<CreateScheduleCubit>().toggleGroup(g.id),
+                  selectedColor: const Color(0xFF12527F).withOpacity(0.1),
+                  checkmarkColor: const Color(0xFF12527F),
+                  labelStyle: TextStyle(
+                    color: isSelected ? const Color(0xFF12527F) : const Color(0xFF64748B),
+                  ),
+                  backgroundColor: const Color(0xFFF8FAFC),
+                  padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10.r),
+                    side: BorderSide(
+                      color: isSelected ? const Color(0xFF12527F) : const Color(0xFFE2E8F0),
+                    ),
+                  ),
+                );
+              }).toList(),
             );
           },
         ),
@@ -818,24 +930,18 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
     );
   }
 
-  Widget _buildTypeDropdown(
-    BuildContext context,
-    AppLocalizations l10n,
-    CreateScheduleState state,
-  ) {
+  Widget _buildTypeDropdown(BuildContext context, AppLocalizations l10n, CreateScheduleState state) {
     final types = [
       {'id': 0, 'label': l10n.lecture},
       {'id': 1, 'label': l10n.section},
     ];
     return _buildModelDropdown<Map<String, dynamic>>(
-      label: l10n.selectType,
-      value: types.firstWhere((t) => t['id'] == state.reservationType),
+      label: l10n.type,
+      value: types.firstWhere((t) => t['id'] == state.reservationType, orElse: () => types.first),
       items: types,
       itemLabel: (t) => t['label'] as String,
-      onChanged:
-          (val) =>
-              context.read<CreateScheduleCubit>().updateType(val!['id'] as int),
-      hint: l10n.selectType,
+      onChanged: (val) => context.read<CreateScheduleCubit>().updateType(val!['id'] as int),
+      hint: l10n.type,
     );
   }
 
@@ -855,88 +961,48 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
               l10n.department,
               style: GoogleFonts.cairo(
                 fontSize: 14.sp,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w700,
                 color: const Color(0xFF64748B),
               ),
             ),
             IconButton(
               onPressed: () => _showQuickAddDepartment(context),
-              icon: const Icon(
-                Icons.add_circle_outline,
-                color: Color(0xFF2C6D9E),
-              ),
+              icon: const Icon(Icons.add_circle_outline_rounded, color: Color(0xFF12527F)),
             ),
           ],
         ),
-        SizedBox(height: 12.h),
+        12.h.ph,
         BlocBuilder<CreateScheduleCubit, CreateScheduleState>(
           builder: (context, state) {
-            if (facultyState.departments.isEmpty) {
-              return Container(
-                padding: EdgeInsets.all(16.w),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(12.r),
-                  border: Border.all(
-                    color: const Color(0xFFE2E8F0),
-                    style: BorderStyle.solid,
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.account_balance_outlined,
-                      color: Colors.blueGrey,
-                      size: 20.sp,
-                    ),
-                    SizedBox(width: 12.w),
-                    Expanded(
-                      child: Text(
-                        'No departments found.',
-                        style: GoogleFonts.cairo(
-                          color: Colors.blueGrey,
-                          fontSize: 13.sp,
-                        ),
-                      ),
-                    ),
-                    TextButton.icon(
-                      onPressed: () => _showQuickAddDepartment(context),
-                      icon: const Icon(Icons.add, size: 18),
-                      label: Text(l10n.add),
-                    ),
-                  ],
-                ),
-              );
-            }
             return Wrap(
-              spacing: 10.w,
-              runSpacing: 10.h,
-              children:
-                  facultyState.departments.map((dept) {
-                    final isSelected = state.selectedDepartmentIds.contains(
-                      dept.id,
-                    );
-                    return FilterChip(
-                      label: Text(dept.name),
-                      selected: isSelected,
-                      onSelected:
-                          (_) => context
-                              .read<CreateScheduleCubit>()
-                              .toggleDepartment(dept.id),
-                      selectedColor: const Color(0xFF2C6D9E).withOpacity(0.1),
-                      checkmarkColor: const Color(0xFF2C6D9E),
-                      backgroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8.r),
-                        side: BorderSide(
-                          color:
-                              isSelected
-                                  ? const Color(0xFF2C6D9E)
-                                  : const Color(0xFFE2E8F0),
-                        ),
-                      ),
-                    );
-                  }).toList(),
+              spacing: 12.w,
+              runSpacing: 12.h,
+              children: facultyState.departments.map((dept) {
+                final isSelected = state.selectedDepartmentIds.contains(dept.id);
+                return FilterChip(
+                  label: Text(
+                    dept.name,
+                    style: GoogleFonts.cairo(
+                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                    ),
+                  ),
+                  selected: isSelected,
+                  onSelected: (_) => context.read<CreateScheduleCubit>().toggleDepartment(dept.id),
+                  selectedColor: const Color(0xFF12527F).withOpacity(0.1),
+                  checkmarkColor: const Color(0xFF12527F),
+                  labelStyle: TextStyle(
+                    color: isSelected ? const Color(0xFF12527F) : const Color(0xFF64748B),
+                  ),
+                  backgroundColor: const Color(0xFFF8FAFC),
+                  padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10.r),
+                    side: BorderSide(
+                      color: isSelected ? const Color(0xFF12527F) : const Color(0xFFE2E8F0),
+                    ),
+                  ),
+                );
+              }).toList(),
             );
           },
         ),
@@ -950,56 +1016,98 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
     CreateScheduleState state,
     Color color,
   ) {
-    return SizedBox(
+    final isLoading = state.status == CreateScheduleStatus.loading;
+
+    return Container(
       width: double.infinity,
-      height: 60.h,
+      height: 64.h,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16.r),
+        gradient: const LinearGradient(
+          colors: [Color(0xFF12527F), Color(0xFF2C6D9E)],
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF12527F).withOpacity(0.3),
+            blurRadius: 16,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
       child: ElevatedButton(
-        onPressed:
-            state.status == CreateScheduleStatus.loading
-                ? null
-                : () => context.read<CreateScheduleCubit>().createSchedule(),
+        onPressed: isLoading ? null : () => context.read<CreateScheduleCubit>().createSchedule(),
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF2C6D9E),
-          foregroundColor: Colors.white,
+          backgroundColor: Colors.transparent,
+          shadowColor: Colors.transparent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16.r),
           ),
-          elevation: 0,
         ),
-        child:
-            state.status == CreateScheduleStatus.loading
-                ? const CircularProgressIndicator(color: Colors.white)
-                : Text(
-                  l10n.create,
-                  style: GoogleFonts.cairo(
-                    fontSize: 18.sp,
-                    fontWeight: FontWeight.bold,
+        child: isLoading
+            ? const CircularProgressIndicator(color: Colors.white)
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.save_rounded, color: Colors.white, size: 22.sp),
+                  16.w.pw,
+                  Text(
+                    l10n.createSchedule,
+                    style: GoogleFonts.cairo(
+                      fontSize: 18.sp,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
                   ),
-                ),
+                ],
+              ),
       ),
     );
   }
 
   Widget _buildEmptyStepPlaceholder(String message) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(40.w),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20.r),
-        border: Border.all(color: const Color(0xFFF1F5F9)),
-      ),
+    return Center(
       child: Column(
         children: [
-          Icon(
-            Icons.lock_person_outlined,
-            size: 60.sp,
-            color: Colors.grey[300],
-          ),
-          SizedBox(height: 20.h),
+          Icon(Icons.touch_app_outlined, size: 48.sp, color: Colors.grey[400]),
+          16.h.ph,
           Text(
             message,
-            style: GoogleFonts.cairo(color: Colors.grey[500], fontSize: 16.sp),
+            style: GoogleFonts.cairo(
+              fontSize: 16.sp,
+              color: Colors.grey[600],
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // --- Dialogs & Quick Adds ---
+  void _showAddLevelDialog(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final controller = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.addLevel, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+        content: TextField(
+          controller: controller,
+          decoration: InputDecoration(hintText: l10n.levelName),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
+          ElevatedButton(
+            onPressed: () {
+              if (controller.text.isNotEmpty) {
+                final facultyId = GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
+                context.read<FacultyManagementCubit>().addLevel(controller.text, facultyId);
+                Navigator.pop(ctx);
+              }
+            },
+            child: Text(l10n.add),
           ),
         ],
       ),
@@ -1008,109 +1116,84 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
 
   void _showQuickAddDoctor(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    // Reusing logic from FacultyResourcesView if possible, or simple implementation
-    final cubit = context.read<FacultyManagementCubit>();
     final nameController = TextEditingController();
     final facultyId = GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
 
     showDialog(
       context: context,
-      builder:
-          (ctx) => AlertDialog(
-            title: Text(
-              l10n.addNewMember,
-              style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
-            ),
-            content: TextField(
-              controller: nameController,
-              decoration: InputDecoration(hintText: l10n.doctorName),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: Text(l10n.cancel),
-              ),
-              ElevatedButton(
-                onPressed: () {
-                  if (nameController.text.isNotEmpty) {
-                    cubit.addDoctor(nameController.text, facultyId);
-                    Navigator.pop(ctx);
-                  }
-                },
-                child: Text(l10n.add),
-              ),
-            ],
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.addNewMember, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+        content: TextField(
+          controller: nameController,
+          decoration: InputDecoration(hintText: l10n.doctorName),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
+          ElevatedButton(
+            onPressed: () {
+              if (nameController.text.isNotEmpty) {
+                context.read<FacultyManagementCubit>().addDoctor(nameController.text, facultyId);
+                Navigator.pop(ctx);
+              }
+            },
+            child: Text(l10n.add),
           ),
+        ],
+      ),
     );
   }
 
   void _showQuickAddSubject(BuildContext context, int levelId) {
     final l10n = AppLocalizations.of(context)!;
-    final cubit = context.read<FacultyManagementCubit>();
     final nameController = TextEditingController();
     showDialog(
       context: context,
-      builder:
-          (ctx) => AlertDialog(
-            title: Text(
-              l10n.addSubject,
-              style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
-            ),
-            content: TextField(
-              controller: nameController,
-              decoration: InputDecoration(hintText: l10n.subjectName),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: Text(l10n.cancel),
-              ),
-              ElevatedButton(
-                onPressed: () {
-                  if (nameController.text.isNotEmpty) {
-                    cubit.addSubject(levelId, nameController.text);
-                    Navigator.pop(ctx);
-                  }
-                },
-                child: Text(l10n.add),
-              ),
-            ],
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.addSubject, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+        content: TextField(
+          controller: nameController,
+          decoration: InputDecoration(hintText: l10n.subjectName),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
+          ElevatedButton(
+            onPressed: () {
+              if (nameController.text.isNotEmpty) {
+                context.read<FacultyManagementCubit>().addSubject(levelId, nameController.text);
+                Navigator.pop(ctx);
+              }
+            },
+            child: Text(l10n.add),
           ),
+        ],
+      ),
     );
   }
 
   void _showQuickAddGroup(BuildContext context, int levelId) {
     final l10n = AppLocalizations.of(context)!;
-    final cubit = context.read<FacultyManagementCubit>();
     final nameController = TextEditingController();
     showDialog(
       context: context,
-      builder:
-          (ctx) => AlertDialog(
-            title: Text(
-              l10n.addGroups,
-              style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
-            ),
-            content: TextField(
-              controller: nameController,
-              decoration: InputDecoration(hintText: l10n.groupName),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: Text(l10n.cancel),
-              ),
-              ElevatedButton(
-                onPressed: () {
-                  if (nameController.text.isNotEmpty) {
-                    cubit.addGroup(levelId, nameController.text);
-                    Navigator.pop(ctx);
-                  }
-                },
-                child: Text(l10n.add),
-              ),
-            ],
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.addGroups, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+        content: TextField(
+          controller: nameController,
+          decoration: InputDecoration(hintText: l10n.groupName),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
+          ElevatedButton(
+            onPressed: () {
+              if (nameController.text.isNotEmpty) {
+                context.read<FacultyManagementCubit>().addGroup(levelId, nameController.text);
+                Navigator.pop(ctx);
+              }
+            },
+            child: Text(l10n.add),
           ),
+        ],
+      ),
     );
   }
 
@@ -1122,80 +1205,25 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
 
     showDialog(
       context: context,
-      builder:
-          (ctx) => AlertDialog(
-            title: Text(
-              l10n.addDepartment,
-              style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
-            ),
-            content: TextField(
-              controller: nameController,
-              decoration: InputDecoration(hintText: l10n.departmentName),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: Text(l10n.cancel),
-              ),
-              ElevatedButton(
-                onPressed: () {
-                  if (nameController.text.isNotEmpty) {
-                    cubit.addDepartment(nameController.text, facultyId);
-                    Navigator.pop(ctx);
-                  }
-                },
-                child: Text(l10n.add),
-              ),
-            ],
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.addDepartment, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+        content: TextField(
+          controller: nameController,
+          decoration: InputDecoration(hintText: l10n.departmentName),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
+          ElevatedButton(
+            onPressed: () {
+              if (nameController.text.isNotEmpty) {
+                cubit.addDepartment(nameController.text, facultyId);
+                Navigator.pop(ctx);
+              }
+            },
+            child: Text(l10n.add),
           ),
-    );
-  }
-
-  void _showAddLevelDialog(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final controller = TextEditingController();
-    showDialog(
-      context: context,
-      builder:
-          (dialogContext) => AlertDialog(
-            title: Text(
-              l10n.addLevel,
-              style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
-            ),
-            content: TextField(
-              controller: controller,
-              decoration: InputDecoration(
-                hintText: l10n.levelName,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12.r),
-                ),
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(l10n.cancel),
-              ),
-              ElevatedButton(
-                onPressed: () {
-                  if (controller.text.isNotEmpty) {
-                    final facultyId =
-                        GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
-                    context.read<FacultyManagementCubit>().addLevel(
-                      controller.text,
-                      facultyId,
-                    );
-                    Navigator.pop(context);
-                  }
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF2C6D9E),
-                  foregroundColor: Colors.white,
-                ),
-                child: Text(l10n.saveChanges),
-              ),
-            ],
-          ),
+        ],
+      ),
     );
   }
 }
@@ -1216,15 +1244,11 @@ class _HallSelectionDialogState extends State<_HallSelectionDialog> {
   }
 
   void _onScroll() {
-    if (_scrollController.position.pixels >=
-        _scrollController.position.maxScrollExtent * 0.9) {
+    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent * 0.9) {
       final cubit = context.read<CollegeHallsCubit>();
       final state = cubit.state;
-      if (state is CollegeHallsPaginationSuccess &&
-          state.hasNextPage &&
-          !state.isLoadingMore) {
-        final facultyId =
-            GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
+      if (state is CollegeHallsPaginationSuccess && state.hasNextPage && !state.isLoadingMore) {
+        final facultyId = GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
         cubit.getCollegeHallsWithFilters(
           queryParams: {'Primary': true, 'facultyId': facultyId},
           pageNumber: state.pageNumber + 1,
@@ -1238,23 +1262,23 @@ class _HallSelectionDialogState extends State<_HallSelectionDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.r)),
       child: Container(
         width: 400.w,
-        padding: EdgeInsets.all(20.w),
+        padding: EdgeInsets.all(24.r),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               l10n.selectHall,
-              style: GoogleFonts.poppins(
-                fontSize: 18.sp,
+              style: GoogleFonts.cairo(
+                fontSize: 20.sp,
                 fontWeight: FontWeight.w700,
                 color: const Color(0xFF12527F),
               ),
             ),
-            SizedBox(height: 16.h),
+            24.h.ph,
             Flexible(
               child: BlocBuilder<CollegeHallsCubit, CollegeHallsState>(
                 builder: (context, state) {
@@ -1267,8 +1291,7 @@ class _HallSelectionDialogState extends State<_HallSelectionDialog> {
                     halls = state.halls;
                   }
 
-                  if (halls.isEmpty)
-                    return Center(child: Text(l10n.noHallsFoundWithDot));
+                  if (halls.isEmpty) return Center(child: Text(l10n.noHallsFoundWithDot));
 
                   return ListView.separated(
                     shrinkWrap: true,
@@ -1279,12 +1302,11 @@ class _HallSelectionDialogState extends State<_HallSelectionDialog> {
                       if (i < halls.length) {
                         return ListTile(
                           title: Text(
-                            l10n.hallNumber(halls[i].number),
-                            style: GoogleFonts.poppins(
-                              fontWeight: FontWeight.bold,
-                            ),
+                            halls[i].number,
+                            style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
                           ),
                           subtitle: Text(halls[i].hallTypeName),
+                          trailing: const Icon(Icons.chevron_right_rounded),
                           onTap: () => Navigator.pop(context, halls[i]),
                         );
                       }

@@ -184,121 +184,146 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                     SliverToBoxAdapter(
                       child: Padding(
                         padding: EdgeInsets.symmetric(horizontal: 40.w, vertical: 40.h),
-                        child: Column(
+                        child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // Step 1: Level Selection
-                            _buildSectionCard(
-                              title: l10n.level,
-                              icon: Icons.layers_rounded,
-                              child: _buildLevelPicker(context, facultyState, state, primaryBlue),
-                            ),
+                            // Left Column: The Form
+                            Expanded(
+                              flex: 3,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  // Step 1: Level Selection
+                                  _buildSectionCard(
+                                    title: l10n.level,
+                                    icon: Icons.layers_rounded,
+                                    child: _buildLevelPicker(context, facultyState, state, primaryBlue),
+                                  ),
 
-                            if (facultyState.isLoading && facultyState.levels.isEmpty) ...[
-                              40.h.ph,
-                              const Center(child: CircularProgressIndicator(color: primaryBlue)),
-                            ] else if (facultyState.levels.isEmpty) ...[
-                              24.h.ph,
-                              EmptyStateWidget(
-                                title: l10n.noLevelsAddedYet,
-                                description: l10n.startByAddingFirstLevel,
-                                icon: Icons.layers_clear_outlined,
-                                onRetry: () => _showAddLevelDialog(context),
-                                retryText: l10n.addLevel,
-                              ),
-                            ] else if (state.levelId != null) ...[
-                              32.h.ph,
-                              // Step 2: Course Information
-                              _buildSectionCard(
-                                title: l10n.courseInformation,
-                                icon: Icons.school_rounded,
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: _buildDropdownWithAdd<DoctorModel>(
-                                        label: l10n.doctorName,
-                                        hint: l10n.enterDoctorName,
-                                        value: facultyState.doctors.any((d) => d.id == state.instructorId)
-                                            ? facultyState.doctors.firstWhere((d) => d.id == state.instructorId)
-                                            : null,
-                                        items: facultyState.doctors,
-                                        itemLabel: (d) => d.name,
-                                        onChanged: (val) =>
-                                            context.read<CreateScheduleCubit>().updateInstructorId(val!.id),
-                                        onAdd: () => _showQuickAddDoctor(context),
-                                      ),
-                                    ),
-                                    24.w.pw,
-                                    Expanded(
-                                      child: _buildDropdownWithAdd<SubjectModel>(
-                                        label: l10n.courseName,
-                                        hint: l10n.enterCourseName,
-                                        value: selectedLevel?.subjects.any((s) => s.id == state.courseId) ?? false
-                                            ? selectedLevel?.subjects.firstWhere((s) => s.id == state.courseId)
-                                            : null,
-                                        items: selectedLevel?.subjects ?? [],
-                                        itemLabel: (s) => s.name,
-                                        onChanged: (val) => context.read<CreateScheduleCubit>().updateCourseId(val!.id),
-                                        onAdd: () => _showQuickAddSubject(context, state.levelId!),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-
-                              32.h.ph,
-                              // Step 3: Logistics
-                              _buildSectionCard(
-                                title: l10n.logisticsDetails,
-                                icon: Icons.location_on_rounded,
-                                child: Column(
-                                  children: [
-                                    _buildHallSelector(context, l10n, state),
+                                  if (facultyState.isLoading && facultyState.levels.isEmpty) ...[
+                                    40.h.ph,
+                                    const Center(child: CircularProgressIndicator(color: primaryBlue)),
+                                  ] else if (facultyState.levels.isEmpty) ...[
                                     24.h.ph,
-                                    _buildDayChips(context, primaryBlue),
-                                    24.h.ph,
-                                    _buildTimeSlotPickers(context, l10n, state, primaryBlue),
-                                  ],
-                                ),
-                              ),
-
-                              32.h.ph,
-                              // Step 4: Groups & Classification
-                              _buildSectionCard(
-                                title: l10n.groupsAndClassification,
-                                icon: Icons.groups_rounded,
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    _buildGroupChips(context, l10n, selectedLevel, primaryBlue),
+                                    EmptyStateWidget(
+                                      title: l10n.noLevelsAddedYet,
+                                      description: l10n.startByAddingFirstLevel,
+                                      icon: Icons.layers_clear_outlined,
+                                      onRetry: () => _showAddLevelDialog(context),
+                                      retryText: l10n.addLevel,
+                                    ),
+                                  ] else if (state.levelId != null) ...[
                                     32.h.ph,
-                                    Divider(color: Colors.grey[200], thickness: 1),
-                                    24.h.ph,
-                                    Row(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Expanded(
-                                          flex: 1,
-                                          child: _buildTypeDropdown(context, l10n, state),
-                                        ),
-                                        32.w.pw,
-                                        Expanded(
-                                          flex: 2,
-                                          child: _buildDepartmentChips(context, l10n, facultyState, primaryBlue),
-                                        ),
-                                      ],
+                                    // Step 2: Course Information
+                                    _buildSectionCard(
+                                      title: l10n.courseInformation,
+                                      icon: Icons.school_rounded,
+                                      child: Row(
+                                        children: [
+                                          Expanded(
+                                            child: _buildDropdownWithAdd<DoctorModel>(
+                                              label: l10n.doctorName,
+                                              hint: l10n.enterDoctorName,
+                                              value: facultyState.doctors.any((d) => d.id == state.instructorId)
+                                                  ? facultyState.doctors.firstWhere((d) => d.id == state.instructorId)
+                                                  : null,
+                                              items: facultyState.doctors,
+                                              itemLabel: (d) => d.name,
+                                              onChanged: (val) =>
+                                                  context.read<CreateScheduleCubit>().updateInstructorId(val!.id),
+                                              onAdd: () => _showQuickAddDoctor(context),
+                                            ),
+                                          ),
+                                          24.w.pw,
+                                          Expanded(
+                                            child: _buildDropdownWithAdd<SubjectModel>(
+                                              label: l10n.courseName,
+                                              hint: l10n.enterCourseName,
+                                              value: selectedLevel?.subjects.any((s) => s.id == state.courseId) ?? false
+                                                  ? selectedLevel?.subjects.firstWhere((s) => s.id == state.courseId)
+                                                  : null,
+                                              items: selectedLevel?.subjects ?? [],
+                                              itemLabel: (s) => s.name,
+                                              onChanged: (val) => context.read<CreateScheduleCubit>().updateCourseId(val!.id),
+                                              onAdd: () => _showQuickAddSubject(context, state.levelId!),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                  ],
-                                ),
-                              ),
 
-                              48.h.ph,
-                              _buildSubmitButton(context, l10n, state, primaryBlue),
-                            ] else ...[
-                              32.h.ph,
-                              _buildEmptyStepPlaceholder(l10n.chooseLevelToContinue),
-                            ],
-                            60.h.ph,
+                                    32.h.ph,
+                                    // Step 3: Logistics
+                                    _buildSectionCard(
+                                      title: l10n.logisticsDetails,
+                                      icon: Icons.location_on_rounded,
+                                      child: Column(
+                                        children: [
+                                          _buildHallSelector(context, l10n, state),
+                                          24.h.ph,
+                                          Row(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Expanded(
+                                                flex: 2,
+                                                child: _buildDayChips(context, primaryBlue),
+                                              ),
+                                              32.w.pw,
+                                              Expanded(
+                                                flex: 3,
+                                                child: _buildTimeSlotPickers(context, l10n, state, primaryBlue),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+
+                                    32.h.ph,
+                                    // Step 4: Groups & Classification
+                                    _buildSectionCard(
+                                      title: l10n.groupsAndClassification,
+                                      icon: Icons.groups_rounded,
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          _buildGroupChips(context, l10n, selectedLevel, primaryBlue),
+                                          32.h.ph,
+                                          Divider(color: Colors.grey[200], thickness: 1),
+                                          24.h.ph,
+                                          Row(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Expanded(
+                                                flex: 1,
+                                                child: _buildTypeDropdown(context, l10n, state),
+                                              ),
+                                              32.w.pw,
+                                              Expanded(
+                                                flex: 2,
+                                                child: _buildDepartmentChips(context, l10n, facultyState, primaryBlue),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+
+                                    48.h.ph,
+                                    _buildSubmitButton(context, l10n, state, primaryBlue),
+                                  ] else ...[
+                                    32.h.ph,
+                                    _buildEmptyStepPlaceholder(l10n.chooseLevelToContinue),
+                                  ],
+                                ],
+                              ),
+                            ),
+                            32.w.pw,
+                            // Right Column: Summary/Preview
+                            Expanded(
+                              flex: 1,
+                              child: _buildSummarySidebar(context, l10n, state, facultyState, selectedLevel),
+                            ),
                           ],
                         ),
                       ),
@@ -1225,6 +1250,150 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
         ],
       ),
     );
+  }
+
+  Widget _buildSummarySidebar(
+    BuildContext context,
+    AppLocalizations l10n,
+    CreateScheduleState state,
+    FacultyManagementState facultyState,
+    LevelModel? selectedLevel,
+  ) {
+    final doctor = facultyState.doctors.where((d) => d.id == state.instructorId).firstOrNull;
+    final subject = selectedLevel?.subjects.where((s) => s.id == state.courseId).firstOrNull;
+    final day = state.dayId != null ? _getDayName(context, state.dayId!) : '--';
+    final slot = state.slots.where((s) => s.id == state.startTimeSlotId).firstOrNull;
+
+    return Container(
+      height: 700.h,
+      padding: EdgeInsets.all(28.r),
+      decoration: BoxDecoration(
+        color: const Color(0xFF0F172A),
+        borderRadius: BorderRadius.circular(28.r),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0F172A).withOpacity(0.15),
+            blurRadius: 30,
+            offset: const Offset(0, 15),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: EdgeInsets.all(8.r),
+                decoration: BoxDecoration(
+                  color: Colors.blue[400]!.withOpacity(0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(Icons.assignment_rounded, color: Colors.blue[400], size: 20.sp),
+              ),
+              12.w.pw,
+              Text(
+                'ملخص الجدول',
+                style: GoogleFonts.cairo(
+                  color: Colors.white,
+                  fontSize: 18.sp,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+          Divider(color: Colors.white.withOpacity(0.1), height: 40.h),
+          Expanded(
+            child: ListView(
+              padding: EdgeInsets.zero,
+              children: [
+                _buildSummaryItem('المستوى', selectedLevel?.name ?? '--'),
+                _buildSummaryItem('الدكتور', doctor?.name ?? '--'),
+                _buildSummaryItem('المادة', subject?.name ?? '--'),
+                _buildSummaryItem('اليوم', day),
+                _buildSummaryItem('الوقت', slot?.startTimeFormatted ?? '--'),
+                _buildSummaryItem('المدة', state.duration != null ? '${state.duration} فترة' : '--'),
+                _buildSummaryItem(
+                  'نوع الحصة',
+                  state.reservationType == 0 ? l10n.lecture : l10n.section,
+                ),
+              ],
+            ),
+          ),
+          Container(
+            padding: EdgeInsets.all(16.r),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.05),
+              borderRadius: BorderRadius.circular(16.r),
+              border: Border.all(color: Colors.white.withOpacity(0.1)),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.info_outline_rounded, color: Colors.blue[200], size: 20.sp),
+                12.w.pw,
+                Expanded(
+                  child: Text(
+                    'تأكد من مراجعة البيانات قبل الحفظ النهائي.',
+                    style: GoogleFonts.cairo(
+                      color: Colors.white.withOpacity(0.6),
+                      fontSize: 12.sp,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSummaryItem(String label, String value) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: 16.h),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: GoogleFonts.cairo(
+              color: Colors.white.withOpacity(0.5),
+              fontSize: 12.sp,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          4.h.ph,
+          Text(
+            value,
+            style: GoogleFonts.cairo(
+              color: Colors.white,
+              fontSize: 14.sp,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _getDayName(BuildContext context, int id) {
+    final l10n = AppLocalizations.of(context)!;
+    switch (id) {
+      case 1:
+        return l10n.saturday;
+      case 2:
+        return l10n.sunday;
+      case 3:
+        return l10n.monday;
+      case 4:
+        return l10n.tuesday;
+      case 5:
+        return l10n.wednesday;
+      case 6:
+        return l10n.thursday;
+      default:
+        return '--';
+    }
   }
 }
 

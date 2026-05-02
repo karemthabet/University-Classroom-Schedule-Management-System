@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -28,6 +29,7 @@ class CreateScheduleBody extends StatefulWidget {
 
 class _CreateScheduleBodyState extends State<CreateScheduleBody> {
   final TextEditingController _doctorSearchController = TextEditingController();
+  String? _selectedHallName;
 
   @override
   void initState() {
@@ -607,14 +609,17 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
         12.h.ph,
         BlocBuilder<CollegeHallsCubit, CollegeHallsState>(
           builder: (context, hallState) {
-            String hallText = l10n.selectHall;
-            if (scheduleState.hallId != null && hallState is CollegeHallsPaginationSuccess) {
-              try {
-                hallText = hallState.halls.firstWhere((h) => h.id == scheduleState.hallId).number;
-              } catch (_) {}
-            }
+            String hallText = _selectedHallName ?? l10n.selectHall;
             return GestureDetector(
               onTap: () async {
+                // Reset cubit to initial list before opening
+                final facultyId = GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
+                context.read<CollegeHallsCubit>().getCollegeHallsWithFilters(
+                  queryParams: {'Primary': true, 'facultyId': facultyId},
+                  pageNumber: 1,
+                  pageSize: 10,
+                );
+
                 final selectedHall = await showDialog<CollegeHall>(
                   context: context,
                   builder: (ctx) => BlocProvider.value(
@@ -623,6 +628,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                   ),
                 );
                 if (selectedHall != null && mounted) {
+                  setState(() => _selectedHallName = selectedHall.number);
                   context.read<CreateScheduleCubit>().updateHallId(selectedHall.id);
                 }
               },
@@ -1456,6 +1462,7 @@ class _HallSelectionDialogState extends State<_HallSelectionDialog> {
   final ScrollController _scrollController = ScrollController();
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
+  Timer? _debounce;
 
   @override
   void initState() {
@@ -1467,25 +1474,29 @@ class _HallSelectionDialogState extends State<_HallSelectionDialog> {
   void dispose() {
     _scrollController.dispose();
     _searchController.dispose();
+    _debounce?.cancel();
     super.dispose();
   }
 
   void _onSearch(String val) {
     setState(() => _searchQuery = val);
-    final facultyId = GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
-    if (val.isEmpty) {
-      context.read<CollegeHallsCubit>().getCollegeHallsWithFilters(
-        queryParams: {'Primary': true, 'facultyId': facultyId},
-        pageNumber: 1,
-        pageSize: 10,
-      );
-    } else {
-      context.read<CollegeHallsCubit>().searchHalls(
-        name: val,
-        isPrimary: true,
-        facultyId: facultyId,
-      );
-    }
+    if (_debounce?.isActive ?? false) _debounce!.cancel();
+    _debounce = Timer(const Duration(milliseconds: 500), () {
+      final facultyId = GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
+      if (val.isEmpty) {
+        context.read<CollegeHallsCubit>().getCollegeHallsWithFilters(
+          queryParams: {'Primary': true, 'facultyId': facultyId},
+          pageNumber: 1,
+          pageSize: 10,
+        );
+      } else {
+        context.read<CollegeHallsCubit>().searchHalls(
+          name: val,
+          isPrimary: true,
+          facultyId: facultyId,
+        );
+      }
+    });
   }
 
   void _onScroll() {
@@ -1532,6 +1543,15 @@ class _HallSelectionDialogState extends State<_HallSelectionDialog> {
                 hintText: l10n.searchByHallNameOrNumber,
                 hintStyle: GoogleFonts.cairo(fontSize: 14.sp, color: Colors.grey),
                 prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF12527F)),
+                suffixIcon: _searchQuery.isNotEmpty 
+                  ? IconButton(
+                      icon: const Icon(Icons.clear_rounded, color: Colors.grey),
+                      onPressed: () {
+                        _searchController.clear();
+                        _onSearch('');
+                      },
+                    )
+                  : null,
                 filled: true,
                 fillColor: const Color(0xFFF8FAFC),
                 border: OutlineInputBorder(
@@ -1564,20 +1584,43 @@ class _HallSelectionDialogState extends State<_HallSelectionDialog> {
                     shrinkWrap: true,
                     controller: _scrollController,
                     itemCount: halls.length + (isLoadingMore ? 1 : 0),
-                    separatorBuilder: (ctx, i) => const Divider(),
+                    separatorBuilder: (ctx, i) => 12.h.ph,
                     itemBuilder: (ctx, i) {
                       if (i < halls.length) {
-                        return ListTile(
-                          title: Text(
-                            halls[i].number,
-                            style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                        final hall = halls[i];
+                        return Container(
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF8FAFC),
+                            borderRadius: BorderRadius.circular(16.r),
+                            border: Border.all(color: const Color(0xFFE2E8F0)),
                           ),
-                          subtitle: Text(halls[i].hallTypeName),
-                          trailing: const Icon(Icons.chevron_right_rounded),
-                          onTap: () => Navigator.pop(context, halls[i]),
+                          child: ListTile(
+                            contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 4.h),
+                            leading: Container(
+                              padding: EdgeInsets.all(10.r),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF12527F).withOpacity(0.08),
+                                borderRadius: BorderRadius.circular(12.r),
+                              ),
+                              child: Icon(Icons.room_rounded, color: const Color(0xFF12527F), size: 20.sp),
+                            ),
+                            title: Text(
+                              hall.number,
+                              style: GoogleFonts.cairo(fontWeight: FontWeight.w800, color: const Color(0xFF1E293B)),
+                            ),
+                            subtitle: Text(
+                              hall.hallTypeName,
+                              style: GoogleFonts.cairo(fontSize: 12.sp, color: const Color(0xFF64748B)),
+                            ),
+                            trailing: const Icon(Icons.check_circle_outline_rounded, color: Color(0xFF12527F)),
+                            onTap: () => Navigator.pop(context, hall),
+                          ),
                         );
                       }
-                      return const Center(child: CircularProgressIndicator());
+                      return const Center(child: Padding(
+                        padding: EdgeInsets.all(8.0),
+                        child: CircularProgressIndicator(color: Color(0xFF12527F)),
+                      ));
                     },
                   );
                 },

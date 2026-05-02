@@ -41,6 +41,7 @@ class _RequestHallBodyState extends State<RequestHallBody> {
   final List<int> _selectedDepartmentIds = [];
 
   final TextEditingController _capacityController = TextEditingController();
+  final TextEditingController _doctorSearchController = TextEditingController();
 
   List<HallTypeModel> _hallTypes = [];
   List<DayModel> _days = [];
@@ -59,6 +60,7 @@ class _RequestHallBodyState extends State<RequestHallBody> {
   @override
   void dispose() {
     _capacityController.dispose();
+    _doctorSearchController.dispose();
     super.dispose();
   }
 
@@ -230,6 +232,7 @@ class _RequestHallBodyState extends State<RequestHallBody> {
                                           itemLabel: (d) => d.name,
                                           onChanged: (val) => setState(() => _instructorId = val!.id),
                                           onAdd: () => _showQuickAddDoctor(context),
+                                          searchController: _doctorSearchController,
                                         ),
                                       ),
                                       SizedBox(width: 24.w),
@@ -1085,6 +1088,7 @@ class _RequestHallBodyState extends State<RequestHallBody> {
     required String Function(T) itemLabel,
     required ValueChanged<T?> onChanged,
     required VoidCallback onAdd,
+    TextEditingController? searchController,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1156,6 +1160,45 @@ class _RequestHallBodyState extends State<RequestHallBody> {
                     height: 48.h,
                     padding: EdgeInsets.symmetric(horizontal: 16.w),
                   ),
+                  dropdownSearchData: searchController != null
+                      ? DropdownSearchData<T>(
+                          searchController: searchController,
+                          searchInnerWidgetHeight: 64.h,
+                          searchInnerWidget: Container(
+                            height: 64.h,
+                            padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 8.h),
+                            child: TextFormField(
+                              expands: true,
+                              maxLines: null,
+                              controller: searchController,
+                              style: GoogleFonts.cairo(fontSize: 14.sp),
+                              decoration: InputDecoration(
+                                isDense: true,
+                                contentPadding: EdgeInsets.symmetric(
+                                  horizontal: 12.w,
+                                  vertical: 8.h,
+                                ),
+                                hintText: 'بحث...',
+                                hintStyle: GoogleFonts.cairo(fontSize: 12.sp),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8.r),
+                                ),
+                                prefixIcon: const Icon(Icons.search, size: 18),
+                              ),
+                            ),
+                          ),
+                          searchMatchFn: (item, searchValue) {
+                            return itemLabel(item.value as T)
+                                .toLowerCase()
+                                .contains(searchValue.toLowerCase());
+                          },
+                        )
+                      : null,
+                  onMenuStateChange: (isOpen) {
+                    if (!isOpen && searchController != null) {
+                      searchController.clear();
+                    }
+                  },
                 ),
               ),
             ),

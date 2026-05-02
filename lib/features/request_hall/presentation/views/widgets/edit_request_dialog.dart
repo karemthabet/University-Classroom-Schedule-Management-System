@@ -12,6 +12,7 @@ import 'package:whatsapp/features/request_hall/data/models/time_slot_model.dart'
 import 'package:whatsapp/features/request_hall/data/models/hall_request_model.dart';
 import 'package:whatsapp/features/requests/data/models/requeste_model.dart';
 import 'package:whatsapp/l10n/app_localizations.dart';
+import 'package:dropdown_button2/dropdown_button2.dart';
 
 class EditRequestDialog extends StatefulWidget {
   final RequestModel request;
@@ -46,6 +47,7 @@ class _EditRequestDialogState extends State<EditRequestDialog> {
   final List<int> _selectedDepartmentIds = [];
 
   late TextEditingController _capacityController;
+  final TextEditingController _doctorSearchController = TextEditingController();
 
   @override
   void initState() {
@@ -76,6 +78,7 @@ class _EditRequestDialogState extends State<EditRequestDialog> {
   @override
   void dispose() {
     _capacityController.dispose();
+    _doctorSearchController.dispose();
     super.dispose();
   }
 
@@ -150,6 +153,7 @@ class _EditRequestDialogState extends State<EditRequestDialog> {
                                     items: facultyState.doctors,
                                     itemLabel: (d) => d.name,
                                     onChanged: (val) => setState(() => _instructorId = val!.id),
+                                    searchController: _doctorSearchController,
                                   ),
                                 ),
                                 SizedBox(width: 24.w),
@@ -357,22 +361,121 @@ class _EditRequestDialogState extends State<EditRequestDialog> {
     );
   }
 
-  Widget _buildDropdown<T>({required String label, required String hint, required T? value, required List<T> items, required String Function(T) itemLabel, required ValueChanged<T?> onChanged}) {
+  Widget _buildDropdown<T>({
+    required String label,
+    required String hint,
+    required T? value,
+    required List<T> items,
+    required String Function(T) itemLabel,
+    required ValueChanged<T?> onChanged,
+    TextEditingController? searchController,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: GoogleFonts.cairo(fontSize: 14.sp, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
+        Text(
+          label,
+          style: GoogleFonts.cairo(
+            fontSize: 14.sp,
+            fontWeight: FontWeight.w600,
+            color: const Color(0xFF64748B),
+          ),
+        ),
         SizedBox(height: 8.h),
-        DropdownButtonFormField<T>(
-          value: value,
-          items: items.map((i) => DropdownMenuItem(value: i, child: Text(itemLabel(i), style: GoogleFonts.cairo()))).toList(),
-          onChanged: onChanged,
-          decoration: InputDecoration(
-            hintText: hint,
-            filled: true,
-            fillColor: Colors.white,
-            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
-            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: const BorderSide(color: Color(0xFF2C6D9E), width: 2)),
+        DropdownButtonHideUnderline(
+          child: DropdownButton2<T>(
+            isExpanded: true,
+            hint: Text(
+              hint,
+              style: GoogleFonts.cairo(fontSize: 14.sp, color: Colors.grey),
+            ),
+            items: items
+                .map((T item) => DropdownMenuItem<T>(
+                      value: item,
+                      child: Text(
+                        itemLabel(item),
+                        style: GoogleFonts.cairo(
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w500,
+                          color: const Color(0xFF1E293B),
+                        ),
+                      ),
+                    ))
+                .toList(),
+            value: value,
+            onChanged: onChanged,
+            buttonStyleData: ButtonStyleData(
+              height: 56.h,
+              padding: EdgeInsets.only(left: 14.w, right: 14.w),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12.r),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+                color: Colors.white,
+              ),
+            ),
+            iconStyleData: const IconStyleData(
+              icon: Icon(Icons.keyboard_arrow_down_rounded),
+              iconSize: 24,
+              iconEnabledColor: Color(0xFF64748B),
+            ),
+            dropdownStyleData: DropdownStyleData(
+              maxHeight: 300.h,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16.r),
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.08),
+                    blurRadius: 24,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              offset: const Offset(0, -4),
+            ),
+            menuItemStyleData: MenuItemStyleData(
+              height: 48.h,
+              padding: EdgeInsets.symmetric(horizontal: 16.w),
+            ),
+            dropdownSearchData: searchController != null
+                ? DropdownSearchData<T>(
+                    searchController: searchController,
+                    searchInnerWidgetHeight: 64.h,
+                    searchInnerWidget: Container(
+                      height: 64.h,
+                      padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 8.h),
+                      child: TextFormField(
+                        expands: true,
+                        maxLines: null,
+                        controller: searchController,
+                        style: GoogleFonts.cairo(fontSize: 14.sp),
+                        decoration: InputDecoration(
+                          isDense: true,
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: 12.w,
+                            vertical: 8.h,
+                          ),
+                          hintText: 'بحث...',
+                          hintStyle: GoogleFonts.cairo(fontSize: 12.sp),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8.r),
+                          ),
+                          prefixIcon: const Icon(Icons.search, size: 18),
+                        ),
+                      ),
+                    ),
+                    searchMatchFn: (item, searchValue) {
+                      return itemLabel(item.value as T)
+                          .toLowerCase()
+                          .contains(searchValue.toLowerCase());
+                    },
+                  )
+                : null,
+            onMenuStateChange: (isOpen) {
+              if (!isOpen && searchController != null) {
+                searchController.clear();
+              }
+            },
           ),
         ),
       ],

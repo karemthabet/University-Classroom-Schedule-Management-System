@@ -27,6 +27,8 @@ class CreateScheduleBody extends StatefulWidget {
 }
 
 class _CreateScheduleBodyState extends State<CreateScheduleBody> {
+  final TextEditingController _doctorSearchController = TextEditingController();
+
   @override
   void initState() {
     super.initState();
@@ -44,6 +46,12 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
     context.read<FacultyManagementCubit>().fetchInstructors();
     context.read<FacultyManagementCubit>().fetchDepartments();
     context.read<CreateScheduleCubit>().fetchSlots();
+  }
+
+  @override
+  void dispose() {
+    _doctorSearchController.dispose();
+    super.dispose();
   }
 
   @override
@@ -232,6 +240,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                                               onChanged: (val) =>
                                                   context.read<CreateScheduleCubit>().updateInstructorId(val!.id),
                                               onAdd: () => _showQuickAddDoctor(context),
+                                              searchController: _doctorSearchController,
                                             ),
                                           ),
                                           24.w.pw,
@@ -441,6 +450,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
     required String Function(T) itemLabel,
     required ValueChanged<T?> onChanged,
     required VoidCallback onAdd,
+    TextEditingController? searchController,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -517,6 +527,45 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                     height: 48.h,
                     padding: EdgeInsets.symmetric(horizontal: 16.w),
                   ),
+                  dropdownSearchData: searchController != null
+                      ? DropdownSearchData<T>(
+                          searchController: searchController,
+                          searchInnerWidgetHeight: 64.h,
+                          searchInnerWidget: Container(
+                            height: 64.h,
+                            padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 8.h),
+                            child: TextFormField(
+                              expands: true,
+                              maxLines: null,
+                              controller: searchController,
+                              style: GoogleFonts.cairo(fontSize: 14.sp),
+                              decoration: InputDecoration(
+                                isDense: true,
+                                contentPadding: EdgeInsets.symmetric(
+                                  horizontal: 12.w,
+                                  vertical: 8.h,
+                                ),
+                                hintText: 'Search...',
+                                hintStyle: GoogleFonts.cairo(fontSize: 12.sp),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8.r),
+                                ),
+                                prefixIcon: const Icon(Icons.search, size: 18),
+                              ),
+                            ),
+                          ),
+                          searchMatchFn: (item, searchValue) {
+                            return itemLabel(item.value as T)
+                                .toLowerCase()
+                                .contains(searchValue.toLowerCase());
+                          },
+                        )
+                      : null,
+                  onMenuStateChange: (isOpen) {
+                    if (!isOpen && searchController != null) {
+                      searchController.clear();
+                    }
+                  },
                 ),
               ),
             ),
@@ -1405,6 +1454,8 @@ class _HallSelectionDialog extends StatefulWidget {
 
 class _HallSelectionDialogState extends State<_HallSelectionDialog> {
   final ScrollController _scrollController = ScrollController();
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
 
   @override
   void initState() {
@@ -1412,7 +1463,33 @@ class _HallSelectionDialogState extends State<_HallSelectionDialog> {
     _scrollController.addListener(_onScroll);
   }
 
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _onSearch(String val) {
+    setState(() => _searchQuery = val);
+    final facultyId = GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
+    if (val.isEmpty) {
+      context.read<CollegeHallsCubit>().getCollegeHallsWithFilters(
+        queryParams: {'Primary': true, 'facultyId': facultyId},
+        pageNumber: 1,
+        pageSize: 10,
+      );
+    } else {
+      context.read<CollegeHallsCubit>().searchHalls(
+        name: val,
+        isPrimary: true,
+        facultyId: facultyId,
+      );
+    }
+  }
+
   void _onScroll() {
+    if (_searchQuery.isNotEmpty) return; // Don't paginate during search
     if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent * 0.9) {
       final cubit = context.read<CollegeHallsCubit>();
       final state = cubit.state;
@@ -1447,7 +1524,28 @@ class _HallSelectionDialogState extends State<_HallSelectionDialog> {
                 color: const Color(0xFF12527F),
               ),
             ),
-            24.h.ph,
+            16.h.ph,
+            TextField(
+              controller: _searchController,
+              onChanged: _onSearch,
+              decoration: InputDecoration(
+                hintText: l10n.searchByHallNameOrNumber,
+                hintStyle: GoogleFonts.cairo(fontSize: 14.sp, color: Colors.grey),
+                prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF12527F)),
+                filled: true,
+                fillColor: const Color(0xFFF8FAFC),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12.r),
+                  borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12.r),
+                  borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                ),
+                contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+              ),
+            ),
+            16.h.ph,
             Flexible(
               child: BlocBuilder<CollegeHallsCubit, CollegeHallsState>(
                 builder: (context, state) {

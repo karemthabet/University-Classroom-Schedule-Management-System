@@ -14,19 +14,21 @@ import 'package:whatsapp/l10n/app_localizations.dart';
 import 'package:whatsapp/core/widgets/empty_state_widget.dart';
 
 class FacultyResourcesView extends StatelessWidget {
-  const FacultyResourcesView({super.key});
+  final Function(String)? onDoctorTap;
+  const FacultyResourcesView({super.key, this.onDoctorTap});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => getIt<FacultyManagementCubit>(),
-      child: const FacultyResourcesBody(),
+      child: FacultyResourcesBody(onDoctorTap: onDoctorTap),
     );
   }
 }
 
 class FacultyResourcesBody extends StatefulWidget {
-  const FacultyResourcesBody({super.key});
+  final Function(String)? onDoctorTap;
+  const FacultyResourcesBody({super.key, this.onDoctorTap});
 
   @override
   State<FacultyResourcesBody> createState() => _FacultyResourcesBodyState();
@@ -34,12 +36,20 @@ class FacultyResourcesBody extends StatefulWidget {
 
 class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
   int _selectedTab = 0; // 0 for Doctors, 1 for Departments
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
 
   @override
   void initState() {
     super.initState();
     context.read<FacultyManagementCubit>().fetchInstructors();
     context.read<FacultyManagementCubit>().fetchDepartments();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   @override
@@ -103,28 +113,78 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
         }
       },
       builder: (context, state) {
+        final filteredDoctors = state.doctors.where((doc) => doc.name.toLowerCase().contains(_searchQuery.toLowerCase())).toList();
+
         return Scaffold(
           backgroundColor: const Color(0xFFF0F2F5),
           appBar: _buildModernAppBar(l10n),
-          body: Column(
-            children: [
-              _buildModernHeader(l10n, state),
-              16.h.ph,
-              _buildCustomTabPicker(l10n),
-              Expanded(
-                child: state.isLoading 
-                  ? const Center(child: CircularProgressIndicator(color: AppColors.primaryBlue))
-                  : AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 400),
-                      child: _selectedTab == 0 
-                        ? _buildDoctorsList(context, state, l10n)
-                        : _buildDepartmentsList(context, state, l10n),
-                    ),
+          body: CustomScrollView(
+            physics: const BouncingScrollPhysics(),
+            slivers: [
+              SliverToBoxAdapter(
+                child: Column(
+                  children: [
+                    _buildModernHeader(l10n, state),
+                    24.h.ph,
+                    _buildCustomTabPicker(l10n),
+                    if (_selectedTab == 0) ...[
+                      16.h.ph,
+                      _buildSearchBar(l10n),
+                    ],
+                    16.h.ph,
+                  ],
+                ),
               ),
+              if (state.isLoading)
+                const SliverFillRemaining(
+                  child: Center(child: CircularProgressIndicator(color: AppColors.primaryBlue)),
+                )
+              else if (_selectedTab == 0)
+                _buildDoctorsSliverList(context, filteredDoctors, l10n, state)
+              else
+                _buildDepartmentsSliverList(context, state, l10n),
             ],
           ),
         );
       },
+    );
+  }
+
+  Widget _buildSearchBar(AppLocalizations l10n) {
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: 24.w),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20.r),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 15,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: TextField(
+        controller: _searchController,
+        onChanged: (val) => setState(() => _searchQuery = val),
+        style: GoogleFonts.cairo(fontSize: 15.sp),
+        decoration: InputDecoration(
+          hintText: l10n.searchFacultyMember,
+          hintStyle: GoogleFonts.cairo(color: Colors.grey[400], fontSize: 14.sp),
+          prefixIcon: Icon(Icons.search_rounded, color: AppColors.primaryBlue, size: 22.sp),
+          suffixIcon: _searchQuery.isNotEmpty 
+            ? IconButton(
+                icon: const Icon(Icons.clear_rounded, color: Colors.grey),
+                onPressed: () {
+                  _searchController.clear();
+                  setState(() => _searchQuery = '');
+                },
+              )
+            : null,
+          border: InputBorder.none,
+          contentPadding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+        ),
+      ),
     );
   }
 
@@ -261,7 +321,13 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
   Widget _buildTabItem(int index, String label, IconData icon) {
     final isSelected = _selectedTab == index;
     return GestureDetector(
-      onTap: () => setState(() => _selectedTab = index),
+      onTap: () => setState(() {
+        _selectedTab = index;
+        if (index != 0) {
+          _searchQuery = '';
+          _searchController.clear();
+        }
+      }),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
         padding: EdgeInsets.symmetric(vertical: 14.h),
@@ -297,78 +363,96 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
     );
   }
 
-  Widget _buildDoctorsList(BuildContext context, FacultyManagementState state, AppLocalizations l10n) {
-    if (state.doctors.isEmpty) {
-      return EmptyStateWidget(
-        title: state.errorMessage != null ? l10n.noResultFound : l10n.noFacultyStaffAdded,
-        description: state.errorMessage ?? l10n.latestAvailableResources,
-        icon: Icons.people_outline,
-        onRetry: () {
-          if (state.errorMessage != null) {
-            context.read<FacultyManagementCubit>().fetchInstructors();
-          } else {
-            _showAddDoctorDialog(context, state.departments);
-          }
-        },
-        retryText: state.errorMessage != null ? l10n.tryAgain : l10n.addFacultyStaff,
+  Widget _buildDoctorsSliverList(BuildContext context, List<DoctorModel> doctors, AppLocalizations l10n, FacultyManagementState state) {
+    if (doctors.isEmpty) {
+      return SliverFillRemaining(
+        hasScrollBody: false,
+        child: EmptyStateWidget(
+          title: _searchQuery.isNotEmpty ? l10n.noResultFound : l10n.noFacultyStaffAdded,
+          description: _searchQuery.isNotEmpty ? 'لا يوجد نتائج مطابقة للبحث' : l10n.latestAvailableResources,
+          icon: Icons.people_outline,
+          onRetry: () {
+            if (_searchQuery.isNotEmpty) {
+              setState(() {
+                _searchQuery = '';
+                _searchController.clear();
+              });
+            } else {
+              _showAddDoctorDialog(context, state.departments);
+            }
+          },
+          retryText: _searchQuery.isNotEmpty ? 'مسح البحث' : l10n.addFacultyStaff,
+        ),
       );
     }
     
-    return GridView.builder(
+    return SliverPadding(
       padding: EdgeInsets.all(24.w),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: MediaQuery.of(context).size.width > 1200 ? 5 : (MediaQuery.of(context).size.width > 800 ? 3 : 1),
-        crossAxisSpacing: 20.w,
-        mainAxisSpacing: 20.h,
-        mainAxisExtent: 290.h,
+      sliver: SliverGrid(
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: MediaQuery.of(context).size.width > 1200 ? 5 : (MediaQuery.of(context).size.width > 800 ? 3 : 1),
+          crossAxisSpacing: 20.w,
+          mainAxisSpacing: 20.h,
+          mainAxisExtent: 290.h,
+        ),
+        delegate: SliverChildBuilderDelegate(
+          (context, index) {
+            final doctor = doctors[index];
+            return MemberCard(
+              name: doctor.name,
+              department: doctor.department,
+              onTap: () => widget.onDoctorTap?.call(doctor.name),
+              onEdit: () => _showEditDoctorDialog(context, doctor, state.departments),
+              onDelete: () => _showDeleteMemberConfirmation(context, doctor),
+            );
+          },
+          childCount: doctors.length,
+        ),
       ),
-      itemCount: state.doctors.length,
-      itemBuilder: (context, index) {
-        final doctor = state.doctors[index];
-        return MemberCard(
-          name: doctor.name,
-          department: doctor.department,
-          onEdit: () => _showEditDoctorDialog(context, doctor, state.departments),
-          onDelete: () => _showDeleteMemberConfirmation(context, doctor),
-        );
-      },
     );
   }
 
-  Widget _buildDepartmentsList(BuildContext context, FacultyManagementState state, AppLocalizations l10n) {
+  Widget _buildDepartmentsSliverList(BuildContext context, FacultyManagementState state, AppLocalizations l10n) {
     if (state.departments.isEmpty) {
-      return EmptyStateWidget(
-        title: state.errorMessage != null ? l10n.noResultFound : l10n.noDepartmentsAdded,
-        description: state.errorMessage ?? l10n.noDepartment,
-        icon: Icons.account_balance_outlined,
-        onRetry: () {
-          if (state.errorMessage != null) {
-            context.read<FacultyManagementCubit>().fetchDepartments();
-          } else {
-            _showAddDepartmentDialog(context);
-          }
-        },
-        retryText: state.errorMessage != null ? l10n.tryAgain : l10n.addNewDepartment,
+      return SliverFillRemaining(
+        hasScrollBody: false,
+        child: EmptyStateWidget(
+          title: state.errorMessage != null ? l10n.noResultFound : l10n.noDepartmentsAdded,
+          description: state.errorMessage ?? l10n.noDepartment,
+          icon: Icons.account_balance_outlined,
+          onRetry: () {
+            if (state.errorMessage != null) {
+              context.read<FacultyManagementCubit>().fetchDepartments();
+            } else {
+              _showAddDepartmentDialog(context);
+            }
+          },
+          retryText: state.errorMessage != null ? l10n.tryAgain : l10n.addNewDepartment,
+        ),
       );
     }
 
-    return GridView.builder(
+    return SliverPadding(
       padding: EdgeInsets.all(24.w),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: MediaQuery.of(context).size.width > 1200 ? 5 : (MediaQuery.of(context).size.width > 800 ? 3 : 1),
-        crossAxisSpacing: 20.w,
-        mainAxisSpacing: 20.h,
-        mainAxisExtent: 290.h,
+      sliver: SliverGrid(
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: MediaQuery.of(context).size.width > 1200 ? 5 : (MediaQuery.of(context).size.width > 800 ? 3 : 1),
+          crossAxisSpacing: 20.w,
+          mainAxisSpacing: 20.h,
+          mainAxisExtent: 290.h,
+        ),
+        delegate: SliverChildBuilderDelegate(
+          (context, index) {
+            final dept = state.departments[index];
+            return DepartmentCard(
+              name: dept.name,
+              onEdit: () => _showEditDepartmentDialog(context, dept),
+              onDelete: () => _showDeleteDeptConfirmation(context, dept),
+            );
+          },
+          childCount: state.departments.length,
+        ),
       ),
-      itemCount: state.departments.length,
-      itemBuilder: (context, index) {
-        final dept = state.departments[index];
-        return DepartmentCard(
-          name: dept.name,
-          onEdit: () => _showEditDepartmentDialog(context, dept),
-          onDelete: () => _showDeleteDeptConfirmation(context, dept),
-        );
-      },
     );
   }
 
@@ -565,6 +649,7 @@ class MemberCard extends StatefulWidget {
   final String? department;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+  final VoidCallback? onTap;
 
   const MemberCard({
     super.key,
@@ -572,6 +657,7 @@ class MemberCard extends StatefulWidget {
     this.department,
     required this.onEdit,
     required this.onDelete,
+    this.onTap,
   });
 
   @override
@@ -587,85 +673,88 @@ class _MemberCardState extends State<MemberCard> {
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        transform: Matrix4.translationValues(0, _isHovered ? -8 : 0, 0),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(28.r),
-          boxShadow: [
-            BoxShadow(
-              color: _isHovered ? AppColors.primaryBlue.withOpacity(0.12) : Colors.black.withOpacity(0.04),
-              blurRadius: _isHovered ? 25 : 15,
-              offset: Offset(0, _isHovered ? 12 : 8),
-            ),
-          ],
-          border: Border.all(color: _isHovered ? AppColors.primaryBlue.withOpacity(0.3) : Colors.white, width: 2),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(28.r),
-          child: Stack(
-            children: [
-              Positioned(
-                top: -15,
-                right: -15,
-                child: Icon(
-                  Icons.person_rounded,
-                  size: 110.sp,
-                  color: AppColors.primaryBlue.withOpacity(0.04),
-                ),
-              ),
-              Padding(
-                padding: EdgeInsets.all(20.w),
-                child: Column(
-                  children: [
-                    Container(
-                      width: 55.w,
-                      height: 55.w,
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryBlue.withOpacity(0.08),
-                        borderRadius: BorderRadius.circular(18.r),
-                      ),
-                      child: Icon(Icons.person_rounded, color: AppColors.primaryBlue, size: 28.sp),
-                    ),
-                    18.h.ph,
-                    Text(
-                      widget.name, 
-                      style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 17.sp, color: const Color(0xFF1E293B), height: 1.2), 
-                      textAlign: TextAlign.center, 
-                      maxLines: 2, 
-                      overflow: TextOverflow.ellipsis
-                    ),
-                    8.h.ph,
-                    if (widget.department != null && widget.department!.isNotEmpty) 
-                      Container(
-                        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryBlue.withOpacity(0.06),
-                          borderRadius: BorderRadius.circular(12.r),
-                          border: Border.all(color: AppColors.primaryBlue.withOpacity(0.1)),
-                        ),
-                        child: Text(
-                          widget.department!, 
-                          style: GoogleFonts.cairo(fontSize: 11.sp, color: AppColors.primaryBlue, fontWeight: FontWeight.bold)
-                        ),
-                      )
-                    else
-                      Text(l10n.facultyStaff, style: GoogleFonts.cairo(fontSize: 13.sp, color: Colors.grey[400])),
-                    const Spacer(),
-                    const Divider(height: 1, color: Color(0xFFF1F5F9)),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        _buildActionBtn(Icons.edit_note_rounded, Colors.blue[600]!, widget.onEdit),
-                        16.w.pw,
-                        _buildActionBtn(Icons.delete_outline_rounded, Colors.red[400]!, widget.onDelete),
-                      ],
-                    ),
-                  ],
-                ),
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
+          transform: Matrix4.translationValues(0, _isHovered ? -8 : 0, 0),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(28.r),
+            boxShadow: [
+              BoxShadow(
+                color: _isHovered ? AppColors.primaryBlue.withOpacity(0.12) : Colors.black.withOpacity(0.04),
+                blurRadius: _isHovered ? 25 : 15,
+                offset: Offset(0, _isHovered ? 12 : 8),
               ),
             ],
+            border: Border.all(color: _isHovered ? AppColors.primaryBlue.withOpacity(0.3) : Colors.white, width: 2),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(28.r),
+            child: Stack(
+              children: [
+                Positioned(
+                  top: -15,
+                  right: -15,
+                  child: Icon(
+                    Icons.person_rounded,
+                    size: 110.sp,
+                    color: AppColors.primaryBlue.withOpacity(0.04),
+                  ),
+                ),
+                Padding(
+                  padding: EdgeInsets.all(20.w),
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 55.w,
+                        height: 55.w,
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryBlue.withOpacity(0.08),
+                          borderRadius: BorderRadius.circular(18.r),
+                        ),
+                        child: Icon(Icons.person_rounded, color: AppColors.primaryBlue, size: 28.sp),
+                      ),
+                      18.h.ph,
+                      Text(
+                        widget.name, 
+                        style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 17.sp, color: const Color(0xFF1E293B), height: 1.2), 
+                        textAlign: TextAlign.center, 
+                        maxLines: 2, 
+                        overflow: TextOverflow.ellipsis
+                      ),
+                      8.h.ph,
+                      if (widget.department != null && widget.department!.isNotEmpty) 
+                        Container(
+                          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryBlue.withOpacity(0.06),
+                            borderRadius: BorderRadius.circular(12.r),
+                            border: Border.all(color: AppColors.primaryBlue.withOpacity(0.1)),
+                          ),
+                          child: Text(
+                            widget.department!, 
+                            style: GoogleFonts.cairo(fontSize: 11.sp, color: AppColors.primaryBlue, fontWeight: FontWeight.bold)
+                          ),
+                        )
+                      else
+                        Text(l10n.facultyStaff, style: GoogleFonts.cairo(fontSize: 13.sp, color: Colors.grey[400])),
+                      const Spacer(),
+                      const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _buildActionBtn(Icons.edit_note_rounded, Colors.blue[600]!, widget.onEdit),
+                          16.w.pw,
+                          _buildActionBtn(Icons.delete_outline_rounded, Colors.red[400]!, widget.onDelete),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

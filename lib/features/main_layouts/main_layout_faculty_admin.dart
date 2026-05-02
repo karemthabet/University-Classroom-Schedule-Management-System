@@ -33,6 +33,7 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutFacultyAdmin> {
   int _currentIndex = 0;
   bool _isSidebarVisible = true;
   late Widget _currentBody;
+  String? _initialStaffSearchQuery;
 
   @override
   void initState() {
@@ -60,7 +61,9 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutFacultyAdmin> {
           _currentBody = const LevelSchedulesView();
           break;
         case 4:
-          _currentBody = const StaffSchedulesView();
+          _currentBody = StaffSchedulesView(initialSearchQuery: _initialStaffSearchQuery);
+          // Clear it after using it once
+          _initialStaffSearchQuery = null;
           break;
         case 5:
           _currentBody = const RequestHallView();
@@ -72,7 +75,14 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutFacultyAdmin> {
           _currentBody = const FacultyStructureView();
           break;
         case 8:
-          _currentBody = const FacultyResourcesView();
+          _currentBody = FacultyResourcesView(
+            onDoctorTap: (doctorName) {
+              setState(() {
+                _initialStaffSearchQuery = doctorName;
+                _updateBodyFromIndex(4);
+              });
+            },
+          );
           break;
         default:
           _currentBody = HomeAdminViewBody(onQuickAccessTap: _onQuickAccessTap);

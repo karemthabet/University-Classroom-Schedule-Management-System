@@ -11,8 +11,10 @@ import 'package:whatsapp/core/helper/pdf_helper.dart';
 import 'package:whatsapp/core/widgets/empty_state_widget.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 
+
 class StaffSchedulesBody extends StatefulWidget {
-  const StaffSchedulesBody({super.key});
+  final String? initialSearchQuery;
+  const StaffSchedulesBody({super.key, this.initialSearchQuery});
 
   @override
   State<StaffSchedulesBody> createState() => _StaffSchedulesBodyState();
@@ -50,6 +52,9 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
   @override
   void initState() {
     super.initState();
+    if (widget.initialSearchQuery != null) {
+      _searchController.text = widget.initialSearchQuery!;
+    }
     _loadData();
     _searchController.addListener(_onSearch);
   }
@@ -71,7 +76,10 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
       if (mounted) {
         setState(() {
           _allInstructors = instructors;
-          _filteredInstructors = instructors;
+          final q = _searchController.text.trim().toLowerCase();
+          _filteredInstructors = q.isEmpty 
+              ? instructors 
+              : instructors.where((i) => i.instructorName.toLowerCase().contains(q)).toList();
           _isLoading = false;
         });
       }

@@ -28,12 +28,12 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     return _tableKeys.putIfAbsent(id, () => GlobalKey());
   }
 
-  static const double _dayColWidth = 100.0;
-  static const double _deptColWidth = 100.0;
-  static const double _hierarchyWidth = _dayColWidth + _deptColWidth;
-  static const double _slotWidth = 150.0;
-  static const double _headerHeight = 60.0;
-  static const double _rowHeight = 100.0;
+  static const double _dayColWidth = 70.0;
+  static const double _groupColWidth = 80.0;
+  static const double _hierarchyWidth = _dayColWidth + _groupColWidth;
+  static const double _slotWidth = 140.0;
+  static const double _headerHeight = 50.0;
+  static const double _rowHeight = 70.0;
 
   final List<Map<String, dynamic>> _fixedTimeSlots = [
     {'id': 1, 'label': '1', 'time': '08:45 - 09:35', 'startTimeText': '08:45:00'},
@@ -409,25 +409,26 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
 
   Widget _buildTimetable(List<LevelReservationModel> reservations, List<Map<String, dynamic>> days, AppLocalizations l10n) {
 
-    final depts = reservations
-        .expand((r) => r.departmentNames)
+    final groupsList = reservations
+        .expand((r) => r.groupNames)
         .map((name) => name.trim())
         .toSet()
-        .toList();
-    if (depts.isEmpty) depts.add('General');
+        .toList()
+        ..sort();
+    if (groupsList.isEmpty) groupsList.add('General');
 
     final List<Map<String, dynamic>> rowDefinitions = [];
     for (final day in days) {
-      for (final dept in depts) {
+      for (final group in groupsList) {
         rowDefinitions.add({
           'day': day,
-          'dept': dept,
+          'group': group,
         });
       }
     }
 
     const double dayColWidth = _dayColWidth;
-    const double deptColWidth = _deptColWidth;
+    const double groupColWidth = _groupColWidth;
     const double hierarchyWidth = _hierarchyWidth;
     const double slotWidth = _slotWidth;
     const double headerHeight = _headerHeight;
@@ -457,7 +458,8 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
       child: Stack(
         children: [
           _buildGridLines(rowDefinitions.length, hierarchyWidth, slotWidth, headerHeight, rowHeight, totalWidth, totalHeight, textDir),
-          _buildTableHeaders(days, depts, rowDefinitions, dayColWidth, deptColWidth, slotWidth, headerHeight, rowHeight, l10n, textDir),
+          _buildTableHeaders(days, groupsList, rowDefinitions, dayColWidth, groupColWidth, slotWidth, headerHeight, rowHeight, l10n, textDir),
+          _buildDaySeparators(rowDefinitions, headerHeight, rowHeight, textDir),
           ..._buildGroupedReservations(reservations, rowDefinitions, hierarchyWidth, slotWidth, headerHeight, rowHeight, textDir),
         ],
       ),
@@ -485,7 +487,26 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     );
   }
 
-  Widget _buildTableHeaders(List<Map<String, dynamic>> days, List<String> depts, List<Map<String, dynamic>> rows, double dayW, double deptW, double slotW, double headH, double rowH, AppLocalizations l10n, TextDirection textDir) {
+  Widget _buildDaySeparators(List<Map<String, dynamic>> rowDefinitions, double headerHeight, double rowHeight, TextDirection textDir) {
+    final List<Widget> separators = [];
+    for (int i = 1; i < rowDefinitions.length; i++) {
+      if (rowDefinitions[i]['day']['id'] != rowDefinitions[i-1]['day']['id']) {
+        separators.add(Positioned.directional(
+          textDirection: textDir,
+          top: headerHeight + (i * rowHeight) - 1.5,
+          start: 0,
+          end: 0,
+          child: Container(
+            height: 3,
+            color: const Color(0xFF12527F).withOpacity(0.4),
+          ),
+        ));
+      }
+    }
+    return Stack(clipBehavior: Clip.none, children: separators);
+  }
+
+  Widget _buildTableHeaders(List<Map<String, dynamic>> days, List<String> groupsList, List<Map<String, dynamic>> rows, double dayW, double groupW, double slotW, double headH, double rowH, AppLocalizations l10n, TextDirection textDir) {
     return Stack(
       children: [
         Positioned.directional(
@@ -508,20 +529,20 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
           child: Row(
             children: [
               _buildHeaderCell(l10n.day, dayW, 60, color: const Color(0xFF0F172A), textColor: Colors.white),
-              _buildHeaderCell(l10n.department, deptW, 60, color: const Color(0xFF0F172A), textColor: Colors.white),
+              _buildHeaderCell('المجموعة', groupW, 60, color: const Color(0xFF0F172A), textColor: Colors.white),
             ],
           ),
         ),
         ...List.generate(rows.length, (index) {
           final row = rows[index];
           final day = row['day'] as Map<String, dynamic>;
-          final dept = row['dept'] as String;
+          final group = row['group'] as String;
 
           final bool isFirstDay = rows.indexWhere((r) => r['day']['id'] == day['id']) == index;
-          final bool isFirstDept = rows.indexWhere((r) => r['day']['id'] == day['id'] && r['dept'] == dept) == index;
+          final bool isFirstGroup = rows.indexWhere((r) => r['day']['id'] == day['id'] && r['group'] == group) == index;
 
           final int daySpan = rows.where((r) => r['day']['id'] == day['id']).length;
-          final int deptSpan = rows.where((r) => r['day']['id'] == day['id'] && r['dept'] == dept).length;
+          final int groupSpan = rows.where((r) => r['day']['id'] == day['id'] && r['group'] == group).length;
 
           return Positioned.directional(
             textDirection: textDir,
@@ -532,8 +553,8 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
               children: [
                 if (isFirstDay) _buildVerticalHeader(day['name'], dayW, rowH * daySpan, isDay: true),
                 if (!isFirstDay) SizedBox(width: dayW),
-                if (isFirstDept) _buildVerticalHeader(dept, deptW, rowH * deptSpan, color: _getDeptColor(dept)),
-                if (!isFirstDept) SizedBox(width: deptW),
+                if (isFirstGroup) _buildVerticalHeader(group, groupW, rowH * groupSpan, color: _getGroupColor(group)),
+                if (!isFirstGroup) SizedBox(width: groupW),
               ],
             ),
           );
@@ -621,10 +642,10 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
       final List<int> matchingRowIndices = [];
       for (int i = 0; i < rowDefinitions.length; i++) {
         final row = rowDefinitions[i];
-        final String rowDept = (row['dept'] as String).trim().toLowerCase();
+        final String rowGroup = (row['group'] as String).trim().toLowerCase();
         
         if (row['day']['id'] == res.dayId &&
-            res.departmentNames.any((d) => d.trim().toLowerCase() == rowDept)) {
+            res.groupNames.any((d) => d.trim().toLowerCase() == rowGroup)) {
           matchingRowIndices.add(i);
         }
       }
@@ -677,17 +698,17 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     final bgColor = isLecture ? const Color(0xFFECFDF5) : const Color(0xFFF8FAFC);
 
     return Container(
-      margin: EdgeInsets.all(4.r),
-      padding: EdgeInsets.all(8.r),
+      margin: EdgeInsets.all(3.r),
+      padding: EdgeInsets.symmetric(horizontal: 6.r, vertical: 4.r),
       decoration: BoxDecoration(
         color: bgColor,
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: primaryColor.withOpacity(0.2), width: 1.5),
+        borderRadius: BorderRadius.circular(10.r),
+        border: Border.all(color: primaryColor.withOpacity(0.2), width: 1.2),
         boxShadow: [
           BoxShadow(
-            color: primaryColor.withOpacity(0.08),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
+            color: primaryColor.withOpacity(0.06),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
           ),
         ],
       ),
@@ -697,8 +718,8 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
             top: 0,
             right: 0,
             child: Container(
-              width: 4.r,
-              height: 20.r,
+              width: 3.r,
+              height: 16.r,
               decoration: BoxDecoration(
                 color: primaryColor,
                 borderRadius: BorderRadius.circular(2.r),
@@ -711,40 +732,43 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
               Text(
                 r.subjectName,
                 style: GoogleFonts.cairo(
-                  fontSize: 11.sp,
-                  fontWeight: FontWeight.w900,
+                  fontSize: 10.sp,
+                  fontWeight: FontWeight.w800,
                   color: const Color(0xFF1E293B),
+                  height: 1.1,
                 ),
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
-              4.h.ph,
+              2.h.ph,
               Text(
                 r.instName,
                 style: GoogleFonts.cairo(
-                  fontSize: 10.sp,
+                  fontSize: 9.sp,
                   fontWeight: FontWeight.w600,
                   color: const Color(0xFF64748B),
+                  height: 1.1,
                 ),
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-              Divider(height: 12.h, color: primaryColor.withOpacity(0.1)),
+              Divider(height: 6.h, color: primaryColor.withOpacity(0.1)),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.location_on_rounded, size: 10.sp, color: primaryColor),
+                    Icon(Icons.location_on_rounded, size: 9.sp, color: primaryColor),
                     4.w.pw,
                     Text(
                       r.hallName,
                       style: GoogleFonts.poppins(
-                        fontSize: 11.sp,
-                        fontWeight: FontWeight.w800,
+                        fontSize: 10.sp,
+                        fontWeight: FontWeight.w700,
                         color: primaryColor,
+                        height: 1.1,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -756,9 +780,10 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                 Text(
                   r.groupNames.toSet().join(' / '),
                   style: GoogleFonts.poppins(
-                    fontSize: 9.sp,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 8.sp,
+                    fontWeight: FontWeight.w600,
                     color: const Color(0xFF94A3B8),
+                    height: 1.1,
                   ),
                   textAlign: TextAlign.center,
                   maxLines: 1,
@@ -772,13 +797,17 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     );
   }
 
-  Color _getDeptColor(String dept) {
-    switch (dept.toUpperCase()) {
-      case 'CS': return const Color(0xFFE0F2FE);
-      case 'AI': return const Color(0xFFFEF9C3);
-      case 'IS': return const Color(0xFFFEF08A);
-      case 'NT': return const Color(0xFFBBF7D0);
-      default: return const Color(0xFFF1F5F9);
-    }
+  Color _getGroupColor(String group) {
+    // Generate a color based on the group name's hash code or character
+    final int hash = group.hashCode;
+    final List<Color> colors = [
+      const Color(0xFFE0F2FE),
+      const Color(0xFFFEF9C3),
+      const Color(0xFFBBF7D0),
+      const Color(0xFFFFEDD5),
+      const Color(0xFFF3E8FF),
+      const Color(0xFFFCE7F3),
+    ];
+    return colors[hash.abs() % colors.length];
   }
 }

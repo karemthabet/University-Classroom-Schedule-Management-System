@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:whatsapp/core/Cached/get_storage.dart';
 import '../../data/repos/reservation_repo.dart';
 import 'create_schedule_state.dart';
 
@@ -18,7 +19,24 @@ class CreateScheduleCubit extends Cubit<CreateScheduleState> {
 
   void updateInstructorId(int val) => emit(state.copyWith(instructorId: val));
   void updateCourseId(int val) => emit(state.copyWith(courseId: val));
-  void updateHallId(int val) => emit(state.copyWith(hallId: val));
+  void updateHallId(int val) {
+    if (!state.selectedHallIds.contains(val)) {
+      emit(state.copyWith(selectedHallIds: [...state.selectedHallIds, val]));
+    }
+  }
+
+  void toggleHallSelection(int id, String name) {
+    final ids = List<int>.from(state.selectedHallIds);
+    final names = List<String>.from(state.selectedHallNames);
+    if (ids.contains(id)) {
+      ids.remove(id);
+      names.remove(name);
+    } else {
+      ids.add(id);
+      names.add(name);
+    }
+    emit(state.copyWith(selectedHallIds: ids, selectedHallNames: names));
+  }
   void updateDayId(int val) => emit(state.copyWith(dayId: val));
   void updateStartSlotId(int val) => emit(state.copyWith(startTimeSlotId: val));
   void updateDuration(int val) => emit(state.copyWith(duration: val));
@@ -47,28 +65,74 @@ class CreateScheduleCubit extends Cubit<CreateScheduleState> {
   void updateLevel(int val) => emit(state.copyWith(levelId: val));
   void updateCustomStartTime(String val) => emit(state.copyWith(customStartTime: val));
   void updateCustomEndTime(String val) => emit(state.copyWith(customEndTime: val));
+  void updateCustomDate(String val) => emit(state.copyWith(customDate: val));
+  void updateRegisteredStudentsCount(int val) => emit(state.copyWith(registeredStudentsCount: val));
+  
+  void resetReservationType() => emit(state.copyWith(reservationType: -1));
 
   Future<void> createSchedule() async {
     if (_isValid()) {
       emit(state.copyWith(status: CreateScheduleStatus.loading));
-      
-      final result = await reservationRepo.createReservation(
-        hallId: state.hallId!,
-        dayId: state.dayId!,
-        startTimeSlotId: state.startTimeSlotId!,
-        slotCount: state.duration!,
-        reservationType: state.reservationType,
-        courseId: state.courseId!,
-        instructorId: state.instructorId!,
-        levelId: state.levelId!,
-        groupIds: state.selectedGroupIds,
-        departmentIds: state.selectedDepartmentIds,
-      );
 
-      result.fold(
-        (failure) => emit(state.copyWith(status: CreateScheduleStatus.failure, errorMessage: failure.errMessage)),
-        (_) => emit(state.copyWith(status: CreateScheduleStatus.success)),
-      );
+      int? finalStartSlotId = state.startTimeSlotId;
+      int? finalSlotCount = state.duration;
+
+      // Handle custom times for Exam Mode
+      if (state.customStartTime != null && state.customEndTime != null) {
+        // Try to find the slot that matches the custom start time
+        // Note: This is a heuristic. We compare formatted times or raw strings.
+        try {
+          final startSlot = state.slots.firstWhere(
+            (s) => s.startTime.startsWith(state.customStartTime!) || s.startTimeFormatted.contains(state.customStartTime!),
+          );
+          finalStartSlotId = startSlot.id;
+
+          // For slot count, we could try to calculate based on end time, 
+          // but for now let's assume 1 slot if not found, or calculate if slots are sequential.
+          finalSlotCount = 1; 
+          // If we want to be fancy, we find how many slots fit between start and end.
+        } catch (e) {
+          // If no slot matches exactly, we might have an issue with the API
+          // But we'll fallback to whatever is selected or error out.
+        }
+      }
+      
+      final isExam = GetStoragePrefs.read<String>('facultyMode') == 'exam';
+
+      bool overallSuccess = true;
+      String? firstError;
+
+      for (final hallId in state.selectedHallIds) {
+        final result = await reservationRepo.createReservation(
+          hallId: hallId,
+          dayId: state.dayId!,
+          startTimeSlotId: finalStartSlotId ?? 0,
+          slotCount: finalSlotCount ?? 1,
+          reservationType: state.reservationType,
+          courseId: state.courseId!,
+          instructorId: isExam ? (state.instructorId ?? 0) : state.instructorId!,
+          levelId: state.levelId!,
+          groupIds: state.selectedGroupIds,
+          departmentIds: state.selectedDepartmentIds,
+        );
+
+        result.fold(
+          (failure) {
+            overallSuccess = false;
+            firstError ??= failure.errMessage;
+          },
+          (_) {},
+        );
+      }
+
+      if (overallSuccess) {
+        emit(state.copyWith(status: CreateScheduleStatus.success));
+      } else {
+        emit(state.copyWith(
+          status: CreateScheduleStatus.failure,
+          errorMessage: firstError ?? 'Failed to create some reservations',
+        ));
+      }
     } else {
       emit(state.copyWith(
         status: CreateScheduleStatus.failure,
@@ -81,20 +145,22 @@ class CreateScheduleCubit extends Cubit<CreateScheduleState> {
     final mode = GetStoragePrefs.read<String>('facultyMode') ?? 'study';
     final isExam = mode == 'exam';
 
-    bool baseValid = state.instructorId != null &&
-           state.courseId != null &&
-           state.hallId != null &&
+    bool baseValid = state.courseId != null &&
+           state.selectedHallIds.isNotEmpty &&
            state.dayId != null &&
-           state.levelId != null &&
-           state.selectedGroupIds.isNotEmpty;
+           state.levelId != null;
 
     if (isExam) {
-      // For exams, we need custom times (or slots) and we don't need departments
+      // For exams, we need custom times, date, registered students, and we don't need departments, doctors, or groups
       return baseValid && 
-             (state.startTimeSlotId != null || (state.customStartTime != null && state.customEndTime != null));
+             (state.startTimeSlotId != null || (state.customStartTime != null && state.customEndTime != null)) &&
+             state.customDate != null &&
+             state.registeredStudentsCount != null;
     } else {
-      // For study, we need slots and departments
+      // For study, we need slots, departments, doctors, and groups
       return baseValid && 
+             state.instructorId != null &&
+             state.selectedGroupIds.isNotEmpty &&
              state.startTimeSlotId != null && 
              state.duration != null &&
              state.selectedDepartmentIds.isNotEmpty;

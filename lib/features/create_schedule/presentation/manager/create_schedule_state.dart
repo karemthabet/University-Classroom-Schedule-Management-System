@@ -19,6 +19,10 @@ class CreateScheduleState {
   final bool isLoadingSlots;
   final String? customStartTime;
   final String? customEndTime;
+  final String? customDate;
+  final int? registeredStudentsCount;
+  final List<int> selectedHallIds;
+  final List<String> selectedHallNames;
 
   const CreateScheduleState({
     this.status = CreateScheduleStatus.initial,
@@ -37,6 +41,10 @@ class CreateScheduleState {
     this.isLoadingSlots = false,
     this.customStartTime,
     this.customEndTime,
+    this.customDate,
+    this.registeredStudentsCount,
+    this.selectedHallIds = const [],
+    this.selectedHallNames = const [],
   });
 
   CreateScheduleState copyWith({
@@ -56,6 +64,10 @@ class CreateScheduleState {
     bool? isLoadingSlots,
     String? customStartTime,
     String? customEndTime,
+    String? customDate,
+    int? registeredStudentsCount,
+    List<int>? selectedHallIds,
+    List<String>? selectedHallNames,
   }) {
     return CreateScheduleState(
       status: status ?? this.status,
@@ -74,6 +86,10 @@ class CreateScheduleState {
       isLoadingSlots: isLoadingSlots ?? this.isLoadingSlots,
       customStartTime: customStartTime ?? this.customStartTime,
       customEndTime: customEndTime ?? this.customEndTime,
+      customDate: customDate ?? this.customDate,
+      registeredStudentsCount: registeredStudentsCount ?? this.registeredStudentsCount,
+      selectedHallIds: selectedHallIds ?? this.selectedHallIds,
+      selectedHallNames: selectedHallNames ?? this.selectedHallNames,
     );
   }
 }

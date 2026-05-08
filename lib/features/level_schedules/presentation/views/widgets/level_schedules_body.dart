@@ -910,7 +910,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
           // ================== HEADER ROW (RTL: Time on Right) ==================
           Row(
             children: [
-              _buildExamHeaderCell('Time', dayColWidth, headerHeight, isGrey: false, isBold: true),
+              _buildExamHeaderCell(l10n.examTiming, dayColWidth, headerHeight, isGrey: false, isBold: true),
               _buildExamHeaderCell('9:00 - 10:00', slotWidth, headerHeight),
               _buildExamHeaderCell('10:25 - 11:25', slotWidth, headerHeight),
               _buildExamHeaderCell('11:50 - 12:50', slotWidth, headerHeight),
@@ -1275,21 +1275,21 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
             size: Size(w, h),
             painter: DiagonalLinePainter(),
           ),
-          // Column Label (Timing) - Top Left
+          // Top Left text
           Positioned(
             left: 10.w,
             top: 8.h,
             child: Text(
-              'التوقيت',
+              AppLocalizations.of(context)!.examTiming,
               style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 15.sp, color: Colors.black),
             ),
           ),
-          // Row Label (Level) - Bottom Right
+          // Bottom Right text
           Positioned(
             right: 10.w,
             bottom: 8.h,
             child: Text(
-              'المستوى',
+              AppLocalizations.of(context)!.levelTitle,
               style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 15.sp, color: Colors.black),
             ),
           ),

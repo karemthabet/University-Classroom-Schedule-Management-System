@@ -1499,4 +1499,55 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noGroupsFound => 'لا توجد مجموعات لهذا المستوى.';
+
+  @override
+  String get examSchedule => 'جدول الامتحانات';
+
+  @override
+  String get academicSchedule => 'الجدول الدراسي';
+
+  @override
+  String get examMode => 'نظام الامتحانات';
+
+  @override
+  String get academicMode => 'نظام الدراسة';
+
+  @override
+  String get midtermSchedule => 'جدول الميدتيرم';
+
+  @override
+  String get finalSchedule => 'جدول الامتحانات النهائية';
+
+  @override
+  String get timing => 'التوقيت';
+
+  @override
+  String get registeredCount => 'عدد الطلاب المسجلين';
+
+  @override
+  String get hallsList => 'القاعات';
+
+  @override
+  String get examTiming => 'التوقيت';
+
+  @override
+  String get levelTitle => 'المستوى';
+
+  @override
+  String get selectWorkSystem => 'اختر نظام العمل للمتابعة';
+
+  @override
+  String get academicModeSubtitle => 'الجداول الدراسية الأسبوعية والمحاضرات';
+
+  @override
+  String get examModeSubtitle => 'جداول الميد والفاينل';
+
+  @override
+  String get enterSystem => 'دخول النظام';
+
+  @override
+  String get viewMidtermSchedules => 'عرض جداول الميد تيرم';
+
+  @override
+  String get viewFinalSchedules => 'عرض جداول الفاينل';
 }

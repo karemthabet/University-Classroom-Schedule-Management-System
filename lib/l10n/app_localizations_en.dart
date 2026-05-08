@@ -1499,4 +1499,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noGroupsFound => 'No groups found for this level.';
+
+  @override
+  String get examSchedule => 'Exam Schedule';
+
+  @override
+  String get academicSchedule => 'Study Schedule';
+
+  @override
+  String get examMode => 'Exam Mode';
+
+  @override
+  String get academicMode => 'Study Mode';
+
+  @override
+  String get midtermSchedule => 'Midterm Schedule';
+
+  @override
+  String get finalSchedule => 'Final Exam Schedule';
+
+  @override
+  String get timing => 'Timing';
+
+  @override
+  String get registeredCount => 'Registered Students';
+
+  @override
+  String get hallsList => 'Halls';
+
+  @override
+  String get examTiming => 'Timing';
+
+  @override
+  String get levelTitle => 'Level';
+
+  @override
+  String get selectWorkSystem => 'Select work system to continue';
+
+  @override
+  String get academicModeSubtitle => 'Weekly study schedules and lectures';
+
+  @override
+  String get examModeSubtitle => 'Midterm and Final schedules';
+
+  @override
+  String get enterSystem => 'Enter System';
+
+  @override
+  String get viewMidtermSchedules => 'View Midterm Schedules';
+
+  @override
+  String get viewFinalSchedules => 'View Final Exam Schedules';
 }

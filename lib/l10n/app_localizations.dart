@@ -3070,6 +3070,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No groups found for this level.'**
   String get noGroupsFound;
+
+  /// No description provided for @examSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam Schedule'**
+  String get examSchedule;
+
+  /// No description provided for @academicSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Study Schedule'**
+  String get academicSchedule;
+
+  /// No description provided for @examMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam Mode'**
+  String get examMode;
+
+  /// No description provided for @academicMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Study Mode'**
+  String get academicMode;
+
+  /// No description provided for @midtermSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Midterm Schedule'**
+  String get midtermSchedule;
+
+  /// No description provided for @finalSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Final Exam Schedule'**
+  String get finalSchedule;
+
+  /// No description provided for @timing.
+  ///
+  /// In en, this message translates to:
+  /// **'Timing'**
+  String get timing;
+
+  /// No description provided for @registeredCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Registered Students'**
+  String get registeredCount;
+
+  /// No description provided for @hallsList.
+  ///
+  /// In en, this message translates to:
+  /// **'Halls'**
+  String get hallsList;
+
+  /// No description provided for @examTiming.
+  ///
+  /// In en, this message translates to:
+  /// **'Timing'**
+  String get examTiming;
+
+  /// No description provided for @levelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get levelTitle;
+
+  /// No description provided for @selectWorkSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Select work system to continue'**
+  String get selectWorkSystem;
+
+  /// No description provided for @academicModeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly study schedules and lectures'**
+  String get academicModeSubtitle;
+
+  /// No description provided for @examModeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Midterm and Final schedules'**
+  String get examModeSubtitle;
+
+  /// No description provided for @enterSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter System'**
+  String get enterSystem;
+
+  /// No description provided for @viewMidtermSchedules.
+  ///
+  /// In en, this message translates to:
+  /// **'View Midterm Schedules'**
+  String get viewMidtermSchedules;
+
+  /// No description provided for @viewFinalSchedules.
+  ///
+  /// In en, this message translates to:
+  /// **'View Final Exam Schedules'**
+  String get viewFinalSchedules;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

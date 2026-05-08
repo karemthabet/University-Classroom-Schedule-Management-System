@@ -504,5 +504,23 @@
   "selectLevel": "اختر المستوى",
   "noSchedulesFound": "لم يتم العثور على جداول",
   "errorOccurred": "حدث خطأ ما",
-  "noGroupsFound": "لا توجد مجموعات لهذا المستوى."
+  "noGroupsFound": "لا توجد مجموعات لهذا المستوى.",
+  "examSchedule": "جدول الامتحانات",
+  "academicSchedule": "الجدول الدراسي",
+  "examMode": "نظام الامتحانات",
+  "academicMode": "نظام الدراسة",
+  "midtermSchedule": "جدول الميدتيرم",
+  "finalSchedule": "جدول الامتحانات النهائية",
+  "timing": "التوقيت",
+  "registeredCount": "عدد الطلاب المسجلين",
+  "hallsList": "القاعات",
+  "examTiming": "التوقيت",
+  "levelTitle": "المستوى",
+  "selectWorkSystem": "اختر نظام العمل للمتابعة",
+  "academicModeSubtitle": "الجداول الدراسية الأسبوعية والمحاضرات",
+  "examModeSubtitle": "جداول الميد والفاينل",
+  "enterSystem": "دخول النظام",
+  "viewMidtermSchedules": "عرض جداول الميد تيرم",
+  "viewFinalSchedules": "عرض جداول الفاينل"
 }
+

@@ -506,5 +506,23 @@
   "selectLevel": "Select Level",
   "noSchedulesFound": "No schedules found",
   "errorOccurred": "An error occurred",
-  "noGroupsFound": "No groups found for this level."
+  "noGroupsFound": "No groups found for this level.",
+  "examSchedule": "Exam Schedule",
+  "academicSchedule": "Study Schedule",
+  "examMode": "Exam Mode",
+  "academicMode": "Study Mode",
+  "midtermSchedule": "Midterm Schedule",
+  "finalSchedule": "Final Exam Schedule",
+  "timing": "Timing",
+  "registeredCount": "Registered Students",
+  "hallsList": "Halls",
+  "examTiming": "Timing",
+  "levelTitle": "Level",
+  "selectWorkSystem": "Select work system to continue",
+  "academicModeSubtitle": "Weekly study schedules and lectures",
+  "examModeSubtitle": "Midterm and Final schedules",
+  "enterSystem": "Enter System",
+  "viewMidtermSchedules": "View Midterm Schedules",
+  "viewFinalSchedules": "View Final Exam Schedules"
 }
+

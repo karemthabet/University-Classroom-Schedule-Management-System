@@ -79,8 +79,8 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutFacultyAdmin> {
           case 0: _currentBody = HomeFacultyViewBody(onQuickAccessTap: _onQuickAccessTap); break;
           case 1: _currentBody = const AllHallsFacultyAdminView(); break;
           case 2: _currentBody = const CreateScheduleView(); break;
-          case 3: _currentBody = const LevelSchedulesView(reservationType: 3, title: 'جدول Mid-term'); break;
-          case 4: _currentBody = const LevelSchedulesView(reservationType: 4, title: 'جدول Final'); break;
+          case 3: _currentBody = LevelSchedulesView(reservationType: 3, title: AppLocalizations.of(context)!.midtermSchedule); break;
+          case 4: _currentBody = LevelSchedulesView(reservationType: 4, title: AppLocalizations.of(context)!.finalSchedule); break;
           case 5: _currentBody = const ExamRequestHallView(); break;
           case 6: _currentBody = const RequestStausViewBody(); break;
           default: _currentBody = HomeAdminViewBody(onQuickAccessTap: _onQuickAccessTap);
@@ -231,8 +231,8 @@ class _SidebarFacultyAdminState extends State<SidebarFacultyAdmin> {
         SidebarItem(icon: Icons.home, title: AppLocalizations.of(context)!.home, route: Routes.home, index: 0),
         SidebarItem(icon: Icons.apartment, title: AppLocalizations.of(context)!.allHalls, route: '/Halls', index: 1),
         SidebarItem(icon: Icons.calendar_today, title: AppLocalizations.of(context)!.createSchedule, route: '/create schedule', index: 2),
-        SidebarItem(icon: Icons.assignment_turned_in_rounded, title: 'جدول Mid-term', route: '/midterm', index: 3),
-        SidebarItem(icon: Icons.task_rounded, title: 'جدول Final', route: '/final', index: 4),
+        SidebarItem(icon: Icons.assignment_turned_in_rounded, title: AppLocalizations.of(context)!.midtermSchedule, route: '/midterm', index: 3),
+        SidebarItem(icon: Icons.task_rounded, title: AppLocalizations.of(context)!.finalSchedule, route: '/final', index: 4),
         SidebarItem(icon: Icons.message, title: AppLocalizations.of(context)!.requestHall, route: '/requests', index: 5),
         SidebarItem(icon: Icons.assignment, title: AppLocalizations.of(context)!.requestStatuse, route: '/request status', index: 6),
       ];

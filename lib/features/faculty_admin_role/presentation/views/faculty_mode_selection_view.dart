@@ -80,7 +80,7 @@ class FacultyModeSelectionView extends StatelessWidget {
                 ),
                 10.h.ph,
                 Text(
-                  'اختر نظام العمل للمتابعة',
+                  l10n.selectWorkSystem,
                   style: GoogleFonts.cairo(
                     fontSize: 18.sp,
                     fontWeight: FontWeight.w400,
@@ -94,8 +94,8 @@ class FacultyModeSelectionView extends StatelessWidget {
                   children: [
                     _buildModeCard(
                       context,
-                      title: 'نظام الدراسة',
-                      subtitle: 'الجداول الدراسية الأسبوعية والمحاضرات',
+                      title: l10n.academicMode,
+                      subtitle: l10n.academicModeSubtitle,
                       icon: Icons.school_rounded,
                       color: const Color(0xFF10B981),
                       mode: AppConstants.studyMode,
@@ -103,8 +103,8 @@ class FacultyModeSelectionView extends StatelessWidget {
                     40.w.pw,
                     _buildModeCard(
                       context,
-                      title: 'نظام الامتحانات',
-                      subtitle: 'جداول الميد والفاينل',
+                      title: l10n.examMode,
+                      subtitle: l10n.examModeSubtitle,
                       icon: Icons.assignment_rounded,
                       color: const Color(0xFFF59E0B),
                       mode: AppConstants.examMode,
@@ -189,7 +189,7 @@ class FacultyModeSelectionView extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16.r),
                 ),
                 child: Text(
-                  'دخول النظام',
+                  AppLocalizations.of(context)!.enterSystem,
                   style: GoogleFonts.cairo(
                     fontWeight: FontWeight.w700,
                     color: Colors.white,

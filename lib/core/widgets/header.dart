@@ -35,7 +35,7 @@ class Header extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'جامعة 6 أكتوبر',
+                  AppLocalizations.of(context)!.university6October,
                   style: GoogleFonts.cairo(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,

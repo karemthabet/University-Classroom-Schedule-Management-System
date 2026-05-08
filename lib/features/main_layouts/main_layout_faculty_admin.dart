@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/core/Cached/get_storage.dart';
 import 'package:whatsapp/core/Cached/secure_storage.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
+import 'package:whatsapp/core/utils/constants/app_constants.dart';
 import 'package:whatsapp/core/utils/routers/routes_name.dart';
 import 'package:whatsapp/features/all_halls_faculty_admin/presentation/views/widgets/all_halls_faculty_admin_body.dart';
 import 'package:whatsapp/features/create_schedule/presentation/views/create_schedule_view.dart';
@@ -34,58 +35,55 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutFacultyAdmin> {
   bool _isSidebarVisible = true;
   late Widget _currentBody;
   String? _initialStaffSearchQuery;
+  late String _mode;
 
   @override
   void initState() {
     super.initState();
+    _mode = GetStoragePrefs.read<String>(AppConstants.facultyMode) ?? AppConstants.studyMode;
     _updateBodyFromIndex(_currentIndex);
   }
 
   void _updateBodyFromIndex(int index) {
     setState(() {
       _currentIndex = index;
-
-      switch (index) {
-        case 0:
-          _currentBody = HomeFacultyViewBody(
-            onQuickAccessTap: _onQuickAccessTap,
-          );
-          break;
-        case 1:
-          _currentBody = const AllHallsFacultyAdminView();
-          break;
-        case 2:
-          _currentBody = const CreateScheduleView();
-          break;
-        case 3:
-          _currentBody = const LevelSchedulesView();
-          break;
-        case 4:
-          _currentBody = StaffSchedulesView(initialSearchQuery: _initialStaffSearchQuery);
-          // Clear it after using it once
-          _initialStaffSearchQuery = null;
-          break;
-        case 5:
-          _currentBody = const RequestHallView();
-          break;
-        case 6:
-          _currentBody = const RequestStausViewBody();
-          break;
-        case 7:
-          _currentBody = const FacultyStructureView();
-          break;
-        case 8:
-          _currentBody = FacultyResourcesView(
-            onDoctorTap: (doctorName) {
-              setState(() {
-                _initialStaffSearchQuery = doctorName;
-                _updateBodyFromIndex(4);
-              });
-            },
-          );
-          break;
-        default:
-          _currentBody = HomeAdminViewBody(onQuickAccessTap: _onQuickAccessTap);
+      if (_mode == AppConstants.studyMode) {
+        switch (index) {
+          case 0: _currentBody = HomeFacultyViewBody(onQuickAccessTap: _onQuickAccessTap); break;
+          case 1: _currentBody = const AllHallsFacultyAdminView(); break;
+          case 2: _currentBody = const CreateScheduleView(); break;
+          case 3: _currentBody = const LevelSchedulesView(); break;
+          case 4:
+            _currentBody = StaffSchedulesView(initialSearchQuery: _initialStaffSearchQuery);
+            _initialStaffSearchQuery = null;
+            break;
+          case 5: _currentBody = const RequestHallView(); break;
+          case 6: _currentBody = const RequestStausViewBody(); break;
+          case 7: _currentBody = const FacultyStructureView(); break;
+          case 8:
+            _currentBody = FacultyResourcesView(
+              onDoctorTap: (doctorName) {
+                setState(() {
+                  _initialStaffSearchQuery = doctorName;
+                  _updateBodyFromIndex(4);
+                });
+              },
+            );
+            break;
+          default: _currentBody = HomeAdminViewBody(onQuickAccessTap: _onQuickAccessTap);
+        }
+      } else {
+        // Exam Mode
+        switch (index) {
+          case 0: _currentBody = HomeFacultyViewBody(onQuickAccessTap: _onQuickAccessTap); break;
+          case 1: _currentBody = const AllHallsFacultyAdminView(); break;
+          case 2: _currentBody = const CreateScheduleView(); break;
+          case 3: _currentBody = const LevelSchedulesView(reservationType: 3, title: 'جدول Mid-term'); break;
+          case 4: _currentBody = const LevelSchedulesView(reservationType: 4, title: 'جدول Final'); break;
+          case 5: _currentBody = const RequestHallView(); break;
+          case 6: _currentBody = const RequestStausViewBody(); break;
+          default: _currentBody = HomeAdminViewBody(onQuickAccessTap: _onQuickAccessTap);
+        }
       }
     });
   }
@@ -213,62 +211,31 @@ class _SidebarFacultyAdminState extends State<SidebarFacultyAdmin> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _items = [
-      SidebarItem(
-        icon: Icons.home,
-        title: AppLocalizations.of(context)!.home,
-        route: Routes.home,
-        index: 0,
-      ),
-      SidebarItem(
-        icon: Icons.apartment,
-        title: AppLocalizations.of(context)!.allHalls,
-        route: '/Halls',
-        index: 1,
-      ),
-      SidebarItem(
-        icon: Icons.calendar_today,
-        title: AppLocalizations.of(context)!.createSchedule,
-        route: '/create schedule',
-        index: 2,
-      ),
-      SidebarItem(
-        icon: Icons.layers,
-        title: AppLocalizations.of(context)!.levelSchedules,
-        route: '/levels',
-        index: 3,
-      ),
-      SidebarItem(
-        icon: Icons.people_alt,
-        title: AppLocalizations.of(context)!.staffSchedules,
-        route: '/staff',
-        index: 4,
-      ),
-      SidebarItem(
-        icon: Icons.message,
-        title: AppLocalizations.of(context)!.requestHall,
-        route: '/requests',
-        index: 5,
-      ),
-      SidebarItem(
-        icon: Icons.assignment,
-        title: AppLocalizations.of(context)!.requestStatuse,
-        route: '/request status',
-        index: 6,
-      ),
-      SidebarItem(
-        icon: Icons.account_tree,
-        title: AppLocalizations.of(context)!.facultyStructure,
-        route: '/structure',
-        index: 7,
-      ),
-      SidebarItem(
-        icon: Icons.people_alt,
-        title: AppLocalizations.of(context)!.facultyResources,
-        route: '/resources',
-        index: 8,
-      ),
-    ];
+    final mode = GetStoragePrefs.read<String>(AppConstants.facultyMode) ?? AppConstants.studyMode;
+    
+    if (mode == AppConstants.studyMode) {
+      _items = [
+        SidebarItem(icon: Icons.home, title: AppLocalizations.of(context)!.home, route: Routes.home, index: 0),
+        SidebarItem(icon: Icons.apartment, title: AppLocalizations.of(context)!.allHalls, route: '/Halls', index: 1),
+        SidebarItem(icon: Icons.calendar_today, title: AppLocalizations.of(context)!.createSchedule, route: '/create schedule', index: 2),
+        SidebarItem(icon: Icons.layers, title: AppLocalizations.of(context)!.levelSchedules, route: '/levels', index: 3),
+        SidebarItem(icon: Icons.people_alt, title: AppLocalizations.of(context)!.staffSchedules, route: '/staff', index: 4),
+        SidebarItem(icon: Icons.message, title: AppLocalizations.of(context)!.requestHall, route: '/requests', index: 5),
+        SidebarItem(icon: Icons.assignment, title: AppLocalizations.of(context)!.requestStatuse, route: '/request status', index: 6),
+        SidebarItem(icon: Icons.account_tree, title: AppLocalizations.of(context)!.facultyStructure, route: '/structure', index: 7),
+        SidebarItem(icon: Icons.people_alt, title: AppLocalizations.of(context)!.facultyResources, route: '/resources', index: 8),
+      ];
+    } else {
+      _items = [
+        SidebarItem(icon: Icons.home, title: AppLocalizations.of(context)!.home, route: Routes.home, index: 0),
+        SidebarItem(icon: Icons.apartment, title: AppLocalizations.of(context)!.allHalls, route: '/Halls', index: 1),
+        SidebarItem(icon: Icons.calendar_today, title: AppLocalizations.of(context)!.createSchedule, route: '/create schedule', index: 2),
+        SidebarItem(icon: Icons.assignment_turned_in_rounded, title: 'جدول Mid-term', route: '/midterm', index: 3),
+        SidebarItem(icon: Icons.task_rounded, title: 'جدول Final', route: '/final', index: 4),
+        SidebarItem(icon: Icons.message, title: AppLocalizations.of(context)!.requestHall, route: '/requests', index: 5),
+        SidebarItem(icon: Icons.assignment, title: AppLocalizations.of(context)!.requestStatuse, route: '/request status', index: 6),
+      ];
+    }
   }
 
   @override
@@ -334,6 +301,44 @@ class _SidebarFacultyAdminState extends State<SidebarFacultyAdmin> {
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 24),
             child: CustomLanguageSwitcher(),
+          ),
+
+          // Switch Mode Button
+          Container(
+            width: 160.w,
+            height: 40.h,
+            margin: EdgeInsets.only(bottom: 12.h),
+            child: TextButton(
+              onPressed: () {
+                Navigator.pushReplacementNamed(context, Routes.facultyModeSelection);
+              },
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
+                backgroundColor: Colors.white.withOpacity(0.05),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8.r),
+                ),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Icons.swap_horiz_rounded,
+                    color: Color(0xFFCCD6E0),
+                    size: 20,
+                  ),
+                  8.w.pw,
+                  Text(
+                    'تبديل النظام',
+                    style: GoogleFonts.cairo(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 13.sp,
+                      color: const Color(0xFFCCD6E0),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
 
           // Log out Button

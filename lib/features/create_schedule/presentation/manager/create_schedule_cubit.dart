@@ -45,6 +45,8 @@ class CreateScheduleCubit extends Cubit<CreateScheduleState> {
 
   void updateType(int val) => emit(state.copyWith(reservationType: val));
   void updateLevel(int val) => emit(state.copyWith(levelId: val));
+  void updateCustomStartTime(String val) => emit(state.copyWith(customStartTime: val));
+  void updateCustomEndTime(String val) => emit(state.copyWith(customEndTime: val));
 
   Future<void> createSchedule() async {
     if (_isValid()) {
@@ -76,14 +78,26 @@ class CreateScheduleCubit extends Cubit<CreateScheduleState> {
   }
 
   bool _isValid() {
-    return state.instructorId != null &&
+    final mode = GetStoragePrefs.read<String>('facultyMode') ?? 'study';
+    final isExam = mode == 'exam';
+
+    bool baseValid = state.instructorId != null &&
            state.courseId != null &&
            state.hallId != null &&
            state.dayId != null &&
-           state.startTimeSlotId != null &&
-           state.duration != null &&
-           state.selectedGroupIds.isNotEmpty &&
-           state.selectedDepartmentIds.isNotEmpty &&
-           state.levelId != null;
+           state.levelId != null &&
+           state.selectedGroupIds.isNotEmpty;
+
+    if (isExam) {
+      // For exams, we need custom times (or slots) and we don't need departments
+      return baseValid && 
+             (state.startTimeSlotId != null || (state.customStartTime != null && state.customEndTime != null));
+    } else {
+      // For study, we need slots and departments
+      return baseValid && 
+             state.startTimeSlotId != null && 
+             state.duration != null &&
+             state.selectedDepartmentIds.isNotEmpty;
+    }
   }
 }

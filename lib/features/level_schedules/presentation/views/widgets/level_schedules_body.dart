@@ -14,7 +14,9 @@ import 'package:whatsapp/core/widgets/empty_state_widget.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 
 class LevelSchedulesBody extends StatefulWidget {
-  const LevelSchedulesBody({super.key});
+  final int? reservationType;
+  final String? title;
+  const LevelSchedulesBody({super.key, this.reservationType, this.title});
 
   @override
   State<LevelSchedulesBody> createState() => _LevelSchedulesBodyState();
@@ -132,7 +134,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            l10n.levelSchedules,
+                            widget.title ?? l10n.levelSchedules,
                             style: GoogleFonts.cairo(
                               fontSize: 32.sp,
                               fontWeight: FontWeight.w900,
@@ -177,7 +179,14 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                       );
                     }
 
-                    if (state.reservations.isEmpty) {
+                    var displayedReservations = state.reservations;
+                    if (widget.reservationType != null) {
+                      displayedReservations = state.reservations
+                          .where((r) => r.reservationType == widget.reservationType)
+                          .toList();
+                    }
+
+                    if (displayedReservations.isEmpty) {
                       return SliverFillRemaining(
                         child: EmptyStateWidget(
                           title: l10n.noSchedulesFound,
@@ -189,7 +198,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
 
                     if (_selectedLevelId != null) {
                       final filteredReservations =
-                          state.reservations.where((r) => r.levelId == _selectedLevelId).toList();
+                          displayedReservations.where((r) => r.levelId == _selectedLevelId).toList();
                       if (filteredReservations.isEmpty) {
                         return SliverFillRemaining(
                           child: EmptyStateWidget(
@@ -217,7 +226,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                       delegate: SliverChildBuilderDelegate(
                         (context, index) {
                           final level = facultyState.levels[index];
-                          final levelReservations = state.reservations.where((r) => r.levelId == level.id).toList();
+                          final levelReservations = displayedReservations.where((r) => r.levelId == level.id).toList();
                           final key = _getOrTableKey(level.id);
                           return Padding(
                             padding: EdgeInsets.only(bottom: 60.h),

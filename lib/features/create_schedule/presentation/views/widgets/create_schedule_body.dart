@@ -34,6 +34,12 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
   @override
   void initState() {
     super.initState();
+    final mode = GetStoragePrefs.read<String>(AppConstants.facultyMode) ?? AppConstants.studyMode;
+    if (mode == AppConstants.examMode) {
+      context.read<CreateScheduleCubit>().updateType(3); // Start with Mid-term
+    } else {
+      context.read<CreateScheduleCubit>().updateType(0);
+    }
     _loadFirstPage();
   }
 
@@ -1011,13 +1017,26 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
   }
 
   Widget _buildTypeDropdown(BuildContext context, AppLocalizations l10n, CreateScheduleState state) {
-    final types = [
-      {'id': 0, 'label': l10n.lecture},
-      {'id': 1, 'label': l10n.section},
-    ];
+    final mode = GetStoragePrefs.read<String>(AppConstants.facultyMode) ?? AppConstants.studyMode;
+    
+    final List<Map<String, dynamic>> types;
+    if (mode == AppConstants.studyMode) {
+      types = [
+        {'id': 0, 'label': l10n.lecture},
+        {'id': 1, 'label': l10n.section},
+      ];
+    } else {
+      types = [
+        {'id': 3, 'label': 'Mid-term'},
+        {'id': 4, 'label': 'Final'},
+      ];
+    }
+
     return _buildModelDropdown<Map<String, dynamic>>(
       label: l10n.type,
-      value: types.firstWhere((t) => t['id'] == state.reservationType, orElse: () => types.first),
+      value: types.any((t) => t['id'] == state.reservationType)
+          ? types.firstWhere((t) => t['id'] == state.reservationType)
+          : types.first,
       items: types,
       itemLabel: (t) => t['label'] as String,
       onChanged: (val) => context.read<CreateScheduleCubit>().updateType(val!['id'] as int),

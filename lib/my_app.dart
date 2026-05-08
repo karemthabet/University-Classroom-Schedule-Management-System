@@ -81,7 +81,7 @@ class _MyAppState extends State<MyApp> {
     debugPrint('role is = $role');
 
     if (role != null && role.startsWith('Faculty_Admin')) {
-      return Routes.mainLayoutFacultyAdmin;
+      return Routes.facultyModeSelection;
     } else {
       return Routes.mainLayoutUniversityAdmin;
     }

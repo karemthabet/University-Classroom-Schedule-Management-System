@@ -6,7 +6,9 @@ import 'package:whatsapp/features/level_schedules/presentation/manager/level_sch
 import 'widgets/level_schedules_body.dart';
 
 class LevelSchedulesView extends StatelessWidget {
-  const LevelSchedulesView({super.key});
+  final int? reservationType;
+  final String? title;
+  const LevelSchedulesView({super.key, this.reservationType, this.title});
 
   @override
   Widget build(BuildContext context) {
@@ -15,8 +17,11 @@ class LevelSchedulesView extends StatelessWidget {
         BlocProvider(create: (context) => getIt<LevelSchedulesCubit>()),
         BlocProvider.value(value: getIt<FacultyManagementCubit>()),
       ],
-      child: const Scaffold(
-        body: LevelSchedulesBody(),
+      child: Scaffold(
+        body: LevelSchedulesBody(
+          reservationType: reservationType,
+          title: title,
+        ),
       ),
     );
   }

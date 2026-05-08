@@ -17,6 +17,8 @@ class CreateScheduleState {
   final List<TimeSlotModel> slots;
   final String? errorMessage;
   final bool isLoadingSlots;
+  final String? customStartTime;
+  final String? customEndTime;
 
   const CreateScheduleState({
     this.status = CreateScheduleStatus.initial,
@@ -33,6 +35,8 @@ class CreateScheduleState {
     this.slots = const [],
     this.errorMessage,
     this.isLoadingSlots = false,
+    this.customStartTime,
+    this.customEndTime,
   });
 
   CreateScheduleState copyWith({
@@ -50,6 +54,8 @@ class CreateScheduleState {
     List<TimeSlotModel>? slots,
     String? errorMessage,
     bool? isLoadingSlots,
+    String? customStartTime,
+    String? customEndTime,
   }) {
     return CreateScheduleState(
       status: status ?? this.status,
@@ -66,6 +72,8 @@ class CreateScheduleState {
       slots: slots ?? this.slots,
       errorMessage: errorMessage ?? this.errorMessage,
       isLoadingSlots: isLoadingSlots ?? this.isLoadingSlots,
+      customStartTime: customStartTime ?? this.customStartTime,
+      customEndTime: customEndTime ?? this.customEndTime,
     );
   }
 }

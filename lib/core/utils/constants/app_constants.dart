@@ -10,4 +10,7 @@ class AppConstants {
   static const String facultyName = 'facultyName';
   static const bool isActive = false;
   static const String facultyId = 'facultyId';
+  static const String facultyMode = 'facultyMode';
+  static const String studyMode = 'study';
+  static const String examMode = 'exams';
 }

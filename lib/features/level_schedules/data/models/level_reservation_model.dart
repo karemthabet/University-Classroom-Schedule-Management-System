@@ -23,6 +23,10 @@ class LevelReservationModel {
   final String levelName;
   final List<int> groupIds;
   final List<String> groupNames;
+  final String? customDate;
+  final String? customStartTime;
+  final String? customEndTime;
+  final int? registeredStudentsCount;
 
   LevelReservationModel({
     required this.id,
@@ -47,6 +51,10 @@ class LevelReservationModel {
     required this.groupIds,
     required this.groupNames,
     this.startTimeSlotId,
+    this.customDate,
+    this.customStartTime,
+    this.customEndTime,
+    this.registeredStudentsCount,
   });
 
   factory LevelReservationModel.fromJson(Map<String, dynamic> json) {
@@ -82,6 +90,10 @@ class LevelReservationModel {
               ?.map((e) => e.toString().trim())
               .toList() ??
           [],
+      customDate: json['customDate'] as String?,
+      customStartTime: json['customStartTime'] as String?,
+      customEndTime: json['customEndTime'] as String?,
+      registeredStudentsCount: json['registeredStudentsCount'] as int?,
     );
   }
 }

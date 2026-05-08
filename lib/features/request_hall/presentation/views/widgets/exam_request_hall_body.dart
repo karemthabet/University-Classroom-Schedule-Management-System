@@ -1,0 +1,500 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:whatsapp/core/helper/app_snack_bar.dart';
+import 'package:whatsapp/core/helper/extensions.dart';
+import 'package:whatsapp/core/services/api_service.dart';
+import 'package:whatsapp/core/services/setup_service_locator.dart';
+import 'package:whatsapp/features/faculty_management/presentation/manager/faculty_management_cubit.dart';
+import 'package:whatsapp/features/faculty_management/presentation/manager/faculty_management_state.dart';
+import 'package:whatsapp/features/faculty_management/data/models/faculty_structure_models.dart';
+import 'package:whatsapp/features/request_hall/data/models/hall_request_model.dart';
+import 'package:whatsapp/features/request_hall/data/models/time_slot_model.dart';
+import 'package:whatsapp/features/requests/data/services/request_service.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
+import 'package:dropdown_button2/dropdown_button2.dart';
+
+class ExamRequestHallBody extends StatefulWidget {
+  const ExamRequestHallBody({super.key});
+
+  @override
+  State<ExamRequestHallBody> createState() => _ExamRequestHallBodyState();
+}
+
+class _ExamRequestHallBodyState extends State<ExamRequestHallBody> {
+  late final RequestsService _service;
+  
+  int? _levelId;
+  int? _courseId;
+  int _reservationType = 3; // 3 for Mid, 4 for Final
+  DateTime? _selectedDate;
+  TimeOfDay? _startTime;
+  TimeOfDay? _endTime;
+  final TextEditingController _studentsCountController = TextEditingController();
+
+  List<TimeSlotModel> _timeSlots = [];
+  bool _isLoading = true;
+  bool _isSubmitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _service = RequestsService(getIt<ApiService>());
+    _loadData();
+  }
+
+  @override
+  void dispose() {
+    _studentsCountController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadData() async {
+    try {
+      final slots = await _service.getAllSlots();
+      if (mounted) {
+        setState(() {
+          _timeSlots = slots;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    const primaryBlue = Color(0xFF28658F);
+
+    if (_isLoading) {
+      return const Center(child: CircularProgressIndicator(color: primaryBlue));
+    }
+
+    return BlocBuilder<FacultyManagementCubit, FacultyManagementState>(
+      builder: (context, state) {
+        final selectedLevel = _levelId != null ? state.levels.where((l) => l.id == _levelId).firstOrNull : null;
+
+        return Scaffold(
+          backgroundColor: const Color(0xFFF8FAFC),
+          body: SingleChildScrollView(
+            padding: EdgeInsets.all(32.r),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Header
+                _buildHeader(l10n),
+                32.h.ph,
+
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Form Section
+                    Expanded(
+                      flex: 2,
+                      child: Column(
+                        children: [
+                          _buildSelectionCard(
+                            title: 'بيانات الامتحان',
+                            icon: Icons.assignment_rounded,
+                            child: Column(
+                              children: [
+                                _buildTypeSelector(),
+                                24.h.ph,
+                                _buildLevelPicker(state),
+                                24.h.ph,
+                                _buildCourseDropdown(selectedLevel, state),
+                              ],
+                            ),
+                          ),
+                          24.h.ph,
+                          _buildSelectionCard(
+                            title: 'الموعد والطلاب',
+                            icon: Icons.calendar_month_rounded,
+                            child: Column(
+                              children: [
+                                _buildDatePicker(),
+                                24.h.ph,
+                                Row(
+                                  children: [
+                                    Expanded(child: _buildTimePickerField('من (البداية)', true)),
+                                    24.w.pw,
+                                    Expanded(child: _buildTimePickerField('إلى (النهاية)', false)),
+                                  ],
+                                ),
+                                24.h.ph,
+                                _buildStudentsField(),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    32.w.pw,
+                    // Summary Section
+                    Expanded(
+                      flex: 1,
+                      child: _buildSummaryCard(l10n, selectedLevel),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildHeader(AppLocalizations l10n) {
+    return Container(
+      padding: EdgeInsets.all(24.r),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF0F172A), Color(0xFF28658F)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(24.r),
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 20, offset: const Offset(0, 10))],
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: EdgeInsets.all(12.r),
+            decoration: BoxDecoration(color: Colors.white.withOpacity(0.1), borderRadius: BorderRadius.circular(16.r)),
+            child: Icon(Icons.add_task_rounded, color: Colors.white, size: 28.sp),
+          ),
+          20.w.pw,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'طلب قاعة امتحان',
+                style: GoogleFonts.cairo(fontSize: 24.sp, fontWeight: FontWeight.bold, color: Colors.white),
+              ),
+              Text(
+                'قم بإدخال تفاصيل الميد تيرم أو الفاينل لحجز القاعات',
+                style: GoogleFonts.cairo(fontSize: 14.sp, color: Colors.white.withOpacity(0.7)),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSelectionCard({required String title, required IconData icon, required Widget child}) {
+    return Container(
+      padding: EdgeInsets.all(24.r),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20.r),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 10)],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: const Color(0xFF28658F), size: 22.sp),
+              12.w.pw,
+              Text(title, style: GoogleFonts.cairo(fontSize: 18.sp, fontWeight: FontWeight.bold, color: const Color(0xFF1E293B))),
+            ],
+          ),
+          24.h.ph,
+          child,
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTypeSelector() {
+    return Row(
+      children: [
+        _buildTypeOption(3, 'ميد تيرم (Mid-term)'),
+        16.w.pw,
+        _buildTypeOption(4, 'فاينل (Final)'),
+      ],
+    );
+  }
+
+  Widget _buildTypeOption(int type, String label) {
+    final isSelected = _reservationType == type;
+    return Expanded(
+      child: InkWell(
+        onTap: () => setState(() => _reservationType = type),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: EdgeInsets.symmetric(vertical: 12.h),
+          decoration: BoxDecoration(
+            color: isSelected ? const Color(0xFF28658F) : Colors.white,
+            borderRadius: BorderRadius.circular(12.r),
+            border: Border.all(color: isSelected ? const Color(0xFF28658F) : const Color(0xFFE2E8F0)),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            label,
+            style: GoogleFonts.cairo(
+              color: isSelected ? Colors.white : const Color(0xFF64748B),
+              fontWeight: FontWeight.bold,
+              fontSize: 14.sp,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLevelPicker(FacultyManagementState state) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('المستوى الدراسي', style: GoogleFonts.cairo(fontSize: 14.sp, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
+        12.h.ph,
+        Wrap(
+          spacing: 12.w,
+          runSpacing: 12.h,
+          children: state.levels.map((level) {
+            final isSelected = _levelId == level.id;
+            return ChoiceChip(
+              label: Text(level.name, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+              selected: isSelected,
+              onSelected: (val) {
+                if (val) {
+                  setState(() {
+                    _levelId = level.id;
+                    _courseId = null;
+                  });
+                  context.read<FacultyManagementCubit>().fetchCourses(level.id);
+                }
+              },
+              selectedColor: const Color(0xFF28658F),
+              labelStyle: TextStyle(color: isSelected ? Colors.white : const Color(0xFF64748B)),
+              backgroundColor: const Color(0xFFF1F5F9),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCourseDropdown(LevelModel? selectedLevel, FacultyManagementState state) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('المادة', style: GoogleFonts.cairo(fontSize: 14.sp, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
+        12.h.ph,
+        DropdownButtonHideUnderline(
+          child: DropdownButton2<int>(
+            isExpanded: true,
+            hint: Text('اختر المادة', style: GoogleFonts.cairo(fontSize: 14.sp, color: Colors.grey)),
+            items: (selectedLevel?.subjects ?? []).map((s) => DropdownMenuItem(
+              value: s.id,
+              child: Text(s.name, style: GoogleFonts.cairo(fontSize: 14.sp)),
+            )).toList(),
+            value: _courseId,
+            onChanged: (val) => setState(() => _courseId = val),
+            buttonStyleData: ButtonStyleData(
+              height: 50.h,
+              padding: EdgeInsets.symmetric(horizontal: 16.w),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(12.r), border: Border.all(color: const Color(0xFFE2E8F0)), color: const Color(0xFFF8FAFC)),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDatePicker() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('التاريخ واليوم', style: GoogleFonts.cairo(fontSize: 14.sp, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
+        12.h.ph,
+        InkWell(
+          onTap: () async {
+            final date = await showDatePicker(
+              context: context,
+              initialDate: DateTime.now(),
+              firstDate: DateTime.now(),
+              lastDate: DateTime.now().add(const Duration(days: 365)),
+            );
+            if (date != null) setState(() => _selectedDate = date);
+          },
+          child: Container(
+            height: 50.h,
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(12.r), border: Border.all(color: const Color(0xFFE2E8F0)), color: const Color(0xFFF8FAFC)),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  _selectedDate == null ? 'اختر التاريخ' : '${_selectedDate!.year}/${_selectedDate!.month}/${_selectedDate!.day}',
+                  style: GoogleFonts.cairo(fontSize: 14.sp, color: _selectedDate == null ? Colors.grey : Colors.black),
+                ),
+                const Icon(Icons.calendar_today_rounded, color: Color(0xFF64748B)),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTimePickerField(String label, bool isStart) {
+    final time = isStart ? _startTime : _endTime;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: GoogleFonts.cairo(fontSize: 14.sp, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
+        12.h.ph,
+        InkWell(
+          onTap: () async {
+            final picked = await showTimePicker(
+              context: context,
+              initialTime: time ?? TimeOfDay.now(),
+            );
+            if (picked != null) {
+              setState(() {
+                if (isStart) _startTime = picked;
+                else _endTime = picked;
+              });
+            }
+          },
+          child: Container(
+            height: 50.h,
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(12.r), border: Border.all(color: const Color(0xFFE2E8F0)), color: const Color(0xFFF8FAFC)),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  time == null ? 'اختر الوقت' : time.format(context),
+                  style: GoogleFonts.cairo(fontSize: 14.sp, color: time == null ? Colors.grey : Colors.black),
+                ),
+                const Icon(Icons.access_time_rounded, color: Color(0xFF64748B)),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStudentsField() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('عدد مسجلين المقرر', style: GoogleFonts.cairo(fontSize: 14.sp, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
+        12.h.ph,
+        TextField(
+          controller: _studentsCountController,
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(
+            hintText: 'أدخل عدد الطلاب المتوقع',
+            hintStyle: GoogleFonts.cairo(fontSize: 14.sp, color: Colors.grey),
+            filled: true,
+            fillColor: const Color(0xFFF8FAFC),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
+            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSummaryCard(AppLocalizations l10n, LevelModel? selectedLevel) {
+    final String subjectName = selectedLevel?.subjects.where((s) => s.id == _courseId).firstOrNull?.name ?? '---';
+    final String levelName = selectedLevel?.name ?? '---';
+    
+    return Container(
+      padding: EdgeInsets.all(24.r),
+      decoration: BoxDecoration(
+        color: const Color(0xFF0F172A),
+        borderRadius: BorderRadius.circular(24.r),
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 20)],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('ملخص الطلب', style: GoogleFonts.cairo(color: Colors.white, fontSize: 18.sp, fontWeight: FontWeight.bold)),
+          24.h.ph,
+          _buildSummaryItem('النوع', _reservationType == 3 ? 'ميد تيرم' : 'فاينل'),
+          _buildSummaryItem('المستوى', levelName),
+          _buildSummaryItem('المادة', subjectName),
+          _buildSummaryItem('التاريخ', _selectedDate == null ? '---' : '${_selectedDate!.year}/${_selectedDate!.month}/${_selectedDate!.day}'),
+          _buildSummaryItem('الوقت', '${_startTime?.format(context) ?? "--"} - ${_endTime?.format(context) ?? "--"}'),
+          _buildSummaryItem('عدد الطلاب', _studentsCountController.text.isEmpty ? '---' : _studentsCountController.text),
+          40.h.ph,
+          ElevatedButton(
+            onPressed: _isSubmitting ? null : _handleSubmit,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF28658F),
+              minimumSize: Size(double.infinity, 54.h),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
+            ),
+            child: _isSubmitting 
+                ? const CircularProgressIndicator(color: Colors.white)
+                : Text('إرسال الطلب', style: GoogleFonts.cairo(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSummaryItem(String label, String value) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: 16.h),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label, style: GoogleFonts.cairo(color: Colors.white.withOpacity(0.6), fontSize: 14.sp)),
+          Text(value, style: GoogleFonts.cairo(color: Colors.white, fontSize: 14.sp, fontWeight: FontWeight.bold)),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _handleSubmit() async {
+    if (_levelId == null || _courseId == null || _selectedDate == null || _startTime == null || _endTime == null || _studentsCountController.text.isEmpty) {
+      AppSnackBar.error(context, 'يرجى إكمال جميع البيانات المطلوبة');
+      return;
+    }
+
+    setState(() => _isSubmitting = true);
+
+    try {
+      // Map manual time to slots roughly or use a custom payload if backend supports it
+      // For now, we use dummy slot values or you might need to update HallRequestModel
+      final request = HallRequestModel(
+        purpose: _reservationType == 3 ? 'Mid-term Exam' : 'Final Exam',
+        dayId: _selectedDate!.weekday, 
+        startTimeSlotId: 1, // Placeholder since we now use manual time
+        slotCount: 2, // Placeholder
+        levelId: _levelId!,
+        courseId: _courseId!,
+        instructorId: 0, 
+        hallTypeId: 1, 
+        capacity: int.parse(_studentsCountController.text),
+        reservationType: _reservationType,
+        departmentIds: [], 
+        groupIds: [], 
+      );
+
+      final success = await _service.createHallRequest(request);
+      if (success && mounted) {
+        AppSnackBar.success(context, 'تم إرسال طلب حجز القاعة بنجاح');
+        // Reset form or navigate back
+      }
+    } catch (e) {
+      if (mounted) AppSnackBar.error(context, 'حدث خطأ أثناء إرسال الطلب');
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
+  }
+}

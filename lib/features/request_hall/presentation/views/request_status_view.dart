@@ -2,9 +2,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:whatsapp/core/Cached/get_storage.dart';
 import 'package:whatsapp/core/helper/app_snack_bar.dart';
 import 'package:whatsapp/core/services/api_service.dart';
 import 'package:whatsapp/core/services/setup_service_locator.dart';
+import 'package:whatsapp/core/utils/constants/app_constants.dart';
 import 'package:whatsapp/features/faculty_management/presentation/manager/faculty_management_cubit.dart';
 import 'package:whatsapp/features/request_hall/data/models/hall_request_model.dart';
 import 'package:whatsapp/features/request_hall/presentation/views/widgets/edit_request_dialog.dart';
@@ -26,6 +28,7 @@ class _RequestStausViewBodyState extends State<RequestStausViewBody>
     with TickerProviderStateMixin {
   late final RequestsService _requestsService;
   late AnimationController _animationController;
+  late String _mode;
 
   List<RequestModel> _allRequests = [];
   bool _isLoading = true;
@@ -35,6 +38,7 @@ class _RequestStausViewBodyState extends State<RequestStausViewBody>
   @override
   void initState() {
     super.initState();
+    _mode = GetStoragePrefs.read<String>(AppConstants.facultyMode) ?? AppConstants.studyMode;
     _requestsService = RequestsService(getIt<ApiService>());
     _animationController = AnimationController(
       vsync: this,
@@ -292,28 +296,36 @@ class _RequestStausViewBodyState extends State<RequestStausViewBody>
       );
     }
   }
-
-  void _updateRequestCount() {
+void _updateRequestCount() {
     widget.onRequestCountChanged?.call(pendingRequests);
   }
 
-  int get totalRequests => _allRequests.length;
-  int get pendingRequests => _allRequests.where((req) => req.isPending).length;
+  int get totalRequests => _filteredModeRequests.length;
+  int get pendingRequests => _filteredModeRequests.where((req) => req.isPending).length;
   int get assignedRequests =>
-      _allRequests.where((req) => req.isAssigned).length;
+      _filteredModeRequests.where((req) => req.isAssigned).length;
   int get rejectedRequests =>
-      _allRequests.where((req) => req.isRejected).length;
+      _filteredModeRequests.where((req) => req.isRejected).length;
+
+  List<RequestModel> get _filteredModeRequests {
+    if (_mode == AppConstants.examMode) {
+      return _allRequests.where((req) => req.reservationType == 3 || req.reservationType == 4).toList();
+    } else {
+      return _allRequests.where((req) => req.reservationType == 0 || req.reservationType == 1).toList();
+    }
+  }
 
   List<RequestModel> get _currentRequests {
+    final base = _filteredModeRequests;
     switch (_selectedFilter) {
       case 'pending':
-        return _allRequests.where((req) => req.isPending).toList();
+        return base.where((req) => req.isPending).toList();
       case 'assigned':
-        return _allRequests.where((req) => req.isAssigned).toList();
+        return base.where((req) => req.isAssigned).toList();
       case 'rejected':
-        return _allRequests.where((req) => req.isRejected).toList();
+        return base.where((req) => req.isRejected).toList();
       default:
-        return _allRequests;
+        return base;
     }
   }
 
@@ -387,7 +399,7 @@ class _RequestStausViewBodyState extends State<RequestStausViewBody>
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              AppLocalizations.of(context)!.myRequests,
+                              _mode == AppConstants.examMode ? 'حالة طلبات الامتحانات' : AppLocalizations.of(context)!.myRequests,
                               style: GoogleFonts.cairo(
                                 fontSize: 32,
                                 fontWeight: FontWeight.w900,
@@ -397,7 +409,9 @@ class _RequestStausViewBodyState extends State<RequestStausViewBody>
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              AppLocalizations.of(context)!.trackYourHallBookingRequests,
+                              _mode == AppConstants.examMode 
+                                  ? 'تتبع حالة طلبات حجز القاعات للامتحانات الخاصة بك'
+                                  : AppLocalizations.of(context)!.trackYourHallBookingRequests,
                               style: GoogleFonts.cairo(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w400,

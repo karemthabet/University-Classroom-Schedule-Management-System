@@ -49,14 +49,15 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
   String _hallOwnership = 'primary'; // ✅ Default to primary
 
   final ScrollController _scrollController = ScrollController();
+  late String _mode;
 
   // Scroll controller for pagination
 
   @override
   void initState() {
     super.initState();
+    _mode = GetStoragePrefs.read<String>(AppConstants.facultyMode) ?? AppConstants.studyMode;
     _scrollController.addListener(_onScroll);
-    // Don't load halls here - wait for didChangeDependencies
   }
 
   @override
@@ -462,78 +463,79 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
               ),
               24.h.ph,
 
-              // ==================== ADVANCED FILTERS ====================
-              Container(
-                padding: EdgeInsets.all(24.r),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(24.r),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.04),
-                      blurRadius: 16,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            Text(
-                              AppLocalizations.of(context)!.advancedFilters,
-                              style: GoogleFonts.cairo(
-                                fontSize: 18.sp,
-                                fontWeight: FontWeight.w700,
-                                color: const Color(0xFF1F2937),
-                              ),
-                            ),
-                            if (_hasActiveFilters) ...[
-                              12.w.pw,
-                              Container(
-                                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF12527F).withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(100.r),
+              if (_mode != AppConstants.examMode) ...[
+                // ==================== ADVANCED FILTERS ====================
+                Container(
+                  padding: EdgeInsets.all(24.r),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(24.r),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.04),
+                        blurRadius: 16,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                AppLocalizations.of(context)!.advancedFilters,
+                                style: GoogleFonts.cairo(
+                                  fontSize: 18.sp,
+                                  fontWeight: FontWeight.w700,
+                                  color: const Color(0xFF1F2937),
                                 ),
-                                child: Text(
-                                  AppLocalizations.of(context)!.active,
-                                  style: GoogleFonts.cairo(
-                                    color: const Color(0xFF12527F),
-                                    fontSize: 12.sp,
-                                    fontWeight: FontWeight.w700,
+                              ),
+                              if (_hasActiveFilters) ...[
+                                12.w.pw,
+                                Container(
+                                  padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF12527F).withOpacity(0.1),
+                                    borderRadius: BorderRadius.circular(100.r),
+                                  ),
+                                  child: Text(
+                                    AppLocalizations.of(context)!.active,
+                                    style: GoogleFonts.cairo(
+                                      color: const Color(0xFF12527F),
+                                      fontSize: 12.sp,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                 ),
-                              ),
+                              ],
                             ],
-                          ],
-                        ),
-                        if (_hasActiveFilters)
-                          TextButton.icon(
-                            onPressed: _clearFilters,
-                            icon: const Icon(Icons.refresh_rounded, size: 18),
-                            label: Text(
-                              AppLocalizations.of(context)!.clearAll,
-                              style: GoogleFonts.cairo(fontWeight: FontWeight.w600),
-                            ),
-                            style: TextButton.styleFrom(foregroundColor: Colors.red[600]),
                           ),
-                      ],
-                    ),
-                    16.h.ph,
-                    AdvancedFiltersCard(
-                      onApplyFilters: _onApplyFilters,
-                      facultyId: widget.facultyId,
-                    ),
-                  ],
+                          if (_hasActiveFilters)
+                            TextButton.icon(
+                              onPressed: _clearFilters,
+                              icon: const Icon(Icons.refresh_rounded, size: 18),
+                              label: Text(
+                                AppLocalizations.of(context)!.clearAll,
+                                style: GoogleFonts.cairo(fontWeight: FontWeight.w600),
+                              ),
+                              style: TextButton.styleFrom(foregroundColor: Colors.red[600]),
+                            ),
+                        ],
+                      ),
+                      16.h.ph,
+                      AdvancedFiltersCard(
+                        onApplyFilters: _onApplyFilters,
+                        facultyId: widget.facultyId,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-
-              32.h.ph,
+                32.h.ph,
+              ],
 
               // ==================== RESULTS ====================
               BlocConsumer<CollegeHallsCubit, CollegeHallsState>(

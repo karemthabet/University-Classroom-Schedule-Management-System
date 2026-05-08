@@ -186,12 +186,54 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                           .toList();
                     }
 
+                    if (widget.reservationType == 3 || widget.reservationType == 4) {
+                      final key = _getOrTableKey(0); // Single table for exams
+                      
+                      // Inject dummy data for visualization if empty
+                      final reservationsToShow = displayedReservations.isEmpty 
+                        ? (widget.reservationType == 4 ? _getDummyFinalExamData() : _getDummyExamData()) 
+                        : displayedReservations;
+
+                      return SliverToBoxAdapter(
+                        child: Padding(
+                          padding: EdgeInsets.only(bottom: 60.h),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _buildLevelHeader(widget.title ?? 'جدول الامتحانات', key),
+                              32.h.ph,
+                              widget.reservationType == 4
+                                  ? _buildFinalExamTableWithScroll(reservationsToShow, localizedDays, l10n, tableKey: key)
+                                  : _buildExamTableWithScroll(reservationsToShow, localizedDays, l10n, tableKey: key),
+                            ],
+                          ),
+                        ),
+                      );
+                    }
+
                     if (displayedReservations.isEmpty) {
                       return SliverFillRemaining(
                         child: EmptyStateWidget(
                           title: l10n.noSchedulesFound,
                           description: 'لا توجد جداول متاحة حالياً لهذه الكلية.',
                           icon: Icons.calendar_today_outlined,
+                        ),
+                      );
+                    }
+
+                    if (widget.reservationType == 3 || widget.reservationType == 4) {
+                      final key = _getOrTableKey(0); // Single table for exams
+                      return SliverToBoxAdapter(
+                        child: Padding(
+                          padding: EdgeInsets.only(bottom: 60.h),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _buildLevelHeader(widget.title ?? 'جدول الامتحانات', key),
+                              32.h.ph,
+                              _buildExamTableWithScroll(displayedReservations, localizedDays, l10n, tableKey: key),
+                            ],
+                          ),
                         ),
                       );
                     }
@@ -807,7 +849,6 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
   }
 
   Color _getGroupColor(String group) {
-    // Generate a color based on the group name's hash code or character
     final int hash = group.hashCode;
     final List<Color> colors = [
       const Color(0xFFE0F2FE),
@@ -818,5 +859,587 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
       const Color(0xFFFCE7F3),
     ];
     return colors[hash.abs() % colors.length];
+  }
+
+  Widget _buildExamTableWithScroll(List<LevelReservationModel> reservations, List<Map<String, dynamic>> days, AppLocalizations l10n, {GlobalKey? tableKey}) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minWidth: MediaQuery.of(context).size.width - 48),
+        child: RepaintBoundary(
+          key: tableKey,
+          child: _buildExamTable(reservations, days, l10n),
+        ),
+      ),
+    );
+  }
+  Widget _buildExamTable(List<LevelReservationModel> reservations, List<Map<String, dynamic>> days, AppLocalizations l10n) {
+    // Group by Date/Day
+    final Map<String, List<LevelReservationModel>> groupedByDay = {};
+    for (final res in reservations) {
+      final key = res.customDate ?? res.dayName;
+      groupedByDay.putIfAbsent(key, () => []).add(res);
+    }
+
+    final List<String> sortedDayKeys = groupedByDay.keys.toList();
+
+    // Group rows by Day and Level to handle multiple levels in one day
+    final List<Map<String, dynamic>> rowDefinitions = [];
+    for (final dayKey in sortedDayKeys) {
+      final dayReservations = groupedByDay[dayKey]!;
+      final Map<int, List<LevelReservationModel>> levelsInDay = {};
+      for (final r in dayReservations) {
+        levelsInDay.putIfAbsent(r.levelId ?? 0, () => []).add(r);
+      }
+      
+      for (final levelId in levelsInDay.keys) {
+        rowDefinitions.add({
+          'dayKey': dayKey,
+          'levelId': levelId,
+          'levelName': levelsInDay[levelId]!.first.levelName,
+          'reservations': levelsInDay[levelId],
+        });
+      }
+    }
+
+    const double dayColWidth = 120.0;
+    const double slotWidth = 180.0;
+    const double headerHeight = 60.0;
+    const double rowHeight = 110.0;
+
+    final double totalWidth = dayColWidth + (slotWidth * 5);
+
+    return Container(
+      width: totalWidth,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: Colors.black, width: 2),
+      ),
+      child: Column(
+        children: [
+          // ================== HEADER ROW ==================
+          Row(
+            children: [
+              _buildExamHeaderCell('Time', dayColWidth, headerHeight),
+              _buildExamHeaderCell('9:00 - 10:00', slotWidth, headerHeight),
+              _buildExamHeaderCell('10:25 - 11:25', slotWidth, headerHeight),
+              _buildExamHeaderCell('11:50 - 12:50', slotWidth, headerHeight),
+              _buildExamHeaderCell('1:15 - 2:15', slotWidth, headerHeight),
+              _buildExamHeaderCell('2:40 - 3:40', slotWidth, headerHeight),
+            ],
+          ),
+          // ================== DAY ROWS ==================
+          ...List.generate(rowDefinitions.length, (index) {
+            final row = rowDefinitions[index];
+            final String dayKey = row['dayKey'];
+            final List<LevelReservationModel> rowRes = row['reservations'];
+
+            final bool isFirstInDay = rowDefinitions.indexWhere((r) => r['dayKey'] == dayKey) == index;
+            final int daySpan = rowDefinitions.where((r) => r['dayKey'] == dayKey).length;
+
+            return Row(
+              children: [
+                // Day Column (Only once per day span)
+                if (isFirstInDay)
+                  Container(
+                    width: dayColWidth,
+                    height: rowHeight * daySpan,
+                    decoration: const BoxDecoration(
+                      border: Border(
+                        left: BorderSide(color: Colors.black, width: 1),
+                        bottom: BorderSide(color: Colors.black, width: 1),
+                      ),
+                    ),
+                    alignment: Alignment.center,
+                    padding: EdgeInsets.all(8.r),
+                    child: Text(
+                      dayKey,
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 14.sp, color: Colors.black),
+                    ),
+                  )
+                else
+                  const SizedBox.shrink(),
+                  
+                // Slots
+                ...List.generate(5, (slotIdx) {
+                  final slotId = slotIdx + 1;
+                  final resList = rowRes.where((r) => r.startTimeSlotId == slotId).toList();
+                  
+                  // Color pattern matching Image 1
+                  final bool isYellow = (index + slotIdx) % 2 == 0;
+                  final Color bgColor = isYellow ? const Color(0xFFFFFF00).withOpacity(0.4) : const Color(0xFFD9E1F2);
+
+                  return Container(
+                    width: slotWidth,
+                    height: rowHeight,
+                    decoration: BoxDecoration(
+                      color: bgColor,
+                      border: Border.all(color: Colors.black, width: 0.5),
+                    ),
+                    alignment: Alignment.center,
+                    child: resList.isEmpty 
+                      ? null 
+                      : _buildExamCardContent(resList.first),
+                  );
+                }),
+              ],
+            );
+          }),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildExamHeaderCell(String label, double w, double h) {
+    return Container(
+      width: w,
+      height: h,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: Colors.black, width: 1),
+      ),
+      alignment: Alignment.center,
+      child: Text(
+        label,
+        style: GoogleFonts.cairo(
+          fontWeight: FontWeight.w900,
+          fontSize: 16.sp,
+          color: const Color(0xFF0F172A),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFinalExamTableWithScroll(List<LevelReservationModel> reservations, List<Map<String, dynamic>> days, AppLocalizations l10n, {GlobalKey? tableKey}) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minWidth: MediaQuery.of(context).size.width - 48),
+        child: RepaintBoundary(
+          key: tableKey,
+          child: _buildFinalExamTable(reservations, days, l10n),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFinalExamTable(List<LevelReservationModel> reservations, List<Map<String, dynamic>> days, AppLocalizations l10n) {
+    // Get Unique Dates for Columns
+    final List<String> sortedDates = reservations
+        .map((r) => r.customDate ?? r.dayName)
+        .toSet()
+        .toList()
+        ..sort();
+
+    // Get Unique (Time Slot + Level) for Rows
+    final List<Map<String, dynamic>> rowDefinitions = [];
+    final Set<String> uniqueRows = {};
+
+    for (final res in reservations) {
+      final timeRange = '${res.customStartTime ?? "9:00"} - ${res.customEndTime ?? "11:00"}';
+      final rowKey = '$timeRange|${res.levelId}|${res.levelName}';
+      if (!uniqueRows.contains(rowKey)) {
+        uniqueRows.add(rowKey);
+        rowDefinitions.add({
+          'timeRange': timeRange,
+          'levelId': res.levelId,
+          'levelName': res.levelName,
+        });
+      }
+    }
+    
+    rowDefinitions.sort((a, b) => a['timeRange'].compareTo(b['timeRange']));
+
+    const double sideHeaderWidth = 140.0;
+    const double dateColWidth = 180.0;
+    const double headerHeight = 80.0;
+    const double rowHeight = 120.0;
+
+    final double totalWidth = sideHeaderWidth + (dateColWidth * sortedDates.length);
+
+    return Container(
+      width: totalWidth,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: Colors.black, width: 2),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              ...sortedDates.map((date) => Container(
+                width: dateColWidth,
+                height: headerHeight,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF8FAFC),
+                  border: Border.all(color: Colors.black, width: 0.5),
+                ),
+                alignment: Alignment.center,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      date.split(' ').first,
+                      style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 13.sp),
+                    ),
+                    Text(
+                      date.contains(' ') ? date.split(' ').last : '',
+                      style: GoogleFonts.cairo(fontWeight: FontWeight.w700, fontSize: 11.sp, color: const Color(0xFF64748B)),
+                    ),
+                  ],
+                ),
+              )).toList(),
+              _buildExamHeaderCell('المستوى / التوقيت', sideHeaderWidth, headerHeight),
+            ],
+          ),
+          ...List.generate(rowDefinitions.length, (rowIndex) {
+            final row = rowDefinitions[rowIndex];
+            final String timeRange = row['timeRange'];
+            final String levelName = row['levelName'];
+
+            final bool isFirstInTime = rowIndex == 0 || rowDefinitions[rowIndex - 1]['timeRange'] != timeRange;
+            final int timeSpan = rowDefinitions.where((r) => r['timeRange'] == timeRange).length;
+
+            return Row(
+              children: [
+                ...List.generate(sortedDates.length, (colIndex) {
+                  final dateKey = sortedDates[colIndex];
+                  final resList = reservations.where((r) => 
+                    (r.customDate ?? r.dayName) == dateKey && 
+                    '${r.customStartTime ?? "9:00"} - ${r.customEndTime ?? "11:00"}' == timeRange &&
+                    r.levelId == row['levelId']
+                  ).toList();
+
+                  final bool isEven = (rowIndex + colIndex) % 2 == 0;
+                  final Color bgColor = isEven ? const Color(0xFFD1FAE5) : const Color(0xFFDBEAFE);
+
+                  return Container(
+                    width: dateColWidth,
+                    height: rowHeight,
+                    decoration: BoxDecoration(
+                      color: resList.isEmpty ? Colors.white : bgColor,
+                      border: Border.all(color: Colors.black, width: 0.5),
+                    ),
+                    alignment: Alignment.center,
+                    child: resList.isEmpty ? null : _buildExamCardContent(resList.first),
+                  );
+                }),
+                Container(
+                  width: sideHeaderWidth,
+                  height: rowHeight,
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Colors.black, width: 0.5),
+                    color: const Color(0xFFF8FAFC),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Center(
+                          child: Text(
+                            levelName,
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.cairo(fontWeight: FontWeight.w800, fontSize: 12.sp),
+                          ),
+                        ),
+                      ),
+                      if (isFirstInTime)
+                        Container(
+                          width: 40.w,
+                          height: rowHeight * timeSpan,
+                          decoration: const BoxDecoration(
+                            border: Border(left: BorderSide(color: Colors.black)),
+                          ),
+                          alignment: Alignment.center,
+                          child: RotatedBox(
+                            quarterTurns: 1,
+                            child: Text(
+                              timeRange,
+                              style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 10.sp),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          }),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildExamVerticalHeader(String label, double w, double h) {
+    return Container(
+      width: w,
+      height: h,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: Colors.black, width: 1),
+      ),
+      alignment: Alignment.center,
+      child: RotatedBox(
+        quarterTurns: 0,
+        child: Text(
+          label,
+          textAlign: TextAlign.center,
+          style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 14.sp),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildExamCardContent(LevelReservationModel r) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            r.levelName,
+            style: GoogleFonts.cairo(
+              fontSize: 11.sp,
+              fontWeight: FontWeight.bold,
+              color: const Color(0xFF1E293B),
+            ),
+            textAlign: TextAlign.center,
+          ),
+          4.h.ph,
+          Text(
+            r.subjectName,
+            style: GoogleFonts.cairo(
+              fontSize: 13.sp,
+              fontWeight: FontWeight.w900,
+              color: Colors.black,
+              height: 1.1,
+            ),
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          6.h.ph,
+          Text(
+            '(${r.registeredStudentsCount ?? 0}) لائحة ${r.departmentNames.isNotEmpty ? r.departmentNames.first : ''}',
+            style: GoogleFonts.cairo(
+              fontSize: 10.sp,
+              fontWeight: FontWeight.w700,
+              color: const Color(0xFF475569),
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<LevelReservationModel> _getDummyExamData() {
+    return [
+      LevelReservationModel(
+        id: 1,
+        userId: '1',
+        userName: 'Admin',
+        hallId: 101,
+        hallName: 'Hall 1',
+        dayId: 1,
+        dayName: 'Saturday',
+        customDate: 'Saturday 28/3/2026',
+        startTimeSlotId: 1,
+        slotCount: 1,
+        status: 1,
+        reservationType: 3,
+        subjectName: 'Mathematics 2',
+        levelName: 'First Year',
+        levelId: 1,
+        instName: 'Dr. Ahmed',
+        departmentNames: ['لائحة 2'],
+        departmentIds: [1],
+        groupIds: [1],
+        groupNames: ['A'],
+        timeSlots: [],
+        registeredStudentsCount: 650,
+      ),
+      LevelReservationModel(
+        id: 2,
+        userId: '1',
+        userName: 'Admin',
+        hallId: 102,
+        hallName: 'Hall 2',
+        dayId: 1,
+        dayName: 'Saturday',
+        customDate: 'Saturday 28/3/2026',
+        startTimeSlotId: 2,
+        slotCount: 1,
+        status: 1,
+        reservationType: 3,
+        subjectName: 'Operating Systems',
+        levelName: 'Third Year',
+        levelId: 3,
+        instName: 'Dr. Sara',
+        departmentNames: ['لائحة 1'],
+        departmentIds: [2],
+        groupIds: [2],
+        groupNames: ['B'],
+        timeSlots: [],
+        registeredStudentsCount: 380,
+      ),
+      LevelReservationModel(
+        id: 3,
+        userId: '1',
+        userName: 'Admin',
+        hallId: 103,
+        hallName: 'Hall 3',
+        dayId: 2,
+        dayName: 'Sunday',
+        customDate: 'Sunday 29/3/2026',
+        startTimeSlotId: 1,
+        slotCount: 1,
+        status: 1,
+        reservationType: 3,
+        subjectName: 'Physics 2',
+        levelName: 'First Year',
+        levelId: 1,
+        instName: 'Dr. Ali',
+        departmentNames: ['لائحة 1'],
+        departmentIds: [1],
+        groupIds: [1],
+        groupNames: ['A'],
+        timeSlots: [],
+        registeredStudentsCount: 507,
+      ),
+      LevelReservationModel(
+        id: 4,
+        userId: '1',
+        userName: 'Admin',
+        hallId: 104,
+        hallName: 'Hall 4',
+        dayId: 2,
+        dayName: 'Sunday',
+        customDate: 'Sunday 29/3/2026',
+        startTimeSlotId: 5,
+        slotCount: 1,
+        status: 1,
+        reservationType: 3,
+        subjectName: 'Sociology of work',
+        levelName: 'Second Year',
+        levelId: 2,
+        instName: 'Dr. Mona',
+        departmentNames: ['لائحة 2'],
+        departmentIds: [3],
+        groupIds: [3],
+        groupNames: ['C'],
+        timeSlots: [],
+        registeredStudentsCount: 480,
+      ),
+    ];
+  }
+
+  List<LevelReservationModel> _getDummyFinalExamData() {
+    return [
+      LevelReservationModel(
+        id: 10,
+        userId: '1',
+        userName: 'Admin',
+        hallId: 101,
+        hallName: 'Hall 1',
+        dayId: 1,
+        dayName: 'Wednesday',
+        customDate: 'Wednesday 13/5/2026',
+        customStartTime: '9:00',
+        customEndTime: '11:00',
+        startTimeSlotId: 1,
+        slotCount: 1,
+        status: 1,
+        reservationType: 4,
+        subjectName: 'Object Oriented Programming',
+        levelName: 'المستوى الأول',
+        levelId: 1,
+        instName: 'Dr. Ali',
+        departmentNames: ['لائحة 2'],
+        departmentIds: [1],
+        groupIds: [1],
+        groupNames: ['A'],
+        timeSlots: [],
+        registeredStudentsCount: 620,
+      ),
+      LevelReservationModel(
+        id: 11,
+        userId: '1',
+        userName: 'Admin',
+        hallId: 102,
+        hallName: 'Hall 2',
+        dayId: 2,
+        dayName: 'Saturday',
+        customDate: 'Saturday 16/5/2026',
+        customStartTime: '9:00',
+        customEndTime: '11:00',
+        startTimeSlotId: 1,
+        slotCount: 1,
+        status: 1,
+        reservationType: 4,
+        subjectName: 'Mathematics 2',
+        levelName: 'المستوى الأول',
+        levelId: 1,
+        instName: 'Dr. Ahmed',
+        departmentNames: ['لائحة 2'],
+        departmentIds: [1],
+        groupIds: [1],
+        groupNames: ['A'],
+        timeSlots: [],
+        registeredStudentsCount: 650,
+      ),
+      LevelReservationModel(
+        id: 12,
+        userId: '1',
+        userName: 'Admin',
+        hallId: 103,
+        hallName: 'Hall 3',
+        dayId: 2,
+        dayName: 'Saturday',
+        customDate: 'Saturday 16/5/2026',
+        customStartTime: '9:00',
+        customEndTime: '11:00',
+        startTimeSlotId: 1,
+        slotCount: 1,
+        status: 1,
+        reservationType: 4,
+        subjectName: 'Physics 2',
+        levelName: 'المستوى الثاني',
+        levelId: 2,
+        instName: 'Dr. Sara',
+        departmentNames: ['لائحة 1'],
+        departmentIds: [2],
+        groupIds: [2],
+        groupNames: ['B'],
+        timeSlots: [],
+        registeredStudentsCount: 450,
+      ),
+      LevelReservationModel(
+        id: 13,
+        userId: '1',
+        userName: 'Admin',
+        hallId: 104,
+        hallName: 'Hall 4',
+        dayId: 3,
+        dayName: 'Sunday',
+        customDate: 'Sunday 17/5/2026',
+        customStartTime: '12:00',
+        customEndTime: '2:00',
+        startTimeSlotId: 5,
+        slotCount: 1,
+        status: 1,
+        reservationType: 4,
+        subjectName: 'Operating Systems',
+        levelName: 'المستوى الثالث',
+        levelId: 3,
+        instName: 'Dr. Mona',
+        departmentNames: ['لائحة 2'],
+        departmentIds: [3],
+        groupIds: [3],
+        groupNames: ['C'],
+        timeSlots: [],
+        registeredStudentsCount: 380,
+      ),
+    ];
   }
 }

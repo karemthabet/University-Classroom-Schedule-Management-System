@@ -42,6 +42,9 @@ class _RequestHallBodyState extends State<RequestHallBody> {
 
   final TextEditingController _capacityController = TextEditingController();
   final TextEditingController _doctorSearchController = TextEditingController();
+  final TextEditingController _studentsCountController = TextEditingController();
+  DateTime? _selectedDate;
+  late String _mode;
 
   List<HallTypeModel> _hallTypes = [];
   List<DayModel> _days = [];
@@ -53,6 +56,10 @@ class _RequestHallBodyState extends State<RequestHallBody> {
   @override
   void initState() {
     super.initState();
+    _mode = GetStoragePrefs.read<String>(AppConstants.facultyMode) ?? AppConstants.studyMode;
+    if (_mode == AppConstants.examMode) {
+      _reservationType = 3; // Default to Mid-term
+    }
     _service = RequestsService(getIt<ApiService>());
     _loadAllData();
   }
@@ -61,6 +68,7 @@ class _RequestHallBodyState extends State<RequestHallBody> {
   void dispose() {
     _capacityController.dispose();
     _doctorSearchController.dispose();
+    _studentsCountController.dispose();
     super.dispose();
   }
 
@@ -172,7 +180,7 @@ class _RequestHallBodyState extends State<RequestHallBody> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                l10n.newHallRequest,
+                                _mode == AppConstants.examMode ? 'طلب قاعة امتحان جديد' : l10n.newHallRequest,
                                 style: GoogleFonts.cairo(
                                   fontSize: 32.sp,
                                   fontWeight: FontWeight.w900,
@@ -181,7 +189,9 @@ class _RequestHallBodyState extends State<RequestHallBody> {
                                 ),
                               ),
                               Text(
-                                l10n.fillInTheDetailsBelowToRequestAHallFromA,
+                                _mode == AppConstants.examMode 
+                                    ? 'قم بإدخال تفاصيل الامتحان لحجز القاعات المناسبة'
+                                    : l10n.fillInTheDetailsBelowToRequestAHallFromA,
                                 style: GoogleFonts.cairo(
                                   fontSize: 15.sp,
                                   fontWeight: FontWeight.w400,
@@ -216,26 +226,28 @@ class _RequestHallBodyState extends State<RequestHallBody> {
                                 children: [
                                   Row(
                                     children: [
-                                      Expanded(
-                                        child: _buildDropdownWithAdd<DoctorModel>(
-                                          label: l10n.doctorName,
-                                          hint: l10n.enterDoctorName,
-                                          value:
-                                              facultyState.doctors.any(
-                                                    (d) => d.id == _instructorId,
-                                                  )
-                                                  ? facultyState.doctors.firstWhere(
+                                      if (_mode != AppConstants.examMode)
+                                        Expanded(
+                                          child: _buildDropdownWithAdd<DoctorModel>(
+                                            label: l10n.doctorName,
+                                            hint: l10n.enterDoctorName,
+                                            value:
+                                                facultyState.doctors.any(
                                                       (d) => d.id == _instructorId,
                                                     )
-                                                  : null,
-                                          items: facultyState.doctors,
-                                          itemLabel: (d) => d.name,
-                                          onChanged: (val) => setState(() => _instructorId = val!.id),
-                                          onAdd: () => _showQuickAddDoctor(context),
-                                          searchController: _doctorSearchController,
+                                                    ? facultyState.doctors.firstWhere(
+                                                        (d) => d.id == _instructorId,
+                                                      )
+                                                    : null,
+                                            items: facultyState.doctors,
+                                            itemLabel: (d) => d.name,
+                                            onChanged: (val) => setState(() => _instructorId = val!.id),
+                                            onAdd: () => _showQuickAddDoctor(context),
+                                            searchController: _doctorSearchController,
+                                          ),
                                         ),
-                                      ),
-                                      SizedBox(width: 24.w),
+                                      if (_mode != AppConstants.examMode)
+                                        SizedBox(width: 24.w),
                                       Expanded(
                                         child: _buildDropdownWithAdd<SubjectModel>(
                                           label: l10n.courseName,
@@ -264,7 +276,7 @@ class _RequestHallBodyState extends State<RequestHallBody> {
                             ),
                             SizedBox(height: 24.h),
                             _buildSectionCard(
-                              title: 'التوقيت والمقر',
+                              title: _mode == AppConstants.examMode ? 'توقيت وتفاصيل الامتحان' : 'التوقيت والمقر',
                               icon: Icons.event_available_outlined,
                               child: Column(
                                 children: [
@@ -285,7 +297,14 @@ class _RequestHallBodyState extends State<RequestHallBody> {
                                       ),
                                       SizedBox(width: 24.w),
                                       Expanded(
-                                        child: _buildCapacityField(l10n),
+                                        child: _mode == AppConstants.examMode 
+                                            ? _buildCustomTextField(
+                                                label: 'عدد مسجلين المقرر',
+                                                hint: 'أدخل العدد المتوقع للطلاب',
+                                                controller: _studentsCountController,
+                                                keyboardType: TextInputType.number,
+                                              )
+                                            : _buildCapacityField(l10n),
                                       ),
                                     ],
                                   ),
@@ -293,17 +312,19 @@ class _RequestHallBodyState extends State<RequestHallBody> {
                                   Row(
                                     children: [
                                       Expanded(
-                                        child: _buildDropdown<DayModel>(
-                                          label: l10n.day,
-                                          hint: l10n.chooseDay,
-                                          value: _selectedDay,
-                                          items: _days,
-                                          itemLabel: (d) => d.name,
-                                          onChanged:
-                                              (val) => setState(
-                                                () => _selectedDay = val,
+                                        child: _mode == AppConstants.examMode 
+                                            ? _buildDatePickerField('تاريخ الامتحان')
+                                            : _buildDropdown<DayModel>(
+                                                label: l10n.day,
+                                                hint: l10n.chooseDay,
+                                                value: _selectedDay,
+                                                items: _days,
+                                                itemLabel: (d) => d.name,
+                                                onChanged:
+                                                    (val) => setState(
+                                                      () => _selectedDay = val,
+                                                    ),
                                               ),
-                                        ),
                                       ),
                                       SizedBox(width: 24.w),
                                       Expanded(
@@ -322,53 +343,56 @@ class _RequestHallBodyState extends State<RequestHallBody> {
                                       ),
                                     ],
                                   ),
-                                  SizedBox(height: 24.h),
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: _buildSimpleDropdown(
-                                          label: l10n.durationSlots,
-                                          value: _slotCount.toString(),
-                                          items: List.generate(
-                                            8,
-                                            (i) => (i + 1).toString(),
+                                  if (_mode != AppConstants.examMode) ...[
+                                    SizedBox(height: 24.h),
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: _buildSimpleDropdown(
+                                            label: l10n.durationSlots,
+                                            value: _slotCount.toString(),
+                                            items: List.generate(
+                                              8,
+                                              (i) => (i + 1).toString(),
+                                            ),
+                                            onChanged:
+                                                (val) => setState(
+                                                  () =>
+                                                      _slotCount = int.parse(
+                                                        val!,
+                                                      ),
+                                                ),
                                           ),
-                                          onChanged:
-                                              (val) => setState(
-                                                () =>
-                                                    _slotCount = int.parse(
-                                                      val!,
-                                                    ),
-                                              ),
                                         ),
-                                      ),
-                                      SizedBox(width: 24.w),
-                                      const Expanded(
-                                        child: SizedBox(),
-                                      ), // Placeholder
-                                    ],
-                                  ),
+                                        SizedBox(width: 24.w),
+                                        const Expanded(
+                                          child: SizedBox(),
+                                        ), // Placeholder
+                                      ],
+                                    ),
+                                  ],
                                 ],
                               ),
                             ),
                             SizedBox(height: 24.h),
                             _buildSectionCard(
-                              title: l10n.groupsAndClassification,
-                              icon: Icons.groups_outlined,
+                              title: _mode == AppConstants.examMode ? 'نوع وجدول الامتحان' : l10n.groupsAndClassification,
+                              icon: _mode == AppConstants.examMode ? Icons.assignment_rounded : Icons.groups_outlined,
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  _buildGroupChips(l10n, selectedLevel),
-                                  SizedBox(height: 24.h),
+                                  if (_mode != AppConstants.examMode) ...[
+                                    _buildGroupChips(l10n, selectedLevel),
+                                    SizedBox(height: 24.h),
+                                  ],
                                   Row(
                                     children: [
                                       Expanded(child: _buildTypeDropdown(l10n)),
                                       SizedBox(width: 24.w),
                                       Expanded(
-                                        child: _buildDepartmentChips(
-                                          l10n,
-                                          facultyState,
-                                        ),
+                                        child: _mode == AppConstants.examMode 
+                                            ? _buildDepartmentChips(l10n, facultyState)
+                                            : _buildDepartmentChips(l10n, facultyState),
                                       ),
                                     ],
                                   ),
@@ -646,30 +670,55 @@ class _RequestHallBodyState extends State<RequestHallBody> {
         DropdownButtonHideUnderline(
           child: DropdownButton2<int>(
             isExpanded: true,
-            items: [
-              DropdownMenuItem(
-                value: 0,
-                child: Text(
-                  l10n.lecture,
-                  style: GoogleFonts.cairo(
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.w500,
-                    color: const Color(0xFF1E293B),
+            items: _mode == AppConstants.examMode 
+              ? [
+                  DropdownMenuItem(
+                    value: 3,
+                    child: Text(
+                      'Mid-term',
+                      style: GoogleFonts.cairo(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFF1E293B),
+                      ),
+                    ),
                   ),
-                ),
-              ),
-              DropdownMenuItem(
-                value: 1,
-                child: Text(
-                  l10n.section,
-                  style: GoogleFonts.cairo(
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.w500,
-                    color: const Color(0xFF1E293B),
+                  DropdownMenuItem(
+                    value: 4,
+                    child: Text(
+                      'Final',
+                      style: GoogleFonts.cairo(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFF1E293B),
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            ],
+                ]
+              : [
+                  DropdownMenuItem(
+                    value: 0,
+                    child: Text(
+                      l10n.lecture,
+                      style: GoogleFonts.cairo(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFF1E293B),
+                      ),
+                    ),
+                  ),
+                  DropdownMenuItem(
+                    value: 1,
+                    child: Text(
+                      l10n.section,
+                      style: GoogleFonts.cairo(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFF1E293B),
+                      ),
+                    ),
+                  ),
+                ],
             value: _reservationType,
             onChanged: (v) => setState(() => _reservationType = v!),
             buttonStyleData: ButtonStyleData(
@@ -1340,6 +1389,99 @@ class _RequestHallBodyState extends State<RequestHallBody> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildDatePickerField(String label) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: GoogleFonts.cairo(
+            fontSize: 14.sp,
+            fontWeight: FontWeight.w600,
+            color: const Color(0xFF64748B),
+          ),
+        ),
+        SizedBox(height: 10.h),
+        InkWell(
+          onTap: () async {
+            final date = await showDatePicker(
+              context: context,
+              initialDate: DateTime.now(),
+              firstDate: DateTime.now(),
+              lastDate: DateTime.now().add(const Duration(days: 365)),
+            );
+            if (date != null) {
+              setState(() {
+                _selectedDate = date;
+              });
+            }
+          },
+          child: Container(
+            height: 56.h,
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12.r),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
+              color: const Color(0xFFF8FAFC),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  _selectedDate == null 
+                      ? 'اختر التاريخ' 
+                      : '${_selectedDate!.year}/${_selectedDate!.month}/${_selectedDate!.day}',
+                  style: GoogleFonts.cairo(fontSize: 14.sp, color: _selectedDate == null ? Colors.grey : Colors.black),
+                ),
+                const Icon(Icons.calendar_today, color: Color(0xFF64748B)),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCustomTextField({
+    required String label,
+    required String hint,
+    required TextEditingController controller,
+    TextInputType keyboardType = TextInputType.text,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: GoogleFonts.cairo(
+            fontSize: 14.sp,
+            fontWeight: FontWeight.w600,
+            color: const Color(0xFF64748B),
+          ),
+        ),
+        SizedBox(height: 10.h),
+        TextField(
+          controller: controller,
+          keyboardType: keyboardType,
+          decoration: InputDecoration(
+            hintText: hint,
+            hintStyle: GoogleFonts.cairo(fontSize: 14.sp, color: Colors.grey),
+            filled: true,
+            fillColor: const Color(0xFFF8FAFC),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12.r),
+              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12.r),
+              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

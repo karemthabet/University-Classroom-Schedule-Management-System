@@ -183,13 +183,47 @@ class RequestsService {
   // ==========================================
   // UNIVERSITY ADMIN - EXAM REQUEST ACTIONS
   // ==========================================
+  Future<bool> createExamSchedule({
+    required int courseId,
+    required int levelId,
+    required int examType,
+    required String examDate,
+    required String dayName,
+    required String startTime,
+    required String endTime,
+    required int registeredStudentsCount,
+    required List<int> hallIds,
+  }) async {
+    final token = await SecureStorageService.getAccessToken();
+    try {
+      await _apiService.post(
+        'api/ExamSchedules/CreateExamSchedule',
+        data: {
+          "courseId": courseId,
+          "levelId": levelId,
+          "examType": examType,
+          "examDate": examDate,
+          "dayName": dayName,
+          "startTime": startTime,
+          "endTime": endTime,
+          "registeredStudentsCount": registeredStudentsCount,
+          "hallIds": hallIds,
+        },
+        headers: {'Authorization': 'Bearer $token'},
+      );
+      return true;
+    } catch (e) {
+      throw Exception(_extractErrorMessage(e));
+    }
+  }
+
   Future<bool> approveExamRequest({
     required int requestId,
     required List<int> hallIds,
   }) async {
     final token = await SecureStorageService.getAccessToken();
     try {
-      await _apiService.patch(
+      await _apiService.post(
         'api/ExamRequests/ApproveRequest?requestId=$requestId',
         data: {'hallIds': hallIds},
         headers: {'Authorization': 'Bearer $token'},
@@ -199,6 +233,7 @@ class RequestsService {
       throw Exception(_extractErrorMessage(e));
     }
   }
+
 
   Future<bool> rejectExamRequest({
     required int requestId,

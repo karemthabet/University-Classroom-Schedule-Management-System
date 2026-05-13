@@ -50,4 +50,22 @@ class LevelSchedulesCubit extends Cubit<LevelSchedulesState> {
       (reservations) => emit(state.copyWith(status: LevelSchedulesStatus.success, reservations: reservations)),
     );
   }
+
+  Future<void> fetchMidtermSchedules() async {
+    emit(state.copyWith(status: LevelSchedulesStatus.loading));
+    final result = await levelSchedulesRepo.getMidtermSchedules();
+    result.fold(
+      (failure) => emit(state.copyWith(status: LevelSchedulesStatus.failure, errorMessage: failure.errMessage)),
+      (reservations) => emit(state.copyWith(status: LevelSchedulesStatus.success, reservations: reservations)),
+    );
+  }
+
+  Future<void> fetchFinalSchedules() async {
+    emit(state.copyWith(status: LevelSchedulesStatus.loading));
+    final result = await levelSchedulesRepo.getFinalSchedules();
+    result.fold(
+      (failure) => emit(state.copyWith(status: LevelSchedulesStatus.failure, errorMessage: failure.errMessage)),
+      (reservations) => emit(state.copyWith(status: LevelSchedulesStatus.success, reservations: reservations)),
+    );
+  }
 }

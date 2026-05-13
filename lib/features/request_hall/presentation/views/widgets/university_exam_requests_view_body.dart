@@ -42,22 +42,16 @@ class _UniversityExamRequestsViewBodyState extends State<UniversityExamRequestsV
   }
 
   Future<void> _loadRequests() async {
+    if (!mounted) return;
     setState(() => _isLoading = true);
     try {
       final results = await Future.wait([
         _requestsService.getAllExamRequests(),
-        _requestsService.getPendingExamRequests(),
-        _requestsService.getApprovedExamRequests(),
-        _requestsService.getRejectedExamRequests(),
       ]);
 
       if (mounted) {
         setState(() {
           _allExamRequests = results[0];
-          // We can use the other lists if we want separate counts, 
-          // or just filter from the all list. Since the API provides specific lists, 
-          // let's use the first one as total and the rest for specific counts if needed.
-          // But actually _currentRequests filters from _allExamRequests.
           _isLoading = false;
         });
         _animationController.forward(from: 0);
@@ -74,7 +68,6 @@ class _UniversityExamRequestsViewBodyState extends State<UniversityExamRequestsV
   int get pendingRequests => _allExamRequests.where((req) => req.status == 0).length;
   int get assignedRequests => _allExamRequests.where((req) => req.status == 1).length;
   int get rejectedRequests => _allExamRequests.where((req) => req.status == 2).length;
-
 
   List<ExamRequestStatusModel> get _currentRequests {
     switch (_selectedFilter) {
@@ -166,7 +159,6 @@ class _UniversityExamRequestsViewBodyState extends State<UniversityExamRequestsV
                 child: _buildStatsCards(isSmallScreen),
               ),
             ),
-
 
             // Filter Chips
             SliverToBoxAdapter(
@@ -398,7 +390,7 @@ class _UniversityExamRequestsViewBodyState extends State<UniversityExamRequestsV
                               label: 'تعيين قاعة',
                               icon: Icons.check_circle_rounded,
                               color: const Color(0xFF12527F),
-                              onPressed: () => _showMultiSelectHallDialog(request.id),
+                              onPressed: () => _showMultiSelectHallDialog(request),
                             ),
                             const SizedBox(width: 8),
                             _buildActionButton(
@@ -465,7 +457,6 @@ class _UniversityExamRequestsViewBodyState extends State<UniversityExamRequestsV
       ),
     );
 
-
     if (reason != null && reason.trim().isNotEmpty) {
       try {
         await _requestsService.rejectExamRequest(requestId: requestId, reason: reason);
@@ -477,7 +468,7 @@ class _UniversityExamRequestsViewBodyState extends State<UniversityExamRequestsV
     }
   }
 
-  Future<void> _showMultiSelectHallDialog(int requestId) async {
+  Future<void> _showMultiSelectHallDialog(ExamRequestStatusModel request) async {
     List<Map<String, dynamic>> availableHalls = [];
     List<int> selectedHallIds = [];
     bool isLoadingHalls = true;
@@ -487,7 +478,7 @@ class _UniversityExamRequestsViewBodyState extends State<UniversityExamRequestsV
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) {
           if (isLoadingHalls) {
-            _requestsService.getAvailableHallsForExamRequest(requestId).then((halls) {
+            _requestsService.getAvailableHallsForExamRequest(request.id).then((halls) {
               setDialogState(() {
                 availableHalls = halls;
                 isLoadingHalls = false;
@@ -526,14 +517,21 @@ class _UniversityExamRequestsViewBodyState extends State<UniversityExamRequestsV
                   ),
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(context), child: const Text('إلغاء')),
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text('إلغاء', style: GoogleFonts.cairo(color: const Color(0xFF64748B), fontWeight: FontWeight.w700)),
+              ),
               ElevatedButton(
                 onPressed: selectedHallIds.isEmpty ? null : () async {
                   Navigator.pop(context);
-                  _approveExamRequest(requestId, selectedHallIds);
+                  _approveExamRequest(request, selectedHallIds);
                 },
-                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF12527F)),
-                child: const Text('قبول وتعيين القاعات'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF12527F),
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+                child: Text('قبول وتعيين القاعات', style: GoogleFonts.cairo(fontWeight: FontWeight.w800, color: Colors.white)),
               ),
             ],
           );
@@ -542,16 +540,18 @@ class _UniversityExamRequestsViewBodyState extends State<UniversityExamRequestsV
     );
   }
 
-  Future<void> _approveExamRequest(int requestId, List<int> hallIds) async {
+  Future<void> _approveExamRequest(ExamRequestStatusModel request, List<int> hallIds) async {
     try {
-      await _requestsService.approveExamRequest(requestId: requestId, hallIds: hallIds);
-      AppSnackBar.success(context, 'تم قبول الطلب وتعيين القاعات بنجاح');
+      await _requestsService.approveExamRequest(
+        requestId: request.id,
+        hallIds: hallIds,
+      );
+      AppSnackBar.success(context, 'تم قبول طلب الامتحان وتعيين القاعات بنجاح');
       _loadRequests();
     } catch (e) {
       AppSnackBar.error(context, e.toString());
     }
   }
-
 
   Widget _buildStatusBadge(String text, Color color, IconData icon) {
     return Container(

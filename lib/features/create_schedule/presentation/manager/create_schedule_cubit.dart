@@ -1,5 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:whatsapp/core/Cached/get_storage.dart';
+import 'package:whatsapp/core/utils/constants/app_constants.dart';
+import 'package:intl/intl.dart';
 import '../../data/repos/reservation_repo.dart';
 import 'create_schedule_state.dart';
 
@@ -97,41 +99,68 @@ class CreateScheduleCubit extends Cubit<CreateScheduleState> {
         }
       }
       
-      final isExam = GetStoragePrefs.read<String>('facultyMode') == 'exam';
+      final isExam = GetStoragePrefs.read<String>(AppConstants.facultyMode) == AppConstants.examMode;
 
-      bool overallSuccess = true;
-      String? firstError;
-
-      for (final hallId in state.selectedHallIds) {
-        final result = await reservationRepo.createReservation(
-          hallId: hallId,
-          dayId: state.dayId!,
-          startTimeSlotId: finalStartSlotId ?? 0,
-          slotCount: finalSlotCount ?? 1,
-          reservationType: state.reservationType,
+      if (isExam) {
+        // Prepare data for Exam Schedule API
+        final examDateStr = state.customDate ?? DateTime.now().toIso8601String();
+        // Convert yyyy/mm/dd to yyyy-mm-dd if needed, but the repo just passes it.
+        // Let's assume the user picks it correctly or we format it.
+        
+        final result = await reservationRepo.createExamSchedule(
           courseId: state.courseId!,
-          instructorId: isExam ? (state.instructorId ?? 0) : state.instructorId!,
           levelId: state.levelId!,
-          groupIds: state.selectedGroupIds,
-          departmentIds: state.selectedDepartmentIds,
+          examType: state.reservationType == 3 ? 0 : 1, // 3 -> Midterm(0), 4 -> Final(1)
+          examDate: examDateStr,
+          dayName: state.dayId != null ? _getDayName(state.dayId!) : DateFormat('EEEE').format(DateTime.now()),
+          startTime: state.customStartTime ?? (finalStartSlotId != null ? state.slots.firstWhere((s) => s.id == finalStartSlotId).startTime : '08:00:00'),
+          endTime: state.customEndTime ?? '10:00:00',
+          registeredStudentsCount: state.registeredStudentsCount ?? 0,
+          hallIds: state.selectedHallIds,
         );
 
         result.fold(
-          (failure) {
-            overallSuccess = false;
-            firstError ??= failure.errMessage;
-          },
-          (_) {},
+          (failure) => emit(state.copyWith(
+            status: CreateScheduleStatus.failure,
+            errorMessage: failure.errMessage,
+          )),
+          (_) => emit(state.copyWith(status: CreateScheduleStatus.success)),
         );
-      }
-
-      if (overallSuccess) {
-        emit(state.copyWith(status: CreateScheduleStatus.success));
       } else {
-        emit(state.copyWith(
-          status: CreateScheduleStatus.failure,
-          errorMessage: firstError ?? 'Failed to create some reservations',
-        ));
+        bool overallSuccess = true;
+        String? firstError;
+
+        for (final hallId in state.selectedHallIds) {
+          final result = await reservationRepo.createReservation(
+            hallId: hallId,
+            dayId: state.dayId!,
+            startTimeSlotId: finalStartSlotId ?? 0,
+            slotCount: finalSlotCount ?? 1,
+            reservationType: state.reservationType,
+            courseId: state.courseId!,
+            instructorId: state.instructorId!,
+            levelId: state.levelId!,
+            groupIds: state.selectedGroupIds,
+            departmentIds: state.selectedDepartmentIds,
+          );
+
+          result.fold(
+            (failure) {
+              overallSuccess = false;
+              firstError ??= failure.errMessage;
+            },
+            (_) {},
+          );
+        }
+
+        if (overallSuccess) {
+          emit(state.copyWith(status: CreateScheduleStatus.success));
+        } else {
+          emit(state.copyWith(
+            status: CreateScheduleStatus.failure,
+            errorMessage: firstError ?? 'Failed to create some reservations',
+          ));
+        }
       }
     } else {
       emit(state.copyWith(
@@ -142,8 +171,8 @@ class CreateScheduleCubit extends Cubit<CreateScheduleState> {
   }
 
   bool _isValid() {
-    final mode = GetStoragePrefs.read<String>('facultyMode') ?? 'study';
-    final isExam = mode == 'exam';
+    final mode = GetStoragePrefs.read<String>(AppConstants.facultyMode) ?? AppConstants.studyMode;
+    final isExam = mode == AppConstants.examMode;
 
     bool baseValid = state.courseId != null &&
            state.selectedHallIds.isNotEmpty &&
@@ -164,6 +193,18 @@ class CreateScheduleCubit extends Cubit<CreateScheduleState> {
              state.startTimeSlotId != null && 
              state.duration != null &&
              state.selectedDepartmentIds.isNotEmpty;
+    }
+  }
+
+  String _getDayName(int id) {
+    switch (id) {
+      case 1: return 'Saturday';
+      case 2: return 'Sunday';
+      case 3: return 'Monday';
+      case 4: return 'Tuesday';
+      case 5: return 'Wednesday';
+      case 6: return 'Thursday';
+      default: return 'Saturday';
     }
   }
 }

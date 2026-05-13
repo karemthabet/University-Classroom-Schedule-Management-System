@@ -59,4 +59,38 @@ class ReservationRepoImpl implements ReservationRepo {
       return Left(ServerFailure(errMessage: e.toString()));
     }
   }
+
+  @override
+  Future<Either<Failure, void>> createExamSchedule({
+    required int courseId,
+    required int levelId,
+    required int examType,
+    required String examDate,
+    required String dayName,
+    required String startTime,
+    required String endTime,
+    required int registeredStudentsCount,
+    required List<int> hallIds,
+  }) async {
+    try {
+      await apiService.post(
+        'api/ExamSchedules/CreateExamSchedule',
+        data: {
+          'courseId': courseId,
+          'levelId': levelId,
+          'examType': examType,
+          'examDate': examDate,
+          'dayName': dayName,
+          'startTime': startTime,
+          'endTime': endTime,
+          'registeredStudentsCount': registeredStudentsCount,
+          'hallIds': hallIds,
+        },
+      );
+      return const Right(null);
+    } catch (e) {
+      if (e is Failure) return Left(e);
+      return Left(ServerFailure(errMessage: e.toString()));
+    }
+  }
 }

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/core/Cached/get_storage.dart';
+import 'package:whatsapp/core/Cached/secure_storage.dart';
 import 'package:whatsapp/core/helper/app_snack_bar.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/services/api_service.dart';
@@ -38,10 +39,13 @@ class _RequestHallBodyState extends State<RequestHallBody> {
   int? _levelId;
   int? _courseId;
   int? _instructorId;
-  int _reservationType = 0; // 0 for Lec, 1 for Sec
+  int _reservationType = 0; // 0: Lecture, 1: Section, 3: Midterm, 4: Final
   int _slotCount = 1;
-  final List<int> _selectedGroupIds = [];
-  final List<int> _selectedDepartmentIds = [];
+  List<int> _selectedGroupIds = [];
+  List<int> _selectedDepartmentIds = [];
+  List<int> _selectedHallIds = [];
+  List<Map<String, dynamic>> _availableHalls = [];
+  bool _isLoadingHalls = false;
 
   final TextEditingController _capacityController = TextEditingController();
   final TextEditingController _doctorSearchController = TextEditingController();
@@ -59,8 +63,11 @@ class _RequestHallBodyState extends State<RequestHallBody> {
   @override
   void initState() {
     super.initState();
-    _mode = GetStoragePrefs.read<String>(AppConstants.facultyMode) ?? AppConstants.studyMode;
-    if (_mode == AppConstants.examMode) {
+    final storedMode = GetStoragePrefs.read<String>(AppConstants.facultyMode);
+    _mode = storedMode ?? AppConstants.studyMode;
+    final bool isExam = _mode == AppConstants.examMode || _mode.toLowerCase().contains('exam');
+    
+    if (isExam) {
       _reservationType = 3; // Default to Mid-term
     }
     _service = RequestsService(getIt<ApiService>());
@@ -101,6 +108,38 @@ class _RequestHallBodyState extends State<RequestHallBody> {
     }
   }
 
+  Future<void> _fetchAvailableHalls() async {
+    if (_selectedDate == null || _selectedTimeSlot == null) return;
+    
+    setState(() => _isLoadingHalls = true);
+    try {
+      // Note: We'll use a generic endpoint or reuse the available halls logic
+      // For direct creation, we might need a specific "GetAvailableHalls" by date/time
+      // For now, let's assume we can fetch them or show all halls if none found.
+      final token = await SecureStorageService.getAccessToken();
+      final dateStr = _selectedDate!.toIso8601String();
+      final response = await getIt<ApiService>().get(
+        'api/Halls/GetAvailableHallsForExamCreation',
+        queryParameters: {
+          'date': dateStr,
+          'startTime': _selectedTimeSlot!.startTime,
+          'endTime': _selectedTimeSlot!.endTime,
+        },
+        headers: {'Authorization': 'Bearer $token'},
+      );
+      
+      if (response is List) {
+        setState(() {
+          _availableHalls = List<Map<String, dynamic>>.from(response);
+          _isLoadingHalls = false;
+        });
+      }
+    } catch (e) {
+      print('Error fetching halls: $e');
+      setState(() => _isLoadingHalls = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -113,9 +152,8 @@ class _RequestHallBodyState extends State<RequestHallBody> {
 
     return BlocBuilder<FacultyManagementCubit, FacultyManagementState>(
       builder: (context, facultyState) {
-        final selectedLevel = _levelId != null
-            ? facultyState.levels.where((l) => l.id == _levelId).firstOrNull
-            : null;
+        final levels = facultyState.levels.where((l) => l.id == _levelId).toList();
+        final selectedLevel = levels.isNotEmpty ? levels.first : null;
 
         return Scaffold(
           backgroundColor: backgroundGray,
@@ -183,7 +221,7 @@ class _RequestHallBodyState extends State<RequestHallBody> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                _mode == AppConstants.examMode ? 'طلب قاعة امتحان جديد' : l10n.newHallRequest,
+                                (_mode == AppConstants.examMode || _mode.toLowerCase().contains('exam')) ? 'طلب قاعة امتحان جديد' : l10n.newHallRequest,
                                 style: GoogleFonts.cairo(
                                   fontSize: 32.sp,
                                   fontWeight: FontWeight.w900,
@@ -192,7 +230,7 @@ class _RequestHallBodyState extends State<RequestHallBody> {
                                 ),
                               ),
                               Text(
-                                _mode == AppConstants.examMode 
+                                (_mode == AppConstants.examMode || _mode.toLowerCase().contains('exam')) 
                                     ? 'قم بإدخال تفاصيل الامتحان لحجز القاعات المناسبة'
                                     : l10n.fillInTheDetailsBelowToRequestAHallFromA,
                                 style: GoogleFonts.cairo(
@@ -229,7 +267,7 @@ class _RequestHallBodyState extends State<RequestHallBody> {
                                 children: [
                                   Row(
                                     children: [
-                                      if (_mode != AppConstants.examMode)
+                                      if (!(_mode == AppConstants.examMode || _mode.toLowerCase().contains('exam')))
                                         Expanded(
                                           child: _buildDropdownWithAdd<DoctorModel>(
                                             label: l10n.doctorName,
@@ -249,7 +287,7 @@ class _RequestHallBodyState extends State<RequestHallBody> {
                                             searchController: _doctorSearchController,
                                           ),
                                         ),
-                                      if (_mode != AppConstants.examMode)
+                                      if (!(_mode == AppConstants.examMode || _mode.toLowerCase().contains('exam')))
                                         SizedBox(width: 24.w),
                                       Expanded(
                                         child: _buildDropdownWithAdd<SubjectModel>(
@@ -279,28 +317,27 @@ class _RequestHallBodyState extends State<RequestHallBody> {
                             ),
                             SizedBox(height: 24.h),
                             _buildSectionCard(
-                              title: _mode == AppConstants.examMode ? 'توقيت وتفاصيل الامتحان' : 'التوقيت والمقر',
+                              title: (_mode == AppConstants.examMode || _mode.toLowerCase().contains('exam')) ? 'توقيت وتفاصيل الامتحان' : 'التوقيت والمقر',
                               icon: Icons.event_available_outlined,
                               child: Column(
                                 children: [
                                   Row(
                                     children: [
                                       Expanded(
-                                        child: _buildDropdown<HallTypeModel>(
-                                          label: l10n.hallType,
-                                          hint: l10n.chooseHallType,
-                                          value: _selectedHallType,
-                                          items: _hallTypes,
-                                          itemLabel: (t) => t.typeName,
-                                          onChanged:
-                                              (val) => setState(
-                                                () => _selectedHallType = val,
+                                        child: (_mode == AppConstants.examMode || _mode.toLowerCase().contains('exam'))
+                                            ? _buildHallPicker()
+                                            : _buildDropdown<HallTypeModel>(
+                                                label: l10n.hallType,
+                                                hint: l10n.chooseHallType,
+                                                value: _selectedHallType,
+                                                items: _hallTypes,
+                                                itemLabel: (t) => t.typeName,
+                                                onChanged: (val) => setState(() => _selectedHallType = val),
                                               ),
-                                        ),
                                       ),
                                       SizedBox(width: 24.w),
                                       Expanded(
-                                        child: _mode == AppConstants.examMode 
+                                        child: (_mode == AppConstants.examMode || _mode.toLowerCase().contains('exam')) 
                                             ? _buildCustomTextField(
                                                 label: 'عدد مسجلين المقرر',
                                                 hint: 'أدخل العدد المتوقع للطلاب',
@@ -315,7 +352,7 @@ class _RequestHallBodyState extends State<RequestHallBody> {
                                   Row(
                                     children: [
                                       Expanded(
-                                        child: _mode == AppConstants.examMode 
+                                        child: (_mode == AppConstants.examMode || _mode.toLowerCase().contains('exam')) 
                                             ? _buildDatePickerField('تاريخ الامتحان')
                                             : _buildDropdown<DayModel>(
                                                 label: l10n.day,
@@ -339,14 +376,15 @@ class _RequestHallBodyState extends State<RequestHallBody> {
                                           itemLabel:
                                               (s) => s.startTimeFormatted,
                                           onChanged:
-                                              (val) => setState(
-                                                () => _selectedTimeSlot = val,
-                                              ),
+                                              (val) {
+                                                setState(() => _selectedTimeSlot = val);
+                                                if (_selectedDate != null) _fetchAvailableHalls();
+                                              },
                                         ),
                                       ),
                                     ],
                                   ),
-                                  if (_mode != AppConstants.examMode) ...[
+                                  if (!(_mode == AppConstants.examMode || _mode.toLowerCase().contains('exam'))) ...[
                                     SizedBox(height: 24.h),
                                     Row(
                                       children: [
@@ -379,12 +417,12 @@ class _RequestHallBodyState extends State<RequestHallBody> {
                             ),
                             SizedBox(height: 24.h),
                             _buildSectionCard(
-                              title: _mode == AppConstants.examMode ? 'نوع وجدول الامتحان' : l10n.groupsAndClassification,
-                              icon: _mode == AppConstants.examMode ? Icons.assignment_rounded : Icons.groups_outlined,
+                              title: (_mode == AppConstants.examMode || _mode.toLowerCase().contains('exam')) ? 'نوع وجدول الامتحان' : l10n.groupsAndClassification,
+                              icon: (_mode == AppConstants.examMode || _mode.toLowerCase().contains('exam')) ? Icons.assignment_rounded : Icons.groups_outlined,
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  if (_mode != AppConstants.examMode) ...[
+                                  if (!(_mode == AppConstants.examMode || _mode.toLowerCase().contains('exam'))) ...[
                                     _buildGroupChips(l10n, selectedLevel),
                                     SizedBox(height: 24.h),
                                   ],
@@ -393,7 +431,7 @@ class _RequestHallBodyState extends State<RequestHallBody> {
                                       Expanded(child: _buildTypeDropdown(l10n)),
                                       SizedBox(width: 24.w),
                                       Expanded(
-                                        child: _mode == AppConstants.examMode 
+                                        child: (_mode == AppConstants.examMode || _mode.toLowerCase().contains('exam')) 
                                             ? _buildDepartmentChips(l10n, facultyState)
                                             : _buildDepartmentChips(l10n, facultyState),
                                       ),
@@ -673,7 +711,7 @@ class _RequestHallBodyState extends State<RequestHallBody> {
         DropdownButtonHideUnderline(
           child: DropdownButton2<int>(
             isExpanded: true,
-            items: _mode == AppConstants.examMode 
+            items: (_mode == AppConstants.examMode || _mode.toLowerCase().contains('exam')) 
               ? [
                   DropdownMenuItem(
                     value: 3,
@@ -1001,8 +1039,12 @@ class _RequestHallBodyState extends State<RequestHallBody> {
           _buildSummaryRow('اليوم', _selectedDay?.name ?? '--'),
           _buildSummaryRow('الوقت', _selectedTimeSlot?.displayTime ?? '--'),
           _buildSummaryRow(
+            'القاعات',
+            _selectedHallIds.isEmpty ? '--' : '${_selectedHallIds.length} قاعات مختارة',
+          ),
+          _buildSummaryRow(
             'السعة',
-            _capacityController.text.isEmpty ? '--' : _capacityController.text,
+            _studentsCountController.text.isEmpty ? '--' : _studentsCountController.text,
           ),
           SizedBox(height: 32.h),
           SizedBox(
@@ -1072,7 +1114,7 @@ class _RequestHallBodyState extends State<RequestHallBody> {
       _courseId = null;
       _instructorId = null;
       _selectedDate = null;
-      if (_mode == AppConstants.examMode) {
+      if (_mode == AppConstants.examMode || _mode.toLowerCase().contains('exam')) {
         _reservationType = 3;
       } else {
         _reservationType = 0;
@@ -1080,13 +1122,15 @@ class _RequestHallBodyState extends State<RequestHallBody> {
       _slotCount = 1;
       _selectedGroupIds.clear();
       _selectedDepartmentIds.clear();
+      _selectedHallIds.clear();
+      _availableHalls.clear();
     });
   }
 
   Future<void> _submitRequest() async {
-    final bool isExamMode = _mode.trim() == AppConstants.examMode || _mode.toLowerCase().contains('exam');
+    final bool isExam = _mode == AppConstants.examMode || _mode.toLowerCase().contains('exam');
     
-    if (isExamMode) {
+    if (isExam) {
       if (_levelId == null ||
           _courseId == null ||
           _selectedDate == null ||
@@ -1115,7 +1159,7 @@ class _RequestHallBodyState extends State<RequestHallBody> {
 
     setState(() => _isSubmitting = true);
     try {
-      if (isExamMode) {
+      if (isExam) {
         final examRequest = ExamRequestModel(
 
 
@@ -1130,11 +1174,12 @@ class _RequestHallBodyState extends State<RequestHallBody> {
         );
 
         final success = await _service.createExamRequest(examRequest);
+        
         if (success) {
-          AppSnackBar.success(context, 'تم ارسال طلب الامتحان بنجاح');
+          AppSnackBar.success(context, 'تم إرسال طلب حجز القاعات للامتحان بنجاح');
           _resetForm();
         } else {
-          AppSnackBar.error(context, 'فشل في ارسال طلب الامتحان');
+          AppSnackBar.error(context, 'فشل في إرسال طلب الامتحان');
         }
       } else {
         final request = HallRequestModel(
@@ -1463,6 +1508,7 @@ class _RequestHallBodyState extends State<RequestHallBody> {
               setState(() {
                 _selectedDate = date;
               });
+              if (_selectedTimeSlot != null) _fetchAvailableHalls();
             }
           },
           child: Container(
@@ -1528,6 +1574,111 @@ class _RequestHallBodyState extends State<RequestHallBody> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildHallPicker() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'اختر القاعات المتاحة',
+          style: GoogleFonts.cairo(
+            fontSize: 14.sp,
+            fontWeight: FontWeight.w600,
+            color: const Color(0xFF64748B),
+          ),
+        ),
+        SizedBox(height: 10.h),
+        InkWell(
+          onTap: () {
+            if (_selectedDate == null || _selectedTimeSlot == null) {
+              AppSnackBar.warning(context, 'يرجى اختيار التاريخ والوقت أولاً');
+              return;
+            }
+            _showMultiSelectHallDialog();
+          },
+          child: Container(
+            height: 56.h,
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12.r),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
+              color: const Color(0xFFF8FAFC),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    _selectedHallIds.isEmpty 
+                        ? 'انقر لاختيار القاعات' 
+                        : 'تم اختيار ${_selectedHallIds.length} قاعة',
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.cairo(
+                      fontSize: 14.sp, 
+                      color: _selectedHallIds.isEmpty ? Colors.grey : Colors.black,
+                    ),
+                  ),
+                ),
+                Icon(Icons.meeting_room_outlined, color: const Color(0xFF64748B), size: 20.sp),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _showMultiSelectHallDialog() {
+    showDialog(
+      context: context,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: Text('اختيار القاعات المتاحة', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+              content: SizedBox(
+                width: 500,
+                child: _isLoadingHalls 
+                  ? const Center(child: CircularProgressIndicator())
+                  : _availableHalls.isEmpty 
+                    ? Center(child: Text('لا توجد قاعات متاحة في هذا التوقيت', style: GoogleFonts.cairo()))
+                    : ListView.builder(
+                        shrinkWrap: true,
+                        itemCount: _availableHalls.length,
+                        itemBuilder: (context, index) {
+                          final hall = _availableHalls[index];
+                          final id = hall['hallId'] as int;
+                          final isSelected = _selectedHallIds.contains(id);
+                          return CheckboxListTile(
+                            title: Text('قاعة ${hall['hallName']}', style: GoogleFonts.cairo(fontWeight: FontWeight.w600)),
+                            subtitle: Text('السعة: ${hall['hallCapacity']} | الفعلية: ${hall['effectiveCapacity']}'),
+                            value: isSelected,
+                            onChanged: (val) {
+                              setDialogState(() {
+                                if (val == true) {
+                                  _selectedHallIds.add(id);
+                                } else {
+                                  _selectedHallIds.remove(id);
+                                }
+                              });
+                              setState(() {}); // Update main UI
+                            },
+                          );
+                        },
+                      ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: Text('إغلاق', style: GoogleFonts.cairo()),
+                ),
+              ],
+            );
+          },
+        );
+      },
     );
   }
 }

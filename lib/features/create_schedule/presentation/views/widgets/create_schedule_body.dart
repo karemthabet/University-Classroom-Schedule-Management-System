@@ -19,6 +19,7 @@ import 'package:whatsapp/l10n/app_localizations.dart';
 import 'package:whatsapp/core/widgets/empty_state_widget.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
+import 'package:intl/intl.dart';
 
 class CreateScheduleBody extends StatefulWidget {
   const CreateScheduleBody({super.key});
@@ -36,8 +37,9 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
   @override
   void initState() {
     super.initState();
-    _mode = GetStoragePrefs.read<String>(AppConstants.facultyMode) ?? AppConstants.studyMode;
-    if (_mode == AppConstants.examMode) {
+    final storedMode = GetStoragePrefs.read<String>(AppConstants.facultyMode) ?? AppConstants.studyMode;
+    _mode = storedMode;
+    if (storedMode == AppConstants.examMode || storedMode.toLowerCase().contains('exam')) {
       context.read<CreateScheduleCubit>().updateType(3);
     } else {
       context.read<CreateScheduleCubit>().updateType(0);
@@ -281,7 +283,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                                       child: Column(
                                         children: [
                                           _buildHallSelector(context, l10n, state),
-                                          if (_mode == AppConstants.examMode) ...[
+                                          if (_mode == AppConstants.examMode || _mode.toLowerCase().contains('exam')) ...[
                                             24.h.ph,
                                             Row(
                                               children: [
@@ -302,7 +304,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                                               32.w.pw,
                                               Expanded(
                                                 flex: 3,
-                                                child: _mode == AppConstants.examMode
+                                                child: (_mode == AppConstants.examMode || _mode.toLowerCase().contains('exam'))
                                                     ? _buildManualTimeInputs(context, l10n, state, primaryBlue)
                                                     : _buildTimeSlotPickers(context, l10n, state, primaryBlue),
                                               ),
@@ -320,7 +322,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                                       child: Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          if (_mode == AppConstants.studyMode) ...[
+                                          if (_mode == AppConstants.studyMode && !_mode.toLowerCase().contains('exam')) ...[
                                             _buildGroupChips(context, l10n, selectedLevel, primaryBlue),
                                             32.h.ph,
                                             Divider(color: Colors.grey[200], thickness: 1),
@@ -333,7 +335,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                                                 flex: 1,
                                                 child: _buildTypeDropdown(context, l10n, state),
                                               ),
-                                              if (_mode == AppConstants.studyMode) ...[
+                                              if (_mode == AppConstants.studyMode && !_mode.toLowerCase().contains('exam')) ...[
                                                 32.w.pw,
                                                 Expanded(
                                                   flex: 2,
@@ -1128,8 +1130,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
               lastDate: DateTime.now().add(const Duration(days: 365)),
             );
             if (date != null && context.mounted) {
-              final formattedDate = '${date.year}/${date.month}/${date.day}';
-              context.read<CreateScheduleCubit>().updateCustomDate(formattedDate);
+              context.read<CreateScheduleCubit>().updateCustomDate(date.toIso8601String());
             }
           },
           child: Container(
@@ -1144,7 +1145,9 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  state.customDate ?? 'اختر التاريخ',
+                  state.customDate != null 
+                      ? DateFormat('yyyy-MM-dd').format(DateTime.parse(state.customDate!))
+                      : 'اختر التاريخ',
                   style: GoogleFonts.cairo(
                     fontSize: 14.sp,
                     color: state.customDate != null ? const Color(0xFF1E293B) : Colors.grey,

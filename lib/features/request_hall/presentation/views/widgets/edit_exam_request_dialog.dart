@@ -64,7 +64,8 @@ class _EditExamRequestDialogState extends State<EditExamRequestDialog> {
         child: SingleChildScrollView(
           child: BlocBuilder<FacultyManagementCubit, FacultyManagementState>(
             builder: (context, state) {
-              final selectedLevel = _levelId != null ? state.levels.where((l) => l.id == _levelId).firstOrNull : null;
+              final levels = state.levels.where((l) => l.id == _levelId).toList();
+              final selectedLevel = levels.isNotEmpty ? levels.first : null;
 
               return Column(
                 mainAxisSize: MainAxisSize.min,

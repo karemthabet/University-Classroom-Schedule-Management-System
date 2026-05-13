@@ -78,9 +78,15 @@ class _AdvancedFiltersCardWithFacultyState
       ]);
 
       setState(() {
-        _hallTypes = (results[0] as List).cast<HallTypeModel>().toList();
-        _days = (results[1] as List).cast<DayModel>().toList();
-        _timeSlots = (results[2] as List).cast<TimeSlotModel>().toList();
+      if (results[0] is List) {
+        _hallTypes = List<HallTypeModel>.from(results[0]);
+      }
+      if (results[1] is List) {
+        _days = List<DayModel>.from(results[1]);
+      }
+      if (results[2] is List) {
+        _timeSlots = List<TimeSlotModel>.from(results[2]);
+      }
       });
     } catch (e) {
       print('Error loading filter data: $e');

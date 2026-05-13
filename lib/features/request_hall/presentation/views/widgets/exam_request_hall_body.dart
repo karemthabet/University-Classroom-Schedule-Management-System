@@ -32,9 +32,20 @@ class _ExamRequestHallBodyState extends State<ExamRequestHallBody> {
   int? _courseId;
   int _reservationType = 3; // 3 for Mid, 4 for Final
   DateTime? _selectedDate;
+  int? _selectedDayId;
   TimeOfDay? _startTime;
   TimeOfDay? _endTime;
   final TextEditingController _studentsCountController = TextEditingController();
+
+  final List<Map<String, dynamic>> _days = [
+    {'id': 1, 'name': 'السبت', 'eng': 'Saturday'},
+    {'id': 2, 'name': 'الأحد', 'eng': 'Sunday'},
+    {'id': 3, 'name': 'الاثنين', 'eng': 'Monday'},
+    {'id': 4, 'name': 'الثلاثاء', 'eng': 'Tuesday'},
+    {'id': 5, 'name': 'الأربعاء', 'eng': 'Wednesday'},
+    {'id': 6, 'name': 'الخميس', 'eng': 'Thursday'},
+    {'id': 7, 'name': 'الجمعة', 'eng': 'Friday'},
+  ];
 
   List<TimeSlotModel> _timeSlots = [];
   bool _isLoading = true;
@@ -119,6 +130,8 @@ class _ExamRequestHallBodyState extends State<ExamRequestHallBody> {
                             child: Column(
                               children: [
                                 _buildDatePicker(),
+                                24.h.ph,
+                                _buildDayPicker(),
                                 24.h.ph,
                                 Row(
                                   children: [
@@ -327,7 +340,12 @@ class _ExamRequestHallBodyState extends State<ExamRequestHallBody> {
               firstDate: DateTime.now(),
               lastDate: DateTime.now().add(const Duration(days: 365)),
             );
-            if (date != null) setState(() => _selectedDate = date);
+            if (date != null) {
+              setState(() {
+                _selectedDate = date;
+                _selectedDayId = _getDayIdFromDate(date);
+              });
+            }
           },
           child: Container(
             height: 50.h,
@@ -342,6 +360,33 @@ class _ExamRequestHallBodyState extends State<ExamRequestHallBody> {
                 ),
                 const Icon(Icons.calendar_today_rounded, color: Color(0xFF64748B)),
               ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDayPicker() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('اليوم', style: GoogleFonts.cairo(fontSize: 14.sp, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
+        12.h.ph,
+        DropdownButtonHideUnderline(
+          child: DropdownButton2<int>(
+            isExpanded: true,
+            hint: Text('اختر اليوم', style: GoogleFonts.cairo(fontSize: 14.sp, color: Colors.grey)),
+            items: _days.map((d) => DropdownMenuItem(
+              value: d['id'] as int,
+              child: Text(d['name'] as String, style: GoogleFonts.cairo(fontSize: 14.sp)),
+            )).toList(),
+            value: _selectedDayId,
+            onChanged: (val) => setState(() => _selectedDayId = val),
+            buttonStyleData: ButtonStyleData(
+              height: 50.h,
+              padding: EdgeInsets.symmetric(horizontal: 16.w),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(12.r), border: Border.all(color: const Color(0xFFE2E8F0)), color: const Color(0xFFF8FAFC)),
             ),
           ),
         ),
@@ -431,6 +476,7 @@ class _ExamRequestHallBodyState extends State<ExamRequestHallBody> {
           _buildSummaryItem('المستوى', levelName),
           _buildSummaryItem('المادة', subjectName),
           _buildSummaryItem('التاريخ', _selectedDate == null ? '---' : '${_selectedDate!.year}/${_selectedDate!.month}/${_selectedDate!.day}'),
+          _buildSummaryItem('اليوم', _days.where((d) => d['id'] == _selectedDayId).firstOrNull?['name'] ?? '---'),
           _buildSummaryItem('الوقت', '${_startTime?.format(context) ?? "--"} - ${_endTime?.format(context) ?? "--"}'),
           _buildSummaryItem('عدد الطلاب', _studentsCountController.text.isEmpty ? '---' : _studentsCountController.text),
           40.h.ph,
@@ -464,7 +510,7 @@ class _ExamRequestHallBodyState extends State<ExamRequestHallBody> {
   }
 
   Future<void> _handleSubmit() async {
-    if (_levelId == null || _courseId == null || _selectedDate == null || _startTime == null || _endTime == null || _studentsCountController.text.isEmpty) {
+    if (_levelId == null || _courseId == null || _selectedDate == null || _selectedDayId == null || _startTime == null || _endTime == null || _studentsCountController.text.isEmpty) {
       AppSnackBar.error(context, 'يرجى إكمال جميع البيانات المطلوبة');
       return;
     }
@@ -480,7 +526,7 @@ class _ExamRequestHallBodyState extends State<ExamRequestHallBody> {
         levelId: _levelId!,
         examType: _reservationType == 3 ? 0 : 1, // 3 -> Midterm(0), 4 -> Final(1)
         examDate: _selectedDate!,
-        dayName: DateFormat('E').format(_selectedDate!),
+        dayName: _days.where((d) => d['id'] == _selectedDayId).firstOrNull?['eng'] ?? 'Saturday',
 
         startTime: formattedStartTime,
         endTime: formattedEndTime,
@@ -504,11 +550,27 @@ class _ExamRequestHallBodyState extends State<ExamRequestHallBody> {
       _levelId = null;
       _courseId = null;
       _selectedDate = null;
+      _selectedDayId = null;
       _startTime = null;
       _endTime = null;
       _studentsCountController.clear();
       _reservationType = 3;
     });
+  }
+
+  int _getDayIdFromDate(DateTime date) {
+    // weekday: 1:Mon ... 7:Sun
+    // Mapping to our _days list: 1:Sat, 2:Sun, 3:Mon, 4:Tue, 5:Wed, 6:Thu, 7:Fri
+    Map<int, int> weekdayToId = {
+      6: 1, // Sat
+      7: 2, // Sun
+      1: 3, // Mon
+      2: 4, // Tue
+      3: 5, // Wed
+      4: 6, // Thu
+      5: 7, // Fri
+    };
+    return weekdayToId[date.weekday] ?? 1;
   }
 
 }

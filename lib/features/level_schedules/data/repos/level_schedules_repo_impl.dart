@@ -132,9 +132,29 @@ class LevelSchedulesRepoImpl implements LevelSchedulesRepo {
       groupIds: [],
       groupNames: ['General'],
       customDate: customDate,
-      customStartTime: exam.startTime.length > 5 ? exam.startTime.substring(0, 5) : exam.startTime,
-      customEndTime: exam.endTime.length > 5 ? exam.endTime.substring(0, 5) : exam.endTime,
+      customStartTime: _formatTime12h(exam.startTime),
+      customEndTime: _formatTime12h(exam.endTime),
       registeredStudentsCount: exam.registeredStudentsCount,
     );
+  }
+
+  String _formatTime12h(String timeStr) {
+    try {
+      // Assuming format is HH:mm:ss or HH:mm
+      final parts = timeStr.split(':');
+      if (parts.length < 2) return timeStr;
+      
+      int hour = int.parse(parts[0]);
+      int minute = int.parse(parts[1]);
+      
+      String period = hour >= 12 ? 'م' : 'ص';
+      hour = hour % 12;
+      if (hour == 0) hour = 12;
+      
+      final String minuteStr = minute.toString().padLeft(2, '0');
+      return '$hour:$minuteStr $period';
+    } catch (e) {
+      return timeStr;
+    }
   }
 }

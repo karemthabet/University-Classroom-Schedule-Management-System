@@ -1516,7 +1516,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get midtermSchedule => 'جدول الميدتيرم';
 
   @override
-  String get finalSchedule => 'جدول الامتحانات النهائية';
+  String get finalSchedule => '  جداول الفاينل';
 
   @override
   String get timing => 'التوقيت';

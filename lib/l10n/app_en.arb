@@ -512,7 +512,7 @@
   "examMode": "Exam Mode",
   "academicMode": "Study Mode",
   "midtermSchedule": "Midterm Schedule",
-  "finalSchedule": "Final Exam Schedule",
+  "finalSchedule": "Final Schedule",
   "timing": "Timing",
   "registeredCount": "Registered Students",
   "hallsList": "Halls",
@@ -525,4 +525,4 @@
   "viewMidtermSchedules": "View Midterm Schedules",
   "viewFinalSchedules": "View Final Exam Schedules"
 }
-
+

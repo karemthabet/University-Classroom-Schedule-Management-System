@@ -3104,7 +3104,7 @@ abstract class AppLocalizations {
   /// No description provided for @finalSchedule.
   ///
   /// In en, this message translates to:
-  /// **'Final Exam Schedule'**
+  /// **'Final Schedule'**
   String get finalSchedule;
 
   /// No description provided for @timing.

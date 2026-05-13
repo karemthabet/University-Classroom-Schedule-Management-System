@@ -1516,7 +1516,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get midtermSchedule => 'Midterm Schedule';
 
   @override
-  String get finalSchedule => 'Final Exam Schedule';
+  String get finalSchedule => 'Final Schedule';
 
   @override
   String get timing => 'Timing';

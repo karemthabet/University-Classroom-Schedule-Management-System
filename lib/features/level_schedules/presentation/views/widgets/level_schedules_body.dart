@@ -54,6 +54,14 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     _initialLoad();
   }
 
+  @override
+  void didUpdateWidget(covariant LevelSchedulesBody oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.reservationType != widget.reservationType) {
+      _initialLoad();
+    }
+  }
+
   void _initialLoad() {
     context.read<FacultyManagementCubit>().fetchLevels();
     final facultyId = GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
@@ -81,8 +89,13 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
-      body: CustomScrollView(
-        slivers: [
+      body: RefreshIndicator(
+        onRefresh: _handleRefresh,
+        color: const Color(0xFF1E293B),
+        backgroundColor: Colors.white,
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
           // ==================== PREMIUM HEADER ====================
           SliverToBoxAdapter(
             child: Container(
@@ -302,7 +315,14 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
           ),
         ],
       ),
-    );
+    ),
+  );
+}
+
+  Future<void> _handleRefresh() async {
+    _initialLoad();
+    // Small delay to ensure the UI shows the loading state briefly if it's very fast
+    await Future.delayed(const Duration(milliseconds: 500));
   }
 
   Widget _buildTimetableWithScroll(List<LevelReservationModel> reservations, List<Map<String, dynamic>> days, AppLocalizations l10n, {GlobalKey? tableKey}) {
@@ -920,16 +940,20 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     final Set<String> uniqueRows = {};
 
     for (final res in reservations) {
-      final timeRange = '${res.customStartTime ?? "9:00"} - ${res.customEndTime ?? "11:00"}';
+      final startTime = res.customStartTime ?? "09:00 ص";
+      final endTime = res.customEndTime ?? "11:00 ص";
+      final timeRange = '$startTime - $endTime';
+      
       if (!uniqueRows.contains(timeRange)) {
         uniqueRows.add(timeRange);
         rowDefinitions.add({
           'timeRange': timeRange,
+          'sortValue': _timeToComparableInt(startTime),
         });
       }
     }
     
-    rowDefinitions.sort((a, b) => a['timeRange'].compareTo(b['timeRange']));
+    rowDefinitions.sort((a, b) => (a['sortValue'] as int).compareTo(b['sortValue'] as int));
 
     const double sideHeaderWidth = 160.0;
     const double dateColWidth = 220.0;
@@ -1003,7 +1027,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                 ...sortedDates.map((date) {
                   final resList = reservations.where((r) =>
                     (r.customDate ?? r.dayName) == date &&
-                    '${r.customStartTime ?? "9:00"} - ${r.customEndTime ?? "11:00"}' == row['timeRange']
+                    '${r.customStartTime ?? "09:00 ص"} - ${r.customEndTime ?? "11:00 ص"}' == row['timeRange']
                   ).toList();
 
                   return Container(
@@ -1023,6 +1047,30 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
         ],
       ),
     );
+  }
+
+  int _timeToComparableInt(String timeStr) {
+    try {
+      // Handle format like "9:00 ص" or "09:00 ص"
+      final parts = timeStr.trim().split(' ');
+      if (parts.length < 2) return 0;
+      
+      final timeParts = parts[0].split(':');
+      int h = int.parse(timeParts[0]);
+      int m = int.parse(timeParts[1]);
+      
+      bool isPm = parts[1] == 'م';
+      if (isPm && h < 12) h += 12;
+      if (!isPm && h == 12) h = 0;
+      
+      // Logical day shift: times between 12:00 AM and 5:59 AM 
+      // are sorted as if they occur after 11:59 PM (end of day).
+      if (h < 6) h += 24;
+      
+      return h * 100 + m;
+    } catch (e) {
+      return 0;
+    }
   }
 
   // Helper to extract Day name from customDate or dayKey
@@ -1157,16 +1205,20 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     final Set<String> uniqueRows = {};
 
     for (final res in reservations) {
-      final timeRange = '${res.customStartTime ?? "9:00"} - ${res.customEndTime ?? "11:00"}';
+      final startTime = res.customStartTime ?? "09:00 ص";
+      final endTime = res.customEndTime ?? "11:00 ص";
+      final timeRange = '$startTime - $endTime';
+
       if (!uniqueRows.contains(timeRange)) {
         uniqueRows.add(timeRange);
         rowDefinitions.add({
           'timeRange': timeRange,
+          'sortValue': _timeToComparableInt(startTime),
         });
       }
     }
     
-    rowDefinitions.sort((a, b) => a['timeRange'].compareTo(b['timeRange']));
+    rowDefinitions.sort((a, b) => (a['sortValue'] as int).compareTo(b['sortValue'] as int));
 
     const double sideHeaderWidth = 160.0;
     const double dateColWidth = 220.0;
@@ -1259,7 +1311,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                 ...sortedDates.map((date) {
                   final resList = reservations.where((r) =>
                     (r.customDate ?? r.dayName) == date &&
-                    '${r.customStartTime ?? "9:00"} - ${r.customEndTime ?? "11:00"}' == row['timeRange']
+                    '${r.customStartTime ?? "09:00 ص"} - ${r.customEndTime ?? "11:00 ص"}' == row['timeRange']
                   ).toList();
 
                   return Container(

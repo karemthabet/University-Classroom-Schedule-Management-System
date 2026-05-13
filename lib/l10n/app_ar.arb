@@ -510,7 +510,7 @@
   "examMode": "نظام الامتحانات",
   "academicMode": "نظام الدراسة",
   "midtermSchedule": "جدول الميدتيرم",
-  "finalSchedule": "جدول الامتحانات النهائية",
+  "finalSchedule": "  جداول الفاينل",
   "timing": "التوقيت",
   "registeredCount": "عدد الطلاب المسجلين",
   "hallsList": "القاعات",
@@ -523,4 +523,4 @@
   "viewMidtermSchedules": "عرض جداول الميد تيرم",
   "viewFinalSchedules": "عرض جداول الفاينل"
 }
-
+

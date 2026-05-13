@@ -1,0 +1,609 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
+import 'package:whatsapp/core/helper/app_snack_bar.dart';
+import 'package:whatsapp/core/services/api_service.dart';
+import 'package:whatsapp/core/services/setup_service_locator.dart';
+import 'package:whatsapp/features/faculty_management/presentation/manager/faculty_management_cubit.dart';
+import 'package:whatsapp/features/request_hall/presentation/views/widgets/edit_exam_request_dialog.dart';
+import 'package:whatsapp/features/requests/data/models/exam_request_model.dart';
+import 'package:whatsapp/features/requests/data/models/exam_request_status_model.dart';
+import 'package:whatsapp/features/requests/data/services/request_service.dart';
+import 'package:whatsapp/features/requests/presentation/views/widgets/build_loading_state_request.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
+
+class ExamRequestStatusViewBody extends StatefulWidget {
+  const ExamRequestStatusViewBody({super.key});
+
+  @override
+  State<ExamRequestStatusViewBody> createState() => _ExamRequestStatusViewBodyState();
+}
+
+class _ExamRequestStatusViewBodyState extends State<ExamRequestStatusViewBody> with TickerProviderStateMixin {
+  late final RequestsService _requestsService;
+  late AnimationController _animationController;
+  
+  List<ExamRequestStatusModel> _allExamRequests = [];
+  bool _isLoading = true;
+  String _selectedFilter = 'all'; // all, pending, assigned, rejected
+
+  @override
+  void initState() {
+    super.initState();
+    _requestsService = RequestsService(getIt<ApiService>());
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 400),
+    );
+    _loadRequests();
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadRequests() async {
+    setState(() => _isLoading = true);
+    try {
+      final pending = await _requestsService.getExamRequestsByStatus(0);
+      final assigned = await _requestsService.getExamRequestsByStatus(1);
+      final rejected = await _requestsService.getExamRequestsByStatus(2);
+
+      if (mounted) {
+        setState(() {
+          _allExamRequests = [...pending, ...assigned, ...rejected];
+          _isLoading = false;
+        });
+        _animationController.forward(from: 0);
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isLoading = false);
+        AppSnackBar.error(context, 'فشل في تحميل طلبات الامتحانات');
+      }
+    }
+  }
+
+  int get totalRequests => _allExamRequests.length;
+  int get pendingRequests => _allExamRequests.where((req) => req.status == 0).length;
+  int get assignedRequests => _allExamRequests.where((req) => req.status == 1).length;
+  int get rejectedRequests => _allExamRequests.where((req) => req.status == 2).length;
+
+  List<ExamRequestStatusModel> get _currentRequests {
+    switch (_selectedFilter) {
+      case 'pending': return _allExamRequests.where((req) => req.status == 0).toList();
+      case 'assigned': return _allExamRequests.where((req) => req.status == 1).toList();
+      case 'rejected': return _allExamRequests.where((req) => req.status == 2).toList();
+      default: return _allExamRequests;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isSmallScreen = screenWidth < 800;
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8FAFC),
+      body: RefreshIndicator(
+        onRefresh: _loadRequests,
+        color: const Color(0xFF12527F),
+        child: CustomScrollView(
+          slivers: [
+            // ==================== PREMIUM HEADER (Same as Study Mode) ====================
+            SliverToBoxAdapter(
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(40, 80, 40, 50),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Color(0xFF0F172A), Color(0xFF1E293B), Color(0xFF12527F)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                ),
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned(
+                      top: -60,
+                      right: -40,
+                      child: Container(
+                        width: 220,
+                        height: 220,
+                        decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withOpacity(0.04)),
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(18),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(24),
+                            border: Border.all(color: Colors.white24, width: 1.5),
+                            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.15), blurRadius: 20, offset: const Offset(0, 8))],
+                          ),
+                          child: const Icon(Icons.assignment_ind_rounded, color: Colors.white, size: 32),
+                        ),
+                        const SizedBox(width: 28),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'حالة طلبات الامتحانات',
+                              style: GoogleFonts.cairo(fontSize: 32, fontWeight: FontWeight.w900, color: Colors.white, height: 1.1),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'تتبع حالة طلبات حجز القاعات للامتحانات الخاصة بك',
+                              style: GoogleFonts.cairo(fontSize: 16, fontWeight: FontWeight.w400, color: Colors.white.withOpacity(0.7)),
+                            ),
+                          ],
+                        ),
+                        const Spacer(),
+                        IconButton(
+                          icon: const Icon(Icons.refresh_rounded, color: Colors.white),
+                          onPressed: _isLoading ? null : _loadRequests,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // ==================== STATS SECTION ====================
+            SliverToBoxAdapter(
+              child: Container(
+                padding: const EdgeInsets.all(32),
+                child: _buildStatsCards(isSmallScreen, l10n),
+              ),
+            ),
+
+            // ==================== FILTER SECTION ====================
+            SliverToBoxAdapter(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 32),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
+                  child: Row(
+                    children: [
+                      _buildFilterChip('الكل', 'all', totalRequests),
+                      const SizedBox(width: 12),
+                      _buildFilterChip('قيد المراجعة', 'pending', pendingRequests),
+                      const SizedBox(width: 12),
+                      _buildFilterChip('تم القبول', 'assigned', assignedRequests),
+                      const SizedBox(width: 12),
+                      _buildFilterChip('مرفوض', 'rejected', rejectedRequests),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+            const SliverToBoxAdapter(child: SizedBox(height: 32)),
+
+            // ==================== CONTENT SECTION ====================
+            if (_isLoading)
+              SliverFillRemaining(child: buildLoadingStateRequest(context))
+            else if (_allExamRequests.isEmpty || _currentRequests.isEmpty)
+              SliverFillRemaining(child: _buildEmptyState())
+            else
+              _buildContent(),
+            
+            const SliverToBoxAdapter(child: SizedBox(height: 40)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatsCards(bool isSmallScreen, AppLocalizations l10n) {
+    final stats = [
+      {'label': 'الإجمالي', 'count': totalRequests, 'icon': Icons.layers_rounded, 'color': const Color(0xFF12527F)},
+      {'label': 'قيد المراجعة', 'count': pendingRequests, 'icon': Icons.pending_actions_rounded, 'color': const Color(0xFFF59E0B)},
+      {'label': 'تم القبول', 'count': assignedRequests, 'icon': Icons.check_circle_rounded, 'color': const Color(0xFF10B981)},
+      {'label': 'المرفوضة', 'count': rejectedRequests, 'icon': Icons.cancel_rounded, 'color': const Color(0xFFE11D48)},
+    ];
+
+    return Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      children: stats.map((stat) {
+        final color = stat['color'] as Color;
+        return Container(
+          width: isSmallScreen ? (MediaQuery.of(context).size.width - 76) / 2 : (MediaQuery.of(context).size.width - 240) / 4,
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
+            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 10, offset: const Offset(0, 4))],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
+                    child: Icon(stat['icon'] as IconData, color: color, size: 20),
+                  ),
+                  Text('${stat['count']}', style: GoogleFonts.cairo(fontSize: 24, fontWeight: FontWeight.w900, color: const Color(0xFF1E293B))),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Text(stat['label'] as String, style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.w700, color: const Color(0xFF64748B))),
+            ],
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildFilterChip(String label, String value, int count) {
+    final isSelected = _selectedFilter == value;
+    Color color;
+    switch (value) {
+      case 'pending': color = const Color(0xFFF59E0B); break;
+      case 'assigned': color = const Color(0xFF10B981); break;
+      case 'rejected': color = const Color(0xFFE11D48); break;
+      default: color = const Color(0xFF12527F);
+    }
+
+    return GestureDetector(
+      onTap: () {
+        setState(() => _selectedFilter = value);
+        _animationController.forward(from: 0);
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 250),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+        decoration: BoxDecoration(
+          color: isSelected ? color : Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: isSelected ? color : const Color(0xFFE2E8F0), width: 1.5),
+          boxShadow: isSelected ? [BoxShadow(color: color.withOpacity(0.2), blurRadius: 10, offset: const Offset(0, 4))] : null,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(label, style: GoogleFonts.cairo(fontSize: 14, fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600, color: isSelected ? Colors.white : const Color(0xFF64748B))),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(color: isSelected ? Colors.white.withOpacity(0.2) : color.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
+              child: Text('$count', style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w700, color: isSelected ? Colors.white : color)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildContent() {
+    return SliverPadding(
+      padding: const EdgeInsets.symmetric(horizontal: 40),
+      sliver: SliverList(
+        delegate: SliverChildBuilderDelegate(
+          (context, index) {
+            final request = _currentRequests[index];
+            return AnimatedBuilder(
+              animation: _animationController,
+              builder: (context, child) {
+                final animation = CurvedAnimation(parent: _animationController, curve: Interval((index * 0.1).clamp(0.0, 1.0), 1.0, curve: Curves.easeOutQuart));
+                return FadeTransition(opacity: animation, child: Transform.translate(offset: Offset(0, 30 * (1 - animation.value)), child: child));
+              },
+              child: _buildExamRequestCard(request),
+            );
+          },
+          childCount: _currentRequests.length,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildExamRequestCard(ExamRequestStatusModel request) {
+    Color statusColor;
+    String statusText;
+    IconData statusIcon;
+
+    if (request.status == 0) {
+      statusColor = const Color(0xFFF59E0B);
+      statusText = 'قيد المراجعة';
+      statusIcon = Icons.schedule_rounded;
+    } else if (request.status == 1) {
+      statusColor = const Color(0xFF10B981);
+      statusText = 'تم القبول';
+      statusIcon = Icons.check_circle_rounded;
+    } else {
+      statusColor = const Color(0xFFE11D48);
+      statusText = 'مرفوض';
+      statusIcon = Icons.cancel_rounded;
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 24),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [BoxShadow(color: statusColor.withOpacity(0.05), blurRadius: 20, offset: const Offset(0, 10))],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Status Indicator Bar
+              Container(width: 6, color: statusColor),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Header: Subject and Status
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(color: const Color(0xFFF1F5F9), borderRadius: BorderRadius.circular(12)),
+                                child: Icon(request.examType == 0 ? Icons.assignment_rounded : Icons.school_rounded, color: const Color(0xFF12527F), size: 20),
+                              ),
+                              const SizedBox(width: 16),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(request.courseName, style: GoogleFonts.cairo(fontSize: 18, fontWeight: FontWeight.w800, color: const Color(0xFF0F172A))),
+                                  Text(request.examType == 0 ? 'امتحان ميد تيرم' : 'امتحان فاينل', style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
+                                ],
+                              ),
+                            ],
+                          ),
+                          _buildStatusBadge(statusText, statusColor, statusIcon),
+                        ],
+                      ),
+                      const SizedBox(height: 24),
+                      // Detailed & Professional Grid
+                      Column(
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(child: _buildDetailItem(Icons.event_note_rounded, 'اليوم والتاريخ', '${request.dayName} - ${DateFormat('yyyy/MM/dd').format(request.examDate)}')),
+                              Expanded(child: _buildDetailItem(Icons.access_time_filled_rounded, 'فترة الامتحان', '${request.startTime} - ${request.endTime}')),
+                            ],
+                          ),
+                          const SizedBox(height: 20),
+                          Row(
+                            children: [
+                              Expanded(child: _buildDetailItem(Icons.school_rounded, 'المستوى', request.levelName)),
+                              Expanded(child: _buildDetailItem(Icons.groups_rounded, 'عدد الطلاب', '${request.registeredStudentsCount} طالب')),
+                            ],
+                          ),
+                        ],
+                      ),
+                      
+                      // Action Buttons (Only for Pending)
+                      if (request.status == 0) ...[
+                        const SizedBox(height: 24),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            _buildActionButton(
+                              onTap: () => _showDeleteConfirmDialog(request.id),
+                              icon: Icons.delete_outline_rounded,
+                              label: 'حذف',
+                              color: const Color(0xFFE11D48),
+                            ),
+                            const SizedBox(width: 12),
+                            _buildActionButton(
+                              onTap: () => _showEditDialog(request),
+                              icon: Icons.edit_outlined,
+                              label: 'تعديل',
+                              color: const Color(0xFF12527F),
+                            ),
+                          ],
+                        ),
+                      ],
+                      
+                      if (request.status == 2 && request.rejectionReason != null) ...[
+                        const SizedBox(height: 24),
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(color: const Color(0xFFFEF2F2), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFFEE2E2))),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.info_outline_rounded, color: Color(0xFFB91C1C), size: 20),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text('سبب الرفض: ${request.rejectionReason}', style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.w600, color: const Color(0xFFB91C1C))),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                      
+                      const SizedBox(height: 24),
+                      const Divider(height: 1, color: Color(0xFFE2E8F0)),
+                      const SizedBox(height: 16),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(Icons.history_rounded, size: 14, color: const Color(0xFF94A3B8)),
+                              const SizedBox(width: 6),
+                              Text(
+                                'تاريخ الطلب: ${DateFormat('yyyy/MM/dd HH:mm').format(request.createdAt)}',
+                                style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.w600, color: const Color(0xFF94A3B8)),
+                              ),
+
+                            ],
+                          ),
+                          Text(
+                            request.facultyName,
+                            style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.w700, color: const Color(0xFF12527F).withOpacity(0.5)),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+
+  Widget _buildStatusBadge(String text, Color color, IconData icon) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(12), border: Border.all(color: color.withOpacity(0.2))),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: color, size: 16),
+          const SizedBox(width: 8),
+          Text(text, style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.w800, color: color)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInfoItem(IconData icon, String text) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 16, color: const Color(0xFF94A3B8)),
+        const SizedBox(width: 8),
+        Text(text, style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.w600, color: const Color(0xFF1E293B))),
+      ],
+    );
+  }
+
+  Widget _buildActionButton({required VoidCallback onTap, required IconData icon, required String label, required Color color}) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(10), border: Border.all(color: color.withOpacity(0.2))),
+        child: Row(
+          children: [
+            Icon(icon, color: color, size: 18),
+            const SizedBox(width: 8),
+            Text(label, style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold, color: color)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ========== Delete Action ==========
+  Future<void> _showDeleteConfirmDialog(int requestId) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text('حذف الطلب', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+        content: Text('هل أنت متأكد من رغبتك في حذف هذا الطلب؟', style: GoogleFonts.cairo()),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text('إلغاء', style: GoogleFonts.cairo())),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: Text('حذف', style: GoogleFonts.cairo(color: Colors.red, fontWeight: FontWeight.bold))),
+        ],
+      ),
+    );
+
+    if (confirm == true) {
+      try {
+        final success = await _requestsService.deleteExamRequest(requestId);
+        if (success && mounted) {
+          AppSnackBar.success(context, 'تم حذف الطلب بنجاح');
+          _loadRequests();
+        }
+      } catch (e) {
+        if (mounted) AppSnackBar.error(context, 'فشل في حذف الطلب');
+      }
+    }
+  }
+
+  // ========== Edit Action ==========
+  void _showEditDialog(ExamRequestStatusModel request) {
+    showDialog(
+      context: context,
+      builder: (context) => BlocProvider(
+        create: (context) => getIt<FacultyManagementCubit>()..fetchLevels()..fetchInstructors()..fetchDepartments(),
+        child: EditExamRequestDialog(
+          request: request,
+          onUpdate: (updatedRequest) async {
+            Navigator.pop(context);
+            try {
+              final success = await _requestsService.updateExamRequest(requestId: request.id, request: updatedRequest);
+              if (success && mounted) {
+                AppSnackBar.success(context, 'تم تحديث الطلب بنجاح');
+                _loadRequests();
+              }
+            } catch (e) {
+              if (mounted) AppSnackBar.error(context, 'فشل في تحديث الطلب');
+            }
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDetailItem(IconData icon, String label, String value) {
+    return SizedBox(
+      width: 180,
+      child: Row(
+        children: [
+          Container(padding: const EdgeInsets.all(8), decoration: BoxDecoration(color: const Color(0xFFF8FAFC), borderRadius: BorderRadius.circular(10)), child: Icon(icon, size: 16, color: const Color(0xFF94A3B8))),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.w600, color: const Color(0xFF94A3B8))),
+                Text(value, style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.w700, color: const Color(0xFF1E293B)), overflow: TextOverflow.ellipsis),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(color: const Color(0xFFF1F5F9), borderRadius: BorderRadius.circular(32)),
+            child: const Icon(Icons.inbox_outlined, size: 64, color: const Color(0xFF94A3B8)),
+          ),
+          const SizedBox(height: 24),
+          Text('لا توجد طلبات حالياً', style: GoogleFonts.cairo(fontSize: 22, fontWeight: FontWeight.w800, color: const Color(0xFF1E293B))),
+          Text('سيتم عرض طلبات الامتحانات الخاصة بك هنا', style: GoogleFonts.cairo(fontSize: 16, color: const Color(0xFF64748B))),
+        ],
+      ),
+    );
+  }
+}

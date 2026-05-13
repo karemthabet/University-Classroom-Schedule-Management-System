@@ -12,7 +12,10 @@ import 'package:whatsapp/features/home/presentation/views/widgets/home_faculty_v
 import 'package:whatsapp/features/request_hall/presentation/views/request_status_view.dart';
 import 'package:whatsapp/features/request_hall/presentation/views/request_hall_view.dart';
 import 'package:whatsapp/features/request_hall/presentation/views/exam_request_hall_view.dart';
+import 'package:whatsapp/features/request_hall/presentation/views/widgets/exam_request_status_view_body.dart';
 import '../home/presentation/views/widgets/home_admin_view_body.dart';
+
+
 import 'package:whatsapp/features/staff_schedules/presentation/views/staff_schedules_view.dart';
 import 'package:whatsapp/core/widgets/header.dart';
 import 'package:flutter_svg/svg.dart';
@@ -82,7 +85,8 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutFacultyAdmin> {
           case 3: _currentBody = LevelSchedulesView(reservationType: 3, title: AppLocalizations.of(context)!.midtermSchedule); break;
           case 4: _currentBody = LevelSchedulesView(reservationType: 4, title: AppLocalizations.of(context)!.finalSchedule); break;
           case 5: _currentBody = const ExamRequestHallView(); break;
-          case 6: _currentBody = const RequestStausViewBody(); break;
+          case 6: _currentBody = const ExamRequestStatusViewBody(); break;
+
           default: _currentBody = HomeAdminViewBody(onQuickAccessTap: _onQuickAccessTap);
         }
       }

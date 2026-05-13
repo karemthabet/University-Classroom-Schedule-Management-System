@@ -11,6 +11,7 @@ import 'package:whatsapp/features/request_hall/data/models/hall_type_model.dart'
 import 'package:whatsapp/features/request_hall/data/models/day_model.dart';
 import 'package:whatsapp/features/request_hall/data/models/time_slot_model.dart';
 import 'package:whatsapp/features/requests/data/models/exam_request_model.dart';
+import 'package:whatsapp/features/requests/data/models/exam_request_status_model.dart';
 
 
 class RequestsService {
@@ -111,6 +112,71 @@ class RequestsService {
       throw Exception(_extractErrorMessage(e));
     }
   }
+
+  // ==========================================
+  // GET EXAM REQUESTS BY STATUS
+  // ==========================================
+  Future<List<ExamRequestStatusModel>> getExamRequestsByStatus(int status) async {
+    final token = await SecureStorageService.getAccessToken();
+
+    try {
+      final result = await _apiService.get(
+        'api/ExamRequests/GetByStatus',
+        queryParameters: {'status': status},
+        headers: {'Authorization': 'Bearer $token'},
+      );
+
+      if (result is List) {
+        return result.map((json) => ExamRequestStatusModel.fromJson(json)).toList();
+      }
+      return [];
+    } catch (e) {
+      throw Exception(_extractErrorMessage(e));
+    }
+  }
+
+  // ==========================================
+  // DELETE EXAM REQUEST
+  // ==========================================
+  Future<bool> deleteExamRequest(int requestId) async {
+    final token = await SecureStorageService.getAccessToken();
+
+    try {
+      final result = await _apiService.delete(
+        'api/ExamRequests/DeleteRequest?id=$requestId',
+        headers: {'Authorization': 'Bearer $token'},
+      );
+
+      return result == true || result == "Request deleted successfully";
+    } catch (e) {
+      throw Exception(_extractErrorMessage(e));
+    }
+  }
+
+  // ==========================================
+  // UPDATE EXAM REQUEST
+  // ==========================================
+  Future<bool> updateExamRequest({
+    required int requestId,
+    required ExamRequestModel request,
+  }) async {
+    final token = await SecureStorageService.getAccessToken();
+
+    try {
+      final result = await _apiService.put(
+        'api/ExamRequests/UpdateRequest?id=$requestId',
+        data: request.toJson(),
+        headers: {'Authorization': 'Bearer $token'},
+      );
+
+      return true;
+    } catch (e) {
+      throw Exception(_extractErrorMessage(e));
+    }
+  }
+
+
+
 
 
   // ==========================================

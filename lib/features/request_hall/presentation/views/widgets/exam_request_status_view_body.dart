@@ -450,7 +450,8 @@ class _ExamRequestStatusViewBodyState extends State<ExamRequestStatusViewBody> w
                               Icon(Icons.history_rounded, size: 14, color: const Color(0xFF94A3B8)),
                               const SizedBox(width: 6),
                               Text(
-                                'تاريخ الطلب: ${DateFormat('yyyy/MM/dd HH:mm').format(request.createdAt)}',
+                                'تاريخ الطلب: ${DateFormat('yyyy/MM/dd').format(request.createdAt)}',
+
                                 style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.w600, color: const Color(0xFF94A3B8)),
                               ),
 

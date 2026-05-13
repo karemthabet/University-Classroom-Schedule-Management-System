@@ -114,10 +114,132 @@ class RequestsService {
   }
 
   // ==========================================
-  // GET EXAM REQUESTS BY STATUS
+  // UNIVERSITY ADMIN - GET ALL EXAM REQUESTS
   // ==========================================
+  Future<List<ExamRequestStatusModel>> getAllExamRequests() async {
+    final token = await SecureStorageService.getAccessToken();
+    try {
+      final result = await _apiService.get(
+        'api/ExamRequests/GetAllRequest',
+        headers: {'Authorization': 'Bearer $token'},
+      );
+      if (result is List) {
+        return result.map((json) => ExamRequestStatusModel.fromJson(json)).toList();
+      }
+      return [];
+    } catch (e) {
+      throw Exception(_extractErrorMessage(e));
+    }
+  }
+
+  Future<List<ExamRequestStatusModel>> getPendingExamRequests() async {
+    final token = await SecureStorageService.getAccessToken();
+    try {
+      final result = await _apiService.get(
+        'api/ExamRequests/GetAllPendingRequests',
+        headers: {'Authorization': 'Bearer $token'},
+      );
+      if (result is List) {
+        return result.map((json) => ExamRequestStatusModel.fromJson(json)).toList();
+      }
+      return [];
+    } catch (e) {
+      throw Exception(_extractErrorMessage(e));
+    }
+  }
+
+  Future<List<ExamRequestStatusModel>> getApprovedExamRequests() async {
+    final token = await SecureStorageService.getAccessToken();
+    try {
+      final result = await _apiService.get(
+        'api/ExamRequests/GetAllApprovedRequests',
+        headers: {'Authorization': 'Bearer $token'},
+      );
+      if (result is List) {
+        return result.map((json) => ExamRequestStatusModel.fromJson(json)).toList();
+      }
+      return [];
+    } catch (e) {
+      throw Exception(_extractErrorMessage(e));
+    }
+  }
+
+  Future<List<ExamRequestStatusModel>> getRejectedExamRequests() async {
+    final token = await SecureStorageService.getAccessToken();
+    try {
+      final result = await _apiService.get(
+        'api/ExamRequests/GetAllRejectedRequests',
+        headers: {'Authorization': 'Bearer $token'},
+      );
+      if (result is List) {
+        return result.map((json) => ExamRequestStatusModel.fromJson(json)).toList();
+      }
+      return [];
+    } catch (e) {
+      throw Exception(_extractErrorMessage(e));
+    }
+  }
+
+  // ==========================================
+  // UNIVERSITY ADMIN - EXAM REQUEST ACTIONS
+  // ==========================================
+  Future<bool> approveExamRequest({
+    required int requestId,
+    required List<int> hallIds,
+  }) async {
+    final token = await SecureStorageService.getAccessToken();
+    try {
+      await _apiService.patch(
+        'api/ExamRequests/ApproveRequest?requestId=$requestId',
+        data: {'hallIds': hallIds},
+        headers: {'Authorization': 'Bearer $token'},
+      );
+      return true;
+    } catch (e) {
+      throw Exception(_extractErrorMessage(e));
+    }
+  }
+
+  Future<bool> rejectExamRequest({
+    required int requestId,
+    required String reason,
+  }) async {
+    final token = await SecureStorageService.getAccessToken();
+    try {
+      await _apiService.post(
+        'api/ExamRequests/RejectRequest?requestId=$requestId&reason=${Uri.encodeComponent(reason)}',
+        headers: {'Authorization': 'Bearer $token'},
+        data: {},
+      );
+      return true;
+    } catch (e) {
+      throw Exception(_extractErrorMessage(e));
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> getAvailableHallsForExamRequest(int requestId) async {
+    final token = await SecureStorageService.getAccessToken();
+    try {
+      final result = await _apiService.get(
+        'api/ExamRequests/GetAvailableHallForSpecificRequest?requestId=$requestId',
+        headers: {'Authorization': 'Bearer $token'},
+      );
+      if (result is List) {
+        return List<Map<String, dynamic>>.from(result);
+      }
+      return [];
+    } catch (e) {
+      throw Exception(_extractErrorMessage(e));
+    }
+  }
+
+  // ==========================================
+  // GET EXAM REQUESTS BY STATUS (For Faculty Admin)
+  // ==========================================
+
   Future<List<ExamRequestStatusModel>> getExamRequestsByStatus(int status) async {
     final token = await SecureStorageService.getAccessToken();
+
 
     try {
       final result = await _apiService.get(

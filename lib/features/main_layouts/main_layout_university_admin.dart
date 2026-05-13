@@ -11,6 +11,8 @@ import 'package:whatsapp/features/dashboard/presentation/screens/hall_occupancy_
 import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/faculty_admin_body.dart';
 import 'package:whatsapp/features/hall_details/presentation/views/hall_details_view.dart';
 import 'package:whatsapp/features/requests/presentation/views/widgets/requests_view_body.dart';
+import 'package:whatsapp/features/requests/presentation/views/widgets/university_requests_container.dart';
+
 
 import '../home/presentation/views/widgets/home_admin_view_body.dart';
 
@@ -82,8 +84,9 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutUniversityAdmin> {
           break;
 
         case 4:
-          _currentBody = const RequestsViewBody();
+          _currentBody = const UniversityRequestsContainer();
           break;
+
 
         case 5:
           _restoreDashboard();

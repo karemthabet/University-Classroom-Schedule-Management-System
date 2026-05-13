@@ -451,11 +451,7 @@ class _RequestsViewBodyState extends State<RequestsViewBody>
                 padding: const EdgeInsets.fromLTRB(40, 80, 40, 50),
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [
-                      Color(0xFF0F172A),
-                      Color(0xFF1E293B),
-                      Color(0xFF12527F),
-                    ],
+                    colors: [Color(0xFF0F172A), Color(0xFF1E293B), Color(0xFF12527F)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -469,10 +465,7 @@ class _RequestsViewBodyState extends State<RequestsViewBody>
                       child: Container(
                         width: 220,
                         height: 220,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.white.withOpacity(0.04),
-                        ),
+                        decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withOpacity(0.04)),
                       ),
                     ),
                     Row(
@@ -483,19 +476,9 @@ class _RequestsViewBodyState extends State<RequestsViewBody>
                             color: Colors.white.withOpacity(0.1),
                             borderRadius: BorderRadius.circular(24),
                             border: Border.all(color: Colors.white24, width: 1.5),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.15),
-                                blurRadius: 20,
-                                offset: const Offset(0, 8),
-                              ),
-                            ],
+                            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.15), blurRadius: 20, offset: const Offset(0, 8))],
                           ),
-                          child: const Icon(
-                            Icons.assignment_rounded,
-                            color: Colors.white,
-                            size: 32,
-                          ),
+                          child: const Icon(Icons.school_rounded, color: Colors.white, size: 32),
                         ),
                         const SizedBox(width: 28),
                         Column(
@@ -503,35 +486,19 @@ class _RequestsViewBodyState extends State<RequestsViewBody>
                           children: [
                             Text(
                               AppLocalizations.of(context)!.requests,
-                              style: GoogleFonts.cairo(
-                                fontSize: 32,
-                                fontWeight: FontWeight.w900,
-                                color: Colors.white,
-                                height: 1.1,
-                              ),
+                              style: GoogleFonts.cairo(fontSize: 32, fontWeight: FontWeight.w900, color: Colors.white, height: 1.1),
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              AppLocalizations.of(context)!.manageHallBookingRequests,
-                              style: GoogleFonts.cairo(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w400,
-                                color: Colors.white.withOpacity(0.7),
-                              ),
+                              'إدارة طلبات حجز القاعات للمحاضرات والدروس',
+                              style: GoogleFonts.cairo(fontSize: 16, fontWeight: FontWeight.w400, color: Colors.white.withOpacity(0.7)),
                             ),
                           ],
                         ),
                         const Spacer(),
-                        Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: Colors.white10),
-                          ),
-                          child: IconButton(
-                            icon: const Icon(Icons.refresh_rounded, color: Colors.white),
-                            onPressed: _isLoading ? null : _loadRequests,
-                          ),
+                        IconButton(
+                          icon: const Icon(Icons.refresh_rounded, color: Colors.white),
+                          onPressed: _isLoading ? null : _loadRequests,
                         ),
                       ],
                     ),
@@ -591,96 +558,49 @@ class _RequestsViewBodyState extends State<RequestsViewBody>
 
   Widget _buildStatsCards(bool isSmallScreen) {
     final stats = [
-      {
-        'label': AppLocalizations.of(context)!.total,
-        'count': totalRequests,
-        'icon': Icons.layers_rounded,
-        'color': const Color(0xFF12527F),
-      },
-      {
-        'label': AppLocalizations.of(context)!.pending,
-        'count': pendingRequests,
-        'icon': Icons.pending_actions_rounded,
-        'color': const Color(0xFFF59E0B),
-      },
-      {
-        'label': AppLocalizations.of(context)!.assigned,
-        'count': assignedRequests,
-        'icon': Icons.check_circle_rounded,
-        'color': const Color(0xFF10B981),
-      },
-      {
-        'label': AppLocalizations.of(context)!.rejected,
-        'count': rejectedRequests,
-        'icon': Icons.cancel_rounded,
-        'color': const Color(0xFFE11D48),
-      },
+      {'label': AppLocalizations.of(context)!.total, 'count': totalRequests, 'icon': Icons.layers_rounded, 'color': const Color(0xFF12527F)},
+      {'label': AppLocalizations.of(context)!.pending, 'count': pendingRequests, 'icon': Icons.pending_actions_rounded, 'color': const Color(0xFFF59E0B)},
+      {'label': AppLocalizations.of(context)!.assigned, 'count': assignedRequests, 'icon': Icons.check_circle_rounded, 'color': const Color(0xFF10B981)},
+      {'label': AppLocalizations.of(context)!.rejected, 'count': rejectedRequests, 'icon': Icons.cancel_rounded, 'color': const Color(0xFFE11D48)},
     ];
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final double cardWidth = (constraints.maxWidth - (isSmallScreen ? 12 : 36)) / (isSmallScreen ? 2 : 4);
-        return Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          children: stats.map((stat) {
-            final color = stat['color'] as Color;
-            return Container(
-              width: cardWidth,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.02),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    return Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      children: stats.map((stat) {
+        final color = stat['color'] as Color;
+        return Container(
+          width: isSmallScreen ? (MediaQuery.of(context).size.width - 76) / 2 : (MediaQuery.of(context).size.width - 240) / 4,
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
+            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 10, offset: const Offset(0, 4))],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: color.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Icon(stat['icon'] as IconData, color: color, size: 20),
-                      ),
-                      Text(
-                        '${stat['count']}',
-                        style: GoogleFonts.cairo(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w900,
-                          color: const Color(0xFF1E293B),
-                        ),
-                      ),
-                    ],
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
+                    child: Icon(stat['icon'] as IconData, color: color, size: 20),
                   ),
-                  const SizedBox(height: 16),
-                  Text(
-                    stat['label'] as String,
-                    style: GoogleFonts.cairo(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: const Color(0xFF64748B),
-                    ),
-                  ),
+                  Text('${stat['count']}', style: GoogleFonts.cairo(fontSize: 24, fontWeight: FontWeight.w900, color: const Color(0xFF1E293B))),
                 ],
               ),
-            );
-          }).toList(),
+              const SizedBox(height: 16),
+              Text(stat['label'] as String, style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.w700, color: const Color(0xFF64748B))),
+            ],
+          ),
         );
-      },
+      }).toList(),
     );
   }
+
 
   Widget _buildFilterChip(String label, String value, int count) {
     final isSelected = _selectedFilter == value;

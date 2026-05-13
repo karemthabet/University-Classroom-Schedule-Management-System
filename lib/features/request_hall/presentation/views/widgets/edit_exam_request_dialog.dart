@@ -267,11 +267,12 @@ class _EditExamRequestDialogState extends State<EditExamRequestDialog> {
       levelId: _levelId!,
       examType: _reservationType == 3 ? 0 : 1,
       examDate: _selectedDate!,
-      dayName: DateFormat('EEEE').format(_selectedDate!),
+      dayName: DateFormat('E').format(_selectedDate!),
       startTime: formattedStartTime,
       endTime: formattedEndTime,
       registeredStudentsCount: int.tryParse(_studentsCountController.text) ?? 0,
     );
+
 
     widget.onUpdate(updatedModel);
   }

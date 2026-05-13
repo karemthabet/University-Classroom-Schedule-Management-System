@@ -48,13 +48,15 @@ class _ExamRequestStatusViewBodyState extends State<ExamRequestStatusViewBody> w
   Future<void> _loadRequests() async {
     setState(() => _isLoading = true);
     try {
-      final pending = await _requestsService.getExamRequestsByStatus(0);
-      final assigned = await _requestsService.getExamRequestsByStatus(1);
-      final rejected = await _requestsService.getExamRequestsByStatus(2);
+      final results = await Future.wait([
+        _requestsService.getExamRequestsByStatus(0),
+        _requestsService.getExamRequestsByStatus(1),
+        _requestsService.getExamRequestsByStatus(2),
+      ]);
 
       if (mounted) {
         setState(() {
-          _allExamRequests = [...pending, ...assigned, ...rejected];
+          _allExamRequests = [...results[0], ...results[1], ...results[2]];
           _isLoading = false;
         });
         _animationController.forward(from: 0);
@@ -66,6 +68,7 @@ class _ExamRequestStatusViewBodyState extends State<ExamRequestStatusViewBody> w
       }
     }
   }
+
 
   int get totalRequests => _allExamRequests.length;
   int get pendingRequests => _allExamRequests.where((req) => req.status == 0).length;
@@ -545,6 +548,7 @@ class _ExamRequestStatusViewBodyState extends State<ExamRequestStatusViewBody> w
 
   // ========== Edit Action ==========
   void _showEditDialog(ExamRequestStatusModel request) {
+    final parentContext = context; // Save page context
     showDialog(
       context: context,
       builder: (context) => BlocProvider(
@@ -552,21 +556,22 @@ class _ExamRequestStatusViewBodyState extends State<ExamRequestStatusViewBody> w
         child: EditExamRequestDialog(
           request: request,
           onUpdate: (updatedRequest) async {
-            Navigator.pop(context);
+            Navigator.pop(context); // Close dialog
             try {
               final success = await _requestsService.updateExamRequest(requestId: request.id, request: updatedRequest);
               if (success && mounted) {
-                AppSnackBar.success(context, 'تم تحديث الطلب بنجاح');
+                AppSnackBar.success(parentContext, 'تم تحديث الطلب بنجاح');
                 _loadRequests();
               }
             } catch (e) {
-              if (mounted) AppSnackBar.error(context, 'فشل في تحديث الطلب');
+              if (mounted) AppSnackBar.error(parentContext, 'فشل في تحديث الطلب');
             }
           },
         ),
       ),
     );
   }
+
 
   Widget _buildDetailItem(IconData icon, String label, String value) {
     return SizedBox(

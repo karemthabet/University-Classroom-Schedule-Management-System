@@ -142,16 +142,17 @@ class RequestsService {
     final token = await SecureStorageService.getAccessToken();
 
     try {
-      final result = await _apiService.delete(
+      await _apiService.delete(
         'api/ExamRequests/DeleteRequest?id=$requestId',
         headers: {'Authorization': 'Bearer $token'},
       );
 
-      return result == true || result == "Request deleted successfully";
+      return true;
     } catch (e) {
       throw Exception(_extractErrorMessage(e));
     }
   }
+
 
   // ==========================================
   // UPDATE EXAM REQUEST

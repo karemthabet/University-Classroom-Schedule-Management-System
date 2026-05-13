@@ -480,7 +480,8 @@ class _ExamRequestHallBodyState extends State<ExamRequestHallBody> {
         levelId: _levelId!,
         examType: _reservationType == 3 ? 0 : 1, // 3 -> Midterm(0), 4 -> Final(1)
         examDate: _selectedDate!,
-        dayName: DateFormat('EEEE').format(_selectedDate!),
+        dayName: DateFormat('E').format(_selectedDate!),
+
         startTime: formattedStartTime,
         endTime: formattedEndTime,
         registeredStudentsCount: int.tryParse(_studentsCountController.text.trim()) ?? 0,

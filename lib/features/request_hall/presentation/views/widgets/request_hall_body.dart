@@ -11,12 +11,15 @@ import 'package:whatsapp/core/utils/constants/app_constants.dart';
 import 'package:whatsapp/features/faculty_management/presentation/manager/faculty_management_cubit.dart';
 import 'package:whatsapp/features/faculty_management/presentation/manager/faculty_management_state.dart';
 import 'package:whatsapp/features/faculty_management/data/models/faculty_structure_models.dart';
+import 'package:whatsapp/features/request_hall/data/models/hall_request_model.dart';
 import 'package:whatsapp/features/request_hall/data/models/hall_type_model.dart';
 import 'package:whatsapp/features/request_hall/data/models/day_model.dart';
 import 'package:whatsapp/features/request_hall/data/models/time_slot_model.dart';
-import 'package:whatsapp/features/request_hall/data/models/hall_request_model.dart';
+import 'package:whatsapp/features/requests/data/models/exam_request_model.dart';
 import 'package:whatsapp/features/requests/data/services/request_service.dart';
 import 'package:whatsapp/l10n/app_localizations.dart';
+import 'package:intl/intl.dart';
+
 import 'package:dropdown_button2/dropdown_button2.dart';
 
 class RequestHallBody extends StatefulWidget {
@@ -1060,6 +1063,7 @@ class _RequestHallBodyState extends State<RequestHallBody> {
 
   void _resetForm() {
     _capacityController.clear();
+    _studentsCountController.clear();
     setState(() {
       _selectedHallType = null;
       _selectedDay = null;
@@ -1067,7 +1071,12 @@ class _RequestHallBodyState extends State<RequestHallBody> {
       _levelId = null;
       _courseId = null;
       _instructorId = null;
-      _reservationType = 0;
+      _selectedDate = null;
+      if (_mode == AppConstants.examMode) {
+        _reservationType = 3;
+      } else {
+        _reservationType = 0;
+      }
       _slotCount = 1;
       _selectedGroupIds.clear();
       _selectedDepartmentIds.clear();
@@ -1075,52 +1084,89 @@ class _RequestHallBodyState extends State<RequestHallBody> {
   }
 
   Future<void> _submitRequest() async {
-    if (_levelId == null ||
-        _courseId == null ||
-        _instructorId == null ||
-        _selectedHallType == null ||
-        _selectedDay == null ||
-        _selectedTimeSlot == null ||
-        _capacityController.text.trim().isEmpty ||
-        _selectedGroupIds.isEmpty ||
-        _selectedDepartmentIds.isEmpty) {
-      AppSnackBar.warning(
-        context,
-        'يرجى إكمال جميع الحقول المطلوبة واختيار مجموعات وأقسام',
-      );
-      return;
+    final bool isExamMode = _mode.trim() == AppConstants.examMode || _mode.toLowerCase().contains('exam');
+    
+    if (isExamMode) {
+      if (_levelId == null ||
+          _courseId == null ||
+          _selectedDate == null ||
+          _selectedTimeSlot == null ||
+          _studentsCountController.text.trim().isEmpty) {
+        AppSnackBar.warning(context, 'يرجى إكمال جميع حقول الامتحان المطلوبة');
+        return;
+      }
+    } else {
+      if (_levelId == null ||
+          _courseId == null ||
+          _instructorId == null ||
+          _selectedHallType == null ||
+          _selectedDay == null ||
+          _selectedTimeSlot == null ||
+          _capacityController.text.trim().isEmpty ||
+          _selectedGroupIds.isEmpty ||
+          _selectedDepartmentIds.isEmpty) {
+        AppSnackBar.warning(
+          context,
+          'يرجى إكمال جميع الحقول المطلوبة واختيار مجموعات وأقسام',
+        );
+        return;
+      }
     }
 
     setState(() => _isSubmitting = true);
     try {
-      final request = HallRequestModel(
-        purpose: 'جدول دراسي ',
-        hallTypeId: _selectedHallType!.typeId,
-        dayId: _selectedDay!.id,
-        startTimeSlotId: _selectedTimeSlot!.id,
-        slotCount: _slotCount,
-        capacity: int.tryParse(_capacityController.text.trim()) ?? 0,
-        reservationType: _reservationType,
-        departmentIds: _selectedDepartmentIds,
-        courseId: _courseId!,
-        instructorId: _instructorId!,
-        levelId: _levelId!,
-        groupIds: _selectedGroupIds,
-      );
+      if (isExamMode) {
+        final examRequest = ExamRequestModel(
 
-      final success = await _service.createHallRequest(request);
-      if (success) {
-        AppSnackBar.success(
-          context,
-          AppLocalizations.of(context)!.requestSubmittedSuccessfully,
+
+          courseId: _courseId!,
+          levelId: _levelId!,
+          examType: _reservationType == 3 ? 0 : 1, // 3 -> Midterm(0), 4 -> Final(1)
+          examDate: _selectedDate!,
+          dayName: DateFormat('EEEE').format(_selectedDate!),
+          startTime: _selectedTimeSlot!.startTime,
+          endTime: _selectedTimeSlot!.endTime,
+          registeredStudentsCount: int.tryParse(_studentsCountController.text.trim()) ?? 0,
         );
-        _resetForm();
+
+        final success = await _service.createExamRequest(examRequest);
+        if (success) {
+          AppSnackBar.success(context, 'تم ارسال طلب الامتحان بنجاح');
+          _resetForm();
+        } else {
+          AppSnackBar.error(context, 'فشل في ارسال طلب الامتحان');
+        }
       } else {
-        AppSnackBar.error(
-          context,
-          AppLocalizations.of(context)!.failedToSubmitRequest,
+        final request = HallRequestModel(
+          purpose: 'جدول دراسي ',
+          hallTypeId: _selectedHallType!.typeId,
+          dayId: _selectedDay!.id,
+          startTimeSlotId: _selectedTimeSlot!.id,
+          slotCount: _slotCount,
+          capacity: int.tryParse(_capacityController.text.trim()) ?? 0,
+          reservationType: _reservationType,
+          departmentIds: _selectedDepartmentIds,
+          courseId: _courseId!,
+          instructorId: _instructorId!,
+          levelId: _levelId!,
+          groupIds: _selectedGroupIds,
         );
+
+        final success = await _service.createHallRequest(request);
+        if (success) {
+          AppSnackBar.success(
+            context,
+            AppLocalizations.of(context)!.requestSubmittedSuccessfully,
+          );
+          _resetForm();
+        } else {
+          AppSnackBar.error(
+            context,
+            AppLocalizations.of(context)!.failedToSubmitRequest,
+          );
+        }
       }
+
     } catch (e) {
       AppSnackBar.error(context, 'Error: $e');
     } finally {

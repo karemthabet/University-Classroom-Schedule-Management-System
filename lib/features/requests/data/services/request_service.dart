@@ -10,6 +10,8 @@ import 'package:whatsapp/features/requests/data/models/available_hall_model.dart
 import 'package:whatsapp/features/request_hall/data/models/hall_type_model.dart';
 import 'package:whatsapp/features/request_hall/data/models/day_model.dart';
 import 'package:whatsapp/features/request_hall/data/models/time_slot_model.dart';
+import 'package:whatsapp/features/requests/data/models/exam_request_model.dart';
+
 
 class RequestsService {
   final ApiService _apiService;
@@ -74,6 +76,8 @@ class RequestsService {
 
     try {
       final result = await _apiService.post(
+
+
         'api/Requests/CreateRequest',
         data: request.toJson(),
         headers: {'Authorization': 'Bearer $token'},
@@ -85,6 +89,29 @@ class RequestsService {
       throw Exception(_extractErrorMessage(e));
     }
   }
+
+  // ==========================================
+  // CREATE EXAM REQUEST
+  // ==========================================
+  Future<bool> createExamRequest(ExamRequestModel request) async {
+    final token = await SecureStorageService.getAccessToken();
+
+    try {
+      final result = await _apiService.post(
+
+
+        'api/ExamRequests/CreateRequestForExam',
+        data: request.toJson(),
+        headers: {'Authorization': 'Bearer $token'},
+      );
+
+      _validateResponse(result);
+      return true;
+    } catch (e) {
+      throw Exception(_extractErrorMessage(e));
+    }
+  }
+
 
   // ==========================================
   // GET ALL REQUESTS

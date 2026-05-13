@@ -11,9 +11,12 @@ import 'package:whatsapp/features/faculty_management/presentation/manager/facult
 import 'package:whatsapp/features/faculty_management/data/models/faculty_structure_models.dart';
 import 'package:whatsapp/features/request_hall/data/models/hall_request_model.dart';
 import 'package:whatsapp/features/request_hall/data/models/time_slot_model.dart';
+import 'package:intl/intl.dart';
+import 'package:whatsapp/features/requests/data/models/exam_request_model.dart';
 import 'package:whatsapp/features/requests/data/services/request_service.dart';
 import 'package:whatsapp/l10n/app_localizations.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
+
 
 class ExamRequestHallBody extends StatefulWidget {
   const ExamRequestHallBody({super.key});
@@ -469,32 +472,42 @@ class _ExamRequestHallBodyState extends State<ExamRequestHallBody> {
     setState(() => _isSubmitting = true);
 
     try {
-      // Map manual time to slots roughly or use a custom payload if backend supports it
-      // For now, we use dummy slot values or you might need to update HallRequestModel
-      final request = HallRequestModel(
-        purpose: _reservationType == 3 ? 'Mid-term Exam' : 'Final Exam',
-        dayId: _selectedDate!.weekday, 
-        startTimeSlotId: 1, // Placeholder since we now use manual time
-        slotCount: 2, // Placeholder
-        levelId: _levelId!,
+      final String formattedStartTime = '${_startTime!.hour.toString().padLeft(2, '0')}:${_startTime!.minute.toString().padLeft(2, '0')}:00';
+      final String formattedEndTime = '${_endTime!.hour.toString().padLeft(2, '0')}:${_endTime!.minute.toString().padLeft(2, '0')}:00';
+      
+      final examRequest = ExamRequestModel(
         courseId: _courseId!,
-        instructorId: 0, 
-        hallTypeId: 1, 
-        capacity: int.parse(_studentsCountController.text),
-        reservationType: _reservationType,
-        departmentIds: [], 
-        groupIds: [], 
+        levelId: _levelId!,
+        examType: _reservationType == 3 ? 0 : 1, // 3 -> Midterm(0), 4 -> Final(1)
+        examDate: _selectedDate!,
+        dayName: DateFormat('EEEE').format(_selectedDate!),
+        startTime: formattedStartTime,
+        endTime: formattedEndTime,
+        registeredStudentsCount: int.tryParse(_studentsCountController.text.trim()) ?? 0,
       );
 
-      final success = await _service.createHallRequest(request);
+      final success = await _service.createExamRequest(examRequest);
       if (success && mounted) {
-        AppSnackBar.success(context, 'تم إرسال طلب حجز القاعة بنجاح');
-        // Reset form or navigate back
+        AppSnackBar.success(context, 'تم إرسال طلب حجز القاعة للامتحان بنجاح');
+        _resetForm();
       }
     } catch (e) {
-      if (mounted) AppSnackBar.error(context, 'حدث خطأ أثناء إرسال الطلب');
+      if (mounted) AppSnackBar.error(context, 'Error: $e');
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
   }
+
+  void _resetForm() {
+    setState(() {
+      _levelId = null;
+      _courseId = null;
+      _selectedDate = null;
+      _startTime = null;
+      _endTime = null;
+      _studentsCountController.clear();
+      _reservationType = 3;
+    });
+  }
+
 }

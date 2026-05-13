@@ -448,15 +448,23 @@ class _UniversityExamRequestsViewBodyState extends State<UniversityExamRequestsV
           maxLines: 3,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('إلغاء')),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text('إلغاء', style: GoogleFonts.cairo(color: const Color(0xFF64748B), fontWeight: FontWeight.w700)),
+          ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, reasonController.text),
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFE11D48)),
-            child: const Text('تأكيد الرفض'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFE11D48),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            ),
+            child: Text('تأكيد الرفض', style: GoogleFonts.cairo(fontWeight: FontWeight.w800, color: Colors.white)),
           ),
         ],
       ),
     );
+
 
     if (reason != null && reason.trim().isNotEmpty) {
       try {

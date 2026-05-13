@@ -19,10 +19,13 @@ class LevelSchedulesRepoImpl implements LevelSchedulesRepo {
         ApiPaths.getReservationsByFacultyId,
         queryParameters: {'facultyId': facultyId},
       );
-      final List<LevelReservationModel> reservations = (response as List)
-          .map((e) => LevelReservationModel.fromJson(e))
-          .toList();
-      return Right(reservations);
+      if (response is List) {
+        final List<LevelReservationModel> reservations = response
+            .map((e) => LevelReservationModel.fromJson(e))
+            .toList();
+        return Right(reservations);
+      }
+      return const Right([]);
     } catch (e) {
       if (e is Failure) return Left(e);
       return Left(ServerFailure(errMessage: e.toString()));
@@ -36,10 +39,13 @@ class LevelSchedulesRepoImpl implements LevelSchedulesRepo {
         ApiPaths.getReservationsByLevelId,
         queryParameters: {'levelId': levelId},
       );
-      final List<LevelReservationModel> reservations = (response as List)
-          .map((e) => LevelReservationModel.fromJson(e))
-          .toList();
-      return Right(reservations);
+      if (response is List) {
+        final List<LevelReservationModel> reservations = response
+            .map((e) => LevelReservationModel.fromJson(e))
+            .toList();
+        return Right(reservations);
+      }
+      return const Right([]);
     } catch (e) {
       if (e is Failure) return Left(e);
       return Left(ServerFailure(errMessage: e.toString()));
@@ -50,10 +56,13 @@ class LevelSchedulesRepoImpl implements LevelSchedulesRepo {
   Future<Either<Failure, List<LevelReservationModel>>> getMidtermSchedules() async {
     try {
       final response = await apiService.get('api/ExamSchedules/GetMidExamSchedule');
-      final List<LevelReservationModel> reservations = (response as List)
-          .map((e) => _mapExamToReservation(ExamScheduleModel.fromJson(e)))
-          .toList();
-      return Right(reservations);
+      if (response is List) {
+        final List<LevelReservationModel> reservations = response
+            .map((e) => _mapExamToReservation(ExamScheduleModel.fromJson(e)))
+            .toList();
+        return Right(reservations);
+      }
+      return const Right([]);
     } catch (e) {
       if (e is Failure) return Left(e);
       return Left(ServerFailure(errMessage: e.toString()));
@@ -64,10 +73,13 @@ class LevelSchedulesRepoImpl implements LevelSchedulesRepo {
   Future<Either<Failure, List<LevelReservationModel>>> getFinalSchedules() async {
     try {
       final response = await apiService.get('api/ExamSchedules/GetFinalExamSchedule');
-      final List<LevelReservationModel> reservations = (response as List)
-          .map((e) => _mapExamToReservation(ExamScheduleModel.fromJson(e)))
-          .toList();
-      return Right(reservations);
+      if (response is List) {
+        final List<LevelReservationModel> reservations = response
+            .map((e) => _mapExamToReservation(ExamScheduleModel.fromJson(e)))
+            .toList();
+        return Right(reservations);
+      }
+      return const Right([]);
     } catch (e) {
       if (e is Failure) return Left(e);
       return Left(ServerFailure(errMessage: e.toString()));

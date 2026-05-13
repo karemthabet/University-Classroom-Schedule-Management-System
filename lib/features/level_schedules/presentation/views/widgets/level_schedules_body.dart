@@ -196,9 +196,20 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                     }
 
                     if (widget.reservationType == 3 || widget.reservationType == 4) {
-                      final key = _getOrTableKey(0); // Single table for exams
-                      
+                      final key = _getOrTableKey(0);
                       final reservationsToShow = displayedReservations;
+
+                      if (reservationsToShow.isEmpty) {
+                        return SliverFillRemaining(
+                          child: EmptyStateWidget(
+                            title: l10n.noSchedulesFound,
+                            description: widget.reservationType == 4 
+                                ? 'لا توجد جداول امتحانات نهائية متاحة حالياً.' 
+                                : 'لا توجد جداول امتحانات ميد تيرم متاحة حالياً.',
+                            icon: Icons.event_busy_rounded,
+                          ),
+                        );
+                      }
 
                       return SliverToBoxAdapter(
                         child: Padding(
@@ -854,6 +865,20 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     return colors[hash.abs() % colors.length];
   }
 
+  Color _getLevelColor(int? levelId) {
+    if (levelId == null) return Colors.white;
+    final List<Color> colors = [
+      const Color(0xFFDCFCE7), // Mint Green
+      const Color(0xFFE0F2FE), // Sky Blue
+      const Color(0xFFFEF9C3), // Soft Yellow
+      const Color(0xFFFFEDD5), // Soft Orange
+      const Color(0xFFF3E8FF), // Soft Purple
+      const Color(0xFFFCE7F3), // Soft Pink
+      const Color(0xFFE2E8F0), // Slate Gray
+    ];
+    return colors[levelId % colors.length];
+  }
+
   Widget _buildExamTableWithScroll(List<LevelReservationModel> reservations, List<Map<String, dynamic>> days, AppLocalizations l10n, {GlobalKey? tableKey}) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -868,58 +893,50 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
   }
 
   Widget _buildExamTable(List<LevelReservationModel> reservations, List<Map<String, dynamic>> days, AppLocalizations l10n) {
-    // Group by Date/Day
-    final Map<String, List<LevelReservationModel>> groupedByDay = {};
-    for (final res in reservations) {
-      final key = res.customDate ?? res.dayName;
-      groupedByDay.putIfAbsent(key, () => []).add(res);
-    }
+    // Get Unique Dates for Columns (Sorted chronological)
+    final List<String> sortedDates = reservations
+        .map((r) => r.customDate ?? r.dayName)
+        .toSet()
+        .toList()
+        ..sort((a, b) {
+           try {
+             final aDate = a.split(' ').last;
+             final bDate = b.split(' ').last;
+             final aParts = aDate.split('/');
+             final bParts = bDate.split('/');
+             if (aParts.length == 3 && bParts.length == 3) {
+                final aVal = int.parse(aParts[2]) * 10000 + int.parse(aParts[1]) * 100 + int.parse(aParts[0]);
+                final bVal = int.parse(bParts[2]) * 10000 + int.parse(bParts[1]) * 100 + int.parse(bParts[0]);
+                return aVal.compareTo(bVal);
+             }
+             return a.compareTo(b);
+           } catch (e) {
+             return a.compareTo(b);
+           }
+        });
 
-    final List<String> sortedDayKeys = groupedByDay.keys.toList();
-
-    // Group rows by Day and Level to handle multiple levels in one day
+    // Get Unique (Time Slot + Level) for Rows
     final List<Map<String, dynamic>> rowDefinitions = [];
-    for (final dayKey in sortedDayKeys) {
-      final dayReservations = groupedByDay[dayKey]!;
-      final Map<int, List<LevelReservationModel>> levelsInDay = {};
-      for (final r in dayReservations) {
-        levelsInDay.putIfAbsent(r.levelId ?? 0, () => []).add(r);
-      }
-      
-      for (final levelId in levelsInDay.keys) {
+    final Set<String> uniqueRows = {};
+
+    for (final res in reservations) {
+      final timeRange = '${res.customStartTime ?? "9:00"} - ${res.customEndTime ?? "11:00"}';
+      if (!uniqueRows.contains(timeRange)) {
+        uniqueRows.add(timeRange);
         rowDefinitions.add({
-          'dayKey': dayKey,
-          'levelId': levelId,
-          'levelName': levelsInDay[levelId]!.first.levelName,
-          'reservations': levelsInDay[levelId],
+          'timeRange': timeRange,
         });
       }
     }
+    
+    rowDefinitions.sort((a, b) => a['timeRange'].compareTo(b['timeRange']));
 
-    const double dayColWidth = 140.0;
-    const double slotWidth = 220.0;
-    const double headerHeight = 70.0;
+    const double sideHeaderWidth = 160.0;
+    const double dateColWidth = 220.0;
+    const double headerHeight = 90.0;
     const double rowHeight = 180.0;
 
-    // Define standard slot labels
-    final Map<int, String> slotLabels = {
-      1: '9:00 - 10:00',
-      2: '10:25 - 11:25',
-      3: '11:50 - 12:50',
-      4: '1:15 - 2:15',
-      5: '2:40 - 3:40',
-    };
-
-    // Identify which slots are actually used across ALL reservations
-    final Set<int> usedSlotIds = reservations
-        .map((r) => r.startTimeSlotId)
-        .whereType<int>()
-        .toSet();
-    
-    // Sort them to keep chronological order
-    final List<int> activeSlotIds = usedSlotIds.toList()..sort();
-
-    final double totalWidth = dayColWidth + (slotWidth * activeSlotIds.length);
+    final double totalWidth = sideHeaderWidth + (dateColWidth * sortedDates.length);
 
     return Container(
       width: totalWidth,
@@ -929,82 +946,80 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
       ),
       child: Column(
         children: [
-          // ================== HEADER ROW (Dynamic Slots) ==================
           Row(
             children: [
-              _buildExamHeaderCell(l10n.examTiming, dayColWidth, headerHeight, isGrey: false, isBold: true),
-              ...activeSlotIds.map((id) => 
-                _buildExamHeaderCell(slotLabels[id] ?? '---', slotWidth, headerHeight)
-              ).toList(),
+              _buildFinalCornerHeader(sideHeaderWidth, headerHeight),
+              ...sortedDates.map((date) => Container(
+                width: dateColWidth,
+                height: headerHeight,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1E293B),
+                  border: Border.all(color: Colors.black, width: 1.5),
+                ),
+                alignment: Alignment.center,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      _getDayName(date),
+                      style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 16.sp, color: Colors.white),
+                    ),
+                    Text(
+                      _getDatePart(date),
+                      style: GoogleFonts.cairo(fontWeight: FontWeight.w700, fontSize: 14.sp, color: Colors.white.withOpacity(0.7)),
+                    ),
+                  ],
+                ),
+              )).toList(),
             ],
           ),
-          // ================== DAY ROWS ==================
-          ...List.generate(rowDefinitions.length, (index) {
-            final row = rowDefinitions[index];
-            final String dayKey = row['dayKey'];
-            final List<LevelReservationModel> rowRes = row['reservations'];
-
-            final bool isFirstInDay = rowDefinitions.indexWhere((r) => r['dayKey'] == dayKey) == index;
-            final int daySpan = rowDefinitions.where((r) => r['dayKey'] == dayKey).length;
+          ...rowDefinitions.asMap().entries.map((entry) {
+            final rowIndex = entry.key;
+            final row = entry.value;
 
             return Row(
               children: [
-                // Day Column (Only once per day span)
-                if (isFirstInDay)
-                  Container(
-                    width: dayColWidth,
-                    height: rowHeight * daySpan,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF2F2F2),
-                      border: Border.all(color: Colors.black, width: 1.5),
+                Container(
+                  width: sideHeaderWidth,
+                  height: rowHeight,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF8FAFC),
+                    border: Border.all(color: Colors.black, width: 1.5),
+                  ),
+                  child: Center(
+                    child: Container(
+                      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1E293B),
+                        borderRadius: BorderRadius.circular(10.r),
+                      ),
+                      child: Text(
+                        row['timeRange'],
+                        style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 14.sp, color: Colors.white),
+                      ),
                     ),
-                    alignment: Alignment.center,
-                    padding: EdgeInsets.all(8.r),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          _getDayName(dayKey),
-                          textAlign: TextAlign.center,
-                          style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 16.sp, color: Colors.black),
-                        ),
-                        4.h.ph,
-                        Text(
-                          _getDatePart(dayKey),
-                          textAlign: TextAlign.center,
-                          style: GoogleFonts.cairo(fontWeight: FontWeight.w700, fontSize: 14.sp, color: Colors.black),
-                        ),
-                      ],
-                    ),
-                  )
-                else
-                  const SizedBox.shrink(),
-
-                // Active Slots only
-                ...activeSlotIds.map((slotId) {
-                  final resList = rowRes.where((r) => r.startTimeSlotId == slotId).toList();
-                  
-                  // Use activeSlotIds index for alternating color consistency
-                  final int slotDisplayIdx = activeSlotIds.indexOf(slotId);
-                  final bool isYellow = (index + slotDisplayIdx) % 2 == 0;
-                  final Color bgColor = isYellow ? const Color(0xFFFFFF00) : const Color(0xFFD9E1F2);
+                  ),
+                ),
+                ...sortedDates.map((date) {
+                  final resList = reservations.where((r) =>
+                    (r.customDate ?? r.dayName) == date &&
+                    '${r.customStartTime ?? "9:00"} - ${r.customEndTime ?? "11:00"}' == row['timeRange']
+                  ).toList();
 
                   return Container(
-                    width: slotWidth,
+                    width: dateColWidth,
                     height: rowHeight,
                     decoration: BoxDecoration(
-                      color: resList.isEmpty ? Colors.white : bgColor,
+                      color: Colors.white,
                       border: Border.all(color: Colors.black, width: 1.5),
                     ),
                     alignment: Alignment.center,
-                    child: resList.isEmpty 
-                      ? null 
-                      : _buildExamCardContent(resList),
+                    child: resList.isEmpty ? null : _buildExamCardContent(resList),
                   );
                 }).toList(),
               ],
             );
-          }),
+          }).toList(),
         ],
       ),
     );
@@ -1030,60 +1045,47 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     return '';
   }
 
-  Widget _buildExamHeaderCell(String label, double w, double h, {bool isGrey = true, bool isBold = false}) {
-    return Container(
-      width: w,
-      height: h,
-      decoration: BoxDecoration(
-        color: isGrey ? const Color(0xFFF2F2F2) : Colors.white,
-        border: Border.all(color: Colors.black, width: 1.5),
-      ),
-      alignment: Alignment.center,
-      child: Text(
-        label,
-        style: GoogleFonts.cairo(
-          fontWeight: FontWeight.w900,
-          fontSize: 18.sp,
-          color: Colors.black,
-        ),
-      ),
-    );
-  }
+
 
   Widget _buildExamCardContent(List<LevelReservationModel> reservations) {
     if (reservations.isEmpty) return const SizedBox.shrink();
     
     return Padding(
-      padding: EdgeInsets.all(8.r),
+      padding: EdgeInsets.all(6.r),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: reservations.map((res) {
           final isLast = reservations.last == res;
-          return Column(
-            children: [
-              Text(
-                res.levelName,
-                textAlign: TextAlign.center,
-                style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 13.sp, color: Colors.black),
-              ),
-              2.h.ph,
-              Text(
-                res.subjectName,
-                textAlign: TextAlign.center,
-                style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 12.sp, color: Colors.black),
-              ),
-              2.h.ph,
-              Text(
-                '(${res.registeredStudentsCount}) ${res.hallName}',
-                textAlign: TextAlign.center,
-                style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 11.sp, color: const Color(0xFF475569)),
-              ),
-              if (!isLast) ...[
-                6.h.ph,
-                const Divider(color: Colors.black26, thickness: 1),
-                6.h.ph,
+          return Container(
+            margin: EdgeInsets.only(bottom: isLast ? 0 : 4.h),
+            padding: EdgeInsets.all(8.r),
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: _getLevelColor(res.levelId),
+              borderRadius: BorderRadius.circular(8.r),
+              border: Border.all(color: Colors.black12),
+            ),
+            child: Column(
+              children: [
+                Text(
+                  res.levelName,
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 13.sp, color: Colors.black),
+                ),
+                2.h.ph,
+                Text(
+                  res.subjectName,
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 12.sp, color: Colors.black),
+                ),
+                2.h.ph,
+                Text(
+                  '(${res.registeredStudentsCount}) ${res.hallName}',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 11.sp, color: const Color(0xFF475569)),
+                ),
               ],
-            ],
+            ),
           );
         }).toList(),
       ),
@@ -1156,13 +1158,10 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
 
     for (final res in reservations) {
       final timeRange = '${res.customStartTime ?? "9:00"} - ${res.customEndTime ?? "11:00"}';
-      final rowKey = '$timeRange|${res.levelId}|${res.levelName}';
-      if (!uniqueRows.contains(rowKey)) {
-        uniqueRows.add(rowKey);
+      if (!uniqueRows.contains(timeRange)) {
+        uniqueRows.add(timeRange);
         rowDefinitions.add({
           'timeRange': timeRange,
-          'levelId': res.levelId,
-          'levelName': res.levelName,
         });
       }
     }
@@ -1172,7 +1171,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     const double sideHeaderWidth = 160.0;
     const double dateColWidth = 220.0;
     const double headerHeight = 90.0;
-    const double rowHeight = 160.0;
+    const double rowHeight = 180.0;
 
     final double totalWidth = sideHeaderWidth + (dateColWidth * sortedDates.length);
 
@@ -1195,7 +1194,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                 width: dateColWidth,
                 height: headerHeight,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF2F2F2),
+                  color: const Color(0xFF1E293B),
                   border: Border.all(color: Colors.black, width: 1.5),
                 ),
                 alignment: Alignment.center,
@@ -1204,11 +1203,11 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                   children: [
                     Text(
                       _getDayName(date),
-                      style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 16.sp, color: Colors.black),
+                      style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 16.sp, color: Colors.white),
                     ),
                     Text(
                       _getDatePart(date),
-                      style: GoogleFonts.cairo(fontWeight: FontWeight.w700, fontSize: 14.sp, color: const Color(0xFF475569)),
+                      style: GoogleFonts.cairo(fontWeight: FontWeight.w700, fontSize: 14.sp, color: Colors.white.withOpacity(0.7)),
                     ),
                   ],
                 ),
@@ -1222,36 +1221,37 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
 
             return Row(
               children: [
-                // Side Header (Level + Time)
+                // Side Header (Time Only)
                 Container(
                   width: sideHeaderWidth,
                   height: rowHeight,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF2F2F2),
+                    color: const Color(0xFFF8FAFC),
                     border: Border.all(color: Colors.black, width: 1.5),
                   ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        row['levelName'],
-                        textAlign: TextAlign.center,
-                        style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 16.sp, color: Colors.black),
+                  child: Center(
+                    child: Container(
+                      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1E293B),
+                        borderRadius: BorderRadius.circular(10.r),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
                       ),
-                      8.h.ph,
-                      Container(
-                        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-                        decoration: BoxDecoration(
+                      child: Text(
+                        row['timeRange'],
+                        style: GoogleFonts.cairo(
+                          fontWeight: FontWeight.w900, 
+                          fontSize: 14.sp, 
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(8.r),
-                          border: Border.all(color: Colors.black12),
-                        ),
-                        child: Text(
-                          row['timeRange'],
-                          style: GoogleFonts.cairo(fontWeight: FontWeight.w800, fontSize: 12.sp, color: const Color(0xFF1E293B)),
                         ),
                       ),
-                    ],
+                    ),
                   ),
                 ),
 
@@ -1259,18 +1259,14 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                 ...sortedDates.map((date) {
                   final resList = reservations.where((r) =>
                     (r.customDate ?? r.dayName) == date &&
-                    '${r.customStartTime ?? "9:00"} - ${r.customEndTime ?? "11:00"}' == row['timeRange'] &&
-                    r.levelId == row['levelId']
+                    '${r.customStartTime ?? "9:00"} - ${r.customEndTime ?? "11:00"}' == row['timeRange']
                   ).toList();
-
-                  final bool isEven = (rowIndex + sortedDates.indexOf(date)) % 2 == 0;
-                  final Color bgColor = isEven ? const Color(0xFFD9E1F2) : const Color(0xFFD1FAE5);
 
                   return Container(
                     width: dateColWidth,
                     height: rowHeight,
                     decoration: BoxDecoration(
-                      color: resList.isEmpty ? Colors.white : bgColor,
+                      color: Colors.white,
                       border: Border.all(color: Colors.black, width: 1.5),
                     ),
                     alignment: Alignment.center,
@@ -1290,35 +1286,17 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
       width: w,
       height: h,
       decoration: BoxDecoration(
-        color: const Color(0xFFF2F2F2),
+        color: const Color(0xFF1E293B),
         border: Border.all(color: Colors.black, width: 1.5),
       ),
-      child: Stack(
-        children: [
-          // Diagonal Line (Top-Right to Bottom-Left for RTL)
-          CustomPaint(
-            size: Size(w, h),
-            painter: DiagonalLinePainter(),
-          ),
-          // Top Left text
-          Positioned(
-            left: 10.w,
-            top: 8.h,
-            child: Text(
-              AppLocalizations.of(context)!.examTiming,
-              style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 15.sp, color: Colors.black),
-            ),
-          ),
-          // Bottom Right text
-          Positioned(
-            right: 10.w,
-            bottom: 8.h,
-            child: Text(
-              AppLocalizations.of(context)!.levelTitle,
-              style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 15.sp, color: Colors.black),
-            ),
-          ),
-        ],
+      alignment: Alignment.center,
+      child: Text(
+        AppLocalizations.of(context)!.examTiming,
+        style: GoogleFonts.cairo(
+          fontWeight: FontWeight.w900, 
+          fontSize: 18.sp, 
+          color: Colors.white,
+        ),
       ),
     );
   }

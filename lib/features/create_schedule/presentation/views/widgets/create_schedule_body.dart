@@ -724,6 +724,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
       DayModel(id: 4, name: l10n.tuesday),
       DayModel(id: 5, name: l10n.wednesday),
       DayModel(id: 6, name: l10n.thursday),
+      DayModel(id: 7, name: l10n.friday),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -739,34 +740,52 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
         12.h.ph,
         BlocBuilder<CreateScheduleCubit, CreateScheduleState>(
           builder: (context, state) {
-            return Wrap(
-              spacing: 12.w,
-              runSpacing: 12.h,
-              children: days.map((day) {
-                final isSelected = state.dayId == day.id;
-                return ChoiceChip(
-                  label: Text(
-                    day.name,
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: 12.w,
+                  runSpacing: 12.h,
+                  children: days.map((day) {
+                    final isSelected = state.dayId == day.id;
+                    return ChoiceChip(
+                      label: Text(
+                        day.name,
+                        style: GoogleFonts.cairo(
+                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                        ),
+                      ),
+                      selected: isSelected,
+                      onSelected: state.customDate != null
+                          ? null
+                          : (_) => context.read<CreateScheduleCubit>().updateDayId(day.id),
+                      selectedColor: const Color(0xFF12527F),
+                      labelStyle: TextStyle(
+                        color: isSelected ? Colors.white : const Color(0xFF64748B),
+                      ),
+                      backgroundColor: const Color(0xFFF8FAFC),
+                      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10.r),
+                        side: BorderSide(
+                          color: isSelected ? const Color(0xFF12527F) : const Color(0xFFE2E8F0),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+                if (state.customDate != null) ...[
+                  8.h.ph,
+                  Text(
+                    'تم تحديد اليوم تلقائياً بناءً على التاريخ المختار',
                     style: GoogleFonts.cairo(
-                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                      fontSize: 12.sp,
+                      color: const Color(0xFF12527F),
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                  selected: isSelected,
-                  onSelected: (_) => context.read<CreateScheduleCubit>().updateDayId(day.id),
-                  selectedColor: const Color(0xFF12527F),
-                  labelStyle: TextStyle(
-                    color: isSelected ? Colors.white : const Color(0xFF64748B),
-                  ),
-                  backgroundColor: const Color(0xFFF8FAFC),
-                  padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10.r),
-                    side: BorderSide(
-                      color: isSelected ? const Color(0xFF12527F) : const Color(0xFFE2E8F0),
-                    ),
-                  ),
-                );
-              }).toList(),
+                ],
+              ],
             );
           },
         ),
@@ -1725,6 +1744,8 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
         return l10n.wednesday;
       case 6:
         return l10n.thursday;
+      case 7:
+        return l10n.friday;
       default:
         return '--';
     }

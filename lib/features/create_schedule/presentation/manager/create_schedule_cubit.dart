@@ -67,7 +67,26 @@ class CreateScheduleCubit extends Cubit<CreateScheduleState> {
   void updateLevel(int val) => emit(state.copyWith(levelId: val));
   void updateCustomStartTime(String val) => emit(state.copyWith(customStartTime: val));
   void updateCustomEndTime(String val) => emit(state.copyWith(customEndTime: val));
-  void updateCustomDate(String val) => emit(state.copyWith(customDate: val));
+  void updateCustomDate(String val) {
+    emit(state.copyWith(customDate: val));
+    try {
+      final date = DateTime.parse(val);
+      int dayId;
+      switch (date.weekday) {
+        case DateTime.saturday: dayId = 1; break;
+        case DateTime.sunday: dayId = 2; break;
+        case DateTime.monday: dayId = 3; break;
+        case DateTime.tuesday: dayId = 4; break;
+        case DateTime.wednesday: dayId = 5; break;
+        case DateTime.thursday: dayId = 6; break;
+        case DateTime.friday: dayId = 7; break;
+        default: dayId = 1;
+      }
+      updateDayId(dayId);
+    } catch (e) {
+      // Ignore parsing errors
+    }
+  }
   void updateRegisteredStudentsCount(int val) => emit(state.copyWith(registeredStudentsCount: val));
   
   void resetReservationType() => emit(state.copyWith(reservationType: -1));
@@ -204,6 +223,7 @@ class CreateScheduleCubit extends Cubit<CreateScheduleState> {
       case 4: return 'Tuesday';
       case 5: return 'Wednesday';
       case 6: return 'Thursday';
+      case 7: return 'Friday';
       default: return 'Saturday';
     }
   }

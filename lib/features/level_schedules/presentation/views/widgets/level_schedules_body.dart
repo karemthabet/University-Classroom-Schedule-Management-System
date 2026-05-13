@@ -164,7 +164,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                           ),
                           4.h.ph,
                           Text(
-                            'استعرض جداول المستويات الدراسية والقاعات',
+                            l10n.browseLevelSchedulesSubtitle,
                             style: GoogleFonts.cairo(
                               fontSize: 16.sp,
                               fontWeight: FontWeight.w400,
@@ -217,8 +217,8 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                           child: EmptyStateWidget(
                             title: l10n.noSchedulesFound,
                             description: widget.reservationType == 4 
-                                ? 'لا توجد جداول امتحانات نهائية متاحة حالياً.' 
-                                : 'لا توجد جداول امتحانات ميد تيرم متاحة حالياً.',
+                                ? l10n.noFinalExamsFound 
+                                : l10n.noMidtermExamsFound,
                             icon: Icons.event_busy_rounded,
                           ),
                         );
@@ -231,7 +231,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              _buildLevelHeader(widget.title ?? 'جدول الامتحانات', key),
+                              _buildLevelHeader(widget.title ?? l10n.examScheduleTable, key, l10n),
                               32.h.ph,
                               widget.reservationType == 4
                                   ? _buildFinalExamTableWithScroll(reservationsToShow, localizedDays, l10n, tableKey: key)
@@ -247,7 +247,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                       return SliverFillRemaining(
                         child: EmptyStateWidget(
                           title: l10n.noSchedulesFound,
-                          description: 'لا توجد جداول متاحة حالياً لهذه الكلية.',
+                          description: l10n.noSchedulesFound,
                           icon: Icons.calendar_today_outlined,
                         ),
                       );
@@ -262,7 +262,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                         return SliverFillRemaining(
                           child: EmptyStateWidget(
                             title: l10n.noSchedulesFound,
-                            description: 'لا توجد حجوزات متاحة لهذا المستوى في الوقت الحالي.',
+                            description: l10n.noSchedulesFound,
                             icon: Icons.calendar_today_outlined,
                           ),
                         );
@@ -273,7 +273,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             _buildLevelHeader(
-                                facultyState.levels.firstWhere((l) => l.id == _selectedLevelId).name, key),
+                                facultyState.levels.firstWhere((l) => l.id == _selectedLevelId).name, key, l10n),
                             32.h.ph,
                             _buildTimetableWithScroll(filteredReservations, localizedDays, l10n, tableKey: key),
                           ],
@@ -292,7 +292,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                _buildLevelHeader(level.name, key),
+                                _buildLevelHeader(level.name, key, l10n),
                                 24.h.ph,
                                 if (levelReservations.isEmpty)
                                   EmptyStateWidget(
@@ -338,7 +338,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     );
   }
 
-  Widget _buildLevelHeader(String name, GlobalKey key) {
+  Widget _buildLevelHeader(String name, GlobalKey key, AppLocalizations l10n) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -364,7 +364,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
             fileName: 'Schedule_$name.pdf',
           ),
           icon: const Icon(Icons.picture_as_pdf_rounded, size: 20),
-          label: Text('تحميل PDF', style: GoogleFonts.cairo(fontWeight: FontWeight.w700)),
+          label: Text(l10n.downloadPdf, style: GoogleFonts.cairo(fontWeight: FontWeight.w700)),
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFFE11D48),
             foregroundColor: Colors.white,
@@ -604,7 +604,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
           child: Row(
             children: [
               _buildHeaderCell(l10n.day, dayW, 60, color: const Color(0xFF0F172A), textColor: Colors.white),
-              _buildHeaderCell('المجموعة', groupW, 60, color: const Color(0xFF0F172A), textColor: Colors.white),
+              _buildHeaderCell(l10n.group, groupW, 60, color: const Color(0xFF0F172A), textColor: Colors.white),
             ],
           ),
         ),

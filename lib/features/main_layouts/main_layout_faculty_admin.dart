@@ -334,7 +334,7 @@ class _SidebarFacultyAdminState extends State<SidebarFacultyAdmin> {
                   ),
                   8.w.pw,
                   Text(
-                    'تبديل النظام',
+                    AppLocalizations.of(context)!.switchSystem,
                     style: GoogleFonts.cairo(
                       fontWeight: FontWeight.w500,
                       fontSize: 13.sp,

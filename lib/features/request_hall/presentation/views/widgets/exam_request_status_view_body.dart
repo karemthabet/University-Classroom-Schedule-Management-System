@@ -46,6 +46,7 @@ class _ExamRequestStatusViewBodyState extends State<ExamRequestStatusViewBody> w
   }
 
   Future<void> _loadRequests() async {
+    final l10n = AppLocalizations.of(context)!;
     setState(() => _isLoading = true);
     try {
       final results = await Future.wait([
@@ -64,7 +65,7 @@ class _ExamRequestStatusViewBodyState extends State<ExamRequestStatusViewBody> w
     } catch (e) {
       if (mounted) {
         setState(() => _isLoading = false);
-        AppSnackBar.error(context, 'فشل في تحميل طلبات الامتحانات');
+        AppSnackBar.error(context, l10n.failedToLoadExamRequests);
       }
     }
   }
@@ -138,14 +139,14 @@ class _ExamRequestStatusViewBodyState extends State<ExamRequestStatusViewBody> w
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'حالة طلبات الامتحانات',
+                              l10n.examRequestsStatus,
                               style: GoogleFonts.cairo(fontSize: 32, fontWeight: FontWeight.w900, color: Colors.white, height: 1.1),
                             ),
-                            const SizedBox(height: 4),
-                            Text(
-                              'تتبع حالة طلبات حجز القاعات للامتحانات الخاصة بك',
-                              style: GoogleFonts.cairo(fontSize: 16, fontWeight: FontWeight.w400, color: Colors.white.withOpacity(0.7)),
-                            ),
+                              const SizedBox(height: 4),
+                              Text(
+                                l10n.trackYourExamRequestsStatus,
+                                style: GoogleFonts.cairo(fontSize: 16, fontWeight: FontWeight.w400, color: Colors.white.withOpacity(0.7)),
+                              ),
                           ],
                         ),
                         const Spacer(),
@@ -177,13 +178,13 @@ class _ExamRequestStatusViewBodyState extends State<ExamRequestStatusViewBody> w
                   physics: const BouncingScrollPhysics(),
                   child: Row(
                     children: [
-                      _buildFilterChip('الكل', 'all', totalRequests),
+                      _buildFilterChip(l10n.all, 'all', totalRequests),
                       const SizedBox(width: 12),
-                      _buildFilterChip('قيد المراجعة', 'pending', pendingRequests),
+                      _buildFilterChip(l10n.pendingReview, 'pending', pendingRequests),
                       const SizedBox(width: 12),
-                      _buildFilterChip('تم القبول', 'assigned', assignedRequests),
+                      _buildFilterChip(l10n.accepted, 'assigned', assignedRequests),
                       const SizedBox(width: 12),
-                      _buildFilterChip('مرفوض', 'rejected', rejectedRequests),
+                      _buildFilterChip(l10n.rejected, 'rejected', rejectedRequests),
                     ],
                   ),
                 ),
@@ -209,10 +210,10 @@ class _ExamRequestStatusViewBodyState extends State<ExamRequestStatusViewBody> w
 
   Widget _buildStatsCards(bool isSmallScreen, AppLocalizations l10n) {
     final stats = [
-      {'label': 'الإجمالي', 'count': totalRequests, 'icon': Icons.layers_rounded, 'color': const Color(0xFF12527F)},
-      {'label': 'قيد المراجعة', 'count': pendingRequests, 'icon': Icons.pending_actions_rounded, 'color': const Color(0xFFF59E0B)},
-      {'label': 'تم القبول', 'count': assignedRequests, 'icon': Icons.check_circle_rounded, 'color': const Color(0xFF10B981)},
-      {'label': 'المرفوضة', 'count': rejectedRequests, 'icon': Icons.cancel_rounded, 'color': const Color(0xFFE11D48)},
+      {'label': l10n.total, 'count': totalRequests, 'icon': Icons.layers_rounded, 'color': const Color(0xFF12527F)},
+      {'label': l10n.pendingReview, 'count': pendingRequests, 'icon': Icons.pending_actions_rounded, 'color': const Color(0xFFF59E0B)},
+      {'label': l10n.accepted, 'count': assignedRequests, 'icon': Icons.check_circle_rounded, 'color': const Color(0xFF10B981)},
+      {'label': l10n.rejected, 'count': rejectedRequests, 'icon': Icons.cancel_rounded, 'color': const Color(0xFFE11D48)},
     ];
 
     return Wrap(
@@ -315,21 +316,22 @@ class _ExamRequestStatusViewBodyState extends State<ExamRequestStatusViewBody> w
   }
 
   Widget _buildExamRequestCard(ExamRequestStatusModel request) {
+    final l10n = AppLocalizations.of(context)!;
     Color statusColor;
     String statusText;
     IconData statusIcon;
 
     if (request.status == 0) {
       statusColor = const Color(0xFFF59E0B);
-      statusText = 'قيد المراجعة';
+      statusText = l10n.pendingReview;
       statusIcon = Icons.schedule_rounded;
     } else if (request.status == 1) {
       statusColor = const Color(0xFF10B981);
-      statusText = 'تم القبول';
+      statusText = l10n.accepted;
       statusIcon = Icons.check_circle_rounded;
     } else {
       statusColor = const Color(0xFFE11D48);
-      statusText = 'مرفوض';
+      statusText = l10n.rejected;
       statusIcon = Icons.cancel_rounded;
     }
 
@@ -371,7 +373,7 @@ class _ExamRequestStatusViewBodyState extends State<ExamRequestStatusViewBody> w
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(request.courseName, style: GoogleFonts.cairo(fontSize: 18, fontWeight: FontWeight.w800, color: const Color(0xFF0F172A))),
-                                  Text(request.examType == 0 ? 'امتحان ميد تيرم' : 'امتحان فاينل', style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
+                                  Text(request.examType == 0 ? l10n.midterm : l10n.finalExam, style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
                                 ],
                               ),
                             ],
@@ -385,15 +387,15 @@ class _ExamRequestStatusViewBodyState extends State<ExamRequestStatusViewBody> w
                         children: [
                           Row(
                             children: [
-                              Expanded(child: _buildDetailItem(Icons.event_note_rounded, 'اليوم والتاريخ', '${request.dayName} - ${DateFormat('yyyy/MM/dd').format(request.examDate)}')),
-                              Expanded(child: _buildDetailItem(Icons.access_time_filled_rounded, 'فترة الامتحان', '${request.startTime} - ${request.endTime}')),
+                              Expanded(child: _buildDetailItem(Icons.event_note_rounded, l10n.dayAndDate, '${request.dayName} - ${DateFormat('yyyy/MM/dd').format(request.examDate)}')),
+                              Expanded(child: _buildDetailItem(Icons.access_time_filled_rounded, l10n.examPeriod, '${request.startTime} - ${request.endTime}')),
                             ],
                           ),
                           const SizedBox(height: 20),
                           Row(
                             children: [
-                              Expanded(child: _buildDetailItem(Icons.school_rounded, 'المستوى', request.levelName)),
-                              Expanded(child: _buildDetailItem(Icons.groups_rounded, 'عدد الطلاب', '${request.registeredStudentsCount} طالب')),
+                              Expanded(child: _buildDetailItem(Icons.school_rounded, l10n.level, request.levelName)),
+                              Expanded(child: _buildDetailItem(Icons.groups_rounded, l10n.expectedStudentCount, '${request.registeredStudentsCount} ${l10n.students}')),
                             ],
                           ),
                         ],
@@ -408,14 +410,14 @@ class _ExamRequestStatusViewBodyState extends State<ExamRequestStatusViewBody> w
                             _buildActionButton(
                               onTap: () => _showDeleteConfirmDialog(request.id),
                               icon: Icons.delete_outline_rounded,
-                              label: 'حذف',
+                              label: l10n.delete,
                               color: const Color(0xFFE11D48),
                             ),
                             const SizedBox(width: 12),
                             _buildActionButton(
                               onTap: () => _showEditDialog(request),
                               icon: Icons.edit_outlined,
-                              label: 'تعديل',
+                              label: l10n.edit,
                               color: const Color(0xFF12527F),
                             ),
                           ],
@@ -432,7 +434,7 @@ class _ExamRequestStatusViewBodyState extends State<ExamRequestStatusViewBody> w
                               const Icon(Icons.info_outline_rounded, color: Color(0xFFB91C1C), size: 20),
                               const SizedBox(width: 12),
                               Expanded(
-                                child: Text('سبب الرفض: ${request.rejectionReason}', style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.w600, color: const Color(0xFFB91C1C))),
+                                child: Text('${l10n.rejectionReasonLabel}${request.rejectionReason}', style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.w600, color: const Color(0xFFB91C1C))),
                               ),
                             ],
                           ),
@@ -450,7 +452,7 @@ class _ExamRequestStatusViewBodyState extends State<ExamRequestStatusViewBody> w
                               Icon(Icons.history_rounded, size: 14, color: const Color(0xFF94A3B8)),
                               const SizedBox(width: 6),
                               Text(
-                                'تاريخ الطلب: ${DateFormat('yyyy/MM/dd').format(request.createdAt)}',
+                                '${l10n.requestDateLabel}${DateFormat('yyyy/MM/dd').format(request.createdAt)}',
 
                                 style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.w600, color: const Color(0xFF94A3B8)),
                               ),
@@ -521,15 +523,16 @@ class _ExamRequestStatusViewBodyState extends State<ExamRequestStatusViewBody> w
 
   // ========== Delete Action ==========
   Future<void> _showDeleteConfirmDialog(int requestId) async {
+    final l10n = AppLocalizations.of(context)!;
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('حذف الطلب', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
-        content: Text('هل أنت متأكد من رغبتك في حذف هذا الطلب؟', style: GoogleFonts.cairo()),
+        title: Text(l10n.deleteRequest, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+        content: Text(l10n.deleteRequestConfirmation, style: GoogleFonts.cairo()),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text('إلغاء', style: GoogleFonts.cairo())),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: Text('حذف', style: GoogleFonts.cairo(color: Colors.red, fontWeight: FontWeight.bold))),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel, style: GoogleFonts.cairo())),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.delete, style: GoogleFonts.cairo(color: Colors.red, fontWeight: FontWeight.bold))),
         ],
       ),
     );
@@ -538,17 +541,18 @@ class _ExamRequestStatusViewBodyState extends State<ExamRequestStatusViewBody> w
       try {
         final success = await _requestsService.deleteExamRequest(requestId);
         if (success && mounted) {
-          AppSnackBar.success(context, 'تم حذف الطلب بنجاح');
+          AppSnackBar.success(context, l10n.requestDeletedSuccessfully);
           _loadRequests();
         }
       } catch (e) {
-        if (mounted) AppSnackBar.error(context, 'فشل في حذف الطلب');
+        if (mounted) AppSnackBar.error(context, l10n.failedToDeleteRequest);
       }
     }
   }
 
   // ========== Edit Action ==========
   void _showEditDialog(ExamRequestStatusModel request) {
+    final l10n = AppLocalizations.of(context)!;
     final parentContext = context; // Save page context
     showDialog(
       context: context,
@@ -561,11 +565,11 @@ class _ExamRequestStatusViewBodyState extends State<ExamRequestStatusViewBody> w
             try {
               final success = await _requestsService.updateExamRequest(requestId: request.id, request: updatedRequest);
               if (success && mounted) {
-                AppSnackBar.success(parentContext, 'تم تحديث الطلب بنجاح');
+                AppSnackBar.success(parentContext, l10n.requestUpdatedSuccessfully);
                 _loadRequests();
               }
             } catch (e) {
-              if (mounted) AppSnackBar.error(parentContext, 'فشل في تحديث الطلب');
+              if (mounted) AppSnackBar.error(parentContext, l10n.failedToUpdateRequest);
             }
           },
         ),
@@ -596,6 +600,7 @@ class _ExamRequestStatusViewBodyState extends State<ExamRequestStatusViewBody> w
   }
 
   Widget _buildEmptyState() {
+    final l10n = AppLocalizations.of(context)!;
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -606,8 +611,8 @@ class _ExamRequestStatusViewBodyState extends State<ExamRequestStatusViewBody> w
             child: const Icon(Icons.inbox_outlined, size: 64, color: const Color(0xFF94A3B8)),
           ),
           const SizedBox(height: 24),
-          Text('لا توجد طلبات حالياً', style: GoogleFonts.cairo(fontSize: 22, fontWeight: FontWeight.w800, color: const Color(0xFF1E293B))),
-          Text('سيتم عرض طلبات الامتحانات الخاصة بك هنا', style: GoogleFonts.cairo(fontSize: 16, color: const Color(0xFF64748B))),
+          Text(l10n.noRequestsCurrently, style: GoogleFonts.cairo(fontSize: 22, fontWeight: FontWeight.w800, color: const Color(0xFF1E293B))),
+          Text(l10n.examRequestsWillBeShownHere, style: GoogleFonts.cairo(fontSize: 16, color: const Color(0xFF64748B))),
         ],
       ),
     );

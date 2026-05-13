@@ -37,14 +37,14 @@ class _ExamRequestHallBodyState extends State<ExamRequestHallBody> {
   TimeOfDay? _endTime;
   final TextEditingController _studentsCountController = TextEditingController();
 
-  final List<Map<String, dynamic>> _days = [
-    {'id': 1, 'name': 'السبت', 'eng': 'Saturday'},
-    {'id': 2, 'name': 'الأحد', 'eng': 'Sunday'},
-    {'id': 3, 'name': 'الاثنين', 'eng': 'Monday'},
-    {'id': 4, 'name': 'الثلاثاء', 'eng': 'Tuesday'},
-    {'id': 5, 'name': 'الأربعاء', 'eng': 'Wednesday'},
-    {'id': 6, 'name': 'الخميس', 'eng': 'Thursday'},
-    {'id': 7, 'name': 'الجمعة', 'eng': 'Friday'},
+  List<Map<String, dynamic>> _getDays(AppLocalizations l10n) => [
+    {'id': 1, 'name': l10n.saturday, 'eng': 'Saturday'},
+    {'id': 2, 'name': l10n.sunday, 'eng': 'Sunday'},
+    {'id': 3, 'name': l10n.monday, 'eng': 'Monday'},
+    {'id': 4, 'name': l10n.tuesday, 'eng': 'Tuesday'},
+    {'id': 5, 'name': l10n.wednesday, 'eng': 'Wednesday'},
+    {'id': 6, 'name': l10n.thursday, 'eng': 'Thursday'},
+    {'id': 7, 'name': l10n.friday, 'eng': 'Friday'},
   ];
 
   List<TimeSlotModel> _timeSlots = [];
@@ -111,37 +111,37 @@ class _ExamRequestHallBodyState extends State<ExamRequestHallBody> {
                       child: Column(
                         children: [
                           _buildSelectionCard(
-                            title: 'بيانات الامتحان',
+                            title: l10n.examDetails,
                             icon: Icons.assignment_rounded,
                             child: Column(
                               children: [
-                                _buildTypeSelector(),
+                                _buildTypeSelector(l10n),
                                 24.h.ph,
-                                _buildLevelPicker(state),
+                                _buildLevelPicker(l10n, state),
                                 24.h.ph,
-                                _buildCourseDropdown(selectedLevel, state),
+                                _buildCourseDropdown(l10n, selectedLevel, state),
                               ],
                             ),
                           ),
                           24.h.ph,
                           _buildSelectionCard(
-                            title: 'الموعد والطلاب',
+                            title: l10n.timingAndStudents,
                             icon: Icons.calendar_month_rounded,
                             child: Column(
                               children: [
-                                _buildDatePicker(),
+                                _buildDatePicker(l10n),
                                 24.h.ph,
-                                _buildDayPicker(),
+                                _buildDayPicker(l10n),
                                 24.h.ph,
                                 Row(
                                   children: [
-                                    Expanded(child: _buildTimePickerField('من (البداية)', true)),
+                                    Expanded(child: _buildTimePickerField(l10n, l10n.startTimeLabel, true)),
                                     24.w.pw,
-                                    Expanded(child: _buildTimePickerField('إلى (النهاية)', false)),
+                                    Expanded(child: _buildTimePickerField(l10n, l10n.endTimeLabel, false)),
                                   ],
                                 ),
                                 24.h.ph,
-                                _buildStudentsField(),
+                                _buildStudentsField(l10n),
                               ],
                             ),
                           ),
@@ -188,11 +188,11 @@ class _ExamRequestHallBodyState extends State<ExamRequestHallBody> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'طلب قاعة امتحان',
+                l10n.examHallRequestTitle,
                 style: GoogleFonts.cairo(fontSize: 24.sp, fontWeight: FontWeight.bold, color: Colors.white),
               ),
               Text(
-                'قم بإدخال تفاصيل الميد تيرم أو الفاينل لحجز القاعات',
+                l10n.examHallRequestSubtitle,
                 style: GoogleFonts.cairo(fontSize: 14.sp, color: Colors.white.withOpacity(0.7)),
               ),
             ],
@@ -228,12 +228,12 @@ class _ExamRequestHallBodyState extends State<ExamRequestHallBody> {
     );
   }
 
-  Widget _buildTypeSelector() {
+  Widget _buildTypeSelector(AppLocalizations l10n) {
     return Row(
       children: [
-        _buildTypeOption(3, 'ميد تيرم (Mid-term)'),
+        _buildTypeOption(3, l10n.midterm),
         16.w.pw,
-        _buildTypeOption(4, 'فاينل (Final)'),
+        _buildTypeOption(4, l10n.finalExam),
       ],
     );
   }
@@ -265,11 +265,11 @@ class _ExamRequestHallBodyState extends State<ExamRequestHallBody> {
     );
   }
 
-  Widget _buildLevelPicker(FacultyManagementState state) {
+  Widget _buildLevelPicker(AppLocalizations l10n, FacultyManagementState state) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('المستوى الدراسي', style: GoogleFonts.cairo(fontSize: 14.sp, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
+        Text(l10n.level, style: GoogleFonts.cairo(fontSize: 14.sp, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
         12.h.ph,
         Wrap(
           spacing: 12.w,
@@ -299,16 +299,16 @@ class _ExamRequestHallBodyState extends State<ExamRequestHallBody> {
     );
   }
 
-  Widget _buildCourseDropdown(LevelModel? selectedLevel, FacultyManagementState state) {
+  Widget _buildCourseDropdown(AppLocalizations l10n, LevelModel? selectedLevel, FacultyManagementState state) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('المادة', style: GoogleFonts.cairo(fontSize: 14.sp, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
+        Text(l10n.subjects, style: GoogleFonts.cairo(fontSize: 14.sp, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
         12.h.ph,
         DropdownButtonHideUnderline(
           child: DropdownButton2<int>(
             isExpanded: true,
-            hint: Text('اختر المادة', style: GoogleFonts.cairo(fontSize: 14.sp, color: Colors.grey)),
+            hint: Text(l10n.chooseSubject, style: GoogleFonts.cairo(fontSize: 14.sp, color: Colors.grey)),
             items: (selectedLevel?.subjects ?? []).map((s) => DropdownMenuItem(
               value: s.id,
               child: Text(s.name, style: GoogleFonts.cairo(fontSize: 14.sp)),
@@ -326,11 +326,11 @@ class _ExamRequestHallBodyState extends State<ExamRequestHallBody> {
     );
   }
 
-  Widget _buildDatePicker() {
+  Widget _buildDatePicker(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('التاريخ واليوم', style: GoogleFonts.cairo(fontSize: 14.sp, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
+        Text(l10n.dayAndDate, style: GoogleFonts.cairo(fontSize: 14.sp, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
         12.h.ph,
         InkWell(
           onTap: () async {
@@ -355,7 +355,7 @@ class _ExamRequestHallBodyState extends State<ExamRequestHallBody> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  _selectedDate == null ? 'اختر التاريخ' : '${_selectedDate!.year}/${_selectedDate!.month}/${_selectedDate!.day}',
+                  _selectedDate == null ? l10n.chooseDate : '${_selectedDate!.year}/${_selectedDate!.month}/${_selectedDate!.day}',
                   style: GoogleFonts.cairo(fontSize: 14.sp, color: _selectedDate == null ? Colors.grey : Colors.black),
                 ),
                 const Icon(Icons.calendar_today_rounded, color: Color(0xFF64748B)),
@@ -367,17 +367,17 @@ class _ExamRequestHallBodyState extends State<ExamRequestHallBody> {
     );
   }
 
-  Widget _buildDayPicker() {
+  Widget _buildDayPicker(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('اليوم', style: GoogleFonts.cairo(fontSize: 14.sp, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
+        Text(l10n.dayLabel, style: GoogleFonts.cairo(fontSize: 14.sp, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
         12.h.ph,
         DropdownButtonHideUnderline(
           child: DropdownButton2<int>(
             isExpanded: true,
-            hint: Text('اختر اليوم', style: GoogleFonts.cairo(fontSize: 14.sp, color: Colors.grey)),
-            items: _days.map((d) => DropdownMenuItem(
+            hint: Text(l10n.selectDay, style: GoogleFonts.cairo(fontSize: 14.sp, color: Colors.grey)),
+            items: _getDays(l10n).map((d) => DropdownMenuItem(
               value: d['id'] as int,
               child: Text(d['name'] as String, style: GoogleFonts.cairo(fontSize: 14.sp)),
             )).toList(),
@@ -394,7 +394,7 @@ class _ExamRequestHallBodyState extends State<ExamRequestHallBody> {
     );
   }
 
-  Widget _buildTimePickerField(String label, bool isStart) {
+  Widget _buildTimePickerField(AppLocalizations l10n, String label, bool isStart) {
     final time = isStart ? _startTime : _endTime;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -422,7 +422,7 @@ class _ExamRequestHallBodyState extends State<ExamRequestHallBody> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  time == null ? 'اختر الوقت' : time.format(context),
+                  time == null ? l10n.chooseTime : time.format(context),
                   style: GoogleFonts.cairo(fontSize: 14.sp, color: time == null ? Colors.grey : Colors.black),
                 ),
                 const Icon(Icons.access_time_rounded, color: Color(0xFF64748B)),
@@ -434,17 +434,17 @@ class _ExamRequestHallBodyState extends State<ExamRequestHallBody> {
     );
   }
 
-  Widget _buildStudentsField() {
+  Widget _buildStudentsField(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('عدد مسجلين المقرر', style: GoogleFonts.cairo(fontSize: 14.sp, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
+        Text(l10n.registeredStudentsCount, style: GoogleFonts.cairo(fontSize: 14.sp, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
         12.h.ph,
         TextField(
           controller: _studentsCountController,
           keyboardType: TextInputType.number,
           decoration: InputDecoration(
-            hintText: 'أدخل عدد الطلاب المتوقع',
+            hintText: l10n.enterStudentCount,
             hintStyle: GoogleFonts.cairo(fontSize: 14.sp, color: Colors.grey),
             filled: true,
             fillColor: const Color(0xFFF8FAFC),
@@ -470,15 +470,15 @@ class _ExamRequestHallBodyState extends State<ExamRequestHallBody> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('ملخص الطلب', style: GoogleFonts.cairo(color: Colors.white, fontSize: 18.sp, fontWeight: FontWeight.bold)),
+          Text(l10n.requestSummary, style: GoogleFonts.cairo(color: Colors.white, fontSize: 18.sp, fontWeight: FontWeight.bold)),
           24.h.ph,
-          _buildSummaryItem('النوع', _reservationType == 3 ? 'ميد تيرم' : 'فاينل'),
-          _buildSummaryItem('المستوى', levelName),
-          _buildSummaryItem('المادة', subjectName),
-          _buildSummaryItem('التاريخ', _selectedDate == null ? '---' : '${_selectedDate!.year}/${_selectedDate!.month}/${_selectedDate!.day}'),
-          _buildSummaryItem('اليوم', _days.where((d) => d['id'] == _selectedDayId).firstOrNull?['name'] ?? '---'),
-          _buildSummaryItem('الوقت', '${_startTime?.format(context) ?? "--"} - ${_endTime?.format(context) ?? "--"}'),
-          _buildSummaryItem('عدد الطلاب', _studentsCountController.text.isEmpty ? '---' : _studentsCountController.text),
+          _buildSummaryItem(l10n.type, _reservationType == 3 ? l10n.midterm : l10n.finalExam),
+          _buildSummaryItem(l10n.level, levelName),
+          _buildSummaryItem(l10n.subjects, subjectName),
+          _buildSummaryItem(l10n.date, _selectedDate == null ? '---' : '${_selectedDate!.year}/${_selectedDate!.month}/${_selectedDate!.day}'),
+          _buildSummaryItem(l10n.dayLabel, _getDays(l10n).where((d) => d['id'] == _selectedDayId).firstOrNull?['name'] ?? '---'),
+          _buildSummaryItem(l10n.timeLabel, '${_startTime?.format(context) ?? "--"} - ${_endTime?.format(context) ?? "--"}'),
+          _buildSummaryItem(l10n.registeredCount, _studentsCountController.text.isEmpty ? '---' : _studentsCountController.text),
           40.h.ph,
           ElevatedButton(
             onPressed: _isSubmitting ? null : _handleSubmit,
@@ -489,7 +489,7 @@ class _ExamRequestHallBodyState extends State<ExamRequestHallBody> {
             ),
             child: _isSubmitting 
                 ? const CircularProgressIndicator(color: Colors.white)
-                : Text('إرسال الطلب', style: GoogleFonts.cairo(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.bold)),
+                : Text(l10n.sendRequest, style: GoogleFonts.cairo(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -510,8 +510,9 @@ class _ExamRequestHallBodyState extends State<ExamRequestHallBody> {
   }
 
   Future<void> _handleSubmit() async {
+    final l10n = AppLocalizations.of(context)!;
     if (_levelId == null || _courseId == null || _selectedDate == null || _selectedDayId == null || _startTime == null || _endTime == null || _studentsCountController.text.isEmpty) {
-      AppSnackBar.error(context, 'يرجى إكمال جميع البيانات المطلوبة');
+      AppSnackBar.error(context, AppLocalizations.of(context)!.pleaseCompleteAllRequiredData);
       return;
     }
 
@@ -526,7 +527,7 @@ class _ExamRequestHallBodyState extends State<ExamRequestHallBody> {
         levelId: _levelId!,
         examType: _reservationType == 3 ? 0 : 1, // 3 -> Midterm(0), 4 -> Final(1)
         examDate: _selectedDate!,
-        dayName: _days.where((d) => d['id'] == _selectedDayId).firstOrNull?['eng'] ?? 'Saturday',
+        dayName: _getDays(l10n).where((d) => d['id'] == _selectedDayId).firstOrNull?['eng'] ?? 'Saturday',
 
         startTime: formattedStartTime,
         endTime: formattedEndTime,
@@ -535,7 +536,7 @@ class _ExamRequestHallBodyState extends State<ExamRequestHallBody> {
 
       final success = await _service.createExamRequest(examRequest);
       if (success && mounted) {
-        AppSnackBar.success(context, 'تم إرسال طلب حجز القاعة للامتحان بنجاح');
+        AppSnackBar.success(context, l10n.examHallRequestSentSuccessfully);
         _resetForm();
       }
     } catch (e) {

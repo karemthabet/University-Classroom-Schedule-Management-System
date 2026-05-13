@@ -368,8 +368,8 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
       return SliverFillRemaining(
         hasScrollBody: false,
         child: EmptyStateWidget(
-          title: _searchQuery.isNotEmpty ? l10n.noResultFound : l10n.noFacultyStaffAdded,
-          description: _searchQuery.isNotEmpty ? 'لا يوجد نتائج مطابقة للبحث' : l10n.latestAvailableResources,
+          title: _searchQuery.isNotEmpty ? l10n.noResultsFound : l10n.noFacultyStaffAdded,
+          description: _searchQuery.isNotEmpty ? l10n.noResultsFoundForYourSearch : l10n.latestAvailableResources,
           icon: Icons.people_outline,
           onRetry: () {
             if (_searchQuery.isNotEmpty) {
@@ -381,7 +381,7 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
               _showAddDoctorDialog(context, state.departments);
             }
           },
-          retryText: _searchQuery.isNotEmpty ? 'مسح البحث' : l10n.addFacultyStaff,
+          retryText: _searchQuery.isNotEmpty ? l10n.clearSearch : l10n.addFacultyStaff,
         ),
       );
     }

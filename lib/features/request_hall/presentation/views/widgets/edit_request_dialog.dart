@@ -106,7 +106,7 @@ class _EditRequestDialogState extends State<EditRequestDialog> {
                 children: [
                   Icon(Icons.edit_note, color: Colors.white, size: 28.sp),
                   SizedBox(width: 12.w),
-                  Text('تعديل الطلب',
+                  Text(l10n.editRequest,
                       style: GoogleFonts.cairo(
                           color: Colors.white,
                           fontSize: 20.sp,
@@ -145,6 +145,7 @@ class _EditRequestDialogState extends State<EditRequestDialog> {
                               children: [
                                 Expanded(
                                   child: _buildDropdown<DoctorModel>(
+                                    l10n: l10n,
                                     label: l10n.doctorName,
                                     hint: l10n.enterDoctorName,
                                     value: facultyState.doctors.any((d) => d.id == _instructorId)
@@ -159,6 +160,7 @@ class _EditRequestDialogState extends State<EditRequestDialog> {
                                 SizedBox(width: 24.w),
                                 Expanded(
                                   child: _buildDropdown<SubjectModel>(
+                                    l10n: l10n,
                                     label: l10n.courseName,
                                     hint: l10n.enterCourseName,
                                     value: selectedLevel?.subjects.any((s) => s.id == _courseId) ?? false
@@ -174,7 +176,7 @@ class _EditRequestDialogState extends State<EditRequestDialog> {
                           ),
                           SizedBox(height: 24.h),
                           _buildSectionCard(
-                            title: 'التوقيت والمقر',
+                            title: l10n.timingAndLocation,
                             icon: Icons.event_available_outlined,
                             child: Column(
                               children: [
@@ -182,6 +184,7 @@ class _EditRequestDialogState extends State<EditRequestDialog> {
                                   children: [
                                     Expanded(
                                       child: _buildDropdown<HallTypeModel>(
+                                        l10n: l10n,
                                         label: l10n.hallType,
                                         hint: l10n.chooseHallType,
                                         value: _selectedHallType,
@@ -199,10 +202,11 @@ class _EditRequestDialogState extends State<EditRequestDialog> {
                                   children: [
                                     Expanded(
                                       child: _buildDropdown<DayModel>(
+                                        l10n: l10n,
                                         label: l10n.day,
                                         hint: l10n.chooseDay,
                                         value: _selectedDay,
-                                        items: widget.days.where((d) => d.id != 7 && d.name != 'الجمعة' && d.name.toLowerCase() != 'friday').toList(),
+                                        items: widget.days.where((d) => d.id != 7 && d.name != l10n.friday && d.name.toLowerCase() != 'friday').toList(),
                                         itemLabel: (d) => d.name,
                                         onChanged: (val) => setState(() => _selectedDay = val),
                                       ),
@@ -210,6 +214,7 @@ class _EditRequestDialogState extends State<EditRequestDialog> {
                                     SizedBox(width: 24.w),
                                     Expanded(
                                       child: _buildDropdown<TimeSlotModel>(
+                                        l10n: l10n,
                                         label: l10n.startSlot,
                                         hint: l10n.chooseTimeSlot,
                                         value: _selectedTimeSlot,
@@ -297,7 +302,7 @@ class _EditRequestDialogState extends State<EditRequestDialog> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
                         elevation: 0,
                       ),
-                      child: Text('تحديث', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                      child: Text(l10n.update, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
                     ),
                   ),
                 ],
@@ -362,6 +367,7 @@ class _EditRequestDialogState extends State<EditRequestDialog> {
   }
 
   Widget _buildDropdown<T>({
+    required AppLocalizations l10n,
     required String label,
     required String hint,
     required T? value,
@@ -455,7 +461,7 @@ class _EditRequestDialogState extends State<EditRequestDialog> {
                             horizontal: 12.w,
                             vertical: 8.h,
                           ),
-                          hintText: 'بحث...',
+                          hintText: l10n.searchHint,
                           hintStyle: GoogleFonts.cairo(fontSize: 12.sp),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8.r),
@@ -598,7 +604,7 @@ class _EditRequestDialogState extends State<EditRequestDialog> {
           style: GoogleFonts.cairo(),
           decoration: InputDecoration(
             prefixIcon: Icon(Icons.people_outline, size: 20.sp),
-            hintText: 'عدد الطلاب المتوقع',
+            hintText: l10n.expectedStudentCount,
             filled: true,
             fillColor: Colors.white,
             enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
@@ -610,6 +616,7 @@ class _EditRequestDialogState extends State<EditRequestDialog> {
   }
 
   void _submitForm() {
+    final l10n = AppLocalizations.of(context)!;
     if (_levelId == null ||
         _courseId == null ||
         _instructorId == null ||
@@ -619,12 +626,12 @@ class _EditRequestDialogState extends State<EditRequestDialog> {
         _capacityController.text.trim().isEmpty ||
         _selectedGroupIds.isEmpty ||
         _selectedDepartmentIds.isEmpty) {
-      AppSnackBar.warning(context, 'يرجى إكمال جميع الحقول المطلوبة واختيار مجموعات وأقسام');
+      AppSnackBar.warning(context, l10n.pleaseCompleteAllFieldsWithGroupsDepts);
       return;
     }
 
     final request = HallRequestModel(
-      purpose: 'جدول دراسي ',
+      purpose: l10n.academicSchedule,
       hallTypeId: _selectedHallType!.typeId,
       dayId: _selectedDay!.id,
       startTimeSlotId: _selectedTimeSlot!.id,

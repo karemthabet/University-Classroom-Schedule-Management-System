@@ -59,7 +59,8 @@ class _UniversityExamRequestsViewBodyState extends State<UniversityExamRequestsV
     } catch (e) {
       if (mounted) {
         setState(() => _isLoading = false);
-        AppSnackBar.error(context, 'فشل في تحميل طلبات الامتحانات');
+        final l10n = AppLocalizations.of(context)!;
+        AppSnackBar.error(context, l10n.failedToLoadExamRequests);
       }
     }
   }
@@ -130,12 +131,12 @@ class _UniversityExamRequestsViewBodyState extends State<UniversityExamRequestsV
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'طلبات الامتحانات',
+                              AppLocalizations.of(context)!.examRequests,
                               style: GoogleFonts.cairo(fontSize: 32, fontWeight: FontWeight.w900, color: Colors.white, height: 1.1),
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'إدارة ومراجعة طلبات حجز القاعات للامتحانات',
+                              AppLocalizations.of(context)!.manageExamRequestsSubtitle,
                               style: GoogleFonts.cairo(fontSize: 16, fontWeight: FontWeight.w400, color: Colors.white.withOpacity(0.7)),
                             ),
                           ],
@@ -169,13 +170,13 @@ class _UniversityExamRequestsViewBodyState extends State<UniversityExamRequestsV
                   physics: const BouncingScrollPhysics(),
                   child: Row(
                     children: [
-                      _buildFilterChip('الكل', 'all', totalRequests),
+                      _buildFilterChip(AppLocalizations.of(context)!.all, 'all', totalRequests),
                       const SizedBox(width: 12),
-                      _buildFilterChip('قيد المراجعة', 'pending', pendingRequests),
+                      _buildFilterChip(AppLocalizations.of(context)!.pending, 'pending', pendingRequests),
                       const SizedBox(width: 12),
-                      _buildFilterChip('تم القبول', 'assigned', assignedRequests),
+                      _buildFilterChip(AppLocalizations.of(context)!.assigned, 'assigned', assignedRequests),
                       const SizedBox(width: 12),
-                      _buildFilterChip('مرفوض', 'rejected', rejectedRequests),
+                      _buildFilterChip(AppLocalizations.of(context)!.rejected, 'rejected', rejectedRequests),
                     ],
                   ),
                 ),
@@ -201,10 +202,10 @@ class _UniversityExamRequestsViewBodyState extends State<UniversityExamRequestsV
 
   Widget _buildStatsCards(bool isSmallScreen) {
     final stats = [
-      {'label': 'الإجمالي', 'count': totalRequests, 'icon': Icons.layers_rounded, 'color': const Color(0xFF12527F)},
-      {'label': 'قيد المراجعة', 'count': pendingRequests, 'icon': Icons.pending_actions_rounded, 'color': const Color(0xFFF59E0B)},
-      {'label': 'تم القبول', 'count': assignedRequests, 'icon': Icons.check_circle_rounded, 'color': const Color(0xFF10B981)},
-      {'label': 'المرفوضة', 'count': rejectedRequests, 'icon': Icons.cancel_rounded, 'color': const Color(0xFFE11D48)},
+      {'label': AppLocalizations.of(context)!.total, 'count': totalRequests, 'icon': Icons.layers_rounded, 'color': const Color(0xFF12527F)},
+      {'label': AppLocalizations.of(context)!.pending, 'count': pendingRequests, 'icon': Icons.pending_actions_rounded, 'color': const Color(0xFFF59E0B)},
+      {'label': AppLocalizations.of(context)!.assigned, 'count': assignedRequests, 'icon': Icons.check_circle_rounded, 'color': const Color(0xFF10B981)},
+      {'label': AppLocalizations.of(context)!.rejected, 'count': rejectedRequests, 'icon': Icons.cancel_rounded, 'color': const Color(0xFFE11D48)},
     ];
 
     return Wrap(
@@ -299,21 +300,22 @@ class _UniversityExamRequestsViewBodyState extends State<UniversityExamRequestsV
   }
 
   Widget _buildExamRequestCard(ExamRequestStatusModel request) {
+    final l10n = AppLocalizations.of(context)!;
     Color statusColor;
     String statusText;
     IconData statusIcon;
 
     if (request.status == 0) {
       statusColor = const Color(0xFFF59E0B);
-      statusText = 'قيد المراجعة';
+      statusText = AppLocalizations.of(context)!.pending;
       statusIcon = Icons.schedule_rounded;
     } else if (request.status == 1) {
       statusColor = const Color(0xFF10B981);
-      statusText = 'تم القبول';
+      statusText = AppLocalizations.of(context)!.assigned;
       statusIcon = Icons.check_circle_rounded;
     } else {
       statusColor = const Color(0xFFE11D48);
-      statusText = 'مرفوض';
+      statusText = AppLocalizations.of(context)!.rejected;
       statusIcon = Icons.cancel_rounded;
     }
 
@@ -366,10 +368,10 @@ class _UniversityExamRequestsViewBodyState extends State<UniversityExamRequestsV
                         spacing: 40,
                         runSpacing: 16,
                         children: [
-                          _buildDetailItem(Icons.calendar_month_rounded, 'اليوم والتاريخ', '${request.dayName} - ${DateFormat('yyyy/MM/dd').format(request.examDate)}'),
-                          _buildDetailItem(Icons.access_time_filled_rounded, 'الفترة', '${request.startTime} - ${request.endTime}'),
-                          _buildDetailItem(Icons.layers_rounded, 'المستوى', request.levelName),
-                          _buildDetailItem(Icons.groups_rounded, 'الطلاب', '${request.registeredStudentsCount} طالب'),
+                          _buildDetailItem(Icons.calendar_month_rounded, l10n.dayAndDate, '${request.dayName} - ${DateFormat('yyyy/MM/dd').format(request.examDate)}'),
+                          _buildDetailItem(Icons.access_time_filled_rounded, l10n.examPeriod, '${request.startTime} - ${request.endTime}'),
+                          _buildDetailItem(Icons.layers_rounded, l10n.levelTitle, request.levelName),
+                          _buildDetailItem(Icons.groups_rounded, l10n.students, '${request.registeredStudentsCount} ${l10n.students}'),
                         ],
                       ),
                       
@@ -381,20 +383,20 @@ class _UniversityExamRequestsViewBodyState extends State<UniversityExamRequestsV
                           Icon(Icons.history_rounded, size: 14, color: const Color(0xFF94A3B8)),
                           const SizedBox(width: 6),
                           Text(
-                            'تاريخ الطلب: ${DateFormat('yyyy/MM/dd').format(request.createdAt)}',
+                            '${l10n.requestDateLabel}${DateFormat('yyyy/MM/dd').format(request.createdAt)}',
                             style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.w600, color: const Color(0xFF94A3B8)),
                           ),
                           const Spacer(),
                           if (request.status == 0) ...[
                             _buildActionButton(
-                              label: 'تعيين قاعة',
+                              label: l10n.assignHall,
                               icon: Icons.check_circle_rounded,
                               color: const Color(0xFF12527F),
                               onPressed: () => _showMultiSelectHallDialog(request),
                             ),
                             const SizedBox(width: 8),
                             _buildActionButton(
-                              label: 'رفض',
+                              label: l10n.reject,
                               icon: Icons.cancel_rounded,
                               color: const Color(0xFFE11D48),
                               onPressed: () => _showRejectExamDialog(request.id),
@@ -430,19 +432,20 @@ class _UniversityExamRequestsViewBodyState extends State<UniversityExamRequestsV
 
   Future<void> _showRejectExamDialog(int requestId) async {
     final TextEditingController reasonController = TextEditingController();
+    final l10n = AppLocalizations.of(context)!;
     final reason = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('سبب الرفض', style: GoogleFonts.cairo(fontWeight: FontWeight.w800)),
+        title: Text(l10n.rejectionReason, style: GoogleFonts.cairo(fontWeight: FontWeight.w800)),
         content: TextField(
           controller: reasonController,
-          decoration: const InputDecoration(hintText: 'اكتب سبب الرفض هنا...'),
+          decoration: InputDecoration(hintText: l10n.enterRejectionReasonHint),
           maxLines: 3,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('إلغاء', style: GoogleFonts.cairo(color: const Color(0xFF64748B), fontWeight: FontWeight.w700)),
+            child: Text(l10n.cancel, style: GoogleFonts.cairo(color: const Color(0xFF64748B), fontWeight: FontWeight.w700)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, reasonController.text),
@@ -451,7 +454,7 @@ class _UniversityExamRequestsViewBodyState extends State<UniversityExamRequestsV
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
-            child: Text('تأكيد الرفض', style: GoogleFonts.cairo(fontWeight: FontWeight.w800, color: Colors.white)),
+            child: Text(l10n.confirmRejection, style: GoogleFonts.cairo(fontWeight: FontWeight.w800, color: Colors.white)),
           ),
         ],
       ),
@@ -460,7 +463,7 @@ class _UniversityExamRequestsViewBodyState extends State<UniversityExamRequestsV
     if (reason != null && reason.trim().isNotEmpty) {
       try {
         await _requestsService.rejectExamRequest(requestId: requestId, reason: reason);
-        AppSnackBar.success(context, 'تم رفض الطلب بنجاح');
+        AppSnackBar.success(context, l10n.examRequestRejectedSuccessfully);
         _loadRequests();
       } catch (e) {
         AppSnackBar.error(context, e.toString());
@@ -473,6 +476,7 @@ class _UniversityExamRequestsViewBodyState extends State<UniversityExamRequestsV
     List<int> selectedHallIds = [];
     bool isLoadingHalls = true;
 
+    final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
       builder: (context) => StatefulBuilder(
@@ -488,11 +492,11 @@ class _UniversityExamRequestsViewBodyState extends State<UniversityExamRequestsV
           }
 
           return AlertDialog(
-            title: Text('اختيار القاعات المتاحة', style: GoogleFonts.cairo(fontWeight: FontWeight.w900)),
+            title: Text(l10n.chooseAvailableHalls, style: GoogleFonts.cairo(fontWeight: FontWeight.w900)),
             content: SizedBox(
               width: 500,
               child: availableHalls.isEmpty 
-                ? const Center(child: Text('لا توجد قاعات متاحة لهذا الطلب'))
+                ? Center(child: Text(l10n.noAvailableHallsForRequest))
                 : ListView.builder(
                     shrinkWrap: true,
                     itemCount: availableHalls.length,
@@ -501,8 +505,8 @@ class _UniversityExamRequestsViewBodyState extends State<UniversityExamRequestsV
                       final isSelected = selectedHallIds.contains(hall['hallId']);
                       return CheckboxListTile(
                         value: isSelected,
-                        title: Text('قاعة ${hall['hallName']}', style: GoogleFonts.cairo(fontWeight: FontWeight.w700)),
-                        subtitle: Text('السعة: ${hall['hallCapacity']} | الفعلية: ${hall['effectiveCapacity']}'),
+                        title: Text('${l10n.hall} ${hall['hallName']}', style: GoogleFonts.cairo(fontWeight: FontWeight.w700)),
+                        subtitle: Text('${l10n.capacity}: ${hall['hallCapacity']} | ${l10n.effective}: ${hall['effectiveCapacity']}'),
                         onChanged: (val) {
                           setDialogState(() {
                             if (val == true) {
@@ -519,7 +523,7 @@ class _UniversityExamRequestsViewBodyState extends State<UniversityExamRequestsV
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: Text('إلغاء', style: GoogleFonts.cairo(color: const Color(0xFF64748B), fontWeight: FontWeight.w700)),
+                child: Text(l10n.cancel, style: GoogleFonts.cairo(color: const Color(0xFF64748B), fontWeight: FontWeight.w700)),
               ),
               ElevatedButton(
                 onPressed: selectedHallIds.isEmpty ? null : () async {
@@ -531,7 +535,7 @@ class _UniversityExamRequestsViewBodyState extends State<UniversityExamRequestsV
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 ),
-                child: Text('قبول وتعيين القاعات', style: GoogleFonts.cairo(fontWeight: FontWeight.w800, color: Colors.white)),
+                child: Text(l10n.acceptAndAssignHalls, style: GoogleFonts.cairo(fontWeight: FontWeight.w800, color: Colors.white)),
               ),
             ],
           );
@@ -541,12 +545,13 @@ class _UniversityExamRequestsViewBodyState extends State<UniversityExamRequestsV
   }
 
   Future<void> _approveExamRequest(ExamRequestStatusModel request, List<int> hallIds) async {
+    final l10n = AppLocalizations.of(context)!;
     try {
       await _requestsService.approveExamRequest(
         requestId: request.id,
         hallIds: hallIds,
       );
-      AppSnackBar.success(context, 'تم قبول طلب الامتحان وتعيين القاعات بنجاح');
+      AppSnackBar.success(context, l10n.examRequestApprovedSuccessfully);
       _loadRequests();
     } catch (e) {
       AppSnackBar.error(context, e.toString());
@@ -586,13 +591,14 @@ class _UniversityExamRequestsViewBodyState extends State<UniversityExamRequestsV
   }
 
   Widget _buildEmptyState() {
+    final l10n = AppLocalizations.of(context)!;
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const Icon(Icons.inbox_outlined, size: 64, color: Color(0xFF94A3B8)),
           const SizedBox(height: 24),
-          Text('لا توجد طلبات امتحانات حالياً', style: GoogleFonts.cairo(fontSize: 22, fontWeight: FontWeight.w800, color: const Color(0xFF1E293B))),
+          Text(l10n.noRequestsCurrently, style: GoogleFonts.cairo(fontSize: 22, fontWeight: FontWeight.w800, color: const Color(0xFF1E293B))),
         ],
       ),
     );

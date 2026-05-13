@@ -66,7 +66,7 @@ class _FacultyAdminBodyState extends State<FacultyAdminroleBody> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'جامعة 6 أكتوبر',
+                              AppLocalizations.of(context)!.october6University,
                               style: AppTextStyles.titleLarge(context).copyWith(
                                 color: AppColors.white,
                                 fontWeight: FontWeight.w600,
@@ -219,8 +219,8 @@ class _FacultyAdminBodyState extends State<FacultyAdminroleBody> {
                             children: [
                               Expanded(
                                 child: _buildCustomCard(
-                                  title: 'هيكل الكلية',
-                                  description: 'إدارة المستويات، المواد، والمجموعات',
+                                  title: AppLocalizations.of(context)!.facultyStructure,
+                                  description: AppLocalizations.of(context)!.manageLevelsSubjectsGroups,
                                   icon: Icons.account_tree,
                                   iconColor: Colors.deepPurple,
                                   index: 5,
@@ -233,8 +233,8 @@ class _FacultyAdminBodyState extends State<FacultyAdminroleBody> {
                             children: [
                               Expanded(
                                 child: _buildCustomCard(
-                                  title: 'موارد الكلية',
-                                  description: 'إدارة أعضاء هيئة التدريس والأقسام',
+                                  title: AppLocalizations.of(context)!.facultyResources,
+                                  description: AppLocalizations.of(context)!.manageDoctorsDepartments,
                                   icon: Icons.people_alt,
                                   iconColor: Colors.teal,
                                   index: 6,

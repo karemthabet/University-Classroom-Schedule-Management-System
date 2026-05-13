@@ -1504,7 +1504,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get examSchedule => 'Exam Schedule';
 
   @override
-  String get academicSchedule => 'Study Schedule';
+  String get academicSchedule => 'Academic Schedule';
 
   @override
   String get examMode => 'Exam Mode';
@@ -1550,4 +1550,254 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get viewFinalSchedules => 'View Final Exam Schedules';
+
+  @override
+  String get scheduleSummary => 'Schedule Summary';
+
+  @override
+  String get duration => 'Duration';
+
+  @override
+  String get sessionType => 'Session Type';
+
+  @override
+  String get periods => 'Periods';
+
+  @override
+  String get reviewDataBeforeSave => 'Make sure to review data before final save.';
+
+  @override
+  String get date => 'Date';
+
+  @override
+  String get confirmSelection => 'Confirm Selection';
+
+  @override
+  String get downloadPdf => 'Download PDF';
+
+  @override
+  String get studyRequests => 'Study Requests';
+
+  @override
+  String get examRequests => 'Exam Requests';
+
+  @override
+  String get manageStudyRequestsSubtitle => 'Manage hall reservation requests for lectures and classes';
+
+  @override
+  String get manageExamRequestsSubtitle => 'Manage and review hall reservation requests for exams';
+
+  @override
+  String get browseLevelSchedulesSubtitle => 'Browse study level schedules and halls';
+
+  @override
+  String get browseStaffSchedulesSubtitle => 'Browse faculty member schedules and halls';
+
+  @override
+  String get searchFacultyMemberTitle => 'Search for a faculty member';
+
+  @override
+  String get noFacultyMembersFound => 'No faculty members found with this name.';
+
+  @override
+  String get confirmedBookings => 'confirmed bookings';
+
+  @override
+  String get requestSummary => 'Request Summary';
+
+  @override
+  String get dayLabel => 'Day';
+
+  @override
+  String get timeLabel => 'Time';
+
+  @override
+  String get selectedHalls => 'selected halls';
+
+  @override
+  String get examHallRequestTitle => 'Exam Hall Request';
+
+  @override
+  String get examHallRequestSubtitle => 'Enter midterm or final details to book halls';
+
+  @override
+  String get finalExam => 'Final Exam';
+
+  @override
+  String get pleaseCompleteExamFields => 'Please complete all required exam fields';
+
+  @override
+  String get pleaseCompleteAllFieldsWithGroupsDepts => 'Please complete all required fields and select groups and departments';
+
+  @override
+  String get examHallRequestSentSuccessfully => 'Exam hall reservation request sent successfully';
+
+  @override
+  String get failedToSendExamRequest => 'Failed to send exam request';
+
+  @override
+  String get pleaseSelectDateAndTimeFirst => 'Please select the date and time first';
+
+  @override
+  String get pleaseCompleteAllRequiredData => 'Please complete all required data';
+
+  @override
+  String get noAvailableItems => 'No items available';
+
+  @override
+  String get searchHint => 'Search...';
+
+  @override
+  String get expectedStudentCount => 'Expected number of students';
+
+  @override
+  String get switchSystem => 'Switch System';
+
+  @override
+  String get timingAndLocation => 'Timing and Location';
+
+  @override
+  String get update => 'Update';
+
+  @override
+  String get failedToLoadExamRequests => 'Failed to load exam requests';
+
+  @override
+  String get examRequestsStatus => 'Exam Requests Status';
+
+  @override
+  String get trackYourExamRequestsStatus => 'Track the status of your hall reservation requests for exams';
+
+  @override
+  String get accepted => 'Accepted';
+
+  @override
+  String get dayAndDate => 'Day and Date';
+
+  @override
+  String get examPeriod => 'Exam Period';
+
+  @override
+  String get students => 'Students';
+
+  @override
+  String get rejectionReasonLabel => 'Rejection Reason: ';
+
+  @override
+  String get requestDateLabel => 'Request Date: ';
+
+  @override
+  String get deleteRequestConfirmation => 'Are you sure you want to delete this request?';
+
+  @override
+  String get noRequestsCurrently => 'No requests currently';
+
+  @override
+  String get examRequestsWillBeShownHere => 'Your exam requests will be shown here';
+
+  @override
+  String get editExamRequest => 'Edit Exam Request';
+
+  @override
+  String get examTypeLabel => 'Exam Type';
+
+  @override
+  String get startTimeLabel => 'From (Start)';
+
+  @override
+  String get endTimeLabel => 'To (End)';
+
+  @override
+  String get chooseSubject => 'Choose Subject';
+
+  @override
+  String get chooseDate => 'Choose Date';
+
+  @override
+  String get chooseTime => 'Choose Time';
+
+  @override
+  String hallsSelectedCount(Object count) {
+    return 'Selected $count halls';
+  }
+
+  @override
+  String get dayAutomaticallySelected => 'Day automatically selected based on the chosen date';
+
+  @override
+  String get startTime => 'Start Time';
+
+  @override
+  String get endTime => 'End Time';
+
+  @override
+  String get registeredStudentsCount => 'Registered Students Count';
+
+  @override
+  String get enterStudentCount => 'Enter student count';
+
+  @override
+  String get examDate => 'Exam Date';
+
+  @override
+  String get examDetails => 'Exam Details';
+
+  @override
+  String get timingAndStudents => 'Timing and Students';
+
+  @override
+  String get examRequestStatus => 'Exam Request Status';
+
+  @override
+  String get trackExamRequests => 'Track the status of your exam hall booking requests';
+
+  @override
+  String get noFinalExamsFound => 'No final exam schedules found currently.';
+
+  @override
+  String get noMidtermExamsFound => 'No midterm exam schedules found currently.';
+
+  @override
+  String get examScheduleTable => 'Exam Schedule Table';
+
+  @override
+  String get confirmRejection => 'Confirm Rejection';
+
+  @override
+  String get enterRejectionReasonHint => 'Write rejection reason here...';
+
+  @override
+  String get examRequestApprovedSuccessfully => 'Exam request approved and halls assigned successfully';
+
+  @override
+  String get examRequestRejectedSuccessfully => 'Exam request rejected successfully';
+
+  @override
+  String get chooseAvailableHalls => 'Choose Available Halls';
+
+  @override
+  String get noAvailableHallsForRequest => 'No available halls for this request';
+
+  @override
+  String get acceptAndAssignHalls => 'Accept and Assign Halls';
+
+  @override
+  String get effective => 'Effective';
+
+  @override
+  String get academicLectureRequest => 'Academic Lecture Request';
+
+  @override
+  String get academicLectureAccepted => 'Academic Lecture Accepted';
+
+  @override
+  String get student => 'Student';
+
+  @override
+  String studentsWithCount(Object count) {
+    return '$count Students';
+  }
+
+  @override
+  String get clearSearch => 'Clear Search';
 }

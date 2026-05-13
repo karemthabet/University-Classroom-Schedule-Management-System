@@ -9,6 +9,7 @@ import 'package:whatsapp/features/faculty_management/presentation/manager/facult
 import 'package:whatsapp/features/requests/data/models/exam_request_model.dart';
 import 'package:whatsapp/features/requests/data/models/exam_request_status_model.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class EditExamRequestDialog extends StatefulWidget {
   final ExamRequestStatusModel request;
@@ -64,6 +65,7 @@ class _EditExamRequestDialogState extends State<EditExamRequestDialog> {
         child: SingleChildScrollView(
           child: BlocBuilder<FacultyManagementCubit, FacultyManagementState>(
             builder: (context, state) {
+              final l10n = AppLocalizations.of(context)!;
               final levels = state.levels.where((l) => l.id == _levelId).toList();
               final selectedLevel = levels.isNotEmpty ? levels.first : null;
 
@@ -74,19 +76,19 @@ class _EditExamRequestDialogState extends State<EditExamRequestDialog> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('تعديل طلب الامتحان', style: GoogleFonts.cairo(fontSize: 22.sp, fontWeight: FontWeight.bold, color: const Color(0xFF0F172A))),
+                      Text(l10n.editExamRequest, style: GoogleFonts.cairo(fontSize: 22.sp, fontWeight: FontWeight.bold, color: const Color(0xFF0F172A))),
                       IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close)),
                     ],
                   ),
                   24.h.ph,
                   
                   // Type Selector
-                  _buildLabel('نوع الامتحان'),
+                  _buildLabel(l10n.examTypeLabel),
                   Row(
                     children: [
-                      _buildTypeOption(3, 'ميد تيرم'),
+                      _buildTypeOption(3, l10n.midterm),
                       16.w.pw,
-                      _buildTypeOption(4, 'فاينل'),
+                      _buildTypeOption(4, l10n.finalExam),
                     ],
                   ),
                   20.h.ph,
@@ -98,7 +100,7 @@ class _EditExamRequestDialogState extends State<EditExamRequestDialog> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _buildLabel('المستوى'),
+                            _buildLabel(l10n.level),
                             _buildLevelDropdown(state),
                           ],
                         ),
@@ -108,8 +110,8 @@ class _EditExamRequestDialogState extends State<EditExamRequestDialog> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _buildLabel('المادة'),
-                            _buildCourseDropdown(selectedLevel),
+                            _buildLabel(l10n.subjects),
+                            _buildCourseDropdown(l10n, selectedLevel),
                           ],
                         ),
                       ),
@@ -120,9 +122,9 @@ class _EditExamRequestDialogState extends State<EditExamRequestDialog> {
                   // Date & Students
                   Row(
                     children: [
-                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_buildLabel('التاريخ'), _buildDatePicker()])),
+                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_buildLabel(l10n.date), _buildDatePicker(l10n)])),
                       20.w.pw,
-                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_buildLabel('عدد الطلاب'), _buildStudentsField()])),
+                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_buildLabel(l10n.expectedStudentCount), _buildStudentsField()])),
                     ],
                   ),
                   20.h.ph,
@@ -130,9 +132,9 @@ class _EditExamRequestDialogState extends State<EditExamRequestDialog> {
                   // Times
                   Row(
                     children: [
-                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_buildLabel('من (البداية)'), _buildTimePickerField(true)])),
+                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_buildLabel(l10n.startTimeLabel), _buildTimePickerField(l10n, true)])),
                       20.w.pw,
-                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_buildLabel('إلى (النهاية)'), _buildTimePickerField(false)])),
+                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_buildLabel(l10n.endTimeLabel), _buildTimePickerField(l10n, false)])),
                     ],
                   ),
                   32.h.ph,
@@ -145,7 +147,7 @@ class _EditExamRequestDialogState extends State<EditExamRequestDialog> {
                       minimumSize: Size(double.infinity, 54.h),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
                     ),
-                    child: Text('حفظ التعديلات', style: GoogleFonts.cairo(fontSize: 16.sp, fontWeight: FontWeight.bold, color: Colors.white)),
+                    child: Text(l10n.saveChanges, style: GoogleFonts.cairo(fontSize: 16.sp, fontWeight: FontWeight.bold, color: Colors.white)),
                   ),
                 ],
               );
@@ -192,11 +194,11 @@ class _EditExamRequestDialogState extends State<EditExamRequestDialog> {
     );
   }
 
-  Widget _buildCourseDropdown(dynamic selectedLevel) {
+  Widget _buildCourseDropdown(AppLocalizations l10n, dynamic selectedLevel) {
     return DropdownButtonHideUnderline(
       child: DropdownButton2<int>(
         isExpanded: true,
-        hint: Text('اختر المادة', style: GoogleFonts.cairo(fontSize: 14.sp, color: Colors.grey)),
+        hint: Text(l10n.chooseSubject, style: GoogleFonts.cairo(fontSize: 14.sp, color: Colors.grey)),
         items: (selectedLevel?.subjects ?? []).map<DropdownMenuItem<int>>((s) => DropdownMenuItem<int>(value: s.id, child: Text(s.name, style: GoogleFonts.cairo(fontSize: 14.sp)))).toList(),
         value: _courseId,
         onChanged: (val) => setState(() => _courseId = val),
@@ -205,7 +207,7 @@ class _EditExamRequestDialogState extends State<EditExamRequestDialog> {
     );
   }
 
-  Widget _buildDatePicker() {
+  Widget _buildDatePicker(AppLocalizations l10n) {
     return InkWell(
       onTap: () async {
         final date = await showDatePicker(context: context, initialDate: _selectedDate ?? DateTime.now(), firstDate: DateTime.now(), lastDate: DateTime.now().add(const Duration(days: 365)));
@@ -216,14 +218,14 @@ class _EditExamRequestDialogState extends State<EditExamRequestDialog> {
         padding: EdgeInsets.symmetric(horizontal: 16.w),
         decoration: BoxDecoration(borderRadius: BorderRadius.circular(10.r), border: Border.all(color: const Color(0xFFE2E8F0)), color: const Color(0xFFF8FAFC)),
         child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Text(_selectedDate == null ? 'اختر التاريخ' : DateFormat('yyyy/MM/dd').format(_selectedDate!), style: GoogleFonts.cairo(fontSize: 14.sp)),
+          Text(_selectedDate == null ? l10n.chooseDate : DateFormat('yyyy/MM/dd').format(_selectedDate!), style: GoogleFonts.cairo(fontSize: 14.sp)),
           const Icon(Icons.calendar_today_rounded, color: Color(0xFF64748B), size: 20),
         ]),
       ),
     );
   }
 
-  Widget _buildTimePickerField(bool isStart) {
+  Widget _buildTimePickerField(AppLocalizations l10n, bool isStart) {
     final time = isStart ? _startTime : _endTime;
     return InkWell(
       onTap: () async {
@@ -235,7 +237,7 @@ class _EditExamRequestDialogState extends State<EditExamRequestDialog> {
         padding: EdgeInsets.symmetric(horizontal: 16.w),
         decoration: BoxDecoration(borderRadius: BorderRadius.circular(10.r), border: Border.all(color: const Color(0xFFE2E8F0)), color: const Color(0xFFF8FAFC)),
         child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Text(time == null ? 'اختر الوقت' : time.format(context), style: GoogleFonts.cairo(fontSize: 14.sp)),
+          Text(time == null ? l10n.chooseTime : time.format(context), style: GoogleFonts.cairo(fontSize: 14.sp)),
           const Icon(Icons.access_time_rounded, color: Color(0xFF64748B), size: 20),
         ]),
       ),

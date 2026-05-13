@@ -65,7 +65,7 @@ class PendingRequestCard extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(faculty, style: GoogleFonts.cairo(fontSize: 18, fontWeight: FontWeight.w800, color: const Color(0xFF0F172A))),
-                                  Text('طلب محاضرة دراسية', style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
+                                  Text(AppLocalizations.of(context)!.academicLectureRequest, style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
                                 ],
                               ),
                             ],
@@ -82,7 +82,7 @@ class PendingRequestCard extends StatelessWidget {
                         children: [
                           _buildDetailItem(Icons.calendar_month_rounded, AppLocalizations.of(context)!.day, '$day - $date'),
                           _buildDetailItem(Icons.access_time_filled_rounded, AppLocalizations.of(context)!.time, time),
-                          _buildDetailItem(Icons.people_rounded, AppLocalizations.of(context)!.capacity1, '$capacity طالب'),
+                          _buildDetailItem(Icons.people_rounded, AppLocalizations.of(context)!.capacity1, AppLocalizations.of(context)!.studentsWithCount(capacity)),
                           _buildDetailItem(Icons.category_rounded, AppLocalizations.of(context)!.type, type),
                         ],
                       ),

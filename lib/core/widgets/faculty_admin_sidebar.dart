@@ -91,7 +91,7 @@ class _FacultySidebarState extends State<FacultySidebar> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  isArabic ? 'جامعة 6 أكتوبر' : 'October 6 University',
+                  AppLocalizations.of(context)!.october6University,
                   style: isArabic
                       ? GoogleFonts.cairo(
                           fontWeight: FontWeight.w500,

@@ -490,7 +490,7 @@ class _RequestsViewBodyState extends State<RequestsViewBody>
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'إدارة طلبات حجز القاعات للمحاضرات والدروس',
+                              AppLocalizations.of(context)!.manageStudyRequestsSubtitle,
                               style: GoogleFonts.cairo(fontSize: 16, fontWeight: FontWeight.w400, color: Colors.white.withOpacity(0.7)),
                             ),
                           ],

@@ -3080,7 +3080,7 @@ abstract class AppLocalizations {
   /// No description provided for @academicSchedule.
   ///
   /// In en, this message translates to:
-  /// **'Study Schedule'**
+  /// **'Academic Schedule'**
   String get academicSchedule;
 
   /// No description provided for @examMode.
@@ -3172,6 +3172,498 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View Final Exam Schedules'**
   String get viewFinalSchedules;
+
+  /// No description provided for @scheduleSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule Summary'**
+  String get scheduleSummary;
+
+  /// No description provided for @duration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get duration;
+
+  /// No description provided for @sessionType.
+  ///
+  /// In en, this message translates to:
+  /// **'Session Type'**
+  String get sessionType;
+
+  /// No description provided for @periods.
+  ///
+  /// In en, this message translates to:
+  /// **'Periods'**
+  String get periods;
+
+  /// No description provided for @reviewDataBeforeSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Make sure to review data before final save.'**
+  String get reviewDataBeforeSave;
+
+  /// No description provided for @date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get date;
+
+  /// No description provided for @confirmSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Selection'**
+  String get confirmSelection;
+
+  /// No description provided for @downloadPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Download PDF'**
+  String get downloadPdf;
+
+  /// No description provided for @studyRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Study Requests'**
+  String get studyRequests;
+
+  /// No description provided for @examRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam Requests'**
+  String get examRequests;
+
+  /// No description provided for @manageStudyRequestsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage hall reservation requests for lectures and classes'**
+  String get manageStudyRequestsSubtitle;
+
+  /// No description provided for @manageExamRequestsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage and review hall reservation requests for exams'**
+  String get manageExamRequestsSubtitle;
+
+  /// No description provided for @browseLevelSchedulesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse study level schedules and halls'**
+  String get browseLevelSchedulesSubtitle;
+
+  /// No description provided for @browseStaffSchedulesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse faculty member schedules and halls'**
+  String get browseStaffSchedulesSubtitle;
+
+  /// No description provided for @searchFacultyMemberTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for a faculty member'**
+  String get searchFacultyMemberTitle;
+
+  /// No description provided for @noFacultyMembersFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No faculty members found with this name.'**
+  String get noFacultyMembersFound;
+
+  /// No description provided for @confirmedBookings.
+  ///
+  /// In en, this message translates to:
+  /// **'confirmed bookings'**
+  String get confirmedBookings;
+
+  /// No description provided for @requestSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Request Summary'**
+  String get requestSummary;
+
+  /// No description provided for @dayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get dayLabel;
+
+  /// No description provided for @timeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get timeLabel;
+
+  /// No description provided for @selectedHalls.
+  ///
+  /// In en, this message translates to:
+  /// **'selected halls'**
+  String get selectedHalls;
+
+  /// No description provided for @examHallRequestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam Hall Request'**
+  String get examHallRequestTitle;
+
+  /// No description provided for @examHallRequestSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter midterm or final details to book halls'**
+  String get examHallRequestSubtitle;
+
+  /// No description provided for @finalExam.
+  ///
+  /// In en, this message translates to:
+  /// **'Final Exam'**
+  String get finalExam;
+
+  /// No description provided for @pleaseCompleteExamFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Please complete all required exam fields'**
+  String get pleaseCompleteExamFields;
+
+  /// No description provided for @pleaseCompleteAllFieldsWithGroupsDepts.
+  ///
+  /// In en, this message translates to:
+  /// **'Please complete all required fields and select groups and departments'**
+  String get pleaseCompleteAllFieldsWithGroupsDepts;
+
+  /// No description provided for @examHallRequestSentSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam hall reservation request sent successfully'**
+  String get examHallRequestSentSuccessfully;
+
+  /// No description provided for @failedToSendExamRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to send exam request'**
+  String get failedToSendExamRequest;
+
+  /// No description provided for @pleaseSelectDateAndTimeFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select the date and time first'**
+  String get pleaseSelectDateAndTimeFirst;
+
+  /// No description provided for @pleaseCompleteAllRequiredData.
+  ///
+  /// In en, this message translates to:
+  /// **'Please complete all required data'**
+  String get pleaseCompleteAllRequiredData;
+
+  /// No description provided for @noAvailableItems.
+  ///
+  /// In en, this message translates to:
+  /// **'No items available'**
+  String get noAvailableItems;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search...'**
+  String get searchHint;
+
+  /// No description provided for @expectedStudentCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected number of students'**
+  String get expectedStudentCount;
+
+  /// No description provided for @switchSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch System'**
+  String get switchSystem;
+
+  /// No description provided for @timingAndLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Timing and Location'**
+  String get timingAndLocation;
+
+  /// No description provided for @update.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get update;
+
+  /// No description provided for @failedToLoadExamRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load exam requests'**
+  String get failedToLoadExamRequests;
+
+  /// No description provided for @examRequestsStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam Requests Status'**
+  String get examRequestsStatus;
+
+  /// No description provided for @trackYourExamRequestsStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Track the status of your hall reservation requests for exams'**
+  String get trackYourExamRequestsStatus;
+
+  /// No description provided for @accepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get accepted;
+
+  /// No description provided for @dayAndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Day and Date'**
+  String get dayAndDate;
+
+  /// No description provided for @examPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam Period'**
+  String get examPeriod;
+
+  /// No description provided for @students.
+  ///
+  /// In en, this message translates to:
+  /// **'Students'**
+  String get students;
+
+  /// No description provided for @rejectionReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejection Reason: '**
+  String get rejectionReasonLabel;
+
+  /// No description provided for @requestDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Request Date: '**
+  String get requestDateLabel;
+
+  /// No description provided for @deleteRequestConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this request?'**
+  String get deleteRequestConfirmation;
+
+  /// No description provided for @noRequestsCurrently.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests currently'**
+  String get noRequestsCurrently;
+
+  /// No description provided for @examRequestsWillBeShownHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Your exam requests will be shown here'**
+  String get examRequestsWillBeShownHere;
+
+  /// No description provided for @editExamRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Exam Request'**
+  String get editExamRequest;
+
+  /// No description provided for @examTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam Type'**
+  String get examTypeLabel;
+
+  /// No description provided for @startTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'From (Start)'**
+  String get startTimeLabel;
+
+  /// No description provided for @endTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'To (End)'**
+  String get endTimeLabel;
+
+  /// No description provided for @chooseSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Subject'**
+  String get chooseSubject;
+
+  /// No description provided for @chooseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Date'**
+  String get chooseDate;
+
+  /// No description provided for @chooseTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Time'**
+  String get chooseTime;
+
+  /// No description provided for @hallsSelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected {count} halls'**
+  String hallsSelectedCount(Object count);
+
+  /// No description provided for @dayAutomaticallySelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Day automatically selected based on the chosen date'**
+  String get dayAutomaticallySelected;
+
+  /// No description provided for @startTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Time'**
+  String get startTime;
+
+  /// No description provided for @endTime.
+  ///
+  /// In en, this message translates to:
+  /// **'End Time'**
+  String get endTime;
+
+  /// No description provided for @registeredStudentsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Registered Students Count'**
+  String get registeredStudentsCount;
+
+  /// No description provided for @enterStudentCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter student count'**
+  String get enterStudentCount;
+
+  /// No description provided for @examDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam Date'**
+  String get examDate;
+
+  /// No description provided for @examDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam Details'**
+  String get examDetails;
+
+  /// No description provided for @timingAndStudents.
+  ///
+  /// In en, this message translates to:
+  /// **'Timing and Students'**
+  String get timingAndStudents;
+
+  /// No description provided for @examRequestStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam Request Status'**
+  String get examRequestStatus;
+
+  /// No description provided for @trackExamRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Track the status of your exam hall booking requests'**
+  String get trackExamRequests;
+
+  /// No description provided for @noFinalExamsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No final exam schedules found currently.'**
+  String get noFinalExamsFound;
+
+  /// No description provided for @noMidtermExamsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No midterm exam schedules found currently.'**
+  String get noMidtermExamsFound;
+
+  /// No description provided for @examScheduleTable.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam Schedule Table'**
+  String get examScheduleTable;
+
+  /// No description provided for @confirmRejection.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Rejection'**
+  String get confirmRejection;
+
+  /// No description provided for @enterRejectionReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write rejection reason here...'**
+  String get enterRejectionReasonHint;
+
+  /// No description provided for @examRequestApprovedSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam request approved and halls assigned successfully'**
+  String get examRequestApprovedSuccessfully;
+
+  /// No description provided for @examRequestRejectedSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam request rejected successfully'**
+  String get examRequestRejectedSuccessfully;
+
+  /// No description provided for @chooseAvailableHalls.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Available Halls'**
+  String get chooseAvailableHalls;
+
+  /// No description provided for @noAvailableHallsForRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'No available halls for this request'**
+  String get noAvailableHallsForRequest;
+
+  /// No description provided for @acceptAndAssignHalls.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept and Assign Halls'**
+  String get acceptAndAssignHalls;
+
+  /// No description provided for @effective.
+  ///
+  /// In en, this message translates to:
+  /// **'Effective'**
+  String get effective;
+
+  /// No description provided for @academicLectureRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Academic Lecture Request'**
+  String get academicLectureRequest;
+
+  /// No description provided for @academicLectureAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Academic Lecture Accepted'**
+  String get academicLectureAccepted;
+
+  /// No description provided for @student.
+  ///
+  /// In en, this message translates to:
+  /// **'Student'**
+  String get student;
+
+  /// No description provided for @studentsWithCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Students'**
+  String studentsWithCount(Object count);
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Search'**
+  String get clearSearch;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

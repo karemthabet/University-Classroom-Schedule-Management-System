@@ -356,7 +356,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sunday => 'الأحد';
 
   @override
-  String get monday => 'الاثنين';
+  String get monday => 'الإثنين';
 
   @override
   String get tuesday => 'الثلاثاء';
@@ -716,7 +716,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hallDeletedSuccessfully => 'تم حذف القاعة بنجاح';
 
   @override
-  String get halls => 'قاعات';
+  String get halls => 'القاعات';
 
   @override
   String get hideFilters => 'إخفاء التصفية';
@@ -827,7 +827,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get medium5079 => 'متوسط (50-79%)';
 
   @override
-  String get midterm => 'نصف الفصل';
+  String get midterm => 'ميد تيرم';
 
   @override
   String get min => 'الحد الأدنى';
@@ -1504,7 +1504,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get examSchedule => 'جدول الامتحانات';
 
   @override
-  String get academicSchedule => 'الجدول الدراسي';
+  String get academicSchedule => 'جدول دراسي ';
 
   @override
   String get examMode => 'نظام الامتحانات';
@@ -1550,4 +1550,254 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get viewFinalSchedules => 'عرض جداول الفاينل';
+
+  @override
+  String get scheduleSummary => 'ملخص الجدول';
+
+  @override
+  String get duration => 'المدة';
+
+  @override
+  String get sessionType => 'نوع الحصة';
+
+  @override
+  String get periods => 'فترة';
+
+  @override
+  String get reviewDataBeforeSave => 'تأكد من مراجعة البيانات قبل الحفظ النهائي.';
+
+  @override
+  String get date => 'التاريخ';
+
+  @override
+  String get confirmSelection => 'تأكيد الاختيار';
+
+  @override
+  String get downloadPdf => 'تحميل PDF';
+
+  @override
+  String get studyRequests => 'طلبات الدراسة';
+
+  @override
+  String get examRequests => 'طلبات الامتحانات';
+
+  @override
+  String get manageStudyRequestsSubtitle => 'إدارة طلبات حجز القاعات للمحاضرات والدروس';
+
+  @override
+  String get manageExamRequestsSubtitle => 'إدارة ومراجعة طلبات حجز القاعات للامتحانات';
+
+  @override
+  String get browseLevelSchedulesSubtitle => 'استعرض جداول المستويات الدراسية والقاعات';
+
+  @override
+  String get browseStaffSchedulesSubtitle => 'استعرض جداول أعضاء هيئة التدريس والقاعات';
+
+  @override
+  String get searchFacultyMemberTitle => 'البحث عن عضو هيئة تدريس';
+
+  @override
+  String get noFacultyMembersFound => 'لا يوجد أعضاء هيئة تدريس بهذا الاسم.';
+
+  @override
+  String get confirmedBookings => 'حجز مؤكد';
+
+  @override
+  String get requestSummary => 'ملخص الطلب';
+
+  @override
+  String get dayLabel => 'اليوم';
+
+  @override
+  String get timeLabel => 'الوقت';
+
+  @override
+  String get selectedHalls => 'قاعات مختارة';
+
+  @override
+  String get examHallRequestTitle => 'طلب قاعة امتحان';
+
+  @override
+  String get examHallRequestSubtitle => 'قم بإدخال تفاصيل الميد تيرم أو الفاينل لحجز القاعات';
+
+  @override
+  String get finalExam => 'فاينل';
+
+  @override
+  String get pleaseCompleteExamFields => 'يرجى إكمال جميع حقول الامتحان المطلوبة';
+
+  @override
+  String get pleaseCompleteAllFieldsWithGroupsDepts => 'يرجى إكمال جميع الحقول المطلوبة واختيار مجموعات وأقسام';
+
+  @override
+  String get examHallRequestSentSuccessfully => 'تم إرسال طلب حجز القاعات للامتحان بنجاح';
+
+  @override
+  String get failedToSendExamRequest => 'فشل في إرسال طلب الامتحان';
+
+  @override
+  String get pleaseSelectDateAndTimeFirst => 'يرجى اختيار التاريخ والوقت أولاً';
+
+  @override
+  String get pleaseCompleteAllRequiredData => 'يرجى إكمال جميع البيانات المطلوبة';
+
+  @override
+  String get noAvailableItems => 'لا يوجد عناصر';
+
+  @override
+  String get searchHint => 'بحث...';
+
+  @override
+  String get expectedStudentCount => 'عدد الطلاب المتوقع';
+
+  @override
+  String get switchSystem => 'تبديل النظام';
+
+  @override
+  String get timingAndLocation => 'التوقيت والمكان';
+
+  @override
+  String get update => 'تحديث';
+
+  @override
+  String get failedToLoadExamRequests => 'فشل في تحميل طلبات الامتحانات';
+
+  @override
+  String get examRequestsStatus => 'حالة طلبات الامتحانات';
+
+  @override
+  String get trackYourExamRequestsStatus => 'تتبع حالة طلبات حجز القاعات للامتحانات الخاصة بك';
+
+  @override
+  String get accepted => 'تم القبول';
+
+  @override
+  String get dayAndDate => 'اليوم والتاريخ';
+
+  @override
+  String get examPeriod => 'فترة الامتحان';
+
+  @override
+  String get students => 'طالب';
+
+  @override
+  String get rejectionReasonLabel => 'سبب الرفض: ';
+
+  @override
+  String get requestDateLabel => 'تاريخ الطلب: ';
+
+  @override
+  String get deleteRequestConfirmation => 'هل أنت متأكد من رغبتك في حذف هذا الطلب؟';
+
+  @override
+  String get noRequestsCurrently => 'لا توجد طلبات حالياً';
+
+  @override
+  String get examRequestsWillBeShownHere => 'سيتم عرض طلبات الامتحانات الخاصة بك هنا';
+
+  @override
+  String get editExamRequest => 'تعديل طلب الامتحان';
+
+  @override
+  String get examTypeLabel => 'نوع الامتحان';
+
+  @override
+  String get startTimeLabel => 'من (البداية)';
+
+  @override
+  String get endTimeLabel => 'إلى (النهاية)';
+
+  @override
+  String get chooseSubject => 'اختر المادة';
+
+  @override
+  String get chooseDate => 'اختر التاريخ';
+
+  @override
+  String get chooseTime => 'اختر الوقت';
+
+  @override
+  String hallsSelectedCount(Object count) {
+    return 'تم اختيار $count قاعات';
+  }
+
+  @override
+  String get dayAutomaticallySelected => 'تم تحديد اليوم تلقائياً بناءً على التاريخ المختار';
+
+  @override
+  String get startTime => 'وقت البدء';
+
+  @override
+  String get endTime => 'وقت الانتهاء';
+
+  @override
+  String get registeredStudentsCount => 'عدد مسجلين المقرر';
+
+  @override
+  String get enterStudentCount => 'أدخل عدد الطلاب';
+
+  @override
+  String get examDate => 'تاريخ الامتحان';
+
+  @override
+  String get examDetails => 'بيانات الامتحان';
+
+  @override
+  String get timingAndStudents => 'الموعد والطلاب';
+
+  @override
+  String get examRequestStatus => 'حالة طلبات الامتحانات';
+
+  @override
+  String get trackExamRequests => 'تتبع حالة طلبات حجز القاعات للامتحانات الخاصة بك';
+
+  @override
+  String get noFinalExamsFound => 'لا توجد جداول امتحانات نهائية متاحة حالياً.';
+
+  @override
+  String get noMidtermExamsFound => 'لا توجد جداول امتحانات ميد تيرم متاحة حالياً.';
+
+  @override
+  String get examScheduleTable => 'جدول الامتحانات';
+
+  @override
+  String get confirmRejection => 'تأكيد الرفض';
+
+  @override
+  String get enterRejectionReasonHint => 'اكتب سبب الرفض هنا...';
+
+  @override
+  String get examRequestApprovedSuccessfully => 'تم قبول طلب الامتحان وتعيين القاعات بنجاح';
+
+  @override
+  String get examRequestRejectedSuccessfully => 'تم رفض الطلب بنجاح';
+
+  @override
+  String get chooseAvailableHalls => 'اختيار القاعات المتاحة';
+
+  @override
+  String get noAvailableHallsForRequest => 'لا توجد قاعات متاحة لهذا الطلب';
+
+  @override
+  String get acceptAndAssignHalls => 'قبول وتعيين القاعات';
+
+  @override
+  String get effective => 'الفعلية';
+
+  @override
+  String get academicLectureRequest => 'طلب محاضرة دراسية';
+
+  @override
+  String get academicLectureAccepted => 'طلب محاضرة دراسية مقبولة';
+
+  @override
+  String get student => 'طالب';
+
+  @override
+  String studentsWithCount(Object count) {
+    return '$count طالب';
+  }
+
+  @override
+  String get clearSearch => 'مسح البحث';
 }

@@ -331,6 +331,7 @@ void _updateRequestCount() {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final screenWidth = MediaQuery.of(context).size.width;
     final isSmallScreen = screenWidth < 800;
 
@@ -399,7 +400,7 @@ void _updateRequestCount() {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              _mode == AppConstants.examMode ? 'حالة طلبات الامتحانات' : AppLocalizations.of(context)!.myRequests,
+                              _mode == AppConstants.examMode ? l10n.examRequestStatus : l10n.myRequests,
                               style: GoogleFonts.cairo(
                                 fontSize: 32,
                                 fontWeight: FontWeight.w900,
@@ -410,8 +411,8 @@ void _updateRequestCount() {
                             const SizedBox(height: 4),
                             Text(
                               _mode == AppConstants.examMode 
-                                  ? 'تتبع حالة طلبات حجز القاعات للامتحانات الخاصة بك'
-                                  : AppLocalizations.of(context)!.trackYourHallBookingRequests,
+                                  ? l10n.trackExamRequests
+                                  : l10n.trackYourHallBookingRequests,
                               style: GoogleFonts.cairo(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w400,

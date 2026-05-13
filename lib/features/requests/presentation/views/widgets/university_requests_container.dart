@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/features/requests/presentation/views/widgets/requests_view_body.dart';
 import 'package:whatsapp/features/request_hall/presentation/views/widgets/university_exam_requests_view_body.dart';
+import 'package:whatsapp/l10n/app_localizations.dart';
 
 class UniversityRequestsContainer extends StatefulWidget {
   const UniversityRequestsContainer({super.key});
@@ -15,6 +16,8 @@ class _UniversityRequestsContainerState extends State<UniversityRequestsContaine
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Column(
       children: [
         // Selection Toggle
@@ -29,8 +32,8 @@ class _UniversityRequestsContainerState extends State<UniversityRequestsContaine
             ),
             child: Row(
               children: [
-                Expanded(child: _buildToggleButton(0, 'طلبات الدراسة', Icons.school_rounded)),
-                Expanded(child: _buildToggleButton(1, 'طلبات الامتحانات', Icons.assignment_rounded)),
+                Expanded(child: _buildToggleButton(0, l10n.studyRequests, Icons.school_rounded)),
+                Expanded(child: _buildToggleButton(1, l10n.examRequests, Icons.assignment_rounded)),
               ],
             ),
           ),

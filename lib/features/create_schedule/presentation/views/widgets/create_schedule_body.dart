@@ -673,7 +673,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                         Text(
                           scheduleState.selectedHallIds.isEmpty 
                               ? l10n.selectHall 
-                              : 'تم اختيار ${scheduleState.selectedHallIds.length} قاعات',
+                              : l10n.hallsSelectedCount(scheduleState.selectedHallIds.length),
                           style: GoogleFonts.cairo(
                             color: scheduleState.selectedHallIds.isNotEmpty ? const Color(0xFF1E293B) : Colors.grey,
                             fontSize: 16.sp,
@@ -777,7 +777,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                 if (state.customDate != null) ...[
                   8.h.ph,
                   Text(
-                    'تم تحديد اليوم تلقائياً بناءً على التاريخ المختار',
+                    l10n.dayAutomaticallySelected,
                     style: GoogleFonts.cairo(
                       fontSize: 12.sp,
                       color: const Color(0xFF12527F),
@@ -836,7 +836,8 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
       children: [
         Expanded(
           child: _buildTimeInputField(
-            label: 'وقت البدء',
+            l10n: l10n,
+            label: l10n.startTime,
             value: state.customStartTime,
             onTap: () async {
               final time = await showTimePicker(
@@ -853,7 +854,8 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
         20.w.pw,
         Expanded(
           child: _buildTimeInputField(
-            label: 'وقت الانتهاء',
+            l10n: l10n,
+            label: l10n.endTime,
             value: state.customEndTime,
             onTap: () async {
               final time = await showTimePicker(
@@ -872,6 +874,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
   }
 
   Widget _buildTimeInputField({
+    required AppLocalizations l10n,
     required String label,
     required String? value,
     required VoidCallback onTap,
@@ -902,7 +905,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  value ?? 'اختر الوقت',
+                  value ?? l10n.chooseTime,
                   style: GoogleFonts.cairo(
                     fontSize: 14.sp,
                     color: value != null ? const Color(0xFF1E293B) : Colors.grey,
@@ -1085,7 +1088,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'عدد مسجلين المقرر',
+          l10n.registeredStudentsCount,
           style: GoogleFonts.cairo(
             fontSize: 14.sp,
             fontWeight: FontWeight.w700,
@@ -1103,7 +1106,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
           keyboardType: TextInputType.number,
           style: GoogleFonts.cairo(fontSize: 14.sp),
           decoration: InputDecoration(
-            hintText: 'أدخل عدد الطلاب',
+            hintText: l10n.enterStudentCount,
             hintStyle: GoogleFonts.cairo(fontSize: 14.sp, color: Colors.grey),
             filled: true,
             fillColor: const Color(0xFFF8FAFC),
@@ -1132,7 +1135,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'تاريخ الامتحان',
+          l10n.examDate,
           style: GoogleFonts.cairo(
             fontSize: 14.sp,
             fontWeight: FontWeight.w700,
@@ -1166,7 +1169,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                 Text(
                   state.customDate != null 
                       ? DateFormat('yyyy-MM-dd').format(DateTime.parse(state.customDate!))
-                      : 'اختر التاريخ',
+                      : l10n.chooseDate,
                   style: GoogleFonts.cairo(
                     fontSize: 14.sp,
                     color: state.customDate != null ? const Color(0xFF1E293B) : Colors.grey,
@@ -1291,8 +1294,8 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
       ];
     } else {
       types = [
-        {'id': 3, 'label': 'Mid-term'},
-        {'id': 4, 'label': 'Final'},
+        {'id': 3, 'label': l10n.midterm},
+        {'id': 4, 'label': l10n.finalExam},
       ];
     }
 
@@ -1631,7 +1634,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
               ),
               12.w.pw,
               Text(
-                'ملخص الجدول',
+                l10n.scheduleSummary,
                 style: GoogleFonts.cairo(
                   color: Colors.white,
                   fontSize: 18.sp,
@@ -1645,30 +1648,30 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
             child: ListView(
               padding: EdgeInsets.zero,
               children: [
-                _buildSummaryItem('المستوى', selectedLevel?.name ?? '--'),
+                _buildSummaryItem(l10n.levelTitle, selectedLevel?.name ?? '--'),
                 if (_mode == AppConstants.studyMode)
-                  _buildSummaryItem('الدكتور', doctor?.name ?? '--'),
-                _buildSummaryItem('المادة', subject?.name ?? '--'),
-                _buildSummaryItem('اليوم', day),
+                  _buildSummaryItem(l10n.instructorName, doctor?.name ?? '--'),
+                _buildSummaryItem(l10n.subjectName, subject?.name ?? '--'),
+                _buildSummaryItem(l10n.day, day),
                 if (state.customDate != null)
-                  _buildSummaryItem('التاريخ', state.customDate!),
+                  _buildSummaryItem(l10n.date, state.customDate!),
                 if (state.registeredStudentsCount != null)
-                  _buildSummaryItem('عدد المسجلين', state.registeredStudentsCount.toString()),
+                  _buildSummaryItem(l10n.registeredCount, state.registeredStudentsCount.toString()),
                 _buildSummaryItem(
-                  'القاعات',
+                  l10n.hallsList,
                   state.selectedHallNames.isEmpty ? '--' : state.selectedHallNames.join(', '),
                 ),
                 _buildSummaryItem(
-                  'الوقت',
+                  l10n.timing,
                   state.customStartTime != null && state.customEndTime != null
                       ? '${state.customStartTime} - ${state.customEndTime}'
                       : slot?.startTimeFormatted ?? '--',
                 ),
                 if (state.customStartTime == null)
-                  _buildSummaryItem('المدة', state.duration != null ? '${state.duration} فترة' : '--'),
+                  _buildSummaryItem(l10n.duration, state.duration != null ? '${state.duration} ${l10n.periods}' : '--'),
                 _buildSummaryItem(
-                  'نوع الحصة',
-                  state.reservationType == 3 ? 'Mid-term' : (state.reservationType == 4 ? 'Final' : l10n.lecture),
+                  l10n.sessionType,
+                  state.reservationType == 3 ? l10n.midterm : (state.reservationType == 4 ? l10n.finalText : l10n.lecture),
                 ),
               ],
             ),
@@ -1686,7 +1689,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                 12.w.pw,
                 Expanded(
                   child: Text(
-                    'تأكد من مراجعة البيانات قبل الحفظ النهائي.',
+                    l10n.reviewDataBeforeSave,
                     style: GoogleFonts.cairo(
                       color: Colors.white.withOpacity(0.6),
                       fontSize: 12.sp,
@@ -1922,7 +1925,7 @@ class _HallSelectionDialogState extends State<_HallSelectionDialog> {
                                   ),
                                 ),
                                 subtitle: Text(
-                                  '${hall.hallTypeName} • سعة: ${hall.capacityOfStudy}',
+                                  '${hall.hallTypeName} • ${l10n.capacity}: ${hall.capacityOfStudy}',
                                   style: GoogleFonts.cairo(fontSize: 12.sp, color: const Color(0xFF64748B)),
                                 ),
                                 trailing: Checkbox(
@@ -1957,8 +1960,12 @@ class _HallSelectionDialogState extends State<_HallSelectionDialog> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
                 ),
                 child: Text(
-                  'تأكيد الاختيار',
-                  style: GoogleFonts.cairo(fontSize: 16.sp, fontWeight: FontWeight.bold, color: Colors.white),
+                  l10n.confirmSelection,
+                  style: GoogleFonts.cairo(
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
                 ),
               ),
             ),

@@ -183,7 +183,7 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
                           ),
                           4.h.ph,
                           Text(
-                            'استعرض جداول أعضاء هيئة التدريس والقاعات',
+                            l10n.browseStaffSchedulesSubtitle,
                             style: GoogleFonts.cairo(
                               fontSize: 16.sp,
                               fontWeight: FontWeight.w400,
@@ -217,7 +217,7 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'البحث عن عضو هيئة تدريس',
+                    l10n.searchFacultyMemberTitle,
                     style: GoogleFonts.cairo(
                       fontWeight: FontWeight.w700,
                       fontSize: 14.sp,
@@ -270,7 +270,7 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
                         ? SliverFillRemaining(
                             child: EmptyStateWidget(
                               title: l10n.noSchedulesFound,
-                              description: 'لا يوجد أعضاء هيئة تدريس بهذا الاسم.',
+                              description: l10n.noFacultyMembersFound,
                               icon: Icons.person_off_outlined,
                               onRetry: _loadData,
                               retryText: l10n.retry,
@@ -334,7 +334,7 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
                       style: GoogleFonts.cairo(fontSize: 20.sp, fontWeight: FontWeight.w800, color: const Color(0xFF1E293B)),
                     ),
                     Text(
-                      '${inst.reservations.length} حجز مؤكد',
+                      '${inst.reservations.length} ${l10n.confirmedBookings}',
                       style: GoogleFonts.cairo(fontSize: 12.sp, color: const Color(0xFF64748B), fontWeight: FontWeight.w600),
                     ),
                   ],
@@ -346,7 +346,7 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
                   fileName: 'Schedule_${inst.instructorName}.pdf',
                 ),
                 icon: const Icon(Icons.picture_as_pdf_rounded, size: 20),
-                label: Text('تحميل PDF', style: GoogleFonts.cairo(fontWeight: FontWeight.w700)),
+                label: Text(l10n.downloadPdf, style: GoogleFonts.cairo(fontWeight: FontWeight.w700)),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFFE11D48),
                   foregroundColor: Colors.white,

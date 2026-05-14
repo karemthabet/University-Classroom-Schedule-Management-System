@@ -36,7 +36,11 @@ class _ExamRequestStatusViewBodyState extends State<ExamRequestStatusViewBody> w
       vsync: this,
       duration: const Duration(milliseconds: 400),
     );
-    _loadRequests();
+    
+    // Ensure first frame is drawn before loading to have context ready
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _loadRequests();
+    });
   }
 
   @override
@@ -46,13 +50,14 @@ class _ExamRequestStatusViewBodyState extends State<ExamRequestStatusViewBody> w
   }
 
   Future<void> _loadRequests() async {
-    final l10n = AppLocalizations.of(context)!;
+    if (!mounted) return;
+    
     setState(() => _isLoading = true);
     try {
       final results = await Future.wait([
-        _requestsService.getExamRequestsByStatus(0),
-        _requestsService.getExamRequestsByStatus(1),
-        _requestsService.getExamRequestsByStatus(2),
+        _requestsService.getPendingExamRequestsForFaculty(),
+        _requestsService.getApprovedExamRequestsForFaculty(),
+        _requestsService.getRejectedExamRequestsForFaculty(),
       ]);
 
       if (mounted) {
@@ -65,7 +70,10 @@ class _ExamRequestStatusViewBodyState extends State<ExamRequestStatusViewBody> w
     } catch (e) {
       if (mounted) {
         setState(() => _isLoading = false);
-        AppSnackBar.error(context, l10n.failedToLoadExamRequests);
+        final l10n = AppLocalizations.of(context);
+        if (l10n != null) {
+          AppSnackBar.error(context, l10n.failedToLoadExamRequests);
+        }
       }
     }
   }
@@ -303,8 +311,13 @@ class _ExamRequestStatusViewBodyState extends State<ExamRequestStatusViewBody> w
             return AnimatedBuilder(
               animation: _animationController,
               builder: (context, child) {
-                final animation = CurvedAnimation(parent: _animationController, curve: Interval((index * 0.1).clamp(0.0, 1.0), 1.0, curve: Curves.easeOutQuart));
-                return FadeTransition(opacity: animation, child: Transform.translate(offset: Offset(0, 30 * (1 - animation.value)), child: child));
+                return FadeTransition(
+                  opacity: _animationController,
+                  child: Transform.translate(
+                    offset: Offset(0, 30 * (1 - _animationController.value)),
+                    child: child,
+                  ),
+                );
               },
               child: _buildExamRequestCard(request),
             );
@@ -382,7 +395,6 @@ class _ExamRequestStatusViewBodyState extends State<ExamRequestStatusViewBody> w
                         ],
                       ),
                       const SizedBox(height: 24),
-                      // Detailed & Professional Grid
                       Column(
                         children: [
                           Row(
@@ -400,6 +412,46 @@ class _ExamRequestStatusViewBodyState extends State<ExamRequestStatusViewBody> w
                           ),
                         ],
                       ),
+                      
+                      if (request.status == 1 && request.assignedHalls != null && request.assignedHalls!.isNotEmpty) ...[
+                        const SizedBox(height: 20),
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF10B981).withOpacity(0.05),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: const Color(0xFF10B981).withOpacity(0.1)),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF10B981).withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: const Icon(Icons.meeting_room_rounded, size: 18, color: Color(0xFF10B981)),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      l10n.assignedHalls,
+                                      style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.w700, color: const Color(0xFF10B981)),
+                                    ),
+                                    Text(
+                                      request.assignedHalls!.map((h) => h.hallName).join(' - '),
+                                      style: GoogleFonts.cairo(fontSize: 15, fontWeight: FontWeight.w800, color: const Color(0xFF0F172A)),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                       
                       // Action Buttons (Only for Pending)
                       if (request.status == 0) ...[
@@ -579,23 +631,45 @@ class _ExamRequestStatusViewBodyState extends State<ExamRequestStatusViewBody> w
 
 
   Widget _buildDetailItem(IconData icon, String label, String value) {
-    return SizedBox(
-      width: 180,
-      child: Row(
-        children: [
-          Container(padding: const EdgeInsets.all(8), decoration: BoxDecoration(color: const Color(0xFFF8FAFC), borderRadius: BorderRadius.circular(10)), child: Icon(icon, size: 16, color: const Color(0xFF94A3B8))),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label, style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.w600, color: const Color(0xFF94A3B8))),
-                Text(value, style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.w700, color: const Color(0xFF1E293B)), overflow: TextOverflow.ellipsis),
-              ],
-            ),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF8FAFC),
+            borderRadius: BorderRadius.circular(10),
           ),
-        ],
-      ),
+          child: Icon(icon, size: 16, color: const Color(0xFF94A3B8)),
+        ),
+        const SizedBox(width: 12),
+        Flexible(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                label,
+                style: GoogleFonts.cairo(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF94A3B8),
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+              Text(
+                value,
+                style: GoogleFonts.cairo(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: const Color(0xFF1E293B),
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 

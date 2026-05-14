@@ -32,7 +32,7 @@ class FacultyManagementState {
   }) {
     return FacultyManagementState(
       status: status ?? this.status,
-      isLoading: isLoading ?? false, // Default to false if not provided (stop loading)
+      isLoading: isLoading ?? this.isLoading,
       levels: levels ?? this.levels,
       doctors: doctors ?? this.doctors,
       departments: departments ?? this.departments,

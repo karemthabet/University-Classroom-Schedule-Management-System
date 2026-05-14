@@ -3664,6 +3664,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear Search'**
   String get clearSearch;
+
+  /// No description provided for @assignedHalls.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned Halls'**
+  String get assignedHalls;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

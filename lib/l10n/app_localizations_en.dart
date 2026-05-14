@@ -1800,4 +1800,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clearSearch => 'Clear Search';
+
+  @override
+  String get assignedHalls => 'Assigned Halls';
 }

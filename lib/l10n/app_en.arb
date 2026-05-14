@@ -623,6 +623,7 @@
   "academicLectureAccepted": "Academic Lecture Accepted",
   "student": "Student",
   "studentsWithCount": "{count} Students",
-  "clearSearch": "Clear Search"
+  "clearSearch": "Clear Search",
+  "assignedHalls": "Assigned Halls"
 }
 

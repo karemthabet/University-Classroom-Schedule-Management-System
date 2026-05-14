@@ -37,9 +37,12 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
   @override
   void initState() {
     super.initState();
-    final storedMode = GetStoragePrefs.read<String>(AppConstants.facultyMode) ?? AppConstants.studyMode;
+    final storedMode =
+        GetStoragePrefs.read<String>(AppConstants.facultyMode) ??
+        AppConstants.studyMode;
     _mode = storedMode;
-    if (storedMode == AppConstants.examMode || storedMode.toLowerCase().contains('exam')) {
+    if (storedMode == AppConstants.examMode ||
+        storedMode.toLowerCase().contains('exam')) {
       context.read<CreateScheduleCubit>().updateType(3);
     } else {
       context.read<CreateScheduleCubit>().updateType(0);
@@ -76,12 +79,13 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
         return BlocBuilder<CreateScheduleCubit, CreateScheduleState>(
           builder: (context, state) {
             final l10n = AppLocalizations.of(context)!;
-            final selectedLevel = state.levelId != null
-                ? facultyState.levels.firstWhere(
-                    (l) => l.id == state.levelId,
-                    orElse: () => facultyState.levels.first,
-                  )
-                : null;
+            final selectedLevel =
+                state.levelId != null
+                    ? facultyState.levels.firstWhere(
+                      (l) => l.id == state.levelId,
+                      orElse: () => facultyState.levels.first,
+                    )
+                    : null;
 
             return Scaffold(
               backgroundColor: backgroundGray,
@@ -97,7 +101,9 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                   } else if (state.status == CreateScheduleStatus.failure) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text(state.errorMessage ?? 'An error occurred'),
+                        content: Text(
+                          state.errorMessage ?? 'An error occurred',
+                        ),
                         backgroundColor: Colors.red,
                       ),
                     );
@@ -155,7 +161,10 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                                   decoration: BoxDecoration(
                                     color: Colors.white.withOpacity(0.1),
                                     borderRadius: BorderRadius.circular(24.r),
-                                    border: Border.all(color: Colors.white24, width: 1.5),
+                                    border: Border.all(
+                                      color: Colors.white24,
+                                      width: 1.5,
+                                    ),
                                     boxShadow: [
                                       BoxShadow(
                                         color: Colors.black.withOpacity(0.15),
@@ -203,7 +212,10 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
 
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 40.w, vertical: 40.h),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 40.w,
+                          vertical: 40.h,
+                        ),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -217,19 +229,30 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                                   _buildSectionCard(
                                     title: l10n.level,
                                     icon: Icons.layers_rounded,
-                                    child: _buildLevelPicker(context, facultyState, state, primaryBlue),
+                                    child: _buildLevelPicker(
+                                      context,
+                                      facultyState,
+                                      state,
+                                      primaryBlue,
+                                    ),
                                   ),
 
-                                  if (facultyState.isLoading && facultyState.levels.isEmpty) ...[
+                                  if (facultyState.isLoading &&
+                                      facultyState.levels.isEmpty) ...[
                                     40.h.ph,
-                                    const Center(child: CircularProgressIndicator(color: primaryBlue)),
+                                    const Center(
+                                      child: CircularProgressIndicator(
+                                        color: primaryBlue,
+                                      ),
+                                    ),
                                   ] else if (facultyState.levels.isEmpty) ...[
                                     24.h.ph,
                                     EmptyStateWidget(
                                       title: l10n.noLevelsAddedYet,
                                       description: l10n.startByAddingFirstLevel,
                                       icon: Icons.layers_clear_outlined,
-                                      onRetry: () => _showAddLevelDialog(context),
+                                      onRetry:
+                                          () => _showAddLevelDialog(context),
                                       retryText: l10n.addLevel,
                                     ),
                                   ] else if (state.levelId != null) ...[
@@ -240,35 +263,83 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                                       icon: Icons.school_rounded,
                                       child: Row(
                                         children: [
-                                          if (_mode == AppConstants.studyMode) ...[
+                                          if (_mode ==
+                                              AppConstants.studyMode) ...[
                                             Expanded(
-                                              child: _buildDropdownWithAdd<DoctorModel>(
+                                              child: _buildDropdownWithAdd<
+                                                DoctorModel
+                                              >(
                                                 label: l10n.doctorName,
                                                 hint: l10n.enterDoctorName,
-                                                value: facultyState.doctors.any((d) => d.id == state.instructorId)
-                                                    ? facultyState.doctors.firstWhere((d) => d.id == state.instructorId)
-                                                    : null,
+                                                value:
+                                                    facultyState.doctors.any(
+                                                          (d) =>
+                                                              d.id ==
+                                                              state
+                                                                  .instructorId,
+                                                        )
+                                                        ? facultyState.doctors
+                                                            .firstWhere(
+                                                              (d) =>
+                                                                  d.id ==
+                                                                  state
+                                                                      .instructorId,
+                                                            )
+                                                        : null,
                                                 items: facultyState.doctors,
                                                 itemLabel: (d) => d.name,
-                                                onChanged: (val) =>
-                                                    context.read<CreateScheduleCubit>().updateInstructorId(val!.id),
-                                                onAdd: () => _showQuickAddDoctor(context),
-                                                searchController: _doctorSearchController,
+                                                onChanged:
+                                                    (val) => context
+                                                        .read<
+                                                          CreateScheduleCubit
+                                                        >()
+                                                        .updateInstructorId(
+                                                          val!.id,
+                                                        ),
+                                                onAdd:
+                                                    () => _showQuickAddDoctor(
+                                                      context,
+                                                    ),
+                                                searchController:
+                                                    _doctorSearchController,
                                               ),
                                             ),
                                             24.w.pw,
                                           ],
                                           Expanded(
-                                            child: _buildDropdownWithAdd<SubjectModel>(
+                                            child: _buildDropdownWithAdd<
+                                              SubjectModel
+                                            >(
                                               label: l10n.courseName,
                                               hint: l10n.enterCourseName,
-                                              value: selectedLevel?.subjects.any((s) => s.id == state.courseId) ?? false
-                                                  ? selectedLevel?.subjects.firstWhere((s) => s.id == state.courseId)
-                                                  : null,
-                                              items: selectedLevel?.subjects ?? [],
+                                              value:
+                                                  selectedLevel?.subjects.any(
+                                                            (s) =>
+                                                                s.id ==
+                                                                state.courseId,
+                                                          ) ??
+                                                          false
+                                                      ? selectedLevel?.subjects
+                                                          .firstWhere(
+                                                            (s) =>
+                                                                s.id ==
+                                                                state.courseId,
+                                                          )
+                                                      : null,
+                                              items:
+                                                  selectedLevel?.subjects ?? [],
                                               itemLabel: (s) => s.name,
-                                              onChanged: (val) => context.read<CreateScheduleCubit>().updateCourseId(val!.id),
-                                              onAdd: () => _showQuickAddSubject(context, state.levelId!),
+                                              onChanged:
+                                                  (val) => context
+                                                      .read<
+                                                        CreateScheduleCubit
+                                                      >()
+                                                      .updateCourseId(val!.id),
+                                              onAdd:
+                                                  () => _showQuickAddSubject(
+                                                    context,
+                                                    state.levelId!,
+                                                  ),
                                             ),
                                           ),
                                         ],
@@ -282,31 +353,75 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                                       icon: Icons.location_on_rounded,
                                       child: Column(
                                         children: [
-                                          _buildHallSelector(context, l10n, state),
-                                          if (_mode == AppConstants.examMode || _mode.toLowerCase().contains('exam')) ...[
+                                          _buildHallSelector(
+                                            context,
+                                            l10n,
+                                            state,
+                                          ),
+                                          if (_mode == AppConstants.examMode ||
+                                              _mode.toLowerCase().contains(
+                                                'exam',
+                                              )) ...[
                                             24.h.ph,
                                             Row(
                                               children: [
-                                                Expanded(child: _buildDatePickerField(context, l10n, state, primaryBlue)),
+                                                Expanded(
+                                                  child: _buildDatePickerField(
+                                                    context,
+                                                    l10n,
+                                                    state,
+                                                    primaryBlue,
+                                                  ),
+                                                ),
                                                 24.w.pw,
-                                                Expanded(child: _buildRegisteredStudentsField(context, l10n, state, primaryBlue)),
+                                                Expanded(
+                                                  child:
+                                                      _buildRegisteredStudentsField(
+                                                        context,
+                                                        l10n,
+                                                        state,
+                                                        primaryBlue,
+                                                      ),
+                                                ),
                                               ],
                                             ),
                                           ],
                                           24.h.ph,
                                           Row(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
                                             children: [
                                               Expanded(
                                                 flex: 2,
-                                                child: _buildDayChips(context, primaryBlue),
+                                                child: _buildDayChips(
+                                                  context,
+                                                  primaryBlue,
+                                                ),
                                               ),
                                               32.w.pw,
                                               Expanded(
                                                 flex: 3,
-                                                child: (_mode == AppConstants.examMode || _mode.toLowerCase().contains('exam'))
-                                                    ? _buildManualTimeInputs(context, l10n, state, primaryBlue)
-                                                    : _buildTimeSlotPickers(context, l10n, state, primaryBlue),
+                                                child:
+                                                    (_mode ==
+                                                                AppConstants
+                                                                    .examMode ||
+                                                            _mode
+                                                                .toLowerCase()
+                                                                .contains(
+                                                                  'exam',
+                                                                ))
+                                                        ? _buildManualTimeInputs(
+                                                          context,
+                                                          l10n,
+                                                          state,
+                                                          primaryBlue,
+                                                        )
+                                                        : _buildTimeSlotPickers(
+                                                          context,
+                                                          l10n,
+                                                          state,
+                                                          primaryBlue,
+                                                        ),
                                               ),
                                             ],
                                           ),
@@ -320,26 +435,52 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                                       title: l10n.groupsAndClassification,
                                       icon: Icons.groups_rounded,
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
-                                          if (_mode == AppConstants.studyMode && !_mode.toLowerCase().contains('exam')) ...[
-                                            _buildGroupChips(context, l10n, selectedLevel, primaryBlue),
+                                          if (_mode == AppConstants.studyMode &&
+                                              !_mode.toLowerCase().contains(
+                                                'exam',
+                                              )) ...[
+                                            _buildGroupChips(
+                                              context,
+                                              l10n,
+                                              selectedLevel,
+                                              primaryBlue,
+                                            ),
                                             32.h.ph,
-                                            Divider(color: Colors.grey[200], thickness: 1),
+                                            Divider(
+                                              color: Colors.grey[200],
+                                              thickness: 1,
+                                            ),
                                             24.h.ph,
                                           ],
                                           Row(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
                                             children: [
                                               Expanded(
                                                 flex: 1,
-                                                child: _buildTypeDropdown(context, l10n, state),
+                                                child: _buildTypeDropdown(
+                                                  context,
+                                                  l10n,
+                                                  state,
+                                                ),
                                               ),
-                                              if (_mode == AppConstants.studyMode && !_mode.toLowerCase().contains('exam')) ...[
+                                              if (_mode ==
+                                                      AppConstants.studyMode &&
+                                                  !_mode.toLowerCase().contains(
+                                                    'exam',
+                                                  )) ...[
                                                 32.w.pw,
                                                 Expanded(
                                                   flex: 2,
-                                                  child: _buildDepartmentChips(context, l10n, facultyState, primaryBlue),
+                                                  child: _buildDepartmentChips(
+                                                    context,
+                                                    l10n,
+                                                    facultyState,
+                                                    primaryBlue,
+                                                  ),
                                                 ),
                                               ],
                                             ],
@@ -349,10 +490,17 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                                     ),
 
                                     48.h.ph,
-                                    _buildSubmitButton(context, l10n, state, primaryBlue),
+                                    _buildSubmitButton(
+                                      context,
+                                      l10n,
+                                      state,
+                                      primaryBlue,
+                                    ),
                                   ] else ...[
                                     32.h.ph,
-                                    _buildEmptyStepPlaceholder(l10n.chooseLevelToContinue),
+                                    _buildEmptyStepPlaceholder(
+                                      l10n.chooseLevelToContinue,
+                                    ),
                                   ],
                                 ],
                               ),
@@ -361,7 +509,13 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                             // Right Column: Summary/Preview
                             Expanded(
                               flex: 1,
-                              child: _buildSummarySidebar(context, l10n, state, facultyState, selectedLevel),
+                              child: _buildSummarySidebar(
+                                context,
+                                l10n,
+                                state,
+                                facultyState,
+                                selectedLevel,
+                              ),
                             ),
                           ],
                         ),
@@ -437,38 +591,42 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
     return Wrap(
       spacing: 12.w,
       runSpacing: 12.h,
-      children: facultyState.levels.map((level) {
-        final isSelected = state.levelId == level.id;
-        return ChoiceChip(
-          label: Text(
-            level.name,
-            style: GoogleFonts.cairo(
-              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-              fontSize: 14.sp,
-            ),
-          ),
-          selected: isSelected,
-          onSelected: (selected) {
-            if (selected) {
-              context.read<CreateScheduleCubit>().updateLevel(level.id);
-              context.read<FacultyManagementCubit>().fetchCourses(level.id);
-              context.read<FacultyManagementCubit>().fetchGroups(level.id);
-            }
-          },
-          selectedColor: const Color(0xFF12527F),
-          labelStyle: TextStyle(
-            color: isSelected ? Colors.white : const Color(0xFF64748B),
-          ),
-          backgroundColor: const Color(0xFFF8FAFC),
-          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12.r),
-            side: BorderSide(
-              color: isSelected ? const Color(0xFF12527F) : const Color(0xFFE2E8F0),
-            ),
-          ),
-        );
-      }).toList(),
+      children:
+          facultyState.levels.map((level) {
+            final isSelected = state.levelId == level.id;
+            return ChoiceChip(
+              label: Text(
+                level.name,
+                style: GoogleFonts.cairo(
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                  fontSize: 14.sp,
+                ),
+              ),
+              selected: isSelected,
+              onSelected: (selected) {
+                if (selected) {
+                  context.read<CreateScheduleCubit>().updateLevel(level.id);
+                  context.read<FacultyManagementCubit>().fetchCourses(level.id);
+                  context.read<FacultyManagementCubit>().fetchGroups(level.id);
+                }
+              },
+              selectedColor: const Color(0xFF12527F),
+              labelStyle: TextStyle(
+                color: isSelected ? Colors.white : const Color(0xFF64748B),
+              ),
+              backgroundColor: const Color(0xFFF8FAFC),
+              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12.r),
+                side: BorderSide(
+                  color:
+                      isSelected
+                          ? const Color(0xFF12527F)
+                          : const Color(0xFFE2E8F0),
+                ),
+              ),
+            );
+          }).toList(),
     );
   }
 
@@ -502,21 +660,27 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                   isExpanded: true,
                   hint: Text(
                     items.isEmpty ? 'No items' : hint,
-                    style: GoogleFonts.cairo(fontSize: 14.sp, color: Colors.grey),
+                    style: GoogleFonts.cairo(
+                      fontSize: 14.sp,
+                      color: Colors.grey,
+                    ),
                   ),
-                  items: items
-                      .map((T item) => DropdownMenuItem<T>(
-                            value: item,
-                            child: Text(
-                              itemLabel(item),
-                              style: GoogleFonts.cairo(
-                                fontSize: 14.sp,
-                                fontWeight: FontWeight.w500,
-                                color: const Color(0xFF1E293B),
+                  items:
+                      items
+                          .map(
+                            (T item) => DropdownMenuItem<T>(
+                              value: item,
+                              child: Text(
+                                itemLabel(item),
+                                style: GoogleFonts.cairo(
+                                  fontSize: 14.sp,
+                                  fontWeight: FontWeight.w500,
+                                  color: const Color(0xFF1E293B),
+                                ),
                               ),
                             ),
-                          ))
-                      .toList(),
+                          )
+                          .toList(),
                   value: value,
                   onChanged: items.isEmpty ? null : onChanged,
                   buttonStyleData: ButtonStyleData(
@@ -557,40 +721,49 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                     height: 48.h,
                     padding: EdgeInsets.symmetric(horizontal: 16.w),
                   ),
-                  dropdownSearchData: searchController != null
-                      ? DropdownSearchData<T>(
-                          searchController: searchController,
-                          searchInnerWidgetHeight: 64.h,
-                          searchInnerWidget: Container(
-                            height: 64.h,
-                            padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 8.h),
-                            child: TextFormField(
-                              expands: true,
-                              maxLines: null,
-                              controller: searchController,
-                              style: GoogleFonts.cairo(fontSize: 14.sp),
-                              decoration: InputDecoration(
-                                isDense: true,
-                                contentPadding: EdgeInsets.symmetric(
-                                  horizontal: 12.w,
-                                  vertical: 8.h,
+                  dropdownSearchData:
+                      searchController != null
+                          ? DropdownSearchData<T>(
+                            searchController: searchController,
+                            searchInnerWidgetHeight: 64.h,
+                            searchInnerWidget: Container(
+                              height: 64.h,
+                              padding: EdgeInsets.fromLTRB(
+                                16.w,
+                                12.h,
+                                16.w,
+                                8.h,
+                              ),
+                              child: TextFormField(
+                                expands: true,
+                                maxLines: null,
+                                controller: searchController,
+                                style: GoogleFonts.cairo(fontSize: 14.sp),
+                                decoration: InputDecoration(
+                                  isDense: true,
+                                  contentPadding: EdgeInsets.symmetric(
+                                    horizontal: 12.w,
+                                    vertical: 8.h,
+                                  ),
+                                  hintText: 'Search...',
+                                  hintStyle: GoogleFonts.cairo(fontSize: 12.sp),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(8.r),
+                                  ),
+                                  prefixIcon: const Icon(
+                                    Icons.search,
+                                    size: 18,
+                                  ),
                                 ),
-                                hintText: 'Search...',
-                                hintStyle: GoogleFonts.cairo(fontSize: 12.sp),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8.r),
-                                ),
-                                prefixIcon: const Icon(Icons.search, size: 18),
                               ),
                             ),
-                          ),
-                          searchMatchFn: (item, searchValue) {
-                            return itemLabel(item.value as T)
-                                .toLowerCase()
-                                .contains(searchValue.toLowerCase());
-                          },
-                        )
-                      : null,
+                            searchMatchFn: (item, searchValue) {
+                              return itemLabel(item.value as T)
+                                  .toLowerCase()
+                                  .contains(searchValue.toLowerCase());
+                            },
+                          )
+                          : null,
                   onMenuStateChange: (isOpen) {
                     if (!isOpen && searchController != null) {
                       searchController.clear();
@@ -642,26 +815,40 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
               children: [
                 GestureDetector(
                   onTap: () async {
-                    final facultyId = GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
-                    context.read<CollegeHallsCubit>().getCollegeHallsWithFilters(
-                      queryParams: {'Primary': true, 'facultyId': facultyId},
-                      pageNumber: 1,
-                      pageSize: 10,
-                    );
+                    final facultyId =
+                        GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
+                    context
+                        .read<CollegeHallsCubit>()
+                        .getCollegeHallsWithFilters(
+                          queryParams: {
+                            'Primary': true,
+                            'facultyId': facultyId,
+                          },
+                          pageNumber: 1,
+                          pageSize: 10,
+                        );
 
                     await showDialog(
                       context: context,
-                      builder: (ctx) => MultiBlocProvider(
-                        providers: [
-                          BlocProvider.value(value: context.read<CollegeHallsCubit>()),
-                          BlocProvider.value(value: context.read<CreateScheduleCubit>()),
-                        ],
-                        child: const _HallSelectionDialog(),
-                      ),
+                      builder:
+                          (ctx) => MultiBlocProvider(
+                            providers: [
+                              BlocProvider.value(
+                                value: context.read<CollegeHallsCubit>(),
+                              ),
+                              BlocProvider.value(
+                                value: context.read<CreateScheduleCubit>(),
+                              ),
+                            ],
+                            child: const _HallSelectionDialog(),
+                          ),
                     );
                   },
                   child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 20.w,
+                      vertical: 16.h,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFFF8FAFC),
                       border: Border.all(color: const Color(0xFFE2E8F0)),
@@ -671,16 +858,22 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          scheduleState.selectedHallIds.isEmpty 
-                              ? l10n.selectHall 
-                              : l10n.hallsSelectedCount(scheduleState.selectedHallIds.length),
+                          scheduleState.selectedHallIds.isEmpty
+                              ? l10n.selectHall
+                              : 'تم اختيار ${scheduleState.selectedHallIds.length} قاعات',
                           style: GoogleFonts.cairo(
-                            color: scheduleState.selectedHallIds.isNotEmpty ? const Color(0xFF1E293B) : Colors.grey,
+                            color:
+                                scheduleState.selectedHallIds.isNotEmpty
+                                    ? const Color(0xFF1E293B)
+                                    : Colors.grey,
                             fontSize: 16.sp,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
-                        const Icon(Icons.add_circle_outline_rounded, color: Color(0xFF12527F)),
+                        const Icon(
+                          Icons.add_circle_outline_rounded,
+                          color: Color(0xFF12527F),
+                        ),
                       ],
                     ),
                   ),
@@ -690,21 +883,37 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                   Wrap(
                     spacing: 8.w,
                     runSpacing: 8.h,
-                    children: scheduleState.selectedHallNames.asMap().entries.map((entry) {
-                      final index = entry.key;
-                      final name = entry.value;
-                      final id = scheduleState.selectedHallIds[index];
-                      return Chip(
-                        label: Text(
-                          name,
-                          style: GoogleFonts.cairo(fontSize: 12.sp, color: Colors.white, fontWeight: FontWeight.bold),
-                        ),
-                        backgroundColor: const Color(0xFF12527F),
-                        deleteIcon: const Icon(Icons.close, size: 14, color: Colors.white),
-                        onDeleted: () => context.read<CreateScheduleCubit>().toggleHallSelection(id, name),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
-                      );
-                    }).toList(),
+                    children:
+                        scheduleState.selectedHallNames.asMap().entries.map((
+                          entry,
+                        ) {
+                          final index = entry.key;
+                          final name = entry.value;
+                          final id = scheduleState.selectedHallIds[index];
+                          return Chip(
+                            label: Text(
+                              name,
+                              style: GoogleFonts.cairo(
+                                fontSize: 12.sp,
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            backgroundColor: const Color(0xFF12527F),
+                            deleteIcon: const Icon(
+                              Icons.close,
+                              size: 14,
+                              color: Colors.white,
+                            ),
+                            onDeleted:
+                                () => context
+                                    .read<CreateScheduleCubit>()
+                                    .toggleHallSelection(id, name),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8.r),
+                            ),
+                          );
+                        }).toList(),
                   ),
                 ],
               ],
@@ -746,38 +955,54 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                 Wrap(
                   spacing: 12.w,
                   runSpacing: 12.h,
-                  children: days.map((day) {
-                    final isSelected = state.dayId == day.id;
-                    return ChoiceChip(
-                      label: Text(
-                        day.name,
-                        style: GoogleFonts.cairo(
-                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                        ),
-                      ),
-                      selected: isSelected,
-                      onSelected: state.customDate != null
-                          ? null
-                          : (_) => context.read<CreateScheduleCubit>().updateDayId(day.id),
-                      selectedColor: const Color(0xFF12527F),
-                      labelStyle: TextStyle(
-                        color: isSelected ? Colors.white : const Color(0xFF64748B),
-                      ),
-                      backgroundColor: const Color(0xFFF8FAFC),
-                      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10.r),
-                        side: BorderSide(
-                          color: isSelected ? const Color(0xFF12527F) : const Color(0xFFE2E8F0),
-                        ),
-                      ),
-                    );
-                  }).toList(),
+                  children:
+                      days.map((day) {
+                        final isSelected = state.dayId == day.id;
+                        return ChoiceChip(
+                          label: Text(
+                            day.name,
+                            style: GoogleFonts.cairo(
+                              fontWeight:
+                                  isSelected
+                                      ? FontWeight.w700
+                                      : FontWeight.w600,
+                            ),
+                          ),
+                          selected: isSelected,
+                          onSelected:
+                              state.customDate != null
+                                  ? null
+                                  : (_) => context
+                                      .read<CreateScheduleCubit>()
+                                      .updateDayId(day.id),
+                          selectedColor: const Color(0xFF12527F),
+                          labelStyle: TextStyle(
+                            color:
+                                isSelected
+                                    ? Colors.white
+                                    : const Color(0xFF64748B),
+                          ),
+                          backgroundColor: const Color(0xFFF8FAFC),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 16.w,
+                            vertical: 8.h,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10.r),
+                            side: BorderSide(
+                              color:
+                                  isSelected
+                                      ? const Color(0xFF12527F)
+                                      : const Color(0xFFE2E8F0),
+                            ),
+                          ),
+                        );
+                      }).toList(),
                 ),
                 if (state.customDate != null) ...[
                   8.h.ph,
                   Text(
-                    l10n.dayAutomaticallySelected,
+                    'تم تحديد اليوم تلقائياً بناءً على التاريخ المختار',
                     style: GoogleFonts.cairo(
                       fontSize: 12.sp,
                       color: const Color(0xFF12527F),
@@ -804,12 +1029,18 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
         Expanded(
           child: _buildModelDropdown<TimeSlotModel>(
             label: l10n.startSlot,
-            value: state.slots.any((s) => s.id == state.startTimeSlotId)
-                ? state.slots.firstWhere((s) => s.id == state.startTimeSlotId)
-                : null,
+            value:
+                state.slots.any((s) => s.id == state.startTimeSlotId)
+                    ? state.slots.firstWhere(
+                      (s) => s.id == state.startTimeSlotId,
+                    )
+                    : null,
             items: state.slots,
             itemLabel: (s) => s.startTimeFormatted,
-            onChanged: (val) => context.read<CreateScheduleCubit>().updateStartSlotId(val!.id),
+            onChanged:
+                (val) => context.read<CreateScheduleCubit>().updateStartSlotId(
+                  val!.id,
+                ),
             hint: l10n.chooseTimeSlot,
           ),
         ),
@@ -819,7 +1050,10 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
             label: l10n.durationSlots,
             value: state.duration?.toString(),
             items: List.generate(8, (i) => (i + 1).toString()),
-            onChanged: (val) => context.read<CreateScheduleCubit>().updateDuration(int.parse(val!)),
+            onChanged:
+                (val) => context.read<CreateScheduleCubit>().updateDuration(
+                  int.parse(val!),
+                ),
           ),
         ),
       ],
@@ -836,8 +1070,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
       children: [
         Expanded(
           child: _buildTimeInputField(
-            l10n: l10n,
-            label: l10n.startTime,
+            label: 'وقت البدء',
             value: state.customStartTime,
             onTap: () async {
               final time = await showTimePicker(
@@ -845,8 +1078,11 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                 initialTime: TimeOfDay.now(),
               );
               if (time != null && context.mounted) {
-                final formattedTime = '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}:00';
-                context.read<CreateScheduleCubit>().updateCustomStartTime(formattedTime);
+                final formattedTime =
+                    '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}:00';
+                context.read<CreateScheduleCubit>().updateCustomStartTime(
+                  formattedTime,
+                );
               }
             },
           ),
@@ -854,8 +1090,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
         20.w.pw,
         Expanded(
           child: _buildTimeInputField(
-            l10n: l10n,
-            label: l10n.endTime,
+            label: 'وقت الانتهاء',
             value: state.customEndTime,
             onTap: () async {
               final time = await showTimePicker(
@@ -863,8 +1098,11 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                 initialTime: TimeOfDay.now(),
               );
               if (time != null && context.mounted) {
-                final formattedTime = '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}:00';
-                context.read<CreateScheduleCubit>().updateCustomEndTime(formattedTime);
+                final formattedTime =
+                    '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}:00';
+                context.read<CreateScheduleCubit>().updateCustomEndTime(
+                  formattedTime,
+                );
               }
             },
           ),
@@ -874,7 +1112,6 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
   }
 
   Widget _buildTimeInputField({
-    required AppLocalizations l10n,
     required String label,
     required String? value,
     required VoidCallback onTap,
@@ -905,13 +1142,18 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  value ?? l10n.chooseTime,
+                  value ?? 'اختر الوقت',
                   style: GoogleFonts.cairo(
                     fontSize: 14.sp,
-                    color: value != null ? const Color(0xFF1E293B) : Colors.grey,
+                    color:
+                        value != null ? const Color(0xFF1E293B) : Colors.grey,
                   ),
                 ),
-                const Icon(Icons.access_time_rounded, color: Color(0xFF64748B), size: 20),
+                const Icon(
+                  Icons.access_time_rounded,
+                  color: Color(0xFF64748B),
+                  size: 20,
+                ),
               ],
             ),
           ),
@@ -949,19 +1191,22 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
               hint,
               style: GoogleFonts.cairo(fontSize: 14.sp, color: Colors.grey),
             ),
-            items: items
-                .map((T item) => DropdownMenuItem<T>(
-                      value: item,
-                      child: Text(
-                        itemLabel(item),
-                        style: GoogleFonts.cairo(
-                          fontSize: 14.sp,
-                          fontWeight: FontWeight.w500,
-                          color: const Color(0xFF1E293B),
+            items:
+                items
+                    .map(
+                      (T item) => DropdownMenuItem<T>(
+                        value: item,
+                        child: Text(
+                          itemLabel(item),
+                          style: GoogleFonts.cairo(
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.w500,
+                            color: const Color(0xFF1E293B),
+                          ),
                         ),
                       ),
-                    ))
-                .toList(),
+                    )
+                    .toList(),
             value: value,
             onChanged: onChanged,
             buttonStyleData: ButtonStyleData(
@@ -1024,19 +1269,22 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
         DropdownButtonHideUnderline(
           child: DropdownButton2<String>(
             isExpanded: true,
-            items: items
-                .map((String item) => DropdownMenuItem<String>(
-                      value: item,
-                      child: Text(
-                        item,
-                        style: GoogleFonts.cairo(
-                          fontSize: 14.sp,
-                          fontWeight: FontWeight.w500,
-                          color: const Color(0xFF1E293B),
+            items:
+                items
+                    .map(
+                      (String item) => DropdownMenuItem<String>(
+                        value: item,
+                        child: Text(
+                          item,
+                          style: GoogleFonts.cairo(
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.w500,
+                            color: const Color(0xFF1E293B),
+                          ),
                         ),
                       ),
-                    ))
-                .toList(),
+                    )
+                    .toList(),
             value: value,
             onChanged: onChanged,
             buttonStyleData: ButtonStyleData(
@@ -1088,7 +1336,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          l10n.registeredStudentsCount,
+          'عدد مسجلين المقرر',
           style: GoogleFonts.cairo(
             fontSize: 14.sp,
             fontWeight: FontWeight.w700,
@@ -1100,13 +1348,15 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
           onChanged: (val) {
             final count = int.tryParse(val);
             if (count != null) {
-              context.read<CreateScheduleCubit>().updateRegisteredStudentsCount(count);
+              context.read<CreateScheduleCubit>().updateRegisteredStudentsCount(
+                count,
+              );
             }
           },
           keyboardType: TextInputType.number,
           style: GoogleFonts.cairo(fontSize: 14.sp),
           decoration: InputDecoration(
-            hintText: l10n.enterStudentCount,
+            hintText: 'أدخل عدد الطلاب',
             hintStyle: GoogleFonts.cairo(fontSize: 14.sp, color: Colors.grey),
             filled: true,
             fillColor: const Color(0xFFF8FAFC),
@@ -1118,7 +1368,10 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
               borderRadius: BorderRadius.circular(12.r),
               borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
             ),
-            contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+            contentPadding: EdgeInsets.symmetric(
+              horizontal: 16.w,
+              vertical: 16.h,
+            ),
           ),
         ),
       ],
@@ -1135,7 +1388,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          l10n.examDate,
+          'تاريخ الامتحان',
           style: GoogleFonts.cairo(
             fontSize: 14.sp,
             fontWeight: FontWeight.w700,
@@ -1152,7 +1405,9 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
               lastDate: DateTime.now().add(const Duration(days: 365)),
             );
             if (date != null && context.mounted) {
-              context.read<CreateScheduleCubit>().updateCustomDate(date.toIso8601String());
+              context.read<CreateScheduleCubit>().updateCustomDate(
+                date.toIso8601String(),
+              );
             }
           },
           child: Container(
@@ -1167,15 +1422,24 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  state.customDate != null 
-                      ? DateFormat('yyyy-MM-dd').format(DateTime.parse(state.customDate!))
-                      : l10n.chooseDate,
+                  state.customDate != null
+                      ? DateFormat(
+                        'yyyy-MM-dd',
+                      ).format(DateTime.parse(state.customDate!))
+                      : 'اختر التاريخ',
                   style: GoogleFonts.cairo(
                     fontSize: 14.sp,
-                    color: state.customDate != null ? const Color(0xFF1E293B) : Colors.grey,
+                    color:
+                        state.customDate != null
+                            ? const Color(0xFF1E293B)
+                            : Colors.grey,
                   ),
                 ),
-                const Icon(Icons.calendar_month_rounded, color: Color(0xFF64748B), size: 20),
+                const Icon(
+                  Icons.calendar_month_rounded,
+                  color: Color(0xFF64748B),
+                  size: 20,
+                ),
               ],
             ),
           ),
@@ -1207,7 +1471,10 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
             if (selectedLevel != null)
               IconButton(
                 onPressed: () => _showQuickAddGroup(context, selectedLevel.id),
-                icon: const Icon(Icons.add_circle_outline_rounded, color: Color(0xFF12527F)),
+                icon: const Icon(
+                  Icons.add_circle_outline_rounded,
+                  color: Color(0xFF12527F),
+                ),
               ),
           ],
         ),
@@ -1221,11 +1488,18 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                 decoration: BoxDecoration(
                   color: const Color(0xFFF8FAFC),
                   borderRadius: BorderRadius.circular(16.r),
-                  border: Border.all(color: const Color(0xFFE2E8F0), style: BorderStyle.solid),
+                  border: Border.all(
+                    color: const Color(0xFFE2E8F0),
+                    style: BorderStyle.solid,
+                  ),
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.info_outline_rounded, color: const Color(0xFF64748B), size: 20.sp),
+                    Icon(
+                      Icons.info_outline_rounded,
+                      color: const Color(0xFF64748B),
+                      size: 20.sp,
+                    ),
                     12.w.pw,
                     Expanded(
                       child: Text(
@@ -1239,9 +1513,15 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                     ),
                     TextButton.icon(
                       onPressed:
-                          selectedLevel != null ? () => _showQuickAddGroup(context, selectedLevel.id) : null,
+                          selectedLevel != null
+                              ? () =>
+                                  _showQuickAddGroup(context, selectedLevel.id)
+                              : null,
                       icon: const Icon(Icons.add_rounded, size: 18),
-                      label: Text(l10n.add, style: GoogleFonts.cairo(fontWeight: FontWeight.w700)),
+                      label: Text(
+                        l10n.add,
+                        style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+                      ),
                     ),
                   ],
                 ),
@@ -1250,32 +1530,46 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
             return Wrap(
               spacing: 12.w,
               runSpacing: 12.h,
-              children: groups.map((g) {
-                final isSelected = state.selectedGroupIds.contains(g.id);
-                return FilterChip(
-                  label: Text(
-                    g.name,
-                    style: GoogleFonts.cairo(
-                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                    ),
-                  ),
-                  selected: isSelected,
-                  onSelected: (_) => context.read<CreateScheduleCubit>().toggleGroup(g.id),
-                  selectedColor: const Color(0xFF12527F).withOpacity(0.1),
-                  checkmarkColor: const Color(0xFF12527F),
-                  labelStyle: TextStyle(
-                    color: isSelected ? const Color(0xFF12527F) : const Color(0xFF64748B),
-                  ),
-                  backgroundColor: const Color(0xFFF8FAFC),
-                  padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10.r),
-                    side: BorderSide(
-                      color: isSelected ? const Color(0xFF12527F) : const Color(0xFFE2E8F0),
-                    ),
-                  ),
-                );
-              }).toList(),
+              children:
+                  groups.map((g) {
+                    final isSelected = state.selectedGroupIds.contains(g.id);
+                    return FilterChip(
+                      label: Text(
+                        g.name,
+                        style: GoogleFonts.cairo(
+                          fontWeight:
+                              isSelected ? FontWeight.w700 : FontWeight.w600,
+                        ),
+                      ),
+                      selected: isSelected,
+                      onSelected:
+                          (_) => context
+                              .read<CreateScheduleCubit>()
+                              .toggleGroup(g.id),
+                      selectedColor: const Color(0xFF12527F).withOpacity(0.1),
+                      checkmarkColor: const Color(0xFF12527F),
+                      labelStyle: TextStyle(
+                        color:
+                            isSelected
+                                ? const Color(0xFF12527F)
+                                : const Color(0xFF64748B),
+                      ),
+                      backgroundColor: const Color(0xFFF8FAFC),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 16.w,
+                        vertical: 8.h,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10.r),
+                        side: BorderSide(
+                          color:
+                              isSelected
+                                  ? const Color(0xFF12527F)
+                                  : const Color(0xFFE2E8F0),
+                        ),
+                      ),
+                    );
+                  }).toList(),
             );
           },
         ),
@@ -1283,9 +1577,15 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
     );
   }
 
-  Widget _buildTypeDropdown(BuildContext context, AppLocalizations l10n, CreateScheduleState state) {
-    final mode = GetStoragePrefs.read<String>(AppConstants.facultyMode) ?? AppConstants.studyMode;
-    
+  Widget _buildTypeDropdown(
+    BuildContext context,
+    AppLocalizations l10n,
+    CreateScheduleState state,
+  ) {
+    final mode =
+        GetStoragePrefs.read<String>(AppConstants.facultyMode) ??
+        AppConstants.studyMode;
+
     final List<Map<String, dynamic>> types;
     if (mode == AppConstants.studyMode) {
       types = [
@@ -1294,19 +1594,22 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
       ];
     } else {
       types = [
-        {'id': 3, 'label': l10n.midterm},
-        {'id': 4, 'label': l10n.finalExam},
+        {'id': 3, 'label': 'Mid-term'},
+        {'id': 4, 'label': 'Final'},
       ];
     }
 
     return _buildModelDropdown<Map<String, dynamic>>(
       label: l10n.type,
-      value: types.any((t) => t['id'] == state.reservationType)
-          ? types.firstWhere((t) => t['id'] == state.reservationType)
-          : types.first,
+      value:
+          types.any((t) => t['id'] == state.reservationType)
+              ? types.firstWhere((t) => t['id'] == state.reservationType)
+              : types.first,
       items: types,
       itemLabel: (t) => t['label'] as String,
-      onChanged: (val) => context.read<CreateScheduleCubit>().updateType(val!['id'] as int),
+      onChanged:
+          (val) =>
+              context.read<CreateScheduleCubit>().updateType(val!['id'] as int),
       hint: l10n.type,
     );
   }
@@ -1333,7 +1636,10 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
             ),
             IconButton(
               onPressed: () => _showQuickAddDepartment(context),
-              icon: const Icon(Icons.add_circle_outline_rounded, color: Color(0xFF12527F)),
+              icon: const Icon(
+                Icons.add_circle_outline_rounded,
+                color: Color(0xFF12527F),
+              ),
             ),
           ],
         ),
@@ -1343,32 +1649,48 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
             return Wrap(
               spacing: 12.w,
               runSpacing: 12.h,
-              children: facultyState.departments.map((dept) {
-                final isSelected = state.selectedDepartmentIds.contains(dept.id);
-                return FilterChip(
-                  label: Text(
-                    dept.name,
-                    style: GoogleFonts.cairo(
-                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                    ),
-                  ),
-                  selected: isSelected,
-                  onSelected: (_) => context.read<CreateScheduleCubit>().toggleDepartment(dept.id),
-                  selectedColor: const Color(0xFF12527F).withOpacity(0.1),
-                  checkmarkColor: const Color(0xFF12527F),
-                  labelStyle: TextStyle(
-                    color: isSelected ? const Color(0xFF12527F) : const Color(0xFF64748B),
-                  ),
-                  backgroundColor: const Color(0xFFF8FAFC),
-                  padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10.r),
-                    side: BorderSide(
-                      color: isSelected ? const Color(0xFF12527F) : const Color(0xFFE2E8F0),
-                    ),
-                  ),
-                );
-              }).toList(),
+              children:
+                  facultyState.departments.map((dept) {
+                    final isSelected = state.selectedDepartmentIds.contains(
+                      dept.id,
+                    );
+                    return FilterChip(
+                      label: Text(
+                        dept.name,
+                        style: GoogleFonts.cairo(
+                          fontWeight:
+                              isSelected ? FontWeight.w700 : FontWeight.w600,
+                        ),
+                      ),
+                      selected: isSelected,
+                      onSelected:
+                          (_) => context
+                              .read<CreateScheduleCubit>()
+                              .toggleDepartment(dept.id),
+                      selectedColor: const Color(0xFF12527F).withOpacity(0.1),
+                      checkmarkColor: const Color(0xFF12527F),
+                      labelStyle: TextStyle(
+                        color:
+                            isSelected
+                                ? const Color(0xFF12527F)
+                                : const Color(0xFF64748B),
+                      ),
+                      backgroundColor: const Color(0xFFF8FAFC),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 16.w,
+                        vertical: 8.h,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10.r),
+                        side: BorderSide(
+                          color:
+                              isSelected
+                                  ? const Color(0xFF12527F)
+                                  : const Color(0xFFE2E8F0),
+                        ),
+                      ),
+                    );
+                  }).toList(),
             );
           },
         ),
@@ -1403,7 +1725,10 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
         ],
       ),
       child: ElevatedButton(
-        onPressed: isLoading ? null : () => context.read<CreateScheduleCubit>().createSchedule(),
+        onPressed:
+            isLoading
+                ? null
+                : () => context.read<CreateScheduleCubit>().createSchedule(),
         style: ElevatedButton.styleFrom(
           backgroundColor: Colors.transparent,
           shadowColor: Colors.transparent,
@@ -1411,23 +1736,24 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
             borderRadius: BorderRadius.circular(16.r),
           ),
         ),
-        child: isLoading
-            ? const CircularProgressIndicator(color: Colors.white)
-            : Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.save_rounded, color: Colors.white, size: 22.sp),
-                  16.w.pw,
-                  Text(
-                    l10n.createSchedule,
-                    style: GoogleFonts.cairo(
-                      fontSize: 18.sp,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
+        child:
+            isLoading
+                ? const CircularProgressIndicator(color: Colors.white)
+                : Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.save_rounded, color: Colors.white, size: 22.sp),
+                    16.w.pw,
+                    Text(
+                      l10n.createSchedule,
+                      style: GoogleFonts.cairo(
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
       ),
     );
   }
@@ -1457,26 +1783,37 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
     final controller = TextEditingController();
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.addLevel, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
-        content: TextField(
-          controller: controller,
-          decoration: InputDecoration(hintText: l10n.levelName),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
-          ElevatedButton(
-            onPressed: () {
-              if (controller.text.isNotEmpty) {
-                final facultyId = GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
-                context.read<FacultyManagementCubit>().addLevel(controller.text, facultyId);
-                Navigator.pop(ctx);
-              }
-            },
-            child: Text(l10n.add),
+      builder:
+          (ctx) => AlertDialog(
+            title: Text(
+              l10n.addLevel,
+              style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+            ),
+            content: TextField(
+              controller: controller,
+              decoration: InputDecoration(hintText: l10n.levelName),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(l10n.cancel),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  if (controller.text.isNotEmpty) {
+                    final facultyId =
+                        GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
+                    context.read<FacultyManagementCubit>().addLevel(
+                      controller.text,
+                      facultyId,
+                    );
+                    Navigator.pop(ctx);
+                  }
+                },
+                child: Text(l10n.add),
+              ),
+            ],
           ),
-        ],
-      ),
     );
   }
 
@@ -1487,25 +1824,35 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
 
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.addNewMember, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
-        content: TextField(
-          controller: nameController,
-          decoration: InputDecoration(hintText: l10n.doctorName),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
-          ElevatedButton(
-            onPressed: () {
-              if (nameController.text.isNotEmpty) {
-                context.read<FacultyManagementCubit>().addDoctor(nameController.text, facultyId);
-                Navigator.pop(ctx);
-              }
-            },
-            child: Text(l10n.add),
+      builder:
+          (ctx) => AlertDialog(
+            title: Text(
+              l10n.addNewMember,
+              style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+            ),
+            content: TextField(
+              controller: nameController,
+              decoration: InputDecoration(hintText: l10n.doctorName),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(l10n.cancel),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  if (nameController.text.isNotEmpty) {
+                    context.read<FacultyManagementCubit>().addDoctor(
+                      nameController.text,
+                      facultyId,
+                    );
+                    Navigator.pop(ctx);
+                  }
+                },
+                child: Text(l10n.add),
+              ),
+            ],
           ),
-        ],
-      ),
     );
   }
 
@@ -1514,25 +1861,35 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
     final nameController = TextEditingController();
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.addSubject, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
-        content: TextField(
-          controller: nameController,
-          decoration: InputDecoration(hintText: l10n.subjectName),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
-          ElevatedButton(
-            onPressed: () {
-              if (nameController.text.isNotEmpty) {
-                context.read<FacultyManagementCubit>().addSubject(levelId, nameController.text);
-                Navigator.pop(ctx);
-              }
-            },
-            child: Text(l10n.add),
+      builder:
+          (ctx) => AlertDialog(
+            title: Text(
+              l10n.addSubject,
+              style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+            ),
+            content: TextField(
+              controller: nameController,
+              decoration: InputDecoration(hintText: l10n.subjectName),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(l10n.cancel),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  if (nameController.text.isNotEmpty) {
+                    context.read<FacultyManagementCubit>().addSubject(
+                      levelId,
+                      nameController.text,
+                    );
+                    Navigator.pop(ctx);
+                  }
+                },
+                child: Text(l10n.add),
+              ),
+            ],
           ),
-        ],
-      ),
     );
   }
 
@@ -1541,25 +1898,35 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
     final nameController = TextEditingController();
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.addGroups, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
-        content: TextField(
-          controller: nameController,
-          decoration: InputDecoration(hintText: l10n.groupName),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
-          ElevatedButton(
-            onPressed: () {
-              if (nameController.text.isNotEmpty) {
-                context.read<FacultyManagementCubit>().addGroup(levelId, nameController.text);
-                Navigator.pop(ctx);
-              }
-            },
-            child: Text(l10n.add),
+      builder:
+          (ctx) => AlertDialog(
+            title: Text(
+              l10n.addGroups,
+              style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+            ),
+            content: TextField(
+              controller: nameController,
+              decoration: InputDecoration(hintText: l10n.groupName),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(l10n.cancel),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  if (nameController.text.isNotEmpty) {
+                    context.read<FacultyManagementCubit>().addGroup(
+                      levelId,
+                      nameController.text,
+                    );
+                    Navigator.pop(ctx);
+                  }
+                },
+                child: Text(l10n.add),
+              ),
+            ],
           ),
-        ],
-      ),
     );
   }
 
@@ -1571,25 +1938,32 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
 
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.addDepartment, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
-        content: TextField(
-          controller: nameController,
-          decoration: InputDecoration(hintText: l10n.departmentName),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
-          ElevatedButton(
-            onPressed: () {
-              if (nameController.text.isNotEmpty) {
-                cubit.addDepartment(nameController.text, facultyId);
-                Navigator.pop(ctx);
-              }
-            },
-            child: Text(l10n.add),
+      builder:
+          (ctx) => AlertDialog(
+            title: Text(
+              l10n.addDepartment,
+              style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+            ),
+            content: TextField(
+              controller: nameController,
+              decoration: InputDecoration(hintText: l10n.departmentName),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(l10n.cancel),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  if (nameController.text.isNotEmpty) {
+                    cubit.addDepartment(nameController.text, facultyId);
+                    Navigator.pop(ctx);
+                  }
+                },
+                child: Text(l10n.add),
+              ),
+            ],
           ),
-        ],
-      ),
     );
   }
 
@@ -1600,10 +1974,17 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
     FacultyManagementState facultyState,
     LevelModel? selectedLevel,
   ) {
-    final doctor = facultyState.doctors.where((d) => d.id == state.instructorId).firstOrNull;
-    final subject = selectedLevel?.subjects.where((s) => s.id == state.courseId).firstOrNull;
+    final doctor =
+        facultyState.doctors
+            .where((d) => d.id == state.instructorId)
+            .firstOrNull;
+    final subject =
+        selectedLevel?.subjects
+            .where((s) => s.id == state.courseId)
+            .firstOrNull;
     final day = state.dayId != null ? _getDayName(context, state.dayId!) : '--';
-    final slot = state.slots.where((s) => s.id == state.startTimeSlotId).firstOrNull;
+    final slot =
+        state.slots.where((s) => s.id == state.startTimeSlotId).firstOrNull;
 
     return Container(
       height: 700.h,
@@ -1630,11 +2011,15 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                   color: Colors.blue[400]!.withOpacity(0.1),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(Icons.assignment_rounded, color: Colors.blue[400], size: 20.sp),
+                child: Icon(
+                  Icons.assignment_rounded,
+                  color: Colors.blue[400],
+                  size: 20.sp,
+                ),
               ),
               12.w.pw,
               Text(
-                l10n.scheduleSummary,
+                'ملخص الجدول',
                 style: GoogleFonts.cairo(
                   color: Colors.white,
                   fontSize: 18.sp,
@@ -1648,30 +2033,40 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
             child: ListView(
               padding: EdgeInsets.zero,
               children: [
-                _buildSummaryItem(l10n.levelTitle, selectedLevel?.name ?? '--'),
+                _buildSummaryItem('المستوى', selectedLevel?.name ?? '--'),
                 if (_mode == AppConstants.studyMode)
-                  _buildSummaryItem(l10n.instructorName, doctor?.name ?? '--'),
-                _buildSummaryItem(l10n.subjectName, subject?.name ?? '--'),
-                _buildSummaryItem(l10n.day, day),
+                  _buildSummaryItem('الدكتور', doctor?.name ?? '--'),
+                _buildSummaryItem('المادة', subject?.name ?? '--'),
+                _buildSummaryItem('اليوم', day),
                 if (state.customDate != null)
-                  _buildSummaryItem(l10n.date, state.customDate!),
+                  _buildSummaryItem('التاريخ', state.customDate!),
                 if (state.registeredStudentsCount != null)
-                  _buildSummaryItem(l10n.registeredCount, state.registeredStudentsCount.toString()),
+                  _buildSummaryItem(
+                    'عدد المسجلين',
+                    state.registeredStudentsCount.toString(),
+                  ),
                 _buildSummaryItem(
-                  l10n.hallsList,
-                  state.selectedHallNames.isEmpty ? '--' : state.selectedHallNames.join(', '),
+                  'القاعات',
+                  state.selectedHallNames.isEmpty
+                      ? '--'
+                      : state.selectedHallNames.join(', '),
                 ),
                 _buildSummaryItem(
-                  l10n.timing,
+                  'الوقت',
                   state.customStartTime != null && state.customEndTime != null
                       ? '${state.customStartTime} - ${state.customEndTime}'
                       : slot?.startTimeFormatted ?? '--',
                 ),
                 if (state.customStartTime == null)
-                  _buildSummaryItem(l10n.duration, state.duration != null ? '${state.duration} ${l10n.periods}' : '--'),
+                  _buildSummaryItem(
+                    'المدة',
+                    state.duration != null ? '${state.duration} فترة' : '--',
+                  ),
                 _buildSummaryItem(
-                  l10n.sessionType,
-                  state.reservationType == 3 ? l10n.midterm : (state.reservationType == 4 ? l10n.finalText : l10n.lecture),
+                  'نوع الحصة',
+                  state.reservationType == 3
+                      ? 'Mid-term'
+                      : (state.reservationType == 4 ? 'Final' : l10n.lecture),
                 ),
               ],
             ),
@@ -1685,11 +2080,15 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
             ),
             child: Row(
               children: [
-                Icon(Icons.info_outline_rounded, color: Colors.blue[200], size: 20.sp),
+                Icon(
+                  Icons.info_outline_rounded,
+                  color: Colors.blue[200],
+                  size: 20.sp,
+                ),
                 12.w.pw,
                 Expanded(
                   child: Text(
-                    l10n.reviewDataBeforeSave,
+                    'تأكد من مراجعة البيانات قبل الحفظ النهائي.',
                     style: GoogleFonts.cairo(
                       color: Colors.white.withOpacity(0.6),
                       fontSize: 12.sp,
@@ -1804,11 +2203,15 @@ class _HallSelectionDialogState extends State<_HallSelectionDialog> {
 
   void _onScroll() {
     if (_searchQuery.isNotEmpty) return; // Don't paginate during search
-    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent * 0.9) {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent * 0.9) {
       final cubit = context.read<CollegeHallsCubit>();
       final state = cubit.state;
-      if (state is CollegeHallsPaginationSuccess && state.hasNextPage && !state.isLoadingMore) {
-        final facultyId = GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
+      if (state is CollegeHallsPaginationSuccess &&
+          state.hasNextPage &&
+          !state.isLoadingMore) {
+        final facultyId =
+            GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
         cubit.getCollegeHallsWithFilters(
           queryParams: {'Primary': true, 'facultyId': facultyId},
           pageNumber: state.pageNumber + 1,
@@ -1844,17 +2247,27 @@ class _HallSelectionDialogState extends State<_HallSelectionDialog> {
               onChanged: _onSearch,
               decoration: InputDecoration(
                 hintText: l10n.searchByHallNameOrNumber,
-                hintStyle: GoogleFonts.cairo(fontSize: 14.sp, color: Colors.grey),
-                prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF12527F)),
-                suffixIcon: _searchQuery.isNotEmpty 
-                  ? IconButton(
-                      icon: const Icon(Icons.clear_rounded, color: Colors.grey),
-                      onPressed: () {
-                        _searchController.clear();
-                        _onSearch('');
-                      },
-                    )
-                  : null,
+                hintStyle: GoogleFonts.cairo(
+                  fontSize: 14.sp,
+                  color: Colors.grey,
+                ),
+                prefixIcon: const Icon(
+                  Icons.search_rounded,
+                  color: Color(0xFF12527F),
+                ),
+                suffixIcon:
+                    _searchQuery.isNotEmpty
+                        ? IconButton(
+                          icon: const Icon(
+                            Icons.clear_rounded,
+                            color: Colors.grey,
+                          ),
+                          onPressed: () {
+                            _searchController.clear();
+                            _onSearch('');
+                          },
+                        )
+                        : null,
                 filled: true,
                 fillColor: const Color(0xFFF8FAFC),
                 border: OutlineInputBorder(
@@ -1865,7 +2278,10 @@ class _HallSelectionDialogState extends State<_HallSelectionDialog> {
                   borderRadius: BorderRadius.circular(12.r),
                   borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
                 ),
-                contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: 16.w,
+                  vertical: 12.h,
+                ),
               ),
             ),
             16.h.ph,
@@ -1881,7 +2297,8 @@ class _HallSelectionDialogState extends State<_HallSelectionDialog> {
                     halls = state.halls;
                   }
 
-                  if (halls.isEmpty) return Center(child: Text(l10n.noHallsFoundWithDot));
+                  if (halls.isEmpty)
+                    return Center(child: Text(l10n.noHallsFoundWithDot));
 
                   return ListView.separated(
                     shrinkWrap: true,
@@ -1891,59 +2308,106 @@ class _HallSelectionDialogState extends State<_HallSelectionDialog> {
                     itemBuilder: (ctx, i) {
                       if (i < halls.length) {
                         final hall = halls[i];
-                        return BlocBuilder<CreateScheduleCubit, CreateScheduleState>(
+                        return BlocBuilder<
+                          CreateScheduleCubit,
+                          CreateScheduleState
+                        >(
                           builder: (context, scheduleState) {
-                            final isSelected = scheduleState.selectedHallIds.contains(hall.id);
+                            final isSelected = scheduleState.selectedHallIds
+                                .contains(hall.id);
                             return Container(
                               decoration: BoxDecoration(
-                                color: isSelected ? const Color(0xFF12527F).withOpacity(0.05) : const Color(0xFFF8FAFC),
+                                color:
+                                    isSelected
+                                        ? const Color(
+                                          0xFF12527F,
+                                        ).withOpacity(0.05)
+                                        : const Color(0xFFF8FAFC),
                                 borderRadius: BorderRadius.circular(16.r),
                                 border: Border.all(
-                                  color: isSelected ? const Color(0xFF12527F) : const Color(0xFFE2E8F0),
+                                  color:
+                                      isSelected
+                                          ? const Color(0xFF12527F)
+                                          : const Color(0xFFE2E8F0),
                                   width: isSelected ? 1.5 : 1,
                                 ),
                               ),
                               child: ListTile(
-                                contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 4.h),
+                                contentPadding: EdgeInsets.symmetric(
+                                  horizontal: 16.w,
+                                  vertical: 4.h,
+                                ),
                                 leading: Container(
                                   padding: EdgeInsets.all(10.r),
                                   decoration: BoxDecoration(
-                                    color: isSelected ? const Color(0xFF12527F) : const Color(0xFF12527F).withOpacity(0.08),
+                                    color:
+                                        isSelected
+                                            ? const Color(0xFF12527F)
+                                            : const Color(
+                                              0xFF12527F,
+                                            ).withOpacity(0.08),
                                     borderRadius: BorderRadius.circular(12.r),
                                   ),
                                   child: Icon(
-                                    Icons.room_rounded, 
-                                    color: isSelected ? Colors.white : const Color(0xFF12527F), 
+                                    Icons.room_rounded,
+                                    color:
+                                        isSelected
+                                            ? Colors.white
+                                            : const Color(0xFF12527F),
                                     size: 20.sp,
                                   ),
                                 ),
                                 title: Text(
                                   hall.number,
                                   style: GoogleFonts.cairo(
-                                    fontWeight: isSelected ? FontWeight.w800 : FontWeight.w700, 
+                                    fontWeight:
+                                        isSelected
+                                            ? FontWeight.w800
+                                            : FontWeight.w700,
                                     color: const Color(0xFF1E293B),
                                   ),
                                 ),
                                 subtitle: Text(
-                                  '${hall.hallTypeName} • ${l10n.capacity}: ${hall.capacityOfStudy}',
-                                  style: GoogleFonts.cairo(fontSize: 12.sp, color: const Color(0xFF64748B)),
+                                  '${hall.hallTypeName} • سعة: ${hall.capacityOfStudy}',
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 12.sp,
+                                    color: const Color(0xFF64748B),
+                                  ),
                                 ),
                                 trailing: Checkbox(
                                   value: isSelected,
                                   activeColor: const Color(0xFF12527F),
-                                  onChanged: (_) => context.read<CreateScheduleCubit>().toggleHallSelection(hall.id, hall.number),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4.r)),
+                                  onChanged:
+                                      (_) => context
+                                          .read<CreateScheduleCubit>()
+                                          .toggleHallSelection(
+                                            hall.id,
+                                            hall.number,
+                                          ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(4.r),
+                                  ),
                                 ),
-                                onTap: () => context.read<CreateScheduleCubit>().toggleHallSelection(hall.id, hall.number),
+                                onTap:
+                                    () => context
+                                        .read<CreateScheduleCubit>()
+                                        .toggleHallSelection(
+                                          hall.id,
+                                          hall.number,
+                                        ),
                               ),
                             );
                           },
                         );
                       }
-                      return const Center(child: Padding(
-                        padding: EdgeInsets.all(8.0),
-                        child: CircularProgressIndicator(color: Color(0xFF12527F)),
-                      ));
+                      return const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: CircularProgressIndicator(
+                            color: Color(0xFF12527F),
+                          ),
+                        ),
+                      );
                     },
                   );
                 },
@@ -1957,10 +2421,12 @@ class _HallSelectionDialogState extends State<_HallSelectionDialog> {
                 onPressed: () => Navigator.pop(context),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF12527F),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
                 ),
                 child: Text(
-                  l10n.confirmSelection,
+                  'تأكيد الاختيار',
                   style: GoogleFonts.cairo(
                     fontSize: 16.sp,
                     fontWeight: FontWeight.bold,

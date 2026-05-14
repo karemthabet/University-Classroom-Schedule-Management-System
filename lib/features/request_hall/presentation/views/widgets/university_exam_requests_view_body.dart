@@ -374,6 +374,45 @@ class _UniversityExamRequestsViewBodyState extends State<UniversityExamRequestsV
                           _buildDetailItem(Icons.groups_rounded, l10n.students, '${request.registeredStudentsCount} ${l10n.students}'),
                         ],
                       ),
+                      if (request.status == 1 && request.assignedHalls != null && request.assignedHalls!.isNotEmpty) ...[
+                        const SizedBox(height: 20),
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF10B981).withOpacity(0.05),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: const Color(0xFF10B981).withOpacity(0.1)),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF10B981).withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: const Icon(Icons.meeting_room_rounded, size: 18, color: Color(0xFF10B981)),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      l10n.assignedHalls,
+                                      style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.w700, color: const Color(0xFF10B981)),
+                                    ),
+                                    Text(
+                                      request.assignedHalls!.map((h) => h.hallName).join(' - '),
+                                      style: GoogleFonts.cairo(fontSize: 15, fontWeight: FontWeight.w800, color: const Color(0xFF0F172A)),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                       
                       const SizedBox(height: 24),
                       const Divider(height: 1),

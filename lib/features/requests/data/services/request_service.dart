@@ -293,6 +293,57 @@ class RequestsService {
   }
 
   // ==========================================
+  // FACULTY ADMIN - GET EXAM REQUESTS
+  // ==========================================
+  Future<List<ExamRequestStatusModel>> getPendingExamRequestsForFaculty() async {
+    final token = await SecureStorageService.getAccessToken();
+    try {
+      final result = await _apiService.get(
+        'api/ExamRequests/GetAllPendingRequestsForFaculty',
+        headers: {'Authorization': 'Bearer $token'},
+      );
+      if (result is List) {
+        return result.map((json) => ExamRequestStatusModel.fromJson(json)).toList();
+      }
+      return [];
+    } catch (e) {
+      throw Exception(_extractErrorMessage(e));
+    }
+  }
+
+  Future<List<ExamRequestStatusModel>> getApprovedExamRequestsForFaculty() async {
+    final token = await SecureStorageService.getAccessToken();
+    try {
+      final result = await _apiService.get(
+        'api/ExamRequests/GetAllApprovedRequestsForFaculty',
+        headers: {'Authorization': 'Bearer $token'},
+      );
+      if (result is List) {
+        return result.map((json) => ExamRequestStatusModel.fromJson(json)).toList();
+      }
+      return [];
+    } catch (e) {
+      throw Exception(_extractErrorMessage(e));
+    }
+  }
+
+  Future<List<ExamRequestStatusModel>> getRejectedExamRequestsForFaculty() async {
+    final token = await SecureStorageService.getAccessToken();
+    try {
+      final result = await _apiService.get(
+        'api/ExamRequests/GetAllRejectedRequestsForFaculty',
+        headers: {'Authorization': 'Bearer $token'},
+      );
+      if (result is List) {
+        return result.map((json) => ExamRequestStatusModel.fromJson(json)).toList();
+      }
+      return [];
+    } catch (e) {
+      throw Exception(_extractErrorMessage(e));
+    }
+  }
+
+  // ==========================================
   // DELETE EXAM REQUEST
   // ==========================================
   Future<bool> deleteExamRequest(int requestId) async {

@@ -622,6 +622,7 @@
   "academicLectureAccepted": "طلب محاضرة دراسية مقبولة",
   "student": "طالب",
   "studentsWithCount": "{count} طالب",
-  "clearSearch": "مسح البحث"
+  "clearSearch": "مسح البحث",
+  "assignedHalls": "القاعات المخصصة"
 }
 

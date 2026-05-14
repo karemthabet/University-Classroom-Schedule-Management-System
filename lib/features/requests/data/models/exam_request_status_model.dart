@@ -17,6 +17,7 @@ class ExamRequestStatusModel {
   final DateTime createdAt;
   final String userName;
   final int? examScheduleId;
+  final List<AssignedHall>? assignedHalls;
 
   ExamRequestStatusModel({
     required this.id,
@@ -37,28 +38,34 @@ class ExamRequestStatusModel {
     required this.createdAt,
     required this.userName,
     this.examScheduleId,
+    this.assignedHalls,
   });
 
   factory ExamRequestStatusModel.fromJson(Map<String, dynamic> json) {
     return ExamRequestStatusModel(
-      id: json['id'],
-      facultyId: json['facultyId'],
-      facultyName: json['facultyName'],
-      courseId: json['courseId'],
-      courseName: json['courseName'],
-      levelId: json['levelId'],
-      levelName: json['levelName'],
-      examType: json['examType'],
-      examDate: DateTime.parse(json['examDate']),
-      dayName: json['dayName'],
-      startTime: json['startTime'],
-      endTime: json['endTime'],
-      registeredStudentsCount: json['registeredStudentsCount'],
-      status: json['status'],
+      id: json['id'] ?? 0,
+      facultyId: json['facultyId'] ?? 0,
+      facultyName: json['facultyName'] ?? '',
+      courseId: json['courseId'] ?? 0,
+      courseName: json['courseName'] ?? '',
+      levelId: json['levelId'] ?? 0,
+      levelName: json['levelName'] ?? '',
+      examType: json['examType'] ?? 0,
+      examDate: json['examDate'] != null ? DateTime.parse(json['examDate']) : DateTime.now(),
+      dayName: json['dayName'] ?? '',
+      startTime: json['startTime'] ?? '',
+      endTime: json['endTime'] ?? '',
+      registeredStudentsCount: json['registeredStudentsCount'] ?? 0,
+      status: json['status'] ?? 0,
       rejectionReason: json['rejectionReason'],
-      createdAt: DateTime.parse(json['createdAt']),
-      userName: json['userName'],
+      createdAt: json['createdAt'] != null ? DateTime.parse(json['createdAt']) : DateTime.now(),
+      userName: json['userName'] ?? '',
       examScheduleId: json['examScheduleId'],
+      assignedHalls: json['assignedHalls'] != null
+          ? (json['assignedHalls'] as List)
+              .map((e) => AssignedHall.fromJson(e))
+              .toList()
+          : null,
     );
   }
 
@@ -82,6 +89,39 @@ class ExamRequestStatusModel {
       'createdAt': createdAt.toIso8601String(),
       'userName': userName,
       'examScheduleId': examScheduleId,
+      'assignedHalls': assignedHalls?.map((e) => e.toJson()).toList(),
+    };
+  }
+}
+
+class AssignedHall {
+  final int hallId;
+  final String hallName;
+  final int hallCapacity;
+  final int effectiveCapacity;
+
+  AssignedHall({
+    required this.hallId,
+    required this.hallName,
+    required this.hallCapacity,
+    required this.effectiveCapacity,
+  });
+
+  factory AssignedHall.fromJson(Map<String, dynamic> json) {
+    return AssignedHall(
+      hallId: json['hallId'] ?? 0,
+      hallName: json['hallName'] ?? '',
+      hallCapacity: json['hallCapacity'] ?? 0,
+      effectiveCapacity: json['effectiveCapacity'] ?? 0,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'hallId': hallId,
+      'hallName': hallName,
+      'hallCapacity': hallCapacity,
+      'effectiveCapacity': effectiveCapacity,
     };
   }
 }

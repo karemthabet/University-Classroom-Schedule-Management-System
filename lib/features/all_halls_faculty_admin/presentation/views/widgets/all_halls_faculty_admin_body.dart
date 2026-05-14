@@ -205,10 +205,14 @@ class _AllHallsFacultyAdminViewState extends State<AllHallsFacultyAdminView> {
       _hallOwnership = value;
     });
 
-    // ✅ Apply filters immediately when ownership changes
-    context.read<CollegeHallsCubit>().getCollegeHallsWithFilters(
-      queryParams: _getQueryParams(),
-    );
+    if (_mode == AppConstants.examMode && _hallOwnership == 'shared') {
+      context.read<CollegeHallsCubit>().getAssignedHallsInExamMode();
+    } else {
+      // ✅ Apply filters immediately when ownership changes
+      context.read<CollegeHallsCubit>().getCollegeHallsWithFilters(
+        queryParams: _getQueryParams(),
+      );
+    }
   }
 
   Widget _buildOwnershipTab({
@@ -803,8 +807,10 @@ class HallsGridViewFacultyAdmin extends StatelessWidget {
           id: hall.id,
           hallNumber: hall.number,
           capacity: hall.capacityOfStudy.toString(),
+          examCapacity: hall.capacityOfExam?.toString(),
           type: hall.hallTypeName,
           faculty: hall.primaryFacultyName,
+          facultyNames: hall.facultyNames,
           location: AppLocalizations.of(context)!.buildingFloor,
         );
 
@@ -934,7 +940,9 @@ class _CustomHallGridCardState extends State<CustomHallGridCardFaculty> {
                 _buildInfoRow(
                   iconData: Icons.people_alt_rounded,
                   label: AppLocalizations.of(context)!.capacity,
-                  value: widget.hallInfo.capacity,
+                  value: (GetStoragePrefs.read(AppConstants.facultyMode) == AppConstants.examMode && widget.hallInfo.examCapacity != null)
+                      ? widget.hallInfo.examCapacity!
+                      : widget.hallInfo.capacity,
                   color: const Color(0xFF10B981),
                 ),
                 16.h.ph,
@@ -944,6 +952,15 @@ class _CustomHallGridCardState extends State<CustomHallGridCardFaculty> {
                   value: widget.hallInfo.type,
                   color: const Color(0xFFF59E0B),
                 ),
+                if (widget.hallInfo.facultyNames != null && widget.hallInfo.facultyNames!.length > 1) ...[
+                  16.h.ph,
+                  _buildInfoRow(
+                    iconData: Icons.account_balance_rounded,
+                    label: AppLocalizations.of(context)!.sharedWith,
+                    value: widget.hallInfo.facultyNames!.where((f) => f != widget.hallInfo.faculty).join(', '),
+                    color: const Color(0xFF3B82F6),
+                  ),
+                ],
                 const Spacer(),
                 SizedBox(
                   width: double.infinity,

@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:whatsapp/core/Cached/get_storage.dart';
 import 'package:whatsapp/core/helper/app_snack_bar.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/services/api_service.dart';
 import 'package:whatsapp/core/services/setup_service_locator.dart';
 import 'package:whatsapp/core/utils/colors/app_colors.dart';
+import 'package:whatsapp/core/utils/constants/app_constants.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 import 'package:whatsapp/features/create_schedule/data/reservation_service.dart';
 import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
 import 'package:whatsapp/features/request_hall/data/models/time_slot_model.dart';
 import 'package:whatsapp/l10n/app_localizations.dart';
+import 'package:intl/intl.dart';
 
 class HallScheduleBody extends StatefulWidget {
   const HallScheduleBody({super.key, required this.hallInfo});
@@ -25,8 +28,10 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
   late final ReservationService _reservationService;
 
   List<ReservationModel> _reservations = [];
+  List<ExamScheduleModel> _examSchedules = [];
   List<TimeSlotModel> _allSlots = [];
   bool _isLoading = true;
+  late bool _isExamMode;
 
   List<String> get _days => [
     AppLocalizations.of(context)!.saturday,
@@ -43,8 +48,17 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
   @override
   void initState() {
     super.initState();
+    _isExamMode = GetStoragePrefs.read<String>(AppConstants.facultyMode) == AppConstants.examMode;
     _reservationService = ReservationService(getIt<ApiService>());
-    _loadReservations();
+    _loadData();
+  }
+
+  Future<void> _loadData() async {
+    if (_isExamMode) {
+      await _loadExamSchedules();
+    } else {
+      await _loadReservations();
+    }
   }
 
   Future<void> _loadReservations() async {
@@ -60,6 +74,29 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
         setState(() {
           _reservations = results[0] as List<ReservationModel>;
           _allSlots = results[1] as List<TimeSlotModel>;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isLoading = false);
+        AppSnackBar.error(
+          context,
+          AppLocalizations.of(context)!.failedToLoadHallSchedule,
+        );
+      }
+    }
+  }
+
+  Future<void> _loadExamSchedules() async {
+    setState(() => _isLoading = true);
+
+    try {
+      final results = await _reservationService.getExamScheduleByHallId(widget.hallInfo.id);
+
+      if (mounted) {
+        setState(() {
+          _examSchedules = results;
           _isLoading = false;
         });
       }
@@ -182,7 +219,9 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      AppLocalizations.of(context)!.weeklySchedule,
+                                      _isExamMode 
+                                          ? AppLocalizations.of(context)!.examSchedule 
+                                          : AppLocalizations.of(context)!.weeklySchedule,
                                       style: GoogleFonts.cairo(
                                         fontSize: 32.sp,
                                         fontWeight: FontWeight.w800,
@@ -202,7 +241,7 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
                                 ),
                                 const Spacer(),
                                 IconButton(
-                                  onPressed: _loadReservations,
+                                  onPressed: _loadData,
                                   icon: Icon(Icons.refresh_rounded, color: Colors.white, size: 28.sp),
                                   style: IconButton.styleFrom(
                                     backgroundColor: Colors.white.withOpacity(0.1),
@@ -230,7 +269,7 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
                                 _buildInfoChip(
                                   icon: Icons.event_note_rounded,
                                   label: AppLocalizations.of(context)!.reservations,
-                                  value: '${_reservations.length}',
+                                  value: _isExamMode ? '${_examSchedules.length}' : '${_reservations.length}',
                                 ),
                               ],
                             ),
@@ -245,7 +284,7 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: EdgeInsets.all(32.r),
-                    child: _buildScheduleTable(),
+                    child: _isExamMode ? _buildExamScheduleList() : _buildScheduleTable(),
                   ),
                 ),
                 SliverToBoxAdapter(child: 40.h.ph),
@@ -598,4 +637,171 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
       ],
     );
   }
-}
+
+  Widget _buildExamScheduleList() {
+    if (_examSchedules.isEmpty) {
+      return Center(
+        child: Column(
+          children: [
+            Icon(Icons.event_busy_rounded, size: 80.sp, color: Colors.grey[300]),
+            24.h.ph,
+            Text(
+              AppLocalizations.of(context)!.noSchedulesFound,
+              style: GoogleFonts.cairo(
+                fontSize: 20.sp,
+                fontWeight: FontWeight.w700,
+                color: const Color(0xFF64748B),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Column(
+      children: _examSchedules.map((exam) => _buildExamScheduleCard(exam)).toList(),
+    );
+  }
+
+  Widget _buildExamScheduleCard(ExamScheduleModel exam) {
+    DateTime? examDate;
+    try {
+      examDate = DateTime.parse(exam.examDate);
+    } catch (_) {}
+
+    return Container(
+      margin: EdgeInsets.only(bottom: 24.h),
+      padding: EdgeInsets.all(24.r),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24.r),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF12527F).withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(12.r),
+                ),
+                child: Text(
+                  exam.examType == 0 ? AppLocalizations.of(context)!.midterm : AppLocalizations.of(context)!.finalExam,
+                  style: GoogleFonts.cairo(
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w800,
+                    color: const Color(0xFF12527F),
+                  ),
+                ),
+              ),
+              const Spacer(),
+              Text(
+                examDate != null ? DateFormat('yyyy/MM/dd').format(examDate) : exam.examDate,
+                style: GoogleFonts.cairo(
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w700,
+                  color: const Color(0xFF64748B),
+                ),
+              ),
+            ],
+          ),
+          24.h.ph,
+          Text(
+            exam.courseName,
+            style: GoogleFonts.cairo(
+              fontSize: 22.sp,
+              fontWeight: FontWeight.w800,
+              color: const Color(0xFF1E293B),
+            ),
+          ),
+          12.h.ph,
+          Row(
+            children: [
+              _infoIconText(Icons.layers_rounded, '${AppLocalizations.of(context)!.level} ${exam.levelName}'),
+              24.w.pw,
+              _infoIconText(Icons.access_time_rounded, '${exam.startTime.substring(0, 5)} - ${exam.endTime.substring(0, 5)}'),
+            ],
+          ),
+          20.h.ph,
+          const Divider(color: Color(0xFFF1F5F9)),
+          20.h.ph,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    AppLocalizations.of(context)!.students,
+                    style: GoogleFonts.cairo(
+                      fontSize: 12.sp,
+                      color: const Color(0xFF94A3B8),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  Text(
+                    '${exam.registeredStudentsCount}',
+                    style: GoogleFonts.cairo(
+                      fontSize: 18.sp,
+                      fontWeight: FontWeight.w800,
+                      color: const Color(0xFF1E293B),
+                    ),
+                  ),
+                ],
+              ),
+              Container(
+                padding: EdgeInsets.all(12.r),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF8FAFC),
+                  borderRadius: BorderRadius.circular(16.r),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.person_outline_rounded, size: 20.sp, color: const Color(0xFF64748B)),
+                    10.w.pw,
+                    Text(
+                      exam.userName,
+                      style: GoogleFonts.cairo(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF475569),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _infoIconText(IconData icon, String text) {
+    return Row(
+      children: [
+        Icon(icon, size: 18.sp, color: const Color(0xFF94A3B8)),
+        10.w.pw,
+        Text(
+          text,
+          style: GoogleFonts.cairo(
+            fontSize: 14.sp,
+            fontWeight: FontWeight.w600,
+            color: const Color(0xFF64748B),
+          ),
+        ),
+      ],
+    );
+  }
+  }
+

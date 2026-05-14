@@ -251,6 +251,23 @@ class CollegeHallsRepoImpl extends BaseRepo implements CollegeHallsRepo {
   }
 
   @override
+  Future<Either<ServerFailure, List<CollegeHall>>> getAssignedHallsInExamMode() {
+    return safeCall<List<CollegeHall>>(() async {
+      final response = await apiService.get(
+        'api/Halls/GetAssignedHallsInExamMode',
+      );
+
+      if (response is List) {
+        return response
+            .map((hallJson) => CollegeHall.fromJson(hallJson))
+            .toList();
+      } else {
+        return [];
+      }
+    });
+  }
+
+  @override
   Future<Either<ServerFailure, void>> deleteHall({required int id}) {
     return safeCall<void>(() async {
       await apiService.delete('api/Halls/DeleteHall/$id');

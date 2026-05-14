@@ -45,5 +45,7 @@ abstract class CollegeHallsRepo {
     required UpdateHallModel updateHall,
   });
 
+  Future<Either<ServerFailure, List<CollegeHall>>> getAssignedHallsInExamMode();
+
   Future<Either<ServerFailure, void>> deleteHall({required int id});
 }

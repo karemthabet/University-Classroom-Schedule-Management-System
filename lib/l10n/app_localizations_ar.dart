@@ -1621,7 +1621,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get examHallRequestSubtitle => 'قم بإدخال تفاصيل الميد تيرم أو الفاينل لحجز القاعات';
 
   @override
-  String get finalExam => 'فاينل';
+  String get finalExam => 'امتحان نهائي';
 
   @override
   String get pleaseCompleteExamFields => 'يرجى إكمال جميع حقول الامتحان المطلوبة';
@@ -1678,7 +1678,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get examPeriod => 'فترة الامتحان';
 
   @override
-  String get students => 'طالب';
+  String get students => 'الطلاب';
 
   @override
   String get rejectionReasonLabel => 'سبب الرفض: ';
@@ -1803,4 +1803,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get assignedHalls => 'القاعات المخصصة';
+
+  @override
+  String get sharedWith => 'مشتركة مع';
 }

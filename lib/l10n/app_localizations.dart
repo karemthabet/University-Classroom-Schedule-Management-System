@@ -3670,6 +3670,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Assigned Halls'**
   String get assignedHalls;
+
+  /// No description provided for @sharedWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared with'**
+  String get sharedWith;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

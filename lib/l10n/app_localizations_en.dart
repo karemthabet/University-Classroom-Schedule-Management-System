@@ -1803,4 +1803,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assignedHalls => 'Assigned Halls';
+
+  @override
+  String get sharedWith => 'Shared with';
 }

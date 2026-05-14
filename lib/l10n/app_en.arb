@@ -624,6 +624,11 @@
   "student": "Student",
   "studentsWithCount": "{count} Students",
   "clearSearch": "Clear Search",
-  "assignedHalls": "Assigned Halls"
+  "assignedHalls": "Assigned Halls",
+  "sharedWith": "Shared with",
+  "examSchedule": "Exam Schedule",
+  "midterm": "Midterm",
+  "finalExam": "Final Exam",
+  "students": "Students"
 }
 

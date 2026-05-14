@@ -204,6 +204,15 @@ class CollegeHallsCubit extends Cubit<CollegeHallsState> {
     );
   }
 
+  Future<void> getAssignedHallsInExamMode() async {
+    emit(CollegeHallsLoading());
+    final result = await _repo.getAssignedHallsInExamMode();
+    result.fold(
+      (failure) => emit(CollegeHallsFailure(failure.errMessage)),
+      (halls) => emit(CollegeHallsSuccess(halls)),
+    );
+  }
+
   List<CollegeHall> _allHalls = [];
   int _currentPage = 1;
 

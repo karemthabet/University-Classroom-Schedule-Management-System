@@ -623,6 +623,11 @@
   "student": "طالب",
   "studentsWithCount": "{count} طالب",
   "clearSearch": "مسح البحث",
-  "assignedHalls": "القاعات المخصصة"
+  "assignedHalls": "القاعات المخصصة",
+  "sharedWith": "مشتركة مع",
+  "examSchedule": "جدول الامتحانات",
+  "midterm": "ميد تيرم",
+  "finalExam": "امتحان نهائي",
+  "students": "الطلاب"
 }
 

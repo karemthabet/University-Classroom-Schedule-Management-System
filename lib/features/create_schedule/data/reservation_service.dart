@@ -159,6 +159,27 @@ class ReservationService {
       rethrow;
     }
   }
+
+  // Get exam schedule by hall ID
+  Future<List<ExamScheduleModel>> getExamScheduleByHallId(int hallId) async {
+    try {
+      final headers = await _getAuthHeaders();
+      final response = await _apiService.get(
+        'api/ExamSchedules/GetExamScheduleByHallId?hallId=$hallId',
+        headers: headers,
+      );
+
+      if (response is List) {
+        return response.map((json) => ExamScheduleModel.fromJson(json)).toList();
+      }
+      return [];
+    } catch (e) {
+      if (_is404Error(e)) {
+        return [];
+      }
+      rethrow;
+    }
+  }
 }
 
 // Reservation Model
@@ -248,4 +269,95 @@ class ReservationModel {
   // To maintain compatibility if needed, though we should use timeSlots
   String get startTime => timeSlots.isNotEmpty ? timeSlots.first.startTime : '';
   String get endTime => timeSlots.isNotEmpty ? timeSlots.last.endTime : '';
+}
+
+class ExamScheduleModel {
+  final int id;
+  final int facultyId;
+  final String facultyName;
+  final int courseId;
+  final String courseName;
+  final int levelId;
+  final String levelName;
+  final int examType;
+  final String examDate;
+  final String dayName;
+  final String startTime;
+  final String endTime;
+  final int registeredStudentsCount;
+  final int totalEffectiveCapacity;
+  final String createdAt;
+  final String userName;
+  final int examRequestId;
+  final List<ExamHallInfo> halls;
+
+  ExamScheduleModel({
+    required this.id,
+    required this.facultyId,
+    required this.facultyName,
+    required this.courseId,
+    required this.courseName,
+    required this.levelId,
+    required this.levelName,
+    required this.examType,
+    required this.examDate,
+    required this.dayName,
+    required this.startTime,
+    required this.endTime,
+    required this.registeredStudentsCount,
+    required this.totalEffectiveCapacity,
+    required this.createdAt,
+    required this.userName,
+    required this.examRequestId,
+    required this.halls,
+  });
+
+  factory ExamScheduleModel.fromJson(Map<String, dynamic> json) {
+    return ExamScheduleModel(
+      id: json['id'] ?? 0,
+      facultyId: json['facultyId'] ?? 0,
+      facultyName: json['facultyName'] ?? '',
+      courseId: json['courseId'] ?? 0,
+      courseName: json['courseName'] ?? '',
+      levelId: json['levelId'] ?? 0,
+      levelName: json['levelName'] ?? '',
+      examType: json['examType'] ?? 0,
+      examDate: json['examDate'] ?? '',
+      dayName: json['dayName'] ?? '',
+      startTime: json['startTime'] ?? '',
+      endTime: json['endTime'] ?? '',
+      registeredStudentsCount: json['registeredStudentsCount'] ?? 0,
+      totalEffectiveCapacity: json['totalEffectiveCapacity'] ?? 0,
+      createdAt: json['createdAt'] ?? '',
+      userName: json['userName'] ?? '',
+      examRequestId: json['examRequestId'] ?? 0,
+      halls: (json['halls'] as List?)
+              ?.map((x) => ExamHallInfo.fromJson(x))
+              .toList() ??
+          [],
+    );
+  }
+}
+
+class ExamHallInfo {
+  final int hallId;
+  final String hallName;
+  final int hallCapacity;
+  final int effectiveCapacity;
+
+  ExamHallInfo({
+    required this.hallId,
+    required this.hallName,
+    required this.hallCapacity,
+    required this.effectiveCapacity,
+  });
+
+  factory ExamHallInfo.fromJson(Map<String, dynamic> json) {
+    return ExamHallInfo(
+      hallId: json['hallId'] ?? 0,
+      hallName: json['hallName'] ?? '',
+      hallCapacity: json['hallCapacity'] ?? 0,
+      effectiveCapacity: json['effectiveCapacity'] ?? 0,
+    );
+  }
 }

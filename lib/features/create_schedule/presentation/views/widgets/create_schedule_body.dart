@@ -840,7 +840,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                                 value: context.read<CreateScheduleCubit>(),
                               ),
                             ],
-                            child: const _HallSelectionDialog(),
+                            child: _HallSelectionDialog(mode: _mode),
                           ),
                     );
                   },
@@ -2155,7 +2155,8 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
 }
 
 class _HallSelectionDialog extends StatefulWidget {
-  const _HallSelectionDialog();
+  final String mode;
+  const _HallSelectionDialog({required this.mode});
   @override
   State<_HallSelectionDialog> createState() => _HallSelectionDialogState();
 }
@@ -2368,7 +2369,7 @@ class _HallSelectionDialogState extends State<_HallSelectionDialog> {
                                   ),
                                 ),
                                 subtitle: Text(
-                                  '${hall.hallTypeName} • سعة: ${hall.capacityOfStudy}',
+                                  '${hall.hallTypeName} • سعة: ${widget.mode == AppConstants.examMode ? (hall.capacityOfExam ?? hall.capacityOfStudy) : hall.capacityOfStudy}',
                                   style: GoogleFonts.cairo(
                                     fontSize: 12.sp,
                                     color: const Color(0xFF64748B),

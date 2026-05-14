@@ -4,10 +4,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:whatsapp/core/Cached/get_storage.dart';
 import 'package:whatsapp/core/helper/app_snack_bar.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/services/setup_service_locator.dart';
 import 'package:whatsapp/core/utils/colors/app_colors.dart';
+import 'package:whatsapp/core/utils/constants/app_constants.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 import 'package:whatsapp/core/widgets/advanced_filters_card.dart';
 import 'package:whatsapp/core/widgets/custom_text_form_field.dart';
@@ -808,8 +810,10 @@ class HallsGridViewPrimaryAllHalls extends StatelessWidget {
           id: hall.id,
           hallNumber: hall.number,
           capacity: hall.capacityOfStudy.toString(),
+          examCapacity: hall.capacityOfExam?.toString(),
           type: hall.hallTypeName,
           faculty: hall.primaryFacultyName,
+          facultyNames: hall.facultyNames,
           location: AppLocalizations.of(context)!.buildingFloor,
         );
 
@@ -939,7 +943,9 @@ class _CustomHallGridCardState extends State<CustomHallGridCardAllHalls> {
                 _buildInfoRow(
                   iconData: Icons.people_alt_rounded,
                   label: AppLocalizations.of(context)!.capacity,
-                  value: widget.hallInfo.capacity,
+                  value: (GetStoragePrefs.read(AppConstants.facultyMode) == AppConstants.examMode && widget.hallInfo.examCapacity != null)
+                      ? widget.hallInfo.examCapacity!
+                      : widget.hallInfo.capacity,
                   color: const Color(0xFF10B981),
                 ),
                 16.h.ph,

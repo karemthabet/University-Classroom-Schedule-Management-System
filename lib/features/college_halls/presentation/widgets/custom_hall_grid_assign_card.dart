@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:whatsapp/core/Cached/get_storage.dart';
 import 'package:whatsapp/core/helper/app_snack_bar.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/utils/colors/app_colors.dart';
+import 'package:whatsapp/core/utils/constants/app_constants.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_cubit.dart';
 import 'package:whatsapp/features/college_halls/presentation/widgets/edir_hall_dialog_assigned.dart';
@@ -346,10 +348,12 @@ class _CustomHallGridCardState extends State<CustomHallGridAssignCard> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _buildInfoChip(
+                         _buildInfoChip(
                           iconData: Icons.people_alt_rounded,
                           label: AppLocalizations.of(context)!.capacity,
-                          value: widget.hallInfo.capacity,
+                          value: (GetStoragePrefs.read(AppConstants.facultyMode) == AppConstants.examMode && widget.hallInfo.examCapacity != null)
+                              ? widget.hallInfo.examCapacity!
+                              : widget.hallInfo.capacity,
                           color: const Color(0xFF10B981),
                         ),
                         10.h.ph,

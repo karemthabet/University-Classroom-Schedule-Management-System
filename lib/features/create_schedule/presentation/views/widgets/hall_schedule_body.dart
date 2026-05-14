@@ -263,7 +263,7 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
                                 _buildInfoChip(
                                   icon: Icons.people_alt_rounded,
                                   label: AppLocalizations.of(context)!.capacity,
-                                  value: widget.hallInfo.capacity,
+                                  value: _isExamMode && widget.hallInfo.examCapacity != null ? widget.hallInfo.examCapacity! : widget.hallInfo.capacity,
                                 ),
                                 20.w.pw,
                                 _buildInfoChip(

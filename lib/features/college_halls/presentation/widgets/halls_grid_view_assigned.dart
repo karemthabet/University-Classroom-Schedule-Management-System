@@ -41,8 +41,10 @@ class HallsGridViewAssigned extends StatelessWidget {
           id: hall.id,
           hallNumber: hall.number,
           capacity: hall.capacityOfStudy.toString(),
+          examCapacity: hall.capacityOfExam?.toString(),
           type: hall.hallTypeName,
           faculty: hall.primaryFacultyName,
+          facultyNames: hall.facultyNames,
           location: AppLocalizations.of(context)!.buildingFloor,
         );
 

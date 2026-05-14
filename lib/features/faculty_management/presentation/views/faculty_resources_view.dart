@@ -365,11 +365,16 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
 
   Widget _buildDoctorsSliverList(BuildContext context, List<DoctorModel> doctors, AppLocalizations l10n, FacultyManagementState state) {
     if (doctors.isEmpty) {
+      final hasError = state.errorMessage != null && _searchQuery.isEmpty;
       return SliverFillRemaining(
         hasScrollBody: false,
         child: EmptyStateWidget(
-          title: _searchQuery.isNotEmpty ? l10n.noResultsFound : l10n.noFacultyStaffAdded,
-          description: _searchQuery.isNotEmpty ? l10n.noResultsFoundForYourSearch : l10n.latestAvailableResources,
+          title: _searchQuery.isNotEmpty 
+            ? l10n.noResultsFound 
+            : (hasError ? l10n.noResultFound : l10n.noFacultyStaffAdded),
+          description: _searchQuery.isNotEmpty 
+            ? l10n.noResultsFoundForYourSearch 
+            : (hasError ? state.errorMessage : l10n.latestAvailableResources),
           icon: Icons.people_outline,
           onRetry: () {
             if (_searchQuery.isNotEmpty) {
@@ -377,11 +382,15 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
                 _searchQuery = '';
                 _searchController.clear();
               });
+            } else if (hasError) {
+              context.read<FacultyManagementCubit>().fetchInstructors();
             } else {
               _showAddDoctorDialog(context, state.departments);
             }
           },
-          retryText: _searchQuery.isNotEmpty ? l10n.clearSearch : l10n.addFacultyStaff,
+          retryText: _searchQuery.isNotEmpty 
+            ? l10n.clearSearch 
+            : (hasError ? l10n.tryAgain : l10n.addFacultyStaff),
         ),
       );
     }
@@ -393,7 +402,7 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
           crossAxisCount: MediaQuery.of(context).size.width > 1200 ? 5 : (MediaQuery.of(context).size.width > 800 ? 3 : 1),
           crossAxisSpacing: 20.w,
           mainAxisSpacing: 20.h,
-          mainAxisExtent: 290.h,
+          mainAxisExtent: 310.h,
         ),
         delegate: SliverChildBuilderDelegate(
           (context, index) {
@@ -414,11 +423,13 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
 
   Widget _buildDepartmentsSliverList(BuildContext context, FacultyManagementState state, AppLocalizations l10n) {
     if (state.departments.isEmpty) {
+      final bool isNoDeptsError = state.errorMessage != null && state.errorMessage!.contains('No departments found');
+      
       return SliverFillRemaining(
         hasScrollBody: false,
         child: EmptyStateWidget(
-          title: state.errorMessage != null ? l10n.noResultFound : l10n.noDepartmentsAdded,
-          description: state.errorMessage ?? l10n.noDepartment,
+          title: isNoDeptsError ? l10n.noDepartmentsAdded : (state.errorMessage != null ? l10n.noResultFound : l10n.noDepartmentsAdded),
+          description: isNoDeptsError ? l10n.noDepartmentsAdded : (state.errorMessage ?? l10n.noDepartment),
           icon: Icons.account_balance_outlined,
           onRetry: () {
             if (state.errorMessage != null) {
@@ -439,7 +450,7 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
           crossAxisCount: MediaQuery.of(context).size.width > 1200 ? 5 : (MediaQuery.of(context).size.width > 800 ? 3 : 1),
           crossAxisSpacing: 20.w,
           mainAxisSpacing: 20.h,
-          mainAxisExtent: 290.h,
+          mainAxisExtent: 310.h,
         ),
         delegate: SliverChildBuilderDelegate(
           (context, index) {

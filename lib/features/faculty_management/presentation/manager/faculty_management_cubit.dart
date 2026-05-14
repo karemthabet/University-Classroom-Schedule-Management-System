@@ -7,28 +7,16 @@ class FacultyManagementCubit extends Cubit<FacultyManagementState> {
   final FacultyManagementRepo facultyManagementRepo;
 
   FacultyManagementCubit(this.facultyManagementRepo) : super(
-    FacultyManagementState(
-      levels: const [],
-      doctors: [
-        DoctorModel(id: 1, name: 'Dr. Ahmed Hassan', department: 'CS'),
-        DoctorModel(id: 2, name: 'Dr. Sarah Ali', department: 'AI'),
-        DoctorModel(id: 3, name: 'Dr. Mohamed Khaled', department: 'IS'),
-      ],
-      departments: [
-        DepartmentModel(id: 1, name: 'Computer Science (CS)'),
-        DepartmentModel(id: 2, name: 'Artificial Intelligence (AI)'),
-        DepartmentModel(id: 3, name: 'Information Systems (IS)'),
-      ],
-    ),
+    const FacultyManagementState(),
   );
 
   // --- Levels ---
   Future<void> fetchLevels() async {
-    emit(state.copyWith(isLoading: true));
+    emit(state.copyWith(isLoading: true, errorMessage: null, successMessage: null));
     final result = await facultyManagementRepo.getLevels();
 
     result.fold(
-      (failure) => emit(state.copyWith(isLoading: false, errorMessage: failure.errMessage)),
+      (failure) => emit(state.copyWith(isLoading: false, errorMessage: failure.errMessage, levels: [])),
       (levels) => emit(state.copyWith(isLoading: false, levels: levels)),
     );
   }
@@ -312,11 +300,11 @@ class FacultyManagementCubit extends Cubit<FacultyManagementState> {
 
   // --- Doctors (Instructors) ---
   Future<void> fetchInstructors() async {
-    emit(state.copyWith(isLoading: true));
+    emit(state.copyWith(isLoading: true, errorMessage: null, successMessage: null));
     final result = await facultyManagementRepo.getInstructors();
 
     result.fold(
-      (failure) => emit(state.copyWith(isLoading: false, errorMessage: failure.errMessage)),
+      (failure) => emit(state.copyWith(isLoading: false, errorMessage: failure.errMessage, doctors: [])),
       (instructors) => emit(state.copyWith(isLoading: false, doctors: instructors)),
     );
   }
@@ -387,11 +375,11 @@ class FacultyManagementCubit extends Cubit<FacultyManagementState> {
 
   // --- Departments ---
   Future<void> fetchDepartments() async {
-    emit(state.copyWith(isLoading: true));
+    emit(state.copyWith(isLoading: true, errorMessage: null, successMessage: null));
     final result = await facultyManagementRepo.getDepartments();
 
     result.fold(
-      (failure) => emit(state.copyWith(isLoading: false, errorMessage: failure.errMessage)),
+      (failure) => emit(state.copyWith(isLoading: false, errorMessage: failure.errMessage, departments: [])),
       (departments) => emit(state.copyWith(isLoading: false, departments: departments)),
     );
   }

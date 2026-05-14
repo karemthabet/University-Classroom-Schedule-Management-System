@@ -363,6 +363,16 @@ class _CustomHallGridCardState extends State<CustomHallGridAssignCard> {
                           value: widget.hallInfo.type,
                           color: const Color(0xFFF59E0B),
                         ),
+                         if (widget.hallInfo.facultyNames != null && widget.hallInfo.facultyNames!.length > 1) ...[
+                          10.h.ph,
+                          _buildInfoChip(
+                            iconData: Icons.account_balance_rounded,
+                            label: AppLocalizations.of(context)!.sharedWith,
+                            value: widget.hallInfo.facultyNames!.where((f) => f != widget.hallInfo.faculty).join(', '),
+                            color: const Color(0xFF3B82F6),
+                            maxLines: 2,
+                          ),
+                        ],
                         const Spacer(),
                       ],
                     ),
@@ -449,11 +459,12 @@ class _CustomHallGridCardState extends State<CustomHallGridAssignCard> {
     );
   }
 
-  Widget _buildInfoChip({
+   Widget _buildInfoChip({
     IconData? iconData,
     required String label,
     required String value,
     required Color color,
+    int maxLines = 1,
   }) {
     return Row(
       children: [
@@ -490,7 +501,7 @@ class _CustomHallGridCardState extends State<CustomHallGridAssignCard> {
                   height: 1.2,
                 ),
                 overflow: TextOverflow.ellipsis,
-                maxLines: 1,
+                maxLines: maxLines,
               ),
             ],
           ),

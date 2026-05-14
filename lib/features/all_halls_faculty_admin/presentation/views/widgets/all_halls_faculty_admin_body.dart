@@ -959,6 +959,7 @@ class _CustomHallGridCardState extends State<CustomHallGridCardFaculty> {
                     label: AppLocalizations.of(context)!.sharedWith,
                     value: widget.hallInfo.facultyNames!.where((f) => f != widget.hallInfo.faculty).join(', '),
                     color: const Color(0xFF3B82F6),
+                    maxLines: 2,
                   ),
                 ],
                 const Spacer(),
@@ -1012,6 +1013,7 @@ class _CustomHallGridCardState extends State<CustomHallGridCardFaculty> {
     required String label,
     required String value,
     required Color color,
+    int maxLines = 1,
   }) {
     return Row(
       children: [
@@ -1053,7 +1055,7 @@ class _CustomHallGridCardState extends State<CustomHallGridCardFaculty> {
                   color: const Color(0xFF374151),
                   height: 1.2,
                 ),
-                maxLines: 1,
+                maxLines: maxLines,
                 overflow: TextOverflow.ellipsis,
               ),
             ],

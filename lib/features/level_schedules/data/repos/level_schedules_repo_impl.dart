@@ -86,6 +86,32 @@ class LevelSchedulesRepoImpl implements LevelSchedulesRepo {
     }
   }
 
+  @override
+  Future<Either<Failure, bool>> deleteAllReservationsForLevel(int levelId) async {
+    try {
+      await apiService.delete(
+        'api/Reservation/DeleteAllReservationsForSpecificFacultyAndLevel?levelId=$levelId&confirm=true',
+      );
+      return const Right(true);
+    } catch (e) {
+      if (e is Failure) return Left(e);
+      return Left(ServerFailure(errMessage: e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, bool>> deleteAllFacultyReservations() async {
+    try {
+      await apiService.delete(
+        'api/Reservation/DeleteAllReservations?confirm=true',
+      );
+      return const Right(true);
+    } catch (e) {
+      if (e is Failure) return Left(e);
+      return Left(ServerFailure(errMessage: e.toString()));
+    }
+  }
+
   LevelReservationModel _mapExamToReservation(ExamScheduleModel exam) {
     // Map day name to ID
     int dayId = 1;

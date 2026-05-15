@@ -180,6 +180,34 @@ class ReservationService {
       rethrow;
     }
   }
+
+  // Delete all reservations for a specific level
+  Future<bool> deleteAllReservationsForLevel(int levelId) async {
+    try {
+      final headers = await _getAuthHeaders();
+      await _apiService.delete(
+        'api/Reservation/DeleteAllReservationsForSpecificFacultyAndLevel?levelId=$levelId&confirm=true',
+        headers: headers,
+      );
+      return true;
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  // Delete all reservations for ALL levels in the faculty
+  Future<bool> deleteAllFacultyReservations() async {
+    try {
+      final headers = await _getAuthHeaders();
+      await _apiService.delete(
+        'api/Reservation/DeleteAllReservations?confirm=true',
+        headers: headers,
+      );
+      return true;
+    } catch (e) {
+      rethrow;
+    }
+  }
 }
 
 // Reservation Model

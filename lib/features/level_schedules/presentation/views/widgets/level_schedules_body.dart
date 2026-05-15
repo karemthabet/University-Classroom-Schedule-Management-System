@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/core/Cached/get_storage.dart';
+import 'package:whatsapp/core/helper/app_snack_bar.dart';
 import 'package:whatsapp/core/utils/constants/app_constants.dart';
 import 'package:whatsapp/features/faculty_management/presentation/manager/faculty_management_cubit.dart';
 import 'package:whatsapp/features/faculty_management/presentation/manager/faculty_management_state.dart';
@@ -173,6 +174,30 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                           ),
                         ],
                       ),
+                      const Spacer(),
+                      // Global Delete Button (Only for Academic Schedules)
+                      if (widget.reservationType == null)
+                        ElevatedButton.icon(
+                          onPressed: () => _showDeleteAllFacultyConfirmDialog(),
+                          icon: const Icon(Icons.delete_forever_rounded, color: Colors.white, size: 24),
+                          label: Text(
+                            "مسح جميع الجداول",
+                            style: GoogleFonts.cairo(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 14.sp,
+                              color: Colors.white,
+                            ),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFFE11D48).withOpacity(0.9),
+                            padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16.r),
+                              side: const BorderSide(color: Colors.white24, width: 1.5),
+                            ),
+                            elevation: 8,
+                          ),
+                        ),
                     ],
                   ),
                 ],
@@ -231,7 +256,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              _buildLevelHeader(widget.title ?? l10n.examScheduleTable, key, l10n),
+                              _buildLevelHeader(widget.title ?? l10n.examScheduleTable, key, l10n, levelId: 0),
                               32.h.ph,
                               widget.reservationType == 4
                                   ? _buildFinalExamTableWithScroll(reservationsToShow, localizedDays, l10n, tableKey: key)
@@ -273,7 +298,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             _buildLevelHeader(
-                                facultyState.levels.firstWhere((l) => l.id == _selectedLevelId).name, key, l10n),
+                                facultyState.levels.firstWhere((l) => l.id == _selectedLevelId).name, key, l10n, levelId: _selectedLevelId),
                             32.h.ph,
                             _buildTimetableWithScroll(filteredReservations, localizedDays, l10n, tableKey: key),
                           ],
@@ -292,7 +317,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                _buildLevelHeader(level.name, key, l10n),
+                                _buildLevelHeader(level.name, key, l10n, levelId: level.id),
                                 24.h.ph,
                                 if (levelReservations.isEmpty)
                                   EmptyStateWidget(
@@ -338,7 +363,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     );
   }
 
-  Widget _buildLevelHeader(String name, GlobalKey key, AppLocalizations l10n) {
+  Widget _buildLevelHeader(String name, GlobalKey key, AppLocalizations l10n, {int? levelId}) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -358,23 +383,126 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
             ),
           ),
         ),
-        ElevatedButton.icon(
-          onPressed: () => PdfHelper.generateAndOpenPdf(
-            tableKey: key,
-            fileName: 'Schedule_$name.pdf',
-          ),
-          icon: const Icon(Icons.picture_as_pdf_rounded, size: 20),
-          label: Text(l10n.downloadPdf, style: GoogleFonts.cairo(fontWeight: FontWeight.w700)),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFFE11D48),
-            foregroundColor: Colors.white,
-            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
-            elevation: 0,
-          ),
+        Row(
+          children: [
+            if (levelId != null && levelId != 0) ...[
+              ElevatedButton.icon(
+                onPressed: () => _showDeleteAllConfirmDialog(levelId, name),
+                icon: const Icon(Icons.delete_sweep_rounded, size: 20),
+                label: Text("مسح كل الحجوزات", style: GoogleFonts.cairo(fontWeight: FontWeight.w700)),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: const Color(0xFFE11D48),
+                  padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                    side: const BorderSide(color: Color(0xFFE11D48), width: 1),
+                  ),
+                  elevation: 0,
+                ),
+              ),
+              16.w.pw,
+            ],
+            ElevatedButton.icon(
+              onPressed: () => PdfHelper.generateAndOpenPdf(
+                tableKey: key,
+                fileName: 'Schedule_$name.pdf',
+              ),
+              icon: const Icon(Icons.picture_as_pdf_rounded, size: 20),
+              label: Text(l10n.downloadPdf, style: GoogleFonts.cairo(fontWeight: FontWeight.w700)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFE11D48),
+                foregroundColor: Colors.white,
+                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+                elevation: 0,
+              ),
+            ),
+          ],
         ),
       ],
     );
+  }
+
+  Future<void> _showDeleteAllConfirmDialog(int levelId, String levelName) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
+        title: Text("تأكيد الحذف النهائي", style: GoogleFonts.cairo(fontWeight: FontWeight.w900, color: const Color(0xFFE11D48))),
+        content: Text(
+          "هل أنت متأكد من مسح جميع الحجوزات الخاصة بـ ($levelName)؟\nهذا الإجراء لا يمكن التراجع عنه.",
+          style: GoogleFonts.cairo(fontWeight: FontWeight.w600, fontSize: 16.sp),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel, style: GoogleFonts.cairo(fontWeight: FontWeight.bold, color: const Color(0xFF64748B))),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFE11D48),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+            ),
+            child: Text("حذف الكل", style: GoogleFonts.cairo(fontWeight: FontWeight.bold, color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true && mounted) {
+      final facultyId = GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
+      await context.read<LevelSchedulesCubit>().deleteAllReservationsForLevel(levelId, facultyId);
+      if (mounted) {
+        AppSnackBar.success(context, "تم مسح جميع حجوزات $levelName بنجاح");
+      }
+    }
+  }
+
+  Future<void> _showDeleteAllFacultyConfirmDialog() async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.r)),
+        title: Row(
+          children: [
+            const Icon(Icons.warning_amber_rounded, color: Color(0xFFE11D48), size: 28),
+            12.w.pw,
+            Text("تحذير: حذف شامل", style: GoogleFonts.cairo(fontWeight: FontWeight.w900, color: const Color(0xFFE11D48))),
+          ],
+        ),
+        content: Text(
+          "أنت على وشك مسح جميع جداول الكلية بالكامل لكافة المستويات.\nهل تريد الاستمرار؟",
+          style: GoogleFonts.cairo(fontWeight: FontWeight.w600, fontSize: 16.sp),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel, style: GoogleFonts.cairo(fontWeight: FontWeight.bold, color: const Color(0xFF64748B))),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFE11D48),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+              padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
+            ),
+            child: Text("نعم، امسح الكل", style: GoogleFonts.cairo(fontWeight: FontWeight.bold, color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true && mounted) {
+      final facultyId = GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
+      await context.read<LevelSchedulesCubit>().deleteAllFacultyReservations(facultyId);
+      if (mounted) {
+        AppSnackBar.success(context, "تم مسح جميع جداول الكلية بنجاح");
+      }
+    }
   }
 
   Widget _buildFilters(AppLocalizations l10n) {

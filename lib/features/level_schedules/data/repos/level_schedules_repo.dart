@@ -7,4 +7,6 @@ abstract class LevelSchedulesRepo {
   Future<Either<Failure, List<LevelReservationModel>>> getReservationsByLevelId(int levelId);
   Future<Either<Failure, List<LevelReservationModel>>> getMidtermSchedules();
   Future<Either<Failure, List<LevelReservationModel>>> getFinalSchedules();
+  Future<Either<Failure, bool>> deleteAllReservationsForLevel(int levelId);
+  Future<Either<Failure, bool>> deleteAllFacultyReservations();
 }

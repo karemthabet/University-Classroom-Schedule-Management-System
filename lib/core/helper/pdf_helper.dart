@@ -10,12 +10,44 @@ import 'package:whatsapp/core/Cached/get_storage.dart';
 import 'package:whatsapp/core/utils/constants/app_constants.dart';
 
 class PdfHelper {
+  static pw.Font? _cachedArabicFont;
+
+  static Future<pw.Font> _loadArabicFont() async {
+    if (_cachedArabicFont != null) {
+      return _cachedArabicFont!;
+    }
+
+    try {
+      // Try loading Cairo font from Google Fonts package
+      final fontData = await rootBundle.load('packages/google_fonts/fonts/Cairo-Regular.ttf');
+      _cachedArabicFont = pw.Font.ttf(fontData);
+      return _cachedArabicFont!;
+    } catch (e) {
+      debugPrint('Error loading Cairo font from google_fonts package: $e');
+    }
+
+    try {
+      // Fallback: Try loading from assets if added
+      final fontData = await rootBundle.load('assets/fonts/Cairo-Regular.ttf');
+      _cachedArabicFont = pw.Font.ttf(fontData);
+      return _cachedArabicFont!;
+    } catch (e) {
+      debugPrint('Error loading Cairo font from assets: $e');
+    }
+
+    // Use Helvetica as final fallback (supports basic Arabic)
+    return pw.Font.helvetica();
+  }
+
   static Future<void> generateAndOpenPdf({
     required GlobalKey tableKey,
     required String fileName,
     String? tableCaption,
   }) async {
     try {
+      // Load Arabic font
+      final arabicFont = await _loadArabicFont();
+
       // 1. Capture the widget as an image
       final boundary = tableKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
       if (boundary == null) return;
@@ -58,6 +90,7 @@ class PdfHelper {
                         pw.Text(
                           'جامعة 6 أكتوبر',
                           style: pw.TextStyle(
+                            font: arabicFont,
                             fontSize: 20,
                             fontWeight: pw.FontWeight.bold,
                             color: PdfColors.black,
@@ -68,6 +101,7 @@ class PdfHelper {
                         pw.Text(
                           collegeName,
                           style: pw.TextStyle(
+                            font: arabicFont,
                             fontSize: 16,
                             fontWeight: pw.FontWeight.normal,
                             color: PdfColors.grey700,
@@ -83,6 +117,7 @@ class PdfHelper {
                   pw.Text(
                     tableCaption,
                     style: pw.TextStyle(
+                      font: arabicFont,
                       fontSize: 16,
                       fontWeight: pw.FontWeight.bold,
                       color: PdfColors.black,
@@ -111,6 +146,7 @@ class PdfHelper {
                         pw.Text(
                           'توقيع عميد الكلية',
                           style: pw.TextStyle(
+                            font: arabicFont,
                             fontSize: 14,
                             fontWeight: pw.FontWeight.bold,
                             color: PdfColors.black,

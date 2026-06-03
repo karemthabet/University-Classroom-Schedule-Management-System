@@ -59,7 +59,7 @@ class _MyAppState extends State<MyApp> {
           theme: ThemeData(
             primarySwatch: Colors.blue,
             useMaterial3: true,
-            fontFamily: _locale.languageCode == 'ar' ? 'Cairo' : 'Poppins',
+            fontFamily: 'Cairo',
           ),
           locale: _locale,
           supportedLocales: AppLocalizations.supportedLocales,

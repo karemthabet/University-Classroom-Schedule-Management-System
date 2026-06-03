@@ -13,7 +13,6 @@ import 'package:whatsapp/features/request_hall/data/models/time_slot_model.dart'
 import 'package:whatsapp/features/requests/data/models/exam_request_model.dart';
 import 'package:whatsapp/features/requests/data/models/exam_request_status_model.dart';
 
-
 class RequestsService {
   final ApiService _apiService;
 
@@ -77,8 +76,6 @@ class RequestsService {
 
     try {
       final result = await _apiService.post(
-
-
         'api/Requests/CreateRequest',
         data: request.toJson(),
         headers: {'Authorization': 'Bearer $token'},
@@ -99,8 +96,6 @@ class RequestsService {
 
     try {
       final result = await _apiService.post(
-
-
         'api/ExamRequests/CreateRequestForExam',
         data: request.toJson(),
         headers: {'Authorization': 'Bearer $token'},
@@ -124,7 +119,9 @@ class RequestsService {
         headers: {'Authorization': 'Bearer $token'},
       );
       if (result is List) {
-        return result.map((json) => ExamRequestStatusModel.fromJson(json)).toList();
+        return result
+            .map((json) => ExamRequestStatusModel.fromJson(json))
+            .toList();
       }
       return [];
     } catch (e) {
@@ -140,7 +137,9 @@ class RequestsService {
         headers: {'Authorization': 'Bearer $token'},
       );
       if (result is List) {
-        return result.map((json) => ExamRequestStatusModel.fromJson(json)).toList();
+        return result
+            .map((json) => ExamRequestStatusModel.fromJson(json))
+            .toList();
       }
       return [];
     } catch (e) {
@@ -156,7 +155,9 @@ class RequestsService {
         headers: {'Authorization': 'Bearer $token'},
       );
       if (result is List) {
-        return result.map((json) => ExamRequestStatusModel.fromJson(json)).toList();
+        return result
+            .map((json) => ExamRequestStatusModel.fromJson(json))
+            .toList();
       }
       return [];
     } catch (e) {
@@ -172,7 +173,9 @@ class RequestsService {
         headers: {'Authorization': 'Bearer $token'},
       );
       if (result is List) {
-        return result.map((json) => ExamRequestStatusModel.fromJson(json)).toList();
+        return result
+            .map((json) => ExamRequestStatusModel.fromJson(json))
+            .toList();
       }
       return [];
     } catch (e) {
@@ -199,15 +202,15 @@ class RequestsService {
       await _apiService.post(
         'api/ExamSchedules/CreateExamSchedule',
         data: {
-          "courseId": courseId,
-          "levelId": levelId,
-          "examType": examType,
-          "examDate": examDate,
-          "dayName": dayName,
-          "startTime": startTime,
-          "endTime": endTime,
-          "registeredStudentsCount": registeredStudentsCount,
-          "hallIds": hallIds,
+          'courseId': courseId,
+          'levelId': levelId,
+          'examType': examType,
+          'examDate': examDate,
+          'dayName': dayName,
+          'startTime': startTime,
+          'endTime': endTime,
+          'registeredStudentsCount': registeredStudentsCount,
+          'hallIds': hallIds,
         },
         headers: {'Authorization': 'Bearer $token'},
       );
@@ -234,7 +237,6 @@ class RequestsService {
     }
   }
 
-
   Future<bool> rejectExamRequest({
     required int requestId,
     required String reason,
@@ -252,7 +254,9 @@ class RequestsService {
     }
   }
 
-  Future<List<Map<String, dynamic>>> getAvailableHallsForExamRequest(int requestId) async {
+  Future<List<Map<String, dynamic>>> getAvailableHallsForExamRequest(
+    int requestId,
+  ) async {
     final token = await SecureStorageService.getAccessToken();
     try {
       final result = await _apiService.get(
@@ -272,9 +276,10 @@ class RequestsService {
   // GET EXAM REQUESTS BY STATUS (For Faculty Admin)
   // ==========================================
 
-  Future<List<ExamRequestStatusModel>> getExamRequestsByStatus(int status) async {
+  Future<List<ExamRequestStatusModel>> getExamRequestsByStatus(
+    int status,
+  ) async {
     final token = await SecureStorageService.getAccessToken();
-
 
     try {
       final result = await _apiService.get(
@@ -284,7 +289,9 @@ class RequestsService {
       );
 
       if (result is List) {
-        return result.map((json) => ExamRequestStatusModel.fromJson(json)).toList();
+        return result
+            .map((json) => ExamRequestStatusModel.fromJson(json))
+            .toList();
       }
       return [];
     } catch (e) {
@@ -295,7 +302,8 @@ class RequestsService {
   // ==========================================
   // FACULTY ADMIN - GET EXAM REQUESTS
   // ==========================================
-  Future<List<ExamRequestStatusModel>> getPendingExamRequestsForFaculty() async {
+  Future<List<ExamRequestStatusModel>>
+  getPendingExamRequestsForFaculty() async {
     final token = await SecureStorageService.getAccessToken();
     try {
       final result = await _apiService.get(
@@ -303,7 +311,9 @@ class RequestsService {
         headers: {'Authorization': 'Bearer $token'},
       );
       if (result is List) {
-        return result.map((json) => ExamRequestStatusModel.fromJson(json)).toList();
+        return result
+            .map((json) => ExamRequestStatusModel.fromJson(json))
+            .toList();
       }
       return [];
     } catch (e) {
@@ -311,7 +321,8 @@ class RequestsService {
     }
   }
 
-  Future<List<ExamRequestStatusModel>> getApprovedExamRequestsForFaculty() async {
+  Future<List<ExamRequestStatusModel>>
+  getApprovedExamRequestsForFaculty() async {
     final token = await SecureStorageService.getAccessToken();
     try {
       final result = await _apiService.get(
@@ -319,7 +330,9 @@ class RequestsService {
         headers: {'Authorization': 'Bearer $token'},
       );
       if (result is List) {
-        return result.map((json) => ExamRequestStatusModel.fromJson(json)).toList();
+        return result
+            .map((json) => ExamRequestStatusModel.fromJson(json))
+            .toList();
       }
       return [];
     } catch (e) {
@@ -327,7 +340,8 @@ class RequestsService {
     }
   }
 
-  Future<List<ExamRequestStatusModel>> getRejectedExamRequestsForFaculty() async {
+  Future<List<ExamRequestStatusModel>>
+  getRejectedExamRequestsForFaculty() async {
     final token = await SecureStorageService.getAccessToken();
     try {
       final result = await _apiService.get(
@@ -335,7 +349,9 @@ class RequestsService {
         headers: {'Authorization': 'Bearer $token'},
       );
       if (result is List) {
-        return result.map((json) => ExamRequestStatusModel.fromJson(json)).toList();
+        return result
+            .map((json) => ExamRequestStatusModel.fromJson(json))
+            .toList();
       }
       return [];
     } catch (e) {
@@ -361,7 +377,6 @@ class RequestsService {
     }
   }
 
-
   // ==========================================
   // UPDATE EXAM REQUEST
   // ==========================================
@@ -383,10 +398,6 @@ class RequestsService {
       throw Exception(_extractErrorMessage(e));
     }
   }
-
-
-
-
 
   // ==========================================
   // GET ALL REQUESTS

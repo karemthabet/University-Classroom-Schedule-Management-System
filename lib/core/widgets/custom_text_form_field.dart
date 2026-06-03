@@ -75,7 +75,10 @@ class CustomTextFormField extends StatelessWidget {
       textInputAction: textInputAction, // 👈 "next" أو "done"
       onFieldSubmitted:
           onFieldSubmitted, // 👈 لما يضغط المستخدم "next" أو "done"
+      minLines: 1,
       maxLines: maxLines,
+      expands: false,
+      textAlignVertical: TextAlignVertical.center,
       cursorColor: cursorColor ?? AppColors.primaryColor,
       style:
           textStyle ??
@@ -84,6 +87,7 @@ class CustomTextFormField extends StatelessWidget {
             fontSize: 14.sp,
           ),
       decoration: InputDecoration(
+        isDense: true,
         hintText: hintText,
         hintStyle:
             hintStyle ??

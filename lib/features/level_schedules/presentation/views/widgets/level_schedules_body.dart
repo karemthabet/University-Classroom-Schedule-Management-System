@@ -181,7 +181,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                           onPressed: () => _showDeleteAllFacultyConfirmDialog(),
                           icon: const Icon(Icons.delete_forever_rounded, color: Colors.white, size: 24),
                           label: Text(
-                            "مسح جميع الجداول",
+                            'مسح جميع الجداول',
                             style: GoogleFonts.cairo(
                               fontWeight: FontWeight.w800,
                               fontSize: 14.sp,
@@ -389,7 +389,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
               ElevatedButton.icon(
                 onPressed: () => _showDeleteAllConfirmDialog(levelId, name),
                 icon: const Icon(Icons.delete_sweep_rounded, size: 20),
-                label: Text("مسح كل الحجوزات", style: GoogleFonts.cairo(fontWeight: FontWeight.w700)),
+                label: Text('مسح كل الحجوزات', style: GoogleFonts.cairo(fontWeight: FontWeight.w700)),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.white,
                   foregroundColor: const Color(0xFFE11D48),
@@ -407,6 +407,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
               onPressed: () => PdfHelper.generateAndOpenPdf(
                 tableKey: key,
                 fileName: 'Schedule_$name.pdf',
+                tableCaption: 'هذا جدول مستوى $name',
               ),
               icon: const Icon(Icons.picture_as_pdf_rounded, size: 20),
               label: Text(l10n.downloadPdf, style: GoogleFonts.cairo(fontWeight: FontWeight.w700)),
@@ -430,9 +431,9 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
-        title: Text("تأكيد الحذف النهائي", style: GoogleFonts.cairo(fontWeight: FontWeight.w900, color: const Color(0xFFE11D48))),
+        title: Text('تأكيد الحذف النهائي', style: GoogleFonts.cairo(fontWeight: FontWeight.w900, color: const Color(0xFFE11D48))),
         content: Text(
-          "هل أنت متأكد من مسح جميع الحجوزات الخاصة بـ ($levelName)؟\nهذا الإجراء لا يمكن التراجع عنه.",
+          'هل أنت متأكد من مسح جميع الحجوزات الخاصة بـ ($levelName)؟\nهذا الإجراء لا يمكن التراجع عنه.',
           style: GoogleFonts.cairo(fontWeight: FontWeight.w600, fontSize: 16.sp),
         ),
         actions: [
@@ -446,7 +447,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
               backgroundColor: const Color(0xFFE11D48),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
             ),
-            child: Text("حذف الكل", style: GoogleFonts.cairo(fontWeight: FontWeight.bold, color: Colors.white)),
+            child: Text('حذف الكل', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, color: Colors.white)),
           ),
         ],
       ),
@@ -456,7 +457,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
       final facultyId = GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
       await context.read<LevelSchedulesCubit>().deleteAllReservationsForLevel(levelId, facultyId);
       if (mounted) {
-        AppSnackBar.success(context, "تم مسح جميع حجوزات $levelName بنجاح");
+        AppSnackBar.success(context, 'تم مسح جميع حجوزات $levelName بنجاح');
       }
     }
   }
@@ -471,11 +472,11 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
           children: [
             const Icon(Icons.warning_amber_rounded, color: Color(0xFFE11D48), size: 28),
             12.w.pw,
-            Text("تحذير: حذف شامل", style: GoogleFonts.cairo(fontWeight: FontWeight.w900, color: const Color(0xFFE11D48))),
+            Text('تحذير: حذف شامل', style: GoogleFonts.cairo(fontWeight: FontWeight.w900, color: const Color(0xFFE11D48))),
           ],
         ),
         content: Text(
-          "أنت على وشك مسح جميع جداول الكلية بالكامل لكافة المستويات.\nهل تريد الاستمرار؟",
+          'أنت على وشك مسح جميع جداول الكلية بالكامل لكافة المستويات.\nهل تريد الاستمرار؟',
           style: GoogleFonts.cairo(fontWeight: FontWeight.w600, fontSize: 16.sp),
         ),
         actions: [
@@ -490,7 +491,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
               padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
             ),
-            child: Text("نعم، امسح الكل", style: GoogleFonts.cairo(fontWeight: FontWeight.bold, color: Colors.white)),
+            child: Text('نعم، امسح الكل', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, color: Colors.white)),
           ),
         ],
       ),
@@ -500,7 +501,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
       final facultyId = GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
       await context.read<LevelSchedulesCubit>().deleteAllFacultyReservations(facultyId);
       if (mounted) {
-        AppSnackBar.success(context, "تم مسح جميع جداول الكلية بنجاح");
+        AppSnackBar.success(context, 'تم مسح جميع جداول الكلية بنجاح');
       }
     }
   }
@@ -637,7 +638,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     const double headerHeight = _headerHeight;
     const double rowHeight = _rowHeight;
 
-    final double totalWidth = hierarchyWidth + (slotWidth * 8);
+    const double totalWidth = hierarchyWidth + (slotWidth * 8);
     final double totalHeight = headerHeight + (rowDefinitions.length * rowHeight);
 
     final textDir = Directionality.of(context);
@@ -1068,8 +1069,8 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     final Set<String> uniqueRows = {};
 
     for (final res in reservations) {
-      final startTime = res.customStartTime ?? "09:00 ص";
-      final endTime = res.customEndTime ?? "11:00 ص";
+      final startTime = res.customStartTime ?? '09:00 ص';
+      final endTime = res.customEndTime ?? '11:00 ص';
       final timeRange = '$startTime - $endTime';
       
       if (!uniqueRows.contains(timeRange)) {
@@ -1122,7 +1123,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                     ),
                   ],
                 ),
-              )).toList(),
+              )),
             ],
           ),
           ...rowDefinitions.asMap().entries.map((entry) {
@@ -1168,10 +1169,10 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                     alignment: Alignment.center,
                     child: resList.isEmpty ? null : _buildExamCardContent(resList),
                   );
-                }).toList(),
+                }),
               ],
             );
-          }).toList(),
+          }),
         ],
       ),
     );
@@ -1185,9 +1186,9 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
       
       final timeParts = parts[0].split(':');
       int h = int.parse(timeParts[0]);
-      int m = int.parse(timeParts[1]);
+      final int m = int.parse(timeParts[1]);
       
-      bool isPm = parts[1] == 'م';
+      final bool isPm = parts[1] == 'م';
       if (isPm && h < 12) h += 12;
       if (!isPm && h == 12) h = 0;
       
@@ -1333,8 +1334,8 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     final Set<String> uniqueRows = {};
 
     for (final res in reservations) {
-      final startTime = res.customStartTime ?? "09:00 ص";
-      final endTime = res.customEndTime ?? "11:00 ص";
+      final startTime = res.customStartTime ?? '09:00 ص';
+      final endTime = res.customEndTime ?? '11:00 ص';
       final timeRange = '$startTime - $endTime';
 
       if (!uniqueRows.contains(timeRange)) {
@@ -1391,7 +1392,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                     ),
                   ],
                 ),
-              )).toList(),
+              )),
             ],
           ),
           // ================== DATA ROWS ==================
@@ -1452,10 +1453,10 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                     alignment: Alignment.center,
                     child: resList.isEmpty ? null : _buildExamCardContent(resList),
                   );
-                }).toList(),
+                }),
               ],
             );
-          }).toList(),
+          }),
         ],
       ),
     );

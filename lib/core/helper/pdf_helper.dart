@@ -75,7 +75,7 @@ class PdfHelper {
               children: [
                 pw.Row(
                   crossAxisAlignment: pw.CrossAxisAlignment.center,
-                  mainAxisAlignment: pw.MainAxisAlignment.center,
+                  mainAxisAlignment: pw.MainAxisAlignment.start,
                   children: [
                     pw.Container(
                       width: 72,
@@ -83,28 +83,17 @@ class PdfHelper {
                       decoration: const pw.BoxDecoration(shape: pw.BoxShape.rectangle),
                       child: pw.Image(logoImage, fit: pw.BoxFit.contain),
                     ),
-                    pw.SizedBox(width: 14),
+                    pw.SizedBox(width: 24),
                     pw.Column(
                       crossAxisAlignment: pw.CrossAxisAlignment.start,
                       children: [
-                        pw.Text(
-                          'جامعة 6 أكتوبر',
-                          style: pw.TextStyle(
-                            font: arabicFont,
-                            fontSize: 20,
-                            fontWeight: pw.FontWeight.bold,
-                            color: PdfColors.black,
-                          ),
-                          textDirection: pw.TextDirection.rtl,
-                        ),
-                        pw.SizedBox(height: 6),
                         pw.Text(
                           collegeName,
                           style: pw.TextStyle(
                             font: arabicFont,
                             fontSize: 16,
-                            fontWeight: pw.FontWeight.normal,
-                            color: PdfColors.grey700,
+                            fontWeight: pw.FontWeight.bold,
+                            color: PdfColors.black,
                           ),
                           textDirection: pw.TextDirection.rtl,
                         ),

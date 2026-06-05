@@ -1827,4 +1827,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errorRetrievingBuildingOccupancyData => 'تعذّر تحميل بيانات الإشغال لهذا اليوم. واجه السيرفر خطأً داخلياً. يرجى التواصل مع مسؤول النظام.';
+
+  @override
+  String get studyCapacity => 'سعة الدراسة';
+
+  @override
+  String get examCapacity => 'سعة الامتحانات';
 }

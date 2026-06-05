@@ -3718,6 +3718,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unable to load occupancy data for this day. The server encountered an error. Please contact the system administrator.'**
   String get errorRetrievingBuildingOccupancyData;
+
+  /// No description provided for @studyCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Study Capacity'**
+  String get studyCapacity;
+
+  /// No description provided for @examCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam Capacity'**
+  String get examCapacity;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

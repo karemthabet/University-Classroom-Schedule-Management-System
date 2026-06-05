@@ -636,6 +636,8 @@
   "deleteAllBookings": "Delete All Bookings",
   "generatingPdf": "Generating PDF file...",
   "pleaseWaitPreparingSchedule": "Please wait while the schedule is being prepared and loaded",
-  "errorRetrievingBuildingOccupancyData": "Unable to load occupancy data for this day. The server encountered an error. Please contact the system administrator."
+  "errorRetrievingBuildingOccupancyData": "Unable to load occupancy data for this day. The server encountered an error. Please contact the system administrator.",
+  "studyCapacity": "Study Capacity",
+  "examCapacity": "Exam Capacity"
 }
 

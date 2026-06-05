@@ -1827,4 +1827,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorRetrievingBuildingOccupancyData => 'Unable to load occupancy data for this day. The server encountered an error. Please contact the system administrator.';
+
+  @override
+  String get studyCapacity => 'Study Capacity';
+
+  @override
+  String get examCapacity => 'Exam Capacity';
 }

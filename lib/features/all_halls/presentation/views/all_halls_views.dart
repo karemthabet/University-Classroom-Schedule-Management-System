@@ -4,12 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:whatsapp/core/Cached/get_storage.dart';
 import 'package:whatsapp/core/helper/app_snack_bar.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/services/setup_service_locator.dart';
-import 'package:whatsapp/core/utils/colors/app_colors.dart';
-import 'package:whatsapp/core/utils/constants/app_constants.dart';
 import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 import 'package:whatsapp/core/widgets/advanced_filters_card.dart';
 import 'package:whatsapp/core/widgets/custom_text_form_field.dart';
@@ -19,7 +16,6 @@ import 'package:whatsapp/features/college_halls/presentation/manager/cubit/colle
 import 'package:whatsapp/features/create_schedule/presentation/views/hall_schedule_view.dart';
 import 'package:whatsapp/features/college_halls/presentation/manager/cubit/college_halls_state.dart';
 import 'package:whatsapp/features/college_halls/presentation/widgets/add_hall_dialog.dart';
-import 'package:whatsapp/features/create_schedule/presentation/views/hall_schedule_view.dart';
 import 'package:whatsapp/features/faculty_admin/data/models/update_hall.dart';
 import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
 import 'package:whatsapp/features/request_hall/data/models/hall_type_model.dart';
@@ -801,7 +797,7 @@ class HallsGridViewPrimaryAllHalls extends StatelessWidget {
                 : 3,
         crossAxisSpacing: 24.w,
         mainAxisSpacing: 24.h,
-        childAspectRatio: 0.85,
+        childAspectRatio: 0.73,
       ),
       itemCount: halls.length,
       itemBuilder: (context, index) {
@@ -941,12 +937,17 @@ class _CustomHallGridCardState extends State<CustomHallGridCardAllHalls> {
                 ),
                 24.h.ph,
                 _buildInfoRow(
-                  iconData: Icons.people_alt_rounded,
-                  label: AppLocalizations.of(context)!.capacity,
-                  value: (GetStoragePrefs.read(AppConstants.facultyMode) == AppConstants.examMode && widget.hallInfo.examCapacity != null)
-                      ? widget.hallInfo.examCapacity!
-                      : widget.hallInfo.capacity,
+                  iconData: Icons.school_rounded,
+                  label: AppLocalizations.of(context)!.studyCapacity,
+                  value: widget.hallInfo.capacity,
                   color: const Color(0xFF10B981),
+                ),
+                16.h.ph,
+                _buildInfoRow(
+                  iconData: Icons.assignment_rounded,
+                  label: AppLocalizations.of(context)!.examCapacity,
+                  value: widget.hallInfo.examCapacity ?? '0',
+                  color: const Color(0xFF3B82F6),
                 ),
                 16.h.ph,
                 _buildInfoRow(

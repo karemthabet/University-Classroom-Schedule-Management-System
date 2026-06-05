@@ -797,7 +797,7 @@ class HallsGridViewPrimaryAllHalls extends StatelessWidget {
                 : 3,
         crossAxisSpacing: 24.w,
         mainAxisSpacing: 24.h,
-        childAspectRatio: 0.73,
+        childAspectRatio: 0.63,
       ),
       itemCount: halls.length,
       itemBuilder: (context, index) {
@@ -956,6 +956,14 @@ class _CustomHallGridCardState extends State<CustomHallGridCardAllHalls> {
                   value: widget.hallInfo.type,
                   color: const Color(0xFFF59E0B),
                 ),
+                16.h.ph,
+                _buildInfoRow(
+                  iconData: Icons.business_rounded,
+                  label: AppLocalizations.of(context)!.faculty,
+                  value: widget.hallInfo.faculty,
+                  color: const Color(0xFF8B5CF6),
+                  maxLines: 2,
+                ),
                 const Spacer(),
                 SizedBox(
                   width: double.infinity,
@@ -1007,6 +1015,7 @@ class _CustomHallGridCardState extends State<CustomHallGridCardAllHalls> {
     required String label,
     required String value,
     required Color color,
+    int maxLines = 1,
   }) {
     return Row(
       children: [
@@ -1048,7 +1057,7 @@ class _CustomHallGridCardState extends State<CustomHallGridCardAllHalls> {
                   color: const Color(0xFF374151),
                   height: 1.2,
                 ),
-                maxLines: 1,
+                maxLines: maxLines,
                 overflow: TextOverflow.ellipsis,
               ),
             ],

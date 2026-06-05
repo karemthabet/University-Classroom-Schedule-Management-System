@@ -6,9 +6,7 @@ import 'package:whatsapp/core/helper/app_snack_bar.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/services/api_service.dart';
 import 'package:whatsapp/core/services/setup_service_locator.dart';
-import 'package:whatsapp/core/utils/colors/app_colors.dart';
 import 'package:whatsapp/core/utils/constants/app_constants.dart';
-import 'package:whatsapp/core/utils/styles/app_text_styles.dart';
 import 'package:whatsapp/features/create_schedule/data/reservation_service.dart';
 import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
 import 'package:whatsapp/features/request_hall/data/models/time_slot_model.dart';
@@ -230,11 +228,11 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
                                       ),
                                     ),
                                     Text(
-                                      '${AppLocalizations.of(context)!.hall} ${widget.hallInfo.hallNumber}',
+                                      '${AppLocalizations.of(context)!.hall} ${widget.hallInfo.hallNumber} • ${widget.hallInfo.faculty}',
                                       style: GoogleFonts.cairo(
                                         fontSize: 16.sp,
                                         color: Colors.white70,
-                                        fontWeight: FontWeight.w400,
+                                        fontWeight: FontWeight.w500,
                                       ),
                                     ),
                                   ],
@@ -250,7 +248,32 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
                                 ),
                               ],
                             ),
-                            40.h.ph,
+                            24.h.ph,
+                            Container(
+                              padding: EdgeInsets.all(4.r),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withOpacity(0.2),
+                                borderRadius: BorderRadius.circular(14.r),
+                                border: Border.all(color: Colors.white.withOpacity(0.1)),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  _buildModeTab(
+                                    label: AppLocalizations.of(context)!.studySchedule,
+                                    icon: Icons.school_rounded,
+                                    isExam: false,
+                                  ),
+                                  8.w.pw,
+                                  _buildModeTab(
+                                    label: AppLocalizations.of(context)!.examSchedule,
+                                    icon: Icons.assignment_rounded,
+                                    isExam: true,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            24.h.ph,
                             // Hall Details Row
                             Row(
                               children: [
@@ -258,18 +281,14 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
                                   icon: Icons.meeting_room_rounded,
                                   label: AppLocalizations.of(context)!.type,
                                   value: widget.hallInfo.type,
-                                ),
-                                20.w.pw,
-                                _buildInfoChip(
-                                  icon: Icons.people_alt_rounded,
-                                  label: AppLocalizations.of(context)!.capacity,
-                                  value: _isExamMode && widget.hallInfo.examCapacity != null ? widget.hallInfo.examCapacity! : widget.hallInfo.capacity,
+                                  color: Colors.white,
                                 ),
                                 20.w.pw,
                                 _buildInfoChip(
                                   icon: Icons.event_note_rounded,
                                   label: AppLocalizations.of(context)!.reservations,
                                   value: _isExamMode ? '${_examSchedules.length}' : '${_reservations.length}',
+                                  color: Colors.white,
                                 ),
                               ],
                             ),
@@ -293,10 +312,64 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
     );
   }
 
+  Widget _buildModeTab({
+    required String label,
+    required IconData icon,
+    required bool isExam,
+  }) {
+    final isSelected = _isExamMode == isExam;
+    return GestureDetector(
+      onTap: () {
+        if (_isExamMode != isExam) {
+          setState(() {
+            _isExamMode = isExam;
+          });
+          _loadData();
+        }
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
+        decoration: BoxDecoration(
+          color: isSelected ? Colors.white : Colors.transparent,
+          borderRadius: BorderRadius.circular(10.r),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
+              : null,
+        ),
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              color: isSelected ? const Color(0xFF12527F) : Colors.white70,
+              size: 16.sp,
+            ),
+            8.w.pw,
+            Text(
+              label,
+              style: GoogleFonts.cairo(
+                color: isSelected ? const Color(0xFF12527F) : Colors.white70,
+                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                fontSize: 13.sp,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildInfoChip({
     required IconData icon,
     required String label,
     required String value,
+    Color color = Colors.white,
   }) {
     return Expanded(
       child: Container(

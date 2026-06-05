@@ -1824,4 +1824,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pleaseWaitPreparingSchedule => 'Please wait while the schedule is being prepared and loaded';
+
+  @override
+  String get errorRetrievingBuildingOccupancyData => 'Unable to load occupancy data for this day. The server encountered an error. Please contact the system administrator.';
 }

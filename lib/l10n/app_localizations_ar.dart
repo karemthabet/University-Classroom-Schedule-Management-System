@@ -1678,7 +1678,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get examPeriod => 'فترة الامتحان';
 
   @override
-  String get students => 'الطلاب';
+  String get students => 'طالب';
 
   @override
   String get rejectionReasonLabel => 'سبب الرفض: ';
@@ -1824,4 +1824,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pleaseWaitPreparingSchedule => 'يرجى الانتظار لحين تجهيز الجدول وتحميله';
+
+  @override
+  String get errorRetrievingBuildingOccupancyData => 'تعذّر تحميل بيانات الإشغال لهذا اليوم. واجه السيرفر خطأً داخلياً. يرجى التواصل مع مسؤول النظام.';
 }

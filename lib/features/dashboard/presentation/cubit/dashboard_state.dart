@@ -13,12 +13,15 @@ class DashboardLoaded extends DashboardState {
   final List<BuildingOccupancyModel> buildingOccupancy;
   final int selectedDayId;
   final bool isLoadingBuildings;
+  /// Non-null when building occupancy fetch failed but dashboard data is still available.
+  final String? buildingOccupancyError;
 
   DashboardLoaded({
     required this.dashboardData,
     required this.buildingOccupancy,
     this.selectedDayId = 3, // Default to Monday
     this.isLoadingBuildings = false,
+    this.buildingOccupancyError,
   });
 
   DashboardLoaded copyWith({
@@ -26,12 +29,14 @@ class DashboardLoaded extends DashboardState {
     List<BuildingOccupancyModel>? buildingOccupancy,
     int? selectedDayId,
     bool? isLoadingBuildings,
+    String? buildingOccupancyError,
   }) {
     return DashboardLoaded(
       dashboardData: dashboardData ?? this.dashboardData,
       buildingOccupancy: buildingOccupancy ?? this.buildingOccupancy,
       selectedDayId: selectedDayId ?? this.selectedDayId,
       isLoadingBuildings: isLoadingBuildings ?? this.isLoadingBuildings,
+      buildingOccupancyError: buildingOccupancyError ?? this.buildingOccupancyError,
     );
   }
 }

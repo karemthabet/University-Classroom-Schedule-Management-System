@@ -16,6 +16,7 @@ class BuildingOccupancySection extends StatefulWidget {
   final int selectedDayId;
   final bool isLoadingBuildings;
   final Function(int dayId)? onDayChanged;
+  final String? buildingOccupancyError;
 
   const BuildingOccupancySection({
     super.key,
@@ -24,6 +25,7 @@ class BuildingOccupancySection extends StatefulWidget {
     required this.selectedDayId,
     this.isLoadingBuildings = false,
     this.onDayChanged,
+    this.buildingOccupancyError,
   });
 
   @override
@@ -164,7 +166,33 @@ class _BuildingOccupancySectionState extends State<BuildingOccupancySection> {
 
             40.h.ph,
 
-            if (widget.buildings.isEmpty && !widget.isLoadingBuildings)
+            if (widget.buildingOccupancyError != null)
+              Container(
+                margin: EdgeInsets.only(bottom: 16.h),
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEF2F2),
+                  borderRadius: BorderRadius.circular(12.r),
+                  border: Border.all(color: const Color(0xFFFCA5A5)),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.warning_amber_rounded, color: const Color(0xFFEF4444), size: 20.sp),
+                    12.w.pw,
+                    Expanded(
+                      child: Text(
+                        AppLocalizations.of(context)!.errorRetrievingBuildingOccupancyData,
+                        style: GoogleFonts.cairo(
+                          fontSize: 13.sp,
+                          color: const Color(0xFFB91C1C),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            else if (widget.buildings.isEmpty && !widget.isLoadingBuildings)
               Center(
                 child: Padding(
                   padding: EdgeInsets.all(40.h),

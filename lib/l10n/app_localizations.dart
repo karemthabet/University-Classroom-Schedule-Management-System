@@ -3712,6 +3712,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please wait while the schedule is being prepared and loaded'**
   String get pleaseWaitPreparingSchedule;
+
+  /// No description provided for @errorRetrievingBuildingOccupancyData.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load occupancy data for this day. The server encountered an error. Please contact the system administrator.'**
+  String get errorRetrievingBuildingOccupancyData;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

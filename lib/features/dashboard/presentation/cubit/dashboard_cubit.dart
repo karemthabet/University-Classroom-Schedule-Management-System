@@ -23,7 +23,8 @@ class DashboardCubit extends Cubit<DashboardState> {
         ),
       );
     } catch (e) {
-      emit(DashboardError(e.toString()));
+      final errorMsg = _parseErrorMessage(e);
+      emit(DashboardError(errorMsg));
     }
   }
 
@@ -54,17 +55,28 @@ class DashboardCubit extends Cubit<DashboardState> {
           ),
         );
       } catch (e) {
-        // On error, restore previous state
+        final errorMsg = _parseErrorMessage(e);
+        // On error, restore previous state and store the error message
         emit(
           DashboardLoaded(
             dashboardData: currentState.dashboardData,
             buildingOccupancy: currentState.buildingOccupancy,
             selectedDayId: currentState.selectedDayId,
             isLoadingBuildings: false,
+            buildingOccupancyError: errorMsg,
           ),
         );
-        // You might want to show a snackbar or error message here
       }
     }
+  }
+
+  /// Parses the error to return a user-friendly message.
+  /// Server 500 errors often indicate a backend data/enum mismatch.
+  String _parseErrorMessage(Object e) {
+    final raw = e.toString();
+    if (raw.contains('500') || raw.contains('Server error')) {
+      return 'Error retrieving building occupancy data';
+    }
+    return raw;
   }
 }

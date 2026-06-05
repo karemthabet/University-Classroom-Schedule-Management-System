@@ -551,52 +551,106 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
         start: x,
         width: w,
         height: rowH,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(6.r),
-          child: Container(
-            padding: EdgeInsets.all(2.r),
-            decoration: BoxDecoration(
-              color: bgColor,
-              border: Border.all(color: primaryColor.withOpacity(0.25), width: 0.5),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    res.subjectName,
-                    style: GoogleFonts.cairo(
-                      fontSize: 7.5.sp,
-                      fontWeight: FontWeight.w700,
-                      color: const Color(0xFF1E293B),
-                    ),
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
+        child: Container(
+          margin: EdgeInsets.all(4.r),
+          padding: EdgeInsets.symmetric(horizontal: 8.r, vertical: 6.r),
+          decoration: BoxDecoration(
+            color: bgColor,
+            borderRadius: BorderRadius.circular(12.r),
+            border: Border.all(color: primaryColor.withOpacity(0.2), width: 1.2),
+            boxShadow: [
+              BoxShadow(
+                color: primaryColor.withOpacity(0.06),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Stack(
+            children: [
+              Positioned(
+                top: 0,
+                right: 0,
+                child: Container(
+                  width: 3.r,
+                  height: 16.r,
+                  decoration: BoxDecoration(
+                    color: primaryColor,
+                    borderRadius: BorderRadius.circular(2.r),
                   ),
                 ),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.location_on_rounded, size: 6.sp, color: primaryColor),
-                      1.w.pw,
-                      Text(
-                        res.hallName,
-                        style: GoogleFonts.poppins(
-                          fontSize: 6.5.sp,
-                          fontWeight: FontWeight.w600,
-                          color: primaryColor,
-                        ),
-                        maxLines: 1,
+              ),
+              Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      res.subjectName,
+                      style: GoogleFonts.cairo(
+                        fontSize: 10.sp,
+                        fontWeight: FontWeight.w800,
+                        color: const Color(0xFF1E293B),
+                        height: 1.1,
                       ),
-                    ],
+                      textAlign: TextAlign.center,
+                    ),
                   ),
-                ),
-              ],
-            ),
+                  2.h.ph,
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      res.levelName,
+                      style: GoogleFonts.cairo(
+                        fontSize: 9.sp,
+                        fontWeight: FontWeight.w600,
+                        color: const Color(0xFF64748B),
+                        height: 1.1,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                  Divider(height: 8.h, color: primaryColor.withOpacity(0.1)),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.location_on_rounded, size: 9.sp, color: primaryColor),
+                        4.w.pw,
+                        Text(
+                          res.hallName,
+                          style: GoogleFonts.poppins(
+                            fontSize: 9.sp,
+                            fontWeight: FontWeight.w800,
+                            color: primaryColor,
+                            height: 1.1,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (res.groupNames.isNotEmpty) ...[
+                    2.h.ph,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        res.groupNames.toSet().join(' / '),
+                        style: GoogleFonts.poppins(
+                          fontSize: 8.sp,
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFF94A3B8),
+                          height: 1.1,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ],
           ),
         ),
       );

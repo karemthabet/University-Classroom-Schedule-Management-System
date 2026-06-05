@@ -629,6 +629,12 @@
   "examSchedule": "Exam Schedule",
   "midterm": "Midterm",
   "finalExam": "Final Exam",
-  "students": "Students"
+  "students": "Students",
+  "doctor": "Doctor",
+  "subject": "Subject",
+  "deleteAllSchedules": "Delete All Schedules",
+  "deleteAllBookings": "Delete All Bookings",
+  "generatingPdf": "Generating PDF file...",
+  "pleaseWaitPreparingSchedule": "Please wait while the schedule is being prepared and loaded"
 }
 

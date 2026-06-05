@@ -2019,7 +2019,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
               ),
               12.w.pw,
               Text(
-                'ملخص الجدول',
+                l10n.scheduleSummary,
                 style: GoogleFonts.cairo(
                   color: Colors.white,
                   fontSize: 18.sp,
@@ -2033,40 +2033,40 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
             child: ListView(
               padding: EdgeInsets.zero,
               children: [
-                _buildSummaryItem('المستوى', selectedLevel?.name ?? '--'),
+                _buildSummaryItem(l10n.level, selectedLevel?.name ?? '--'),
                 if (_mode == AppConstants.studyMode)
-                  _buildSummaryItem('الدكتور', doctor?.name ?? '--'),
-                _buildSummaryItem('المادة', subject?.name ?? '--'),
-                _buildSummaryItem('اليوم', day),
+                  _buildSummaryItem(l10n.doctor, doctor?.name ?? '--'),
+                _buildSummaryItem(l10n.subject, subject?.name ?? '--'),
+                _buildSummaryItem(l10n.day, day),
                 if (state.customDate != null)
-                  _buildSummaryItem('التاريخ', state.customDate!),
+                  _buildSummaryItem(l10n.date, state.customDate!),
                 if (state.registeredStudentsCount != null)
                   _buildSummaryItem(
-                    'عدد المسجلين',
+                    l10n.registeredStudentsCount,
                     state.registeredStudentsCount.toString(),
                   ),
                 _buildSummaryItem(
-                  'القاعات',
+                  l10n.halls,
                   state.selectedHallNames.isEmpty
                       ? '--'
                       : state.selectedHallNames.join(', '),
                 ),
                 _buildSummaryItem(
-                  'الوقت',
+                  l10n.time,
                   state.customStartTime != null && state.customEndTime != null
                       ? '${state.customStartTime} - ${state.customEndTime}'
                       : slot?.startTimeFormatted ?? '--',
                 ),
                 if (state.customStartTime == null)
                   _buildSummaryItem(
-                    'المدة',
-                    state.duration != null ? '${state.duration} فترة' : '--',
+                    l10n.duration,
+                    state.duration != null ? '${state.duration} ${l10n.periods}' : '--',
                   ),
                 _buildSummaryItem(
-                  'نوع الحصة',
+                  l10n.sessionType,
                   state.reservationType == 3
-                      ? 'Mid-term'
-                      : (state.reservationType == 4 ? 'Final' : l10n.lecture),
+                      ? l10n.midterm
+                      : (state.reservationType == 4 ? l10n.finalExam : l10n.lecture),
                 ),
               ],
             ),
@@ -2088,7 +2088,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                 12.w.pw,
                 Expanded(
                   child: Text(
-                    'تأكد من مراجعة البيانات قبل الحفظ النهائي.',
+                    l10n.reviewDataBeforeSave,
                     style: GoogleFonts.cairo(
                       color: Colors.white.withOpacity(0.6),
                       fontSize: 12.sp,

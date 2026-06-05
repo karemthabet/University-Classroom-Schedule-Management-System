@@ -628,6 +628,12 @@
   "examSchedule": "جدول الامتحانات",
   "midterm": "ميد تيرم",
   "finalExam": "امتحان نهائي",
-  "students": "الطلاب"
+  "students": "الطلاب",
+  "doctor": "الدكتور",
+  "subject": "المادة",
+  "deleteAllSchedules": "مسح جميع الجداول",
+  "deleteAllBookings": "مسح كل الحجوزات",
+  "generatingPdf": "جاري إنشاء ملف PDF...",
+  "pleaseWaitPreparingSchedule": "يرجى الانتظار لحين تجهيز الجدول وتحميله"
 }
 

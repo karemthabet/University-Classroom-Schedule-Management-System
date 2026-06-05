@@ -181,7 +181,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                           onPressed: () => _showDeleteAllFacultyConfirmDialog(),
                           icon: const Icon(Icons.delete_forever_rounded, color: Colors.white, size: 24),
                           label: Text(
-                            'مسح جميع الجداول',
+                            l10n.deleteAllSchedules,
                             style: GoogleFonts.cairo(
                               fontWeight: FontWeight.w800,
                               fontSize: 14.sp,
@@ -389,7 +389,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
               ElevatedButton.icon(
                 onPressed: () => _showDeleteAllConfirmDialog(levelId, name),
                 icon: const Icon(Icons.delete_sweep_rounded, size: 20),
-                label: Text('مسح كل الحجوزات', style: GoogleFonts.cairo(fontWeight: FontWeight.w700)),
+                label: Text(l10n.deleteAllBookings, style: GoogleFonts.cairo(fontWeight: FontWeight.w700)),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.white,
                   foregroundColor: const Color(0xFFE11D48),
@@ -405,6 +405,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
             ],
             ElevatedButton.icon(
               onPressed: () => PdfHelper.generateAndOpenPdf(
+                context: context,
                 tableKey: key,
                 fileName: 'Schedule_$name.pdf',
                 tableCaption: 'هذا جدول مستوى $name',

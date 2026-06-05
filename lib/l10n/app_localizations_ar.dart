@@ -1806,4 +1806,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sharedWith => 'مشتركة مع';
+
+  @override
+  String get doctor => 'الدكتور';
+
+  @override
+  String get subject => 'المادة';
+
+  @override
+  String get deleteAllSchedules => 'مسح جميع الجداول';
+
+  @override
+  String get deleteAllBookings => 'مسح كل الحجوزات';
+
+  @override
+  String get generatingPdf => 'جاري إنشاء ملف PDF...';
+
+  @override
+  String get pleaseWaitPreparingSchedule => 'يرجى الانتظار لحين تجهيز الجدول وتحميله';
 }

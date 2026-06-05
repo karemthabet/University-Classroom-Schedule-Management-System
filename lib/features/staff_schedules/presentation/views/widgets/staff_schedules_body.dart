@@ -342,6 +342,7 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
               ),
               ElevatedButton.icon(
                 onPressed: () => PdfHelper.generateAndOpenPdf(
+                  context: context,
                   tableKey: key,
                   fileName: 'Schedule_${inst.instructorName}.pdf',
                   tableCaption: 'هذا جدول دكتور ${inst.instructorName}',

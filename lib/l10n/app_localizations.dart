@@ -3676,6 +3676,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shared with'**
   String get sharedWith;
+
+  /// No description provided for @doctor.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor'**
+  String get doctor;
+
+  /// No description provided for @subject.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get subject;
+
+  /// No description provided for @deleteAllSchedules.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete All Schedules'**
+  String get deleteAllSchedules;
+
+  /// No description provided for @deleteAllBookings.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete All Bookings'**
+  String get deleteAllBookings;
+
+  /// No description provided for @generatingPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Generating PDF file...'**
+  String get generatingPdf;
+
+  /// No description provided for @pleaseWaitPreparingSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait while the schedule is being prepared and loaded'**
+  String get pleaseWaitPreparingSchedule;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

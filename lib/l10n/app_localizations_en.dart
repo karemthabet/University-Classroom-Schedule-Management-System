@@ -1806,4 +1806,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sharedWith => 'Shared with';
+
+  @override
+  String get doctor => 'Doctor';
+
+  @override
+  String get subject => 'Subject';
+
+  @override
+  String get deleteAllSchedules => 'Delete All Schedules';
+
+  @override
+  String get deleteAllBookings => 'Delete All Bookings';
+
+  @override
+  String get generatingPdf => 'Generating PDF file...';
+
+  @override
+  String get pleaseWaitPreparingSchedule => 'Please wait while the schedule is being prepared and loaded';
 }

@@ -1092,7 +1092,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     final double totalWidth = sideHeaderWidth + (dateColWidth * sortedDates.length);
 
     return Container(
-      width: totalWidth,
+      width: totalWidth + 5.0,
       decoration: BoxDecoration(
         color: Colors.white,
         border: Border.all(color: Colors.black, width: 2.5),
@@ -1357,7 +1357,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     final double totalWidth = sideHeaderWidth + (dateColWidth * sortedDates.length);
 
     return Container(
-      width: totalWidth,
+      width: totalWidth + 5.0,
       decoration: BoxDecoration(
         color: Colors.white,
         border: Border.all(color: Colors.black, width: 2.5),

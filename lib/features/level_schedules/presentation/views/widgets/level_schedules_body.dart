@@ -283,7 +283,9 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               _buildLevelHeader(widget.title ?? l10n.examScheduleTable, key, l10n, levelId: 0),
-                              32.h.ph,
+                              16.h.ph,
+                              _buildScheduleTypeLegend(l10n, includeExams: true),
+                              24.h.ph,
                               widget.reservationType == 4
                                   ? _buildFinalExamTableWithScroll(reservationsToShow, localizedDays, l10n, tableKey: key)
                                   : _buildExamTableWithScroll(reservationsToShow, localizedDays, l10n, tableKey: key),
@@ -327,7 +329,9 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                           children: [
                             _buildLevelHeader(
                                 facultyState.levels.firstWhere((l) => l.id == _selectedLevelId).name, key, l10n, levelId: _selectedLevelId),
-                            32.h.ph,
+                            16.h.ph,
+                            _buildScheduleTypeLegend(l10n),
+                            24.h.ph,
                             _buildTimetableWithScroll(filteredReservations, localizedDays, l10n, tableKey: key),
                           ],
                         ),
@@ -346,6 +350,8 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 _buildLevelHeader(level.name, key, l10n, levelId: level.id),
+                                16.h.ph,
+                                _buildScheduleTypeLegend(l10n),
                                 24.h.ph,
                                 if (levelReservations.isEmpty)
                                   EmptyStateWidget(
@@ -451,6 +457,51 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
           ],
         ),
       ],
+    );
+  }
+
+  Widget _buildScheduleTypeLegend(AppLocalizations l10n, {bool includeExams = false}) {
+    final items = [
+      MapEntry(_reservationTypeColor(0), l10n.lecture),
+      MapEntry(_reservationTypeColor(1), l10n.section),
+      if (includeExams) MapEntry(_reservationTypeColor(3), l10n.midterm),
+      if (includeExams) MapEntry(_reservationTypeColor(4), l10n.finalExam),
+    ];
+
+    return Wrap(
+      spacing: 14.w,
+      runSpacing: 10.h,
+      children: items.map((item) => _legendItem(item.key, item.value)).toList(),
+    );
+  }
+
+  Widget _legendItem(Color color, String label) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12.r),
+        border: Border.all(color: color.withOpacity(0.24), width: 1),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 12.r,
+            height: 12.r,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          8.w.pw,
+          Text(
+            label,
+            style: GoogleFonts.cairo(
+              fontSize: 13.sp,
+              fontWeight: FontWeight.w700,
+              color: const Color(0xFF334155),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -926,9 +977,8 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
   }
 
   Widget _buildReservationCard(LevelReservationModel r) {
-    final isLecture = r.reservationType == 0;
-    final primaryColor = isLecture ? const Color(0xFF10B981) : const Color(0xFF64748B);
-    final bgColor = isLecture ? const Color(0xFFECFDF5) : const Color(0xFFF8FAFC);
+    final primaryColor = _reservationTypeColor(r.reservationType);
+    final bgColor = _reservationTypeBackground(r.reservationType);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -1104,6 +1154,36 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
       const Color(0xFFE2E8F0), // Slate Gray
     ];
     return colors[levelId % colors.length];
+  }
+
+  Color _reservationTypeColor(int? type) {
+    switch (type) {
+      case 0:
+        return const Color(0xFF10B981);
+      case 1:
+        return const Color(0xFF64748B);
+      case 3:
+        return const Color(0xFFF59E0B);
+      case 4:
+        return const Color(0xFFE11D48);
+      default:
+        return const Color(0xFF3B82F6);
+    }
+  }
+
+  Color _reservationTypeBackground(int? type) {
+    switch (type) {
+      case 0:
+        return const Color(0xFFECFDF5);
+      case 1:
+        return const Color(0xFFF8FAFC);
+      case 3:
+        return const Color(0xFFFFFBEB);
+      case 4:
+        return const Color(0xFFFFF1F2);
+      default:
+        return const Color(0xFFEFF6FF);
+    }
   }
 
   Widget _buildExamTableWithScroll(List<LevelReservationModel> reservations, List<Map<String, dynamic>> days, AppLocalizations l10n, {GlobalKey? tableKey}) {

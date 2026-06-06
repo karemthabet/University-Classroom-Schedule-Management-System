@@ -378,6 +378,8 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
             ],
           ),
         ),
+        16.h.ph,
+        _buildScheduleTypeLegend(l10n),
         24.h.ph,
         // Timetable
         _buildTimetableWithScroll(inst.reservations, days, l10n, key),
@@ -392,6 +394,49 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
       child: RepaintBoundary(
         key: tableKey,
         child: _buildTimetable(reservations, days, l10n),
+      ),
+    );
+  }
+
+  Widget _buildScheduleTypeLegend(AppLocalizations l10n) {
+    final items = [
+      MapEntry(_reservationTypeColor(0), l10n.lecture),
+      MapEntry(_reservationTypeColor(1), l10n.section),
+    ];
+
+    return Wrap(
+      spacing: 14.w,
+      runSpacing: 10.h,
+      children: items.map((item) => _legendItem(item.key, item.value)).toList(),
+    );
+  }
+
+  Widget _legendItem(Color color, String label) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12.r),
+        border: Border.all(color: color.withOpacity(0.24), width: 1),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 12.r,
+            height: 12.r,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          8.w.pw,
+          Text(
+            label,
+            style: GoogleFonts.cairo(
+              fontSize: 13.sp,
+              fontWeight: FontWeight.w700,
+              color: const Color(0xFF334155),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -560,9 +605,8 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
       final double y = headH + (dayIdx * rowH);
       final double w = slotCount * slotW;
 
-      final isLecture = res.reservationType == 0;
-      final primaryColor = isLecture ? const Color(0xFF10B981) : const Color(0xFF3B82F6);
-      final bgColor = isLecture ? const Color(0xFFECFDF5) : const Color(0xFFEFF6FF);
+      final primaryColor = _reservationTypeColor(res.reservationType);
+      final bgColor = _reservationTypeBackground(res.reservationType);
 
       return Positioned.directional(
         textDirection: textDir,
@@ -704,5 +748,35 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
         ),
       );
     }).toList();
+  }
+
+  Color _reservationTypeColor(int? type) {
+    switch (type) {
+      case 0:
+        return const Color(0xFF10B981);
+      case 1:
+        return const Color(0xFF64748B);
+      case 3:
+        return const Color(0xFFF59E0B);
+      case 4:
+        return const Color(0xFFE11D48);
+      default:
+        return const Color(0xFF3B82F6);
+    }
+  }
+
+  Color _reservationTypeBackground(int? type) {
+    switch (type) {
+      case 0:
+        return const Color(0xFFECFDF5);
+      case 1:
+        return const Color(0xFFF8FAFC);
+      case 3:
+        return const Color(0xFFFFFBEB);
+      case 4:
+        return const Color(0xFFFFF1F2);
+      default:
+        return const Color(0xFFEFF6FF);
+    }
   }
 }

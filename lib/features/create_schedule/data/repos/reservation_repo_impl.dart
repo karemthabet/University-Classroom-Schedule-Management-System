@@ -87,6 +87,10 @@ class ReservationRepoImpl implements ReservationRepo {
       if (value != null && value > 0) data[key] = value;
     }
 
+    void addIntAsString(String key, int? value) {
+      if (value != null && value > 0) data[key] = value.toString();
+    }
+
     void addList(String key, List<int>? value) {
       final ids = value?.where((id) => id > 0).toList();
       if (ids != null && ids.isNotEmpty) data[key] = ids;
@@ -100,7 +104,7 @@ class ReservationRepoImpl implements ReservationRepo {
         addInt('levelId', levelId);
         addList('groupIds', groupIds);
         addList('departmentIds', departmentIds);
-        addInt('numberOfStudents', numberOfStudents);
+        addIntAsString('numberOfStudents', numberOfStudents);
         break;
       case 2:
       case 4:

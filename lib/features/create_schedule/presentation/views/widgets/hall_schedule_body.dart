@@ -439,7 +439,6 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Legend
             _buildLegend(),
             24.h.ph,
             Container(
@@ -489,36 +488,52 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
   }
 
   Widget _buildLegend() {
-    return Row(
-      children: [
-        _legendItem(const Color(0xFF10B981), AppLocalizations.of(context)!.lecture),
-        24.w.pw,
-        _legendItem(const Color(0xFF64748B), AppLocalizations.of(context)!.section),
-      ],
+    final types = _reservations.map((r) => r.reservationType).toSet().toList()
+      ..sort();
+    final visibleTypes = types.isEmpty ? [0, 1] : types;
+
+    return Wrap(
+      spacing: 14.w,
+      runSpacing: 10.h,
+      children: visibleTypes
+          .map((type) => _legendItem(
+                _reservationTypeColor(type),
+                _reservationTypeLabel(type),
+              ))
+          .toList(),
     );
   }
 
   Widget _legendItem(Color color, String label) {
-    return Row(
-      children: [
-        Container(
-          width: 12.r,
-          height: 12.r,
-          decoration: BoxDecoration(
-            color: color,
-            shape: BoxShape.circle,
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12.r),
+        border: Border.all(color: color.withOpacity(0.24), width: 1),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 12.r,
+            height: 12.r,
+            decoration: BoxDecoration(
+              color: color,
+              shape: BoxShape.circle,
+            ),
           ),
-        ),
-        8.w.pw,
-        Text(
-          label,
-          style: GoogleFonts.cairo(
-            fontSize: 14.sp,
-            fontWeight: FontWeight.w600,
-            color: const Color(0xFF475569),
+          8.w.pw,
+          Text(
+            label,
+            style: GoogleFonts.cairo(
+              fontSize: 13.sp,
+              fontWeight: FontWeight.w700,
+              color: const Color(0xFF334155),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -605,6 +620,13 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
   }
 
   Widget _buildScheduleCell(ReservationModel? reservation, double width) {
+    final typeColor = reservation == null
+        ? const Color(0xFFCBD5E1)
+        : _reservationTypeColor(reservation.reservationType);
+    final typeBackground = reservation == null
+        ? Colors.white
+        : _reservationTypeBackground(reservation.reservationType);
+
     return Container(
       width: width,
       height: 180.h,
@@ -616,14 +638,10 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
           ? Container(
               padding: EdgeInsets.all(12.r),
               decoration: BoxDecoration(
-                color: reservation.reservationType == 0
-                    ? const Color(0xFF10B981).withOpacity(0.08)
-                    : const Color(0xFF64748B).withOpacity(0.08),
+                color: typeBackground,
                 borderRadius: BorderRadius.circular(16.r),
                 border: Border.all(
-                  color: reservation.reservationType == 0
-                      ? const Color(0xFF10B981).withOpacity(0.3)
-                      : const Color(0xFF64748B).withOpacity(0.3),
+                  color: typeColor.withOpacity(0.3),
                   width: 1.5,
                 ),
               ),
@@ -636,13 +654,11 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
                       Container(
                         padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
                         decoration: BoxDecoration(
-                          color: reservation.reservationType == 0 ? const Color(0xFF10B981) : const Color(0xFF64748B),
+                          color: typeColor,
                           borderRadius: BorderRadius.circular(8.r),
                         ),
                         child: Text(
-                          reservation.reservationType == 0
-                              ? AppLocalizations.of(context)!.lecture
-                              : AppLocalizations.of(context)!.section,
+                          _reservationTypeLabel(reservation.reservationType),
                           style: GoogleFonts.cairo(
                             fontSize: 10.sp,
                             fontWeight: FontWeight.w800,
@@ -657,7 +673,7 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
                   ),
                   12.h.ph,
                   Text(
-                    reservation.subjectName.isNotEmpty ? reservation.subjectName : reservation.userName,
+                    _reservationTitle(reservation),
                     style: GoogleFonts.cairo(
                       fontSize: 14.sp,
                       fontWeight: FontWeight.w800,
@@ -670,10 +686,9 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
                   8.h.ph,
                   _cardInfoRow(Icons.person_rounded, reservation.instName),
                   4.h.ph,
-                  _cardInfoRow(
-                    Icons.groups_rounded,
-                    '${reservation.levelName} (${reservation.groupNames.join(', ')})',
-                  ),
+                  _cardInfoRow(Icons.account_tree_rounded, reservation.departmentNames.join(', ')),
+                  4.h.ph,
+                  _cardInfoRow(Icons.groups_rounded, _reservationLevelGroupsText(reservation)),
                 ],
               ),
             )
@@ -712,6 +727,89 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
     );
   }
 
+  String _reservationTypeLabel(int type) {
+    final l10n = AppLocalizations.of(context)!;
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    switch (type) {
+      case 0:
+        return l10n.lab;
+      case 1:
+        return l10n.lecture;
+      case 2:
+        return isArabic ? 'إرشاد أكاديمي' : 'Academic Advising';
+      case 3:
+        return isArabic ? 'الجودة' : 'Quality';
+      case 4:
+        return isArabic ? 'ساعات مكتبية' : 'Office Hours';
+      case 5:
+        return isArabic ? 'حجز حر' : 'Free';
+      case 6:
+        return isArabic ? 'أخرى' : 'Other';
+      default:
+        return l10n.type;
+    }
+  }
+
+  Color _reservationTypeColor(int type) {
+    switch (type) {
+      case 0:
+        return const Color(0xFF14B8A6);
+      case 1:
+        return const Color(0xFF10B981);
+      case 2:
+        return const Color(0xFF64748B);
+      case 3:
+        return const Color(0xFFF59E0B);
+      case 4:
+        return const Color(0xFF3B82F6);
+      case 5:
+        return const Color(0xFF8B5CF6);
+      case 6:
+        return const Color(0xFFE11D48);
+      default:
+        return const Color(0xFF475569);
+    }
+  }
+
+  Color _reservationTypeBackground(int type) {
+    switch (type) {
+      case 0:
+        return const Color(0xFFF0FDFA);
+      case 1:
+        return const Color(0xFFECFDF5);
+      case 2:
+        return const Color(0xFFF8FAFC);
+      case 3:
+        return const Color(0xFFFFFBEB);
+      case 4:
+        return const Color(0xFFEFF6FF);
+      case 5:
+        return const Color(0xFFF5F3FF);
+      case 6:
+        return const Color(0xFFFFF1F2);
+      default:
+        return const Color(0xFFF8FAFC);
+    }
+  }
+
+  String _reservationTitle(ReservationModel reservation) {
+    if (reservation.subjectName.trim().isNotEmpty) {
+      return reservation.subjectName;
+    }
+    return _reservationTypeLabel(reservation.reservationType);
+  }
+
+  String _reservationLevelGroupsText(ReservationModel reservation) {
+    final parts = <String>[];
+    if (reservation.levelName.trim().isNotEmpty) {
+      parts.add(reservation.levelName);
+    }
+    if (reservation.groupNames.isNotEmpty) {
+      parts.add('(${reservation.groupNames.join(', ')})');
+    }
+    return parts.join(' ');
+  }
+
   Widget _buildExamScheduleList() {
     if (_examSchedules.isEmpty) {
       return Center(
@@ -733,7 +831,23 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
     }
 
     return Column(
-      children: _examSchedules.map((exam) => _buildExamScheduleCard(exam)).toList(),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildExamLegend(),
+        24.h.ph,
+        ..._examSchedules.map((exam) => _buildExamScheduleCard(exam)),
+      ],
+    );
+  }
+
+  Widget _buildExamLegend() {
+    return Wrap(
+      spacing: 14.w,
+      runSpacing: 10.h,
+      children: [
+        _legendItem(_examTypeColor(0), AppLocalizations.of(context)!.midterm),
+        _legendItem(_examTypeColor(1), AppLocalizations.of(context)!.finalExam),
+      ],
     );
   }
 
@@ -742,21 +856,23 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
     try {
       examDate = DateTime.parse(exam.examDate);
     } catch (_) {}
+    final examColor = _examTypeColor(exam.examType);
+    final examBackground = _examTypeBackground(exam.examType);
 
     return Container(
       margin: EdgeInsets.only(bottom: 24.h),
       padding: EdgeInsets.all(24.r),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: examBackground,
         borderRadius: BorderRadius.circular(24.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: examColor.withOpacity(0.07),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
         ],
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: examColor.withOpacity(0.28), width: 1.2),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -766,7 +882,7 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF12527F).withOpacity(0.1),
+                  color: examColor,
                   borderRadius: BorderRadius.circular(12.r),
                 ),
                 child: Text(
@@ -774,7 +890,7 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
                   style: GoogleFonts.cairo(
                     fontSize: 12.sp,
                     fontWeight: FontWeight.w800,
-                    color: const Color(0xFF12527F),
+                    color: Colors.white,
                   ),
                 ),
               ),
@@ -877,5 +993,13 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
       ],
     );
   }
+
+  Color _examTypeColor(int? type) {
+    return type == 0 ? const Color(0xFFF59E0B) : const Color(0xFFE11D48);
   }
+
+  Color _examTypeBackground(int? type) {
+    return type == 0 ? const Color(0xFFFFFBEB) : const Color(0xFFFFF1F2);
+  }
+}
 

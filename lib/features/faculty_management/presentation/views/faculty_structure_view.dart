@@ -255,7 +255,7 @@ class FacultyStructureBody extends StatelessWidget {
             crossAxisCount: crossAxisCount,
             crossAxisSpacing: 20.w,
             mainAxisSpacing: 20.h,
-            mainAxisExtent: 280.h,
+            mainAxisExtent: 320.h,
           ),
           itemCount: levels.length,
           itemBuilder: (context, index) {
@@ -405,46 +405,46 @@ class _LevelCardState extends State<LevelCard> {
                 
                 // Content
                 Padding(
-                  padding: EdgeInsets.all(20.w),
+                  padding: EdgeInsets.all(16.w),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      // Top Section - Icon and Title
-                      SizedBox(
-                        height: 100.h,
-                        child: Column(
-                          children: [
-                            Container(
-                              width: 55.w,
-                              height: 55.w,
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  colors: [AppColors.primaryBlue.withOpacity(0.1), AppColors.primaryBlue.withOpacity(0.05)],
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                ),
-                                borderRadius: BorderRadius.circular(18.r),
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 56.w,
+                            height: 56.w,
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [AppColors.primaryBlue.withOpacity(0.1), AppColors.primaryBlue.withOpacity(0.05)],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
                               ),
-                              child: Icon(Icons.school_rounded, color: AppColors.primaryBlue, size: 28.sp),
+                              borderRadius: BorderRadius.circular(18.r),
                             ),
-                            14.h.ph,
-                            Expanded(
+                            child: Icon(Icons.school_rounded, color: AppColors.primaryBlue, size: 28.sp),
+                          ),
+                          12.h.ph,
+                          ConstrainedBox(
+                            constraints: BoxConstraints(minHeight: 42.h, maxHeight: 58.h),
+                            child: Center(
                               child: Text(
-                                widget.level.name,
+                                widget.level.name.isEmpty ? l10n.level : widget.level.name,
                                 style: GoogleFonts.cairo(
-                                  fontSize: 16.sp, 
-                                  fontWeight: FontWeight.w800, 
+                                  fontSize: 15.sp,
+                                  fontWeight: FontWeight.w800,
                                   color: const Color(0xFF1E293B),
-                                  height: 1.3,
+                                  height: 1.25,
                                 ),
                                 textAlign: TextAlign.center,
-                                maxLines: 3,
+                                maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                       
                       // Bottom Section - Stats and Actions
@@ -453,7 +453,7 @@ class _LevelCardState extends State<LevelCard> {
                           // Subjects Count
                           Container(
                             width: double.infinity,
-                            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+                            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
                             decoration: BoxDecoration(
                               color: AppColors.primaryBlue.withOpacity(0.06),
                               borderRadius: BorderRadius.circular(12.r),
@@ -467,20 +467,42 @@ class _LevelCardState extends State<LevelCard> {
                               children: [
                                 Icon(Icons.book_rounded, size: 14.sp, color: AppColors.primaryBlue),
                                 6.w.pw,
-                                Text(
-                                  '${widget.level.subjects.length} ${l10n.subjects.toLowerCase()}',
-                                  style: GoogleFonts.cairo(
-                                    fontSize: 12.sp, 
-                                    fontWeight: FontWeight.w600, 
-                                    color: AppColors.primaryBlue,
+                                Flexible(
+                                  child: Text(
+                                    l10n.subjects,
+                                    style: GoogleFonts.cairo(
+                                      fontSize: 12.sp,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.primaryBlue,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                  textAlign: TextAlign.center,
+                                ),
+                                8.w.pw,
+                                Container(
+                                  constraints: BoxConstraints(minWidth: 22.w),
+                                  padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primaryBlue,
+                                    borderRadius: BorderRadius.circular(6.r),
+                                  ),
+                                  child: Text(
+                                    '${widget.level.subjects.length}',
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 11.sp,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.white,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
                                 ),
                               ],
                             ),
                           ),
                           if (!widget.isReadOnly) ...[
-                            12.h.ph,
+                            10.h.ph,
                             // Action Buttons
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
@@ -523,7 +545,7 @@ class _LevelCardState extends State<LevelCard> {
       onTap: onTap,
       borderRadius: BorderRadius.circular(10.r),
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
+        padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
         decoration: BoxDecoration(
           color: color.withOpacity(0.08),
           borderRadius: BorderRadius.circular(10.r),
@@ -534,12 +556,16 @@ class _LevelCardState extends State<LevelCard> {
           children: [
             Icon(icon, color: color, size: 16.sp),
             4.w.pw,
-            Text(
-              label,
-              style: GoogleFonts.cairo(
-                color: color,
-                fontSize: 11.sp,
-                fontWeight: FontWeight.w600,
+            Flexible(
+              child: Text(
+                label,
+                style: GoogleFonts.cairo(
+                  color: color,
+                  fontSize: 10.sp,
+                  fontWeight: FontWeight.w700,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],
@@ -634,4 +660,3 @@ class _LevelCardState extends State<LevelCard> {
     );
   }
 }
-

@@ -84,6 +84,82 @@ class _RequestHallBodyState extends State<RequestHallBody> {
     super.dispose();
   }
 
+  bool get _isExamMode =>
+      _mode == AppConstants.examMode || _mode.toLowerCase().contains('exam');
+
+  bool _requiresFullAcademicFields(int reservationType) =>
+      reservationType == 0 || reservationType == 1;
+
+  bool _requiresInstructorOnly(int reservationType) =>
+      reservationType == 2 || reservationType == 4;
+
+  bool _showsInstructorField(int reservationType) =>
+      _requiresFullAcademicFields(reservationType) ||
+      _requiresInstructorOnly(reservationType);
+
+  bool _showsClassificationFields(int reservationType) =>
+      _requiresFullAcademicFields(reservationType) ||
+      _requiresInstructorOnly(reservationType);
+
+  String _purposeForType(int reservationType) {
+    switch (reservationType) {
+      case 0:
+        return 'Lab Session';
+      case 1:
+        return 'Lecture';
+      case 2:
+        return 'Academic Advising';
+      case 3:
+        return 'Quality Task';
+      case 4:
+        return 'Office Hours';
+      case 5:
+        return 'Free Slot';
+      case 6:
+        return 'Other';
+      default:
+        return 'Other';
+    }
+  }
+
+  String _reservationTypeLabel(AppLocalizations l10n, int reservationType) {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    switch (reservationType) {
+      case 0:
+        return isArabic ? 'معمل' : 'Lab';
+      case 1:
+        return l10n.lecture;
+      case 2:
+        return isArabic ? 'إرشاد أكاديمي' : 'Academic Advising';
+      case 3:
+        return isArabic ? 'الجودة' : 'Quality';
+      case 4:
+        return isArabic ? 'ساعات مكتبية' : 'Office Hours';
+      case 5:
+        return isArabic ? 'حجز حر' : 'Free';
+      case 6:
+        return isArabic ? 'أخرى' : 'Other';
+      default:
+        return '--';
+    }
+  }
+
+  void _changeReservationType(int type) {
+    setState(() {
+      _reservationType = type;
+      if (!_requiresFullAcademicFields(type)) {
+        _levelId = null;
+        _courseId = null;
+        _selectedGroupIds.clear();
+        _capacityController.clear();
+      }
+      if (!_showsInstructorField(type)) {
+        _instructorId = null;
+        _selectedDepartmentIds.clear();
+      }
+    });
+  }
+
   Future<void> _loadAllData() async {
     try {
       final types = await _service.getAllTypes();
@@ -157,6 +233,9 @@ class _RequestHallBodyState extends State<RequestHallBody> {
         final levels =
             facultyState.levels.where((l) => l.id == _levelId).toList();
         final selectedLevel = levels.isNotEmpty ? levels.first : null;
+        final needsLevel =
+            _isExamMode || _requiresFullAcademicFields(_reservationType);
+        final canContinue = !needsLevel || _levelId != null;
 
         return Scaffold(
           backgroundColor: backgroundGray,
@@ -265,12 +344,27 @@ class _RequestHallBodyState extends State<RequestHallBody> {
                       child: Column(
                         children: [
                           _buildSectionCard(
+                            title: l10n.type,
+                            icon: Icons.category_outlined,
+                            child: _buildTypeDropdown(l10n),
+                          ),
+                          SizedBox(height: 24.h),
+                          if (needsLevel) ...[
+                          _buildSectionCard(
                             title: l10n.level,
                             icon: Icons.layers_outlined,
                             child: _buildLevelPicker(facultyState),
                           ),
+                          ],
                           SizedBox(height: 24.h),
-                          if (_levelId != null) ...[
+                          if (canContinue) ...[
+                            if (_isExamMode ||
+                                _requiresFullAcademicFields(
+                                  _reservationType,
+                                ) ||
+                                _requiresInstructorOnly(
+                                  _reservationType,
+                                )) ...[
                             _buildSectionCard(
                               title: l10n.courseInformation,
                               icon: Icons.school_outlined,
@@ -278,8 +372,10 @@ class _RequestHallBodyState extends State<RequestHallBody> {
                                 children: [
                                   Row(
                                     children: [
-                                      if (!(_mode == AppConstants.examMode ||
-                                          _mode.toLowerCase().contains('exam')))
+                                      if (!_isExamMode &&
+                                          _showsInstructorField(
+                                            _reservationType,
+                                          ))
                                         Expanded(
                                           child: _buildDropdownWithAdd<
                                             DoctorModel
@@ -313,9 +409,18 @@ class _RequestHallBodyState extends State<RequestHallBody> {
                                                 _doctorSearchController,
                                           ),
                                         ),
-                                      if (!(_mode == AppConstants.examMode ||
-                                          _mode.toLowerCase().contains('exam')))
+                                      if (!_isExamMode &&
+                                          _showsInstructorField(
+                                            _reservationType,
+                                          ) &&
+                                          _requiresFullAcademicFields(
+                                            _reservationType,
+                                          ))
                                         SizedBox(width: 24.w),
+                                      if (_isExamMode ||
+                                          _requiresFullAcademicFields(
+                                            _reservationType,
+                                          ))
                                       Expanded(
                                         child: _buildDropdownWithAdd<
                                           SubjectModel
@@ -356,10 +461,10 @@ class _RequestHallBodyState extends State<RequestHallBody> {
                               ),
                             ),
                             SizedBox(height: 24.h),
+                            ],
                             _buildSectionCard(
                               title:
-                                  (_mode == AppConstants.examMode ||
-                                          _mode.toLowerCase().contains('exam'))
+                                  _isExamMode
                                       ? l10n.timingAndStudents
                                       : l10n.timingAndLocation,
                               icon: Icons.event_available_outlined,
@@ -369,10 +474,7 @@ class _RequestHallBodyState extends State<RequestHallBody> {
                                     children: [
                                       Expanded(
                                         child:
-                                            (_mode == AppConstants.examMode ||
-                                                    _mode
-                                                        .toLowerCase()
-                                                        .contains('exam'))
+                                            _isExamMode
                                                 ? _buildHallPicker()
                                                 : _buildDropdown<HallTypeModel>(
                                                   label: l10n.hallType,
@@ -388,13 +490,18 @@ class _RequestHallBodyState extends State<RequestHallBody> {
                                                       ),
                                                 ),
                                       ),
-                                      SizedBox(width: 24.w),
+                                      if (_isExamMode ||
+                                          _requiresFullAcademicFields(
+                                            _reservationType,
+                                          ))
+                                        SizedBox(width: 24.w),
+                                      if (_isExamMode ||
+                                          _requiresFullAcademicFields(
+                                            _reservationType,
+                                          ))
                                       Expanded(
                                         child:
-                                            (_mode == AppConstants.examMode ||
-                                                    _mode
-                                                        .toLowerCase()
-                                                        .contains('exam'))
+                                            _isExamMode
                                                 ? _buildCustomTextField(
                                                   label:
                                                       l10n.registeredStudentsCount,
@@ -488,52 +595,36 @@ class _RequestHallBodyState extends State<RequestHallBody> {
                                 ],
                               ),
                             ),
-                            SizedBox(height: 24.h),
+                            if (_showsClassificationFields(
+                              _reservationType,
+                            )) ...[
+                              SizedBox(height: 24.h),
                             _buildSectionCard(
                               title:
-                                  (_mode == AppConstants.examMode ||
-                                          _mode.toLowerCase().contains('exam'))
+                                  _isExamMode
                                       ? l10n.examTypeLabel
                                       : l10n.groupsAndClassification,
                               icon:
-                                  (_mode == AppConstants.examMode ||
-                                          _mode.toLowerCase().contains('exam'))
+                                  _isExamMode
                                       ? Icons.assignment_rounded
                                       : Icons.groups_outlined,
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  if (!(_mode == AppConstants.examMode ||
-                                      _mode.toLowerCase().contains(
-                                        'exam',
-                                      ))) ...[
+                                  if (_requiresFullAcademicFields(
+                                    _reservationType,
+                                  )) ...[
                                     _buildGroupChips(l10n, selectedLevel),
                                     SizedBox(height: 24.h),
                                   ],
-                                  Row(
-                                    children: [
-                                      Expanded(child: _buildTypeDropdown(l10n)),
-                                      SizedBox(width: 24.w),
-                                      Expanded(
-                                        child:
-                                            (_mode == AppConstants.examMode ||
-                                                    _mode
-                                                        .toLowerCase()
-                                                        .contains('exam'))
-                                                ? _buildDepartmentChips(
-                                                  l10n,
-                                                  facultyState,
-                                                )
-                                                : _buildDepartmentChips(
-                                                  l10n,
-                                                  facultyState,
-                                                ),
-                                      ),
-                                    ],
+                                  _buildDepartmentChips(
+                                    l10n,
+                                    facultyState,
                                   ),
                                 ],
                               ),
                             ),
+                            ],
                           ],
                         ],
                       ),
@@ -839,31 +930,23 @@ class _RequestHallBodyState extends State<RequestHallBody> {
                       ),
                     ]
                     : [
-                      DropdownMenuItem(
-                        value: 0,
-                        child: Text(
-                          l10n.lecture,
-                          style: GoogleFonts.cairo(
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.w500,
-                            color: const Color(0xFF1E293B),
+                      for (final type in [0, 1, 2, 3, 4, 5, 6])
+                        DropdownMenuItem(
+                          value: type,
+                          child: Text(
+                            _reservationTypeLabel(l10n, type),
+                            style: GoogleFonts.cairo(
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.w500,
+                              color: const Color(0xFF1E293B),
+                            ),
                           ),
                         ),
-                      ),
-                      DropdownMenuItem(
-                        value: 1,
-                        child: Text(
-                          l10n.section,
-                          style: GoogleFonts.cairo(
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.w500,
-                            color: const Color(0xFF1E293B),
-                          ),
-                        ),
-                      ),
                     ],
             value: _reservationType,
-            onChanged: (v) => setState(() => _reservationType = v!),
+            onChanged: (v) {
+              if (v != null) _changeReservationType(v);
+            },
             buttonStyleData: ButtonStyleData(
               height: 56.h,
               padding: EdgeInsets.only(left: 14.w, right: 14.w),
@@ -899,6 +982,32 @@ class _RequestHallBodyState extends State<RequestHallBody> {
             ),
           ),
         ),
+        if (!_isExamMode) ...[
+          SizedBox(height: 12.h),
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF8FAFC),
+              borderRadius: BorderRadius.circular(12.r),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.flag_outlined, size: 18.sp, color: Colors.blueGrey),
+                SizedBox(width: 10.w),
+                Text(
+                  '${l10n.purpose}: ${_purposeForType(_reservationType)}',
+                  style: GoogleFonts.cairo(
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFF475569),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -1162,7 +1271,13 @@ class _RequestHallBodyState extends State<RequestHallBody> {
             ),
           ),
           SizedBox(height: 24.h),
-          _buildSummaryRow(l10n.purpose, l10n.academicSchedule),
+          _buildSummaryRow(l10n.purpose, _purposeForType(_reservationType)),
+          _buildSummaryRow(
+            l10n.type,
+            _isExamMode
+                ? (_reservationType == 3 ? l10n.midterm : l10n.finalExam)
+                : _reservationTypeLabel(l10n, _reservationType),
+          ),
           _buildSummaryRow(l10n.dayLabel, _selectedDay?.name ?? '--'),
           _buildSummaryRow(
             l10n.timeLabel,
@@ -1174,12 +1289,18 @@ class _RequestHallBodyState extends State<RequestHallBody> {
                 ? '--'
                 : '${_selectedHallIds.length} ${l10n.selectedHalls}',
           ),
-          _buildSummaryRow(
-            l10n.capacity,
-            _studentsCountController.text.isEmpty
-                ? '--'
-                : _studentsCountController.text,
-          ),
+          if (_isExamMode || _requiresFullAcademicFields(_reservationType))
+            _buildSummaryRow(
+              l10n.capacity,
+              (_isExamMode
+                          ? _studentsCountController.text
+                          : _capacityController.text)
+                      .isEmpty
+                  ? '--'
+                  : (_isExamMode
+                      ? _studentsCountController.text
+                      : _capacityController.text),
+            ),
           SizedBox(height: 32.h),
           SizedBox(
             width: double.infinity,
@@ -1279,15 +1400,22 @@ class _RequestHallBodyState extends State<RequestHallBody> {
         return;
       }
     } else {
-      if (_levelId == null ||
-          _courseId == null ||
-          _instructorId == null ||
+      final baseInvalid =
           _selectedHallType == null ||
           _selectedDay == null ||
-          _selectedTimeSlot == null ||
-          _capacityController.text.trim().isEmpty ||
-          _selectedGroupIds.isEmpty ||
-          _selectedDepartmentIds.isEmpty) {
+          _selectedTimeSlot == null;
+      final fullAcademicValid =
+          !_requiresFullAcademicFields(_reservationType) ||
+          (_levelId != null &&
+              _courseId != null &&
+              _instructorId != null &&
+              (int.tryParse(_capacityController.text.trim()) ?? 0) > 0 &&
+              _selectedGroupIds.isNotEmpty &&
+              _selectedDepartmentIds.isNotEmpty);
+      final instructorOnlyValid =
+          !_requiresInstructorOnly(_reservationType) || _instructorId != null;
+
+      if (baseInvalid || !fullAcademicValid || !instructorOnlyValid) {
         AppSnackBar.warning(
           context,
           AppLocalizations.of(context)!.pleaseCompleteAllFieldsWithGroupsDepts,
@@ -1328,17 +1456,17 @@ class _RequestHallBodyState extends State<RequestHallBody> {
         }
       } else {
         final request = HallRequestModel(
-          purpose: 'جدول دراسي',
-          hallTypeId: _selectedHallType!.typeId,
-          dayId: _selectedDay!.id,
-          startTimeSlotId: _selectedTimeSlot!.id,
+          purpose: _purposeForType(_reservationType),
+          hallTypeId: _selectedHallType?.typeId,
+          dayId: _selectedDay?.id,
+          startTimeSlotId: _selectedTimeSlot?.id,
           slotCount: _slotCount,
-          capacity: int.tryParse(_capacityController.text.trim()) ?? 0,
           reservationType: _reservationType,
+          capacity: int.tryParse(_capacityController.text.trim()),
           departmentIds: _selectedDepartmentIds,
-          courseId: _courseId!,
-          instructorId: _instructorId!,
-          levelId: _levelId!,
+          courseId: _courseId,
+          instructorId: _instructorId,
+          levelId: _levelId,
           groupIds: _selectedGroupIds,
         );
 

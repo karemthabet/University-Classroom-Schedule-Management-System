@@ -69,6 +69,50 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
     super.dispose();
   }
 
+  bool _requiresFullAcademicFields(int reservationType) =>
+      reservationType == 0 || reservationType == 1;
+
+  bool _requiresInstructorOnly(int reservationType) =>
+      reservationType == 2 || reservationType == 4;
+
+  bool _showsInstructorField(int reservationType) =>
+      _requiresFullAcademicFields(reservationType) ||
+      _requiresInstructorOnly(reservationType);
+
+  bool _showsAcademicInfo(int reservationType) =>
+      _requiresFullAcademicFields(reservationType) ||
+      _requiresInstructorOnly(reservationType);
+
+  bool _showsClassificationFields(int reservationType) =>
+      _requiresFullAcademicFields(reservationType) ||
+      _requiresInstructorOnly(reservationType);
+
+  String _reservationTypeLabel(
+    BuildContext context,
+    AppLocalizations l10n,
+    int reservationType,
+  ) {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    switch (reservationType) {
+      case 0:
+        return isArabic ? 'معمل' : 'Lab';
+      case 1:
+        return l10n.lecture;
+      case 2:
+        return isArabic ? 'إرشاد أكاديمي' : 'Academic Advising';
+      case 3:
+        return isArabic ? 'الجودة' : 'Quality';
+      case 4:
+        return isArabic ? 'ساعات مكتبية' : 'Office Hours';
+      case 5:
+        return isArabic ? 'حجز حر' : 'Free';
+      case 6:
+        return isArabic ? 'أخرى' : 'Other';
+      default:
+        return '--';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     const primaryBlue = Color(0xFF12527F);
@@ -86,6 +130,12 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                       orElse: () => facultyState.levels.first,
                     )
                     : null;
+            final isExamMode =
+                _mode == AppConstants.examMode ||
+                _mode.toLowerCase().contains('exam');
+            final needsLevel =
+                isExamMode || _requiresFullAcademicFields(state.reservationType);
+            final canContinue = !needsLevel || state.levelId != null;
 
             return Scaffold(
               backgroundColor: backgroundGray,
@@ -225,6 +275,18 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
+                                  _buildSectionCard(
+                                    title: l10n.type,
+                                    icon: Icons.category_rounded,
+                                    child: _buildTypeDropdown(
+                                      context,
+                                      l10n,
+                                      state,
+                                    ),
+                                  ),
+
+                                  if (needsLevel) ...[
+                                    32.h.ph,
                                   // Step 1: Level Selection
                                   _buildSectionCard(
                                     title: l10n.level,
@@ -236,16 +298,19 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                                       primaryBlue,
                                     ),
                                   ),
+                                  ],
 
                                   if (facultyState.isLoading &&
-                                      facultyState.levels.isEmpty) ...[
+                                      facultyState.levels.isEmpty &&
+                                      needsLevel) ...[
                                     40.h.ph,
                                     const Center(
                                       child: CircularProgressIndicator(
                                         color: primaryBlue,
                                       ),
                                     ),
-                                  ] else if (facultyState.levels.isEmpty) ...[
+                                  ] else if (facultyState.levels.isEmpty &&
+                                      needsLevel) ...[
                                     24.h.ph,
                                     EmptyStateWidget(
                                       title: l10n.noLevelsAddedYet,
@@ -255,16 +320,20 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                                           () => _showAddLevelDialog(context),
                                       retryText: l10n.addLevel,
                                     ),
-                                  ] else if (state.levelId != null) ...[
-                                    32.h.ph,
+                                  ] else if (canContinue) ...[
+                                    if (_showsAcademicInfo(state.reservationType) ||
+                                        isExamMode) ...[
+                                      32.h.ph,
                                     // Step 2: Course Information
                                     _buildSectionCard(
                                       title: l10n.courseInformation,
                                       icon: Icons.school_rounded,
-                                      child: Row(
+                                      child: Column(
                                         children: [
-                                          if (_mode ==
-                                              AppConstants.studyMode) ...[
+                                          Row(
+                                            children: [
+                                          if (_showsInstructorField(state.reservationType) &&
+                                              !isExamMode) ...[
                                             Expanded(
                                               child: _buildDropdownWithAdd<
                                                 DoctorModel
@@ -306,6 +375,10 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                                             ),
                                             24.w.pw,
                                           ],
+                                          if (_requiresFullAcademicFields(
+                                                state.reservationType,
+                                              ) ||
+                                              isExamMode)
                                           Expanded(
                                             child: _buildDropdownWithAdd<
                                               SubjectModel
@@ -342,9 +415,23 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                                                   ),
                                             ),
                                           ),
+                                            ],
+                                          ),
+                                          if (_requiresFullAcademicFields(
+                                            state.reservationType,
+                                          )) ...[
+                                            24.h.ph,
+                                            _buildNumberOfStudentsField(
+                                              context,
+                                              l10n,
+                                              state,
+                                              primaryBlue,
+                                            ),
+                                          ],
                                         ],
                                       ),
                                     ),
+                                    ],
 
                                     32.h.ph,
                                     // Step 3: Logistics
@@ -429,7 +516,10 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                                       ),
                                     ),
 
-                                    32.h.ph,
+                                    if (_showsClassificationFields(
+                                      state.reservationType,
+                                    )) ...[
+                                      32.h.ph,
                                     // Step 4: Groups & Classification
                                     _buildSectionCard(
                                       title: l10n.groupsAndClassification,
@@ -438,10 +528,9 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
-                                          if (_mode == AppConstants.studyMode &&
-                                              !_mode.toLowerCase().contains(
-                                                'exam',
-                                              )) ...[
+                                          if (_requiresFullAcademicFields(
+                                            state.reservationType,
+                                          )) ...[
                                             _buildGroupChips(
                                               context,
                                               l10n,
@@ -455,39 +544,16 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                                             ),
                                             24.h.ph,
                                           ],
-                                          Row(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Expanded(
-                                                flex: 1,
-                                                child: _buildTypeDropdown(
-                                                  context,
-                                                  l10n,
-                                                  state,
-                                                ),
-                                              ),
-                                              if (_mode ==
-                                                      AppConstants.studyMode &&
-                                                  !_mode.toLowerCase().contains(
-                                                    'exam',
-                                                  )) ...[
-                                                32.w.pw,
-                                                Expanded(
-                                                  flex: 2,
-                                                  child: _buildDepartmentChips(
-                                                    context,
-                                                    l10n,
-                                                    facultyState,
-                                                    primaryBlue,
-                                                  ),
-                                                ),
-                                              ],
-                                            ],
+                                          _buildDepartmentChips(
+                                            context,
+                                            l10n,
+                                            facultyState,
+                                            primaryBlue,
                                           ),
                                         ],
                                       ),
                                     ),
+                                    ],
 
                                     48.h.ph,
                                     _buildSubmitButton(
@@ -1378,6 +1444,56 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
     );
   }
 
+  Widget _buildNumberOfStudentsField(
+    BuildContext context,
+    AppLocalizations l10n,
+    CreateScheduleState state,
+    Color color,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.expectedStudentCount,
+          style: GoogleFonts.cairo(
+            fontSize: 14.sp,
+            fontWeight: FontWeight.w700,
+            color: const Color(0xFF64748B),
+          ),
+        ),
+        8.h.ph,
+        TextField(
+          onChanged: (val) {
+            final count = int.tryParse(val);
+            if (count != null) {
+              context.read<CreateScheduleCubit>().updateNumberOfStudents(count);
+            }
+          },
+          keyboardType: TextInputType.number,
+          style: GoogleFonts.cairo(fontSize: 14.sp),
+          decoration: InputDecoration(
+            hintText: l10n.enterStudentCount,
+            hintStyle: GoogleFonts.cairo(fontSize: 14.sp, color: Colors.grey),
+            filled: true,
+            fillColor: const Color(0xFFF8FAFC),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12.r),
+              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12.r),
+              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+            ),
+            contentPadding: EdgeInsets.symmetric(
+              horizontal: 16.w,
+              vertical: 16.h,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildDatePickerField(
     BuildContext context,
     AppLocalizations l10n,
@@ -1589,13 +1705,18 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
     final List<Map<String, dynamic>> types;
     if (mode == AppConstants.studyMode) {
       types = [
-        {'id': 0, 'label': l10n.lecture},
-        {'id': 1, 'label': l10n.section},
+        {'id': 0, 'label': _reservationTypeLabel(context, l10n, 0)},
+        {'id': 1, 'label': _reservationTypeLabel(context, l10n, 1)},
+        {'id': 2, 'label': _reservationTypeLabel(context, l10n, 2)},
+        {'id': 3, 'label': _reservationTypeLabel(context, l10n, 3)},
+        {'id': 4, 'label': _reservationTypeLabel(context, l10n, 4)},
+        {'id': 5, 'label': _reservationTypeLabel(context, l10n, 5)},
+        {'id': 6, 'label': _reservationTypeLabel(context, l10n, 6)},
       ];
     } else {
       types = [
-        {'id': 3, 'label': 'Mid-term'},
-        {'id': 4, 'label': 'Final'},
+        {'id': 3, 'label': l10n.midterm},
+        {'id': 4, 'label': l10n.finalExam},
       ];
     }
 
@@ -2033,10 +2154,15 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
             child: ListView(
               padding: EdgeInsets.zero,
               children: [
-                _buildSummaryItem(l10n.level, selectedLevel?.name ?? '--'),
-                if (_mode == AppConstants.studyMode)
+                if (_requiresFullAcademicFields(state.reservationType) ||
+                    _mode != AppConstants.studyMode)
+                  _buildSummaryItem(l10n.level, selectedLevel?.name ?? '--'),
+                if (_showsInstructorField(state.reservationType) &&
+                    _mode == AppConstants.studyMode)
                   _buildSummaryItem(l10n.doctor, doctor?.name ?? '--'),
-                _buildSummaryItem(l10n.subject, subject?.name ?? '--'),
+                if (_requiresFullAcademicFields(state.reservationType) ||
+                    _mode != AppConstants.studyMode)
+                  _buildSummaryItem(l10n.subject, subject?.name ?? '--'),
                 _buildSummaryItem(l10n.day, day),
                 if (state.customDate != null)
                   _buildSummaryItem(l10n.date, state.customDate!),
@@ -2044,6 +2170,11 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                   _buildSummaryItem(
                     l10n.registeredStudentsCount,
                     state.registeredStudentsCount.toString(),
+                  ),
+                if (state.numberOfStudents != null)
+                  _buildSummaryItem(
+                    l10n.expectedStudentCount,
+                    state.numberOfStudents.toString(),
                   ),
                 _buildSummaryItem(
                   l10n.halls,
@@ -2064,9 +2195,15 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
                   ),
                 _buildSummaryItem(
                   l10n.sessionType,
-                  state.reservationType == 3
-                      ? l10n.midterm
-                      : (state.reservationType == 4 ? l10n.finalExam : l10n.lecture),
+                  _mode == AppConstants.examMode
+                      ? (state.reservationType == 3
+                          ? l10n.midterm
+                          : l10n.finalExam)
+                      : _reservationTypeLabel(
+                          context,
+                          l10n,
+                          state.reservationType,
+                        ),
                 ),
               ],
             ),

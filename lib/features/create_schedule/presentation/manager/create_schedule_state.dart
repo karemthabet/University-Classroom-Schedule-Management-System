@@ -21,6 +21,7 @@ class CreateScheduleState {
   final String? customEndTime;
   final String? customDate;
   final int? registeredStudentsCount;
+  final int? numberOfStudents;
   final List<int> selectedHallIds;
   final List<String> selectedHallNames;
 
@@ -43,6 +44,7 @@ class CreateScheduleState {
     this.customEndTime,
     this.customDate,
     this.registeredStudentsCount,
+    this.numberOfStudents,
     this.selectedHallIds = const [],
     this.selectedHallNames = const [],
   });
@@ -66,13 +68,18 @@ class CreateScheduleState {
     String? customEndTime,
     String? customDate,
     int? registeredStudentsCount,
+    int? numberOfStudents,
     List<int>? selectedHallIds,
     List<String>? selectedHallNames,
+    bool clearInstructorId = false,
+    bool clearCourseId = false,
+    bool clearLevelId = false,
+    bool clearNumberOfStudents = false,
   }) {
     return CreateScheduleState(
       status: status ?? this.status,
-      instructorId: instructorId ?? this.instructorId,
-      courseId: courseId ?? this.courseId,
+      instructorId: clearInstructorId ? null : instructorId ?? this.instructorId,
+      courseId: clearCourseId ? null : courseId ?? this.courseId,
       hallId: hallId ?? this.hallId,
       dayId: dayId ?? this.dayId,
       startTimeSlotId: startTimeSlotId ?? this.startTimeSlotId,
@@ -80,7 +87,7 @@ class CreateScheduleState {
       selectedGroupIds: selectedGroupIds ?? this.selectedGroupIds,
       selectedDepartmentIds: selectedDepartmentIds ?? this.selectedDepartmentIds,
       reservationType: reservationType ?? this.reservationType,
-      levelId: levelId ?? this.levelId,
+      levelId: clearLevelId ? null : levelId ?? this.levelId,
       slots: slots ?? this.slots,
       errorMessage: errorMessage ?? this.errorMessage,
       isLoadingSlots: isLoadingSlots ?? this.isLoadingSlots,
@@ -88,6 +95,7 @@ class CreateScheduleState {
       customEndTime: customEndTime ?? this.customEndTime,
       customDate: customDate ?? this.customDate,
       registeredStudentsCount: registeredStudentsCount ?? this.registeredStudentsCount,
+      numberOfStudents: clearNumberOfStudents ? null : numberOfStudents ?? this.numberOfStudents,
       selectedHallIds: selectedHallIds ?? this.selectedHallIds,
       selectedHallNames: selectedHallNames ?? this.selectedHallNames,
     );

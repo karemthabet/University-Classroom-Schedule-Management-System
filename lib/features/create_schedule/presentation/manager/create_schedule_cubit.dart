@@ -63,7 +63,29 @@ class CreateScheduleCubit extends Cubit<CreateScheduleState> {
     emit(state.copyWith(selectedDepartmentIds: depts));
   }
 
-  void updateType(int val) => emit(state.copyWith(reservationType: val));
+  void updateType(int val) {
+    if (_requiresFullAcademicFields(val)) {
+      emit(state.copyWith(reservationType: val));
+    } else if (_requiresInstructorOnly(val)) {
+      emit(state.copyWith(
+        reservationType: val,
+        clearCourseId: true,
+        clearLevelId: true,
+        clearNumberOfStudents: true,
+        selectedGroupIds: const [],
+      ));
+    } else {
+      emit(state.copyWith(
+        reservationType: val,
+        clearCourseId: true,
+        clearInstructorId: true,
+        clearLevelId: true,
+        clearNumberOfStudents: true,
+        selectedGroupIds: const [],
+        selectedDepartmentIds: const [],
+      ));
+    }
+  }
   void updateLevel(int val) => emit(state.copyWith(levelId: val));
   void updateCustomStartTime(String val) => emit(state.copyWith(customStartTime: val));
   void updateCustomEndTime(String val) => emit(state.copyWith(customEndTime: val));
@@ -88,6 +110,7 @@ class CreateScheduleCubit extends Cubit<CreateScheduleState> {
     }
   }
   void updateRegisteredStudentsCount(int val) => emit(state.copyWith(registeredStudentsCount: val));
+  void updateNumberOfStudents(int val) => emit(state.copyWith(numberOfStudents: val));
   
   void resetReservationType() => emit(state.copyWith(reservationType: -1));
 
@@ -156,11 +179,12 @@ class CreateScheduleCubit extends Cubit<CreateScheduleState> {
             startTimeSlotId: finalStartSlotId ?? 0,
             slotCount: finalSlotCount ?? 1,
             reservationType: state.reservationType,
-            courseId: state.courseId!,
-            instructorId: state.instructorId!,
-            levelId: state.levelId!,
+            courseId: state.courseId,
+            instructorId: state.instructorId,
+            levelId: state.levelId,
             groupIds: state.selectedGroupIds,
             departmentIds: state.selectedDepartmentIds,
+            numberOfStudents: state.numberOfStudents,
           );
 
           result.fold(
@@ -193,27 +217,47 @@ class CreateScheduleCubit extends Cubit<CreateScheduleState> {
     final mode = GetStoragePrefs.read<String>(AppConstants.facultyMode) ?? AppConstants.studyMode;
     final isExam = mode == AppConstants.examMode;
 
-    bool baseValid = state.courseId != null &&
-           state.selectedHallIds.isNotEmpty &&
-           state.dayId != null &&
-           state.levelId != null;
-
     if (isExam) {
+      final baseValid = state.courseId != null &&
+          state.selectedHallIds.isNotEmpty &&
+          state.dayId != null &&
+          state.levelId != null;
+
       // For exams, we need custom times, date, registered students, and we don't need departments, doctors, or groups
       return baseValid && 
              (state.startTimeSlotId != null || (state.customStartTime != null && state.customEndTime != null)) &&
              state.customDate != null &&
              state.registeredStudentsCount != null;
     } else {
-      // For study, we need slots, departments, doctors, and groups
-      return baseValid && 
-             state.instructorId != null &&
-             state.selectedGroupIds.isNotEmpty &&
-             state.startTimeSlotId != null && 
-             state.duration != null &&
-             state.selectedDepartmentIds.isNotEmpty;
+      final baseValid = state.selectedHallIds.isNotEmpty &&
+          state.dayId != null &&
+          state.startTimeSlotId != null &&
+          state.duration != null;
+
+      if (_requiresFullAcademicFields(state.reservationType)) {
+        return baseValid &&
+            state.courseId != null &&
+            state.instructorId != null &&
+            state.levelId != null &&
+            state.selectedGroupIds.isNotEmpty &&
+            state.selectedDepartmentIds.isNotEmpty &&
+            state.numberOfStudents != null &&
+            state.numberOfStudents! > 0;
+      }
+
+      if (_requiresInstructorOnly(state.reservationType)) {
+        return baseValid && state.instructorId != null;
+      }
+
+      return baseValid;
     }
   }
+
+  bool _requiresFullAcademicFields(int reservationType) =>
+      reservationType == 0 || reservationType == 1;
+
+  bool _requiresInstructorOnly(int reservationType) =>
+      reservationType == 2 || reservationType == 4;
 
   String _getDayName(int id) {
     switch (id) {

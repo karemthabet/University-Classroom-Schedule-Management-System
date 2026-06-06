@@ -10,11 +10,12 @@ abstract class ReservationRepo {
     required int startTimeSlotId,
     required int slotCount,
     required int reservationType,
-    required int courseId,
-    required int instructorId,
-    required int levelId,
-    required List<int> groupIds,
-    required List<int> departmentIds,
+    int? courseId,
+    int? instructorId,
+    int? levelId,
+    List<int>? groupIds,
+    List<int>? departmentIds,
+    int? numberOfStudents,
   });
 
   Future<Either<Failure, void>> createExamSchedule({

@@ -31,33 +31,89 @@ class ReservationRepoImpl implements ReservationRepo {
     required int startTimeSlotId,
     required int slotCount,
     required int reservationType,
-    required int courseId,
-    required int instructorId,
-    required int levelId,
-    required List<int> groupIds,
-    required List<int> departmentIds,
+    int? courseId,
+    int? instructorId,
+    int? levelId,
+    List<int>? groupIds,
+    List<int>? departmentIds,
+    int? numberOfStudents,
   }) async {
     try {
       await apiService.post(
         ApiPaths.createReservation,
-        data: {
-          'hallId': hallId,
-          'dayId': dayId,
-          'startTimeSlotId': startTimeSlotId,
-          'slotCount': slotCount,
-          'reservationType': reservationType,
-          'courseId': courseId,
-          'instructorId': instructorId,
-          'levelId': levelId,
-          'groupIds': groupIds,
-          'departmentIds': departmentIds,
-        },
+        data: buildRequest(
+          hallId: hallId,
+          dayId: dayId,
+          startTimeSlotId: startTimeSlotId,
+          slotCount: slotCount,
+          reservationType: reservationType,
+          courseId: courseId,
+          instructorId: instructorId,
+          levelId: levelId,
+          groupIds: groupIds,
+          departmentIds: departmentIds,
+          numberOfStudents: numberOfStudents,
+        ),
       );
       return const Right(null);
     } catch (e) {
       if (e is Failure) return Left(e);
       return Left(ServerFailure(errMessage: e.toString()));
     }
+  }
+
+  Map<String, dynamic> buildRequest({
+    required int hallId,
+    required int dayId,
+    required int startTimeSlotId,
+    required int slotCount,
+    required int reservationType,
+    int? courseId,
+    int? instructorId,
+    int? levelId,
+    List<int>? groupIds,
+    List<int>? departmentIds,
+    int? numberOfStudents,
+  }) {
+    final data = <String, dynamic>{
+      if (hallId > 0) 'hallId': hallId,
+      if (dayId > 0) 'dayId': dayId,
+      if (startTimeSlotId > 0) 'startTimeSlotId': startTimeSlotId,
+      if (slotCount > 0) 'slotCount': slotCount,
+      'reservationType': reservationType,
+    };
+
+    void addInt(String key, int? value) {
+      if (value != null && value > 0) data[key] = value;
+    }
+
+    void addList(String key, List<int>? value) {
+      final ids = value?.where((id) => id > 0).toList();
+      if (ids != null && ids.isNotEmpty) data[key] = ids;
+    }
+
+    switch (reservationType) {
+      case 0:
+      case 1:
+        addInt('courseId', courseId);
+        addInt('instructorId', instructorId);
+        addInt('levelId', levelId);
+        addList('groupIds', groupIds);
+        addList('departmentIds', departmentIds);
+        addInt('numberOfStudents', numberOfStudents);
+        break;
+      case 2:
+      case 4:
+        addInt('instructorId', instructorId);
+        addList('departmentIds', departmentIds);
+        break;
+      case 3:
+      case 5:
+      case 6:
+        break;
+    }
+
+    return data;
   }
 
   @override

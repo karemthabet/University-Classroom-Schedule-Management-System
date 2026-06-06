@@ -14,9 +14,10 @@ import 'package:whatsapp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
 class HallScheduleBody extends StatefulWidget {
-  const HallScheduleBody({super.key, required this.hallInfo});
+  const HallScheduleBody({super.key, required this.hallInfo, this.isExamMode});
 
   final HallInfo hallInfo;
+  final bool? isExamMode;
 
   @override
   State<HallScheduleBody> createState() => _HallScheduleBodyState();
@@ -46,7 +47,7 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
   @override
   void initState() {
     super.initState();
-    _isExamMode = GetStoragePrefs.read<String>(AppConstants.facultyMode) == AppConstants.examMode;
+    _isExamMode = widget.isExamMode ?? (GetStoragePrefs.read<String>(AppConstants.facultyMode) == AppConstants.examMode);
     _reservationService = ReservationService(getIt<ApiService>());
     _loadData();
   }

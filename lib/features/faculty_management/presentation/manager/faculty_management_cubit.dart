@@ -20,6 +20,16 @@ class FacultyManagementCubit extends Cubit<FacultyManagementState> {
       (levels) => emit(state.copyWith(isLoading: false, levels: levels)),
     );
   }
+
+  Future<void> fetchLevelsByFacultyId(int facultyId) async {
+    emit(state.copyWith(isLoading: true, errorMessage: null, successMessage: null));
+    final result = await facultyManagementRepo.getLevelsByFacultyId(facultyId: facultyId);
+
+    result.fold(
+      (failure) => emit(state.copyWith(isLoading: false, errorMessage: failure.errMessage, levels: [])),
+      (levels) => emit(state.copyWith(isLoading: false, levels: levels)),
+    );
+  }
   Future<void> addLevel(String name, int facultyId) async {
     emit(state.copyWith(isLoading: true));
     final result = await facultyManagementRepo.createLevel(
@@ -309,6 +319,16 @@ class FacultyManagementCubit extends Cubit<FacultyManagementState> {
     );
   }
 
+  Future<void> fetchInstructorsByFacultyId(int facultyId) async {
+    emit(state.copyWith(isLoading: true, errorMessage: null, successMessage: null));
+    final result = await facultyManagementRepo.getInstructorsByFacultyId(facultyId: facultyId);
+
+    result.fold(
+      (failure) => emit(state.copyWith(isLoading: false, errorMessage: failure.errMessage, doctors: [])),
+      (instructors) => emit(state.copyWith(isLoading: false, doctors: instructors)),
+    );
+  }
+
   Future<void> addDoctor(String name, int facultyId) async {
     emit(state.copyWith(isLoading: true));
     final result = await facultyManagementRepo.createInstructor(
@@ -377,6 +397,16 @@ class FacultyManagementCubit extends Cubit<FacultyManagementState> {
   Future<void> fetchDepartments() async {
     emit(state.copyWith(isLoading: true, errorMessage: null, successMessage: null));
     final result = await facultyManagementRepo.getDepartments();
+
+    result.fold(
+      (failure) => emit(state.copyWith(isLoading: false, errorMessage: failure.errMessage, departments: [])),
+      (departments) => emit(state.copyWith(isLoading: false, departments: departments)),
+    );
+  }
+
+  Future<void> fetchDepartmentsByFacultyId(int facultyId) async {
+    emit(state.copyWith(isLoading: true, errorMessage: null, successMessage: null));
+    final result = await facultyManagementRepo.getDepartmentsByFacultyId(facultyId: facultyId);
 
     result.fold(
       (failure) => emit(state.copyWith(isLoading: false, errorMessage: failure.errMessage, departments: [])),

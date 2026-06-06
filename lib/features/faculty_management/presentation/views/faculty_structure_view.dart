@@ -15,26 +15,56 @@ import 'package:whatsapp/core/utils/constants/app_constants.dart';
 import 'package:whatsapp/core/widgets/empty_state_widget.dart';
 
 class FacultyStructureView extends StatelessWidget {
-  const FacultyStructureView({super.key});
+  final int? facultyId;
+  final bool isReadOnly;
+  final bool hideHeader;
+
+  const FacultyStructureView({
+    super.key,
+    this.facultyId,
+    this.isReadOnly = false,
+    this.hideHeader = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => getIt<FacultyManagementCubit>()..fetchLevels(),
-      child: const FacultyStructureBody(),
+      create: (context) {
+        final cubit = getIt<FacultyManagementCubit>();
+        if (facultyId != null) {
+          cubit.fetchLevelsByFacultyId(facultyId!);
+        } else {
+          cubit.fetchLevels();
+        }
+        return cubit;
+      },
+      child: FacultyStructureBody(
+        facultyId: facultyId,
+        isReadOnly: isReadOnly,
+        hideHeader: hideHeader,
+      ),
     );
   }
 }
 
 class FacultyStructureBody extends StatelessWidget {
-  const FacultyStructureBody({super.key});
+  final int? facultyId;
+  final bool isReadOnly;
+  final bool hideHeader;
+
+  const FacultyStructureBody({
+    super.key,
+    this.facultyId,
+    this.isReadOnly = false,
+    this.hideHeader = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: const Color(0xFFF0F2F5),
-      appBar: AppBar(
+      appBar: hideHeader ? null : AppBar(
         title: Text(l10n.facultyStructure, 
           style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 22.sp, color: Colors.white)),
         backgroundColor: AppColors.primaryBlue,
@@ -119,6 +149,7 @@ class FacultyStructureBody extends StatelessWidget {
   }
 
   Widget _buildModernHeader(BuildContext context, AppLocalizations l10n) {
+    if (hideHeader) return const SizedBox.shrink();
     return Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(24.w, 8.h, 24.w, 32.h),
@@ -179,18 +210,19 @@ class FacultyStructureBody extends StatelessWidget {
                 ],
               ),
             ),
-            ElevatedButton.icon(
-              onPressed: () => _showAddLevelDialog(context),
-              icon: const Icon(Icons.add_circle_outline_rounded, size: 20),
-              label: Text(l10n.addLevel, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: AppColors.primaryBlue,
-                padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
-                elevation: 0,
+            if (!isReadOnly)
+              ElevatedButton.icon(
+                onPressed: () => _showAddLevelDialog(context),
+                icon: const Icon(Icons.add_circle_outline_rounded, size: 20),
+                label: Text(l10n.addLevel, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: AppColors.primaryBlue,
+                  padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
+                  elevation: 0,
+                ),
               ),
-            ),
           ],
         ),
       ),
@@ -227,7 +259,7 @@ class FacultyStructureBody extends StatelessWidget {
           ),
           itemCount: levels.length,
           itemBuilder: (context, index) {
-            return LevelCard(level: levels[index]);
+            return LevelCard(level: levels[index], isReadOnly: isReadOnly);
           },
         );
       },
@@ -309,7 +341,8 @@ class FacultyStructureBody extends StatelessWidget {
 
 class LevelCard extends StatefulWidget {
   final LevelModel level;
-  const LevelCard({super.key, required this.level});
+  final bool isReadOnly;
+  const LevelCard({super.key, required this.level, this.isReadOnly = false});
 
   @override
   State<LevelCard> createState() => _LevelCardState();
@@ -333,6 +366,7 @@ class _LevelCardState extends State<LevelCard> {
             arguments: {
               'level': widget.level,
               'cubit': context.read<FacultyManagementCubit>(),
+              'isReadOnly': widget.isReadOnly,
             },
           );
         },
@@ -421,21 +455,22 @@ class _LevelCardState extends State<LevelCard> {
                               ],
                             ),
                           ),
-                          Row(
-                            children: [
-                              _buildActionBtn(
-                                icon: Icons.edit_note_rounded,
-                                color: Colors.blue[600]!,
-                                onTap: () => _showEditLevelDialog(context),
-                              ),
-                              8.w.pw,
-                              _buildActionBtn(
-                                icon: Icons.delete_outline_rounded,
-                                color: Colors.red[400]!,
-                                onTap: () => _showDeleteConfirmation(context),
-                              ),
-                            ],
-                          ),
+                          if (!widget.isReadOnly)
+                            Row(
+                              children: [
+                                _buildActionBtn(
+                                  icon: Icons.edit_note_rounded,
+                                  color: Colors.blue[600]!,
+                                  onTap: () => _showEditLevelDialog(context),
+                                ),
+                                8.w.pw,
+                                _buildActionBtn(
+                                  icon: Icons.delete_outline_rounded,
+                                  color: Colors.red[400]!,
+                                  onTap: () => _showDeleteConfirmation(context),
+                                ),
+                              ],
+                            ),
                         ],
                       ),
                     ],

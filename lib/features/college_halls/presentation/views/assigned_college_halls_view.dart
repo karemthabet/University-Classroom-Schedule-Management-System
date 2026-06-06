@@ -24,6 +24,7 @@ class AssignedCollegeHallsView extends StatefulWidget {
     this.facultyId = 1,
     this.allFaculties = const [],
     this.onBack,
+    this.isReadOnly = false,
   });
 
   final String facultyName;
@@ -31,6 +32,7 @@ class AssignedCollegeHallsView extends StatefulWidget {
   final int facultyId;
   final List<Map<String, dynamic>> allFaculties;
   final VoidCallback? onBack;
+  final bool isReadOnly;
 
   @override
   State<AssignedCollegeHallsView> createState() =>
@@ -546,6 +548,7 @@ class _PrimaryCollegeHallsViewState extends State<AssignedCollegeHallsView> {
         halls: halls,
         onHallPressed: widget.onView,
         facultyId: widget.facultyId,
+        isReadOnly: widget.isReadOnly,
       );
     } else if (state is CollegeHallsPaginationSuccess) {
       final halls = state.halls;
@@ -558,6 +561,7 @@ class _PrimaryCollegeHallsViewState extends State<AssignedCollegeHallsView> {
             halls: halls,
             onHallPressed: widget.onView,
             facultyId: widget.facultyId,
+            isReadOnly: widget.isReadOnly,
           ),
           if (state.isLoadingMore) ...[
             24.h.ph,

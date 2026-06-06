@@ -15,20 +15,45 @@ import 'package:whatsapp/core/widgets/empty_state_widget.dart';
 
 class FacultyResourcesView extends StatelessWidget {
   final Function(String)? onDoctorTap;
-  const FacultyResourcesView({super.key, this.onDoctorTap});
+  final int? facultyId;
+  final bool isReadOnly;
+  final bool hideHeader;
+
+  const FacultyResourcesView({
+    super.key,
+    this.onDoctorTap,
+    this.facultyId,
+    this.isReadOnly = false,
+    this.hideHeader = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => getIt<FacultyManagementCubit>(),
-      child: FacultyResourcesBody(onDoctorTap: onDoctorTap),
+      child: FacultyResourcesBody(
+        onDoctorTap: onDoctorTap,
+        facultyId: facultyId,
+        isReadOnly: isReadOnly,
+        hideHeader: hideHeader,
+      ),
     );
   }
 }
 
 class FacultyResourcesBody extends StatefulWidget {
   final Function(String)? onDoctorTap;
-  const FacultyResourcesBody({super.key, this.onDoctorTap});
+  final int? facultyId;
+  final bool isReadOnly;
+  final bool hideHeader;
+
+  const FacultyResourcesBody({
+    super.key,
+    this.onDoctorTap,
+    this.facultyId,
+    this.isReadOnly = false,
+    this.hideHeader = false,
+  });
 
   @override
   State<FacultyResourcesBody> createState() => _FacultyResourcesBodyState();
@@ -42,8 +67,14 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
   @override
   void initState() {
     super.initState();
-    context.read<FacultyManagementCubit>().fetchInstructors();
-    context.read<FacultyManagementCubit>().fetchDepartments();
+    final cubit = context.read<FacultyManagementCubit>();
+    if (widget.facultyId != null) {
+      cubit.fetchInstructorsByFacultyId(widget.facultyId!);
+      cubit.fetchDepartmentsByFacultyId(widget.facultyId!);
+    } else {
+      cubit.fetchInstructors();
+      cubit.fetchDepartments();
+    }
   }
 
   @override
@@ -117,7 +148,7 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
 
         return Scaffold(
           backgroundColor: const Color(0xFFF0F2F5),
-          appBar: _buildModernAppBar(l10n),
+          appBar: widget.hideHeader ? null : _buildModernAppBar(l10n),
           body: CustomScrollView(
             physics: const BouncingScrollPhysics(),
             slivers: [
@@ -125,7 +156,7 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
                 child: Column(
                   children: [
                     _buildModernHeader(l10n, state),
-                    24.h.ph,
+                    widget.hideHeader ? 0.h.ph : 24.h.ph,
                     _buildCustomTabPicker(l10n),
                     if (_selectedTab == 0) ...[
                       16.h.ph,
@@ -137,6 +168,7 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
               ),
               if (state.isLoading)
                 const SliverFillRemaining(
+                  hasScrollBody: false,
                   child: Center(child: CircularProgressIndicator(color: AppColors.primaryBlue)),
                 )
               else if (_selectedTab == 0)
@@ -207,6 +239,7 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
   }
 
   Widget _buildModernHeader(AppLocalizations l10n, FacultyManagementState state) {
+    if (widget.hideHeader) return const SizedBox.shrink();
     return Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(24.w, 8.h, 24.w, 32.h),
@@ -275,21 +308,22 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
                     ],
                   ),
                 ),
-                ElevatedButton.icon(
-                  onPressed: () => _selectedTab == 0 
-                    ? _showAddDoctorDialog(context, state.departments) 
-                    : _showAddDepartmentDialog(context),
-                  icon: const Icon(Icons.add_circle_outline_rounded, size: 20),
-                  label: Text(_selectedTab == 0 ? l10n.addFacultyStaff : l10n.addNewDepartment, 
-                    style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: AppColors.primaryBlue,
-                    padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
-                    elevation: 0,
+                if (!widget.isReadOnly)
+                  ElevatedButton.icon(
+                    onPressed: () => _selectedTab == 0 
+                      ? _showAddDoctorDialog(context, state.departments) 
+                      : _showAddDepartmentDialog(context),
+                    icon: const Icon(Icons.add_circle_outline_rounded, size: 20),
+                    label: Text(_selectedTab == 0 ? l10n.addFacultyStaff : l10n.addNewDepartment, 
+                      style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: AppColors.primaryBlue,
+                      padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
+                      elevation: 0,
+                    ),
                   ),
-                ),
               ],
             ),
           ],
@@ -413,6 +447,7 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
               onTap: () => widget.onDoctorTap?.call(doctor.name),
               onEdit: () => _showEditDoctorDialog(context, doctor, state.departments),
               onDelete: () => _showDeleteMemberConfirmation(context, doctor),
+              isReadOnly: widget.isReadOnly,
             );
           },
           childCount: doctors.length,
@@ -459,6 +494,7 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
               name: dept.name,
               onEdit: () => _showEditDepartmentDialog(context, dept),
               onDelete: () => _showDeleteDeptConfirmation(context, dept),
+              isReadOnly: widget.isReadOnly,
             );
           },
           childCount: state.departments.length,
@@ -661,6 +697,7 @@ class MemberCard extends StatefulWidget {
   final VoidCallback onEdit;
   final VoidCallback onDelete;
   final VoidCallback? onTap;
+  final bool isReadOnly;
 
   const MemberCard({
     super.key,
@@ -669,6 +706,7 @@ class MemberCard extends StatefulWidget {
     required this.onEdit,
     required this.onDelete,
     this.onTap,
+    this.isReadOnly = false,
   });
 
   @override
@@ -751,16 +789,18 @@ class _MemberCardState extends State<MemberCard> {
                         )
                       else
                         Text(l10n.facultyStaff, style: GoogleFonts.cairo(fontSize: 13.sp, color: Colors.grey[400])),
-                      const Spacer(),
-                      const Divider(height: 1, color: Color(0xFFF1F5F9)),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          _buildActionBtn(Icons.edit_note_rounded, Colors.blue[600]!, widget.onEdit),
-                          16.w.pw,
-                          _buildActionBtn(Icons.delete_outline_rounded, Colors.red[400]!, widget.onDelete),
-                        ],
-                      ),
+                      if (!widget.isReadOnly) ...[
+                        const Spacer(),
+                        const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            _buildActionBtn(Icons.edit_note_rounded, Colors.blue[600]!, widget.onEdit),
+                            16.w.pw,
+                            _buildActionBtn(Icons.delete_outline_rounded, Colors.red[400]!, widget.onDelete),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -792,12 +832,14 @@ class DepartmentCard extends StatefulWidget {
   final String name;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+  final bool isReadOnly;
 
   const DepartmentCard({
     super.key,
     required this.name,
     required this.onEdit,
     required this.onDelete,
+    this.isReadOnly = false,
   });
 
   @override
@@ -864,16 +906,18 @@ class _DepartmentCardState extends State<DepartmentCard> {
                     ),
                     8.h.ph,
                     Text(l10n.certifiedDepartment, style: GoogleFonts.cairo(fontSize: 13.sp, color: Colors.grey[400])),
-                    const Spacer(),
-                    const Divider(height: 1, color: Color(0xFFF1F5F9)),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        _buildActionBtn(Icons.edit_note_rounded, Colors.blue[600]!, widget.onEdit),
-                        16.w.pw,
-                        _buildActionBtn(Icons.delete_outline_rounded, Colors.red[400]!, widget.onDelete),
-                      ],
-                    ),
+                    if (!widget.isReadOnly) ...[
+                      const Spacer(),
+                      const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _buildActionBtn(Icons.edit_note_rounded, Colors.blue[600]!, widget.onEdit),
+                          16.w.pw,
+                          _buildActionBtn(Icons.delete_outline_rounded, Colors.red[400]!, widget.onDelete),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),

@@ -12,11 +12,13 @@ class HallsGridViewAssigned extends StatelessWidget {
     this.onHallPressed,
     required this.halls,
     this.facultyId,
+    this.isReadOnly = false,
   });
 
   final void Function(HallInfo hallInfo)? onHallPressed;
   final List<CollegeHall> halls;
   final int? facultyId;
+  final bool isReadOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -52,6 +54,7 @@ class HallsGridViewAssigned extends StatelessWidget {
           hallInfo: hallInfo,
           onTap: () => onHallPressed?.call(hallInfo),
           facultyId: facultyId,
+          isReadOnly: isReadOnly,
         );
       },
     );

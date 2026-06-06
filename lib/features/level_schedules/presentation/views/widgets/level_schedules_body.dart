@@ -17,7 +17,17 @@ import 'package:whatsapp/core/helper/extensions.dart';
 class LevelSchedulesBody extends StatefulWidget {
   final int? reservationType;
   final String? title;
-  const LevelSchedulesBody({super.key, this.reservationType, this.title});
+  final int? facultyId;
+  final bool isReadOnly;
+  final bool hideHeader;
+  const LevelSchedulesBody({
+    super.key,
+    this.reservationType,
+    this.title,
+    this.facultyId,
+    this.isReadOnly = false,
+    this.hideHeader = false,
+  });
 
   @override
   State<LevelSchedulesBody> createState() => _LevelSchedulesBodyState();
@@ -64,13 +74,25 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
   }
 
   void _initialLoad() {
-    context.read<FacultyManagementCubit>().fetchLevels();
-    final facultyId = GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
+    if (widget.facultyId != null) {
+      context.read<FacultyManagementCubit>().fetchLevelsByFacultyId(widget.facultyId!);
+    } else {
+      context.read<FacultyManagementCubit>().fetchLevels();
+    }
+    final facultyId = widget.facultyId ?? GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
     
     if (widget.reservationType == 3) {
-      context.read<LevelSchedulesCubit>().fetchMidtermSchedules();
+      if (widget.facultyId != null) {
+        context.read<LevelSchedulesCubit>().fetchMidtermSchedulesForFaculty(widget.facultyId!);
+      } else {
+        context.read<LevelSchedulesCubit>().fetchMidtermSchedules();
+      }
     } else if (widget.reservationType == 4) {
-      context.read<LevelSchedulesCubit>().fetchFinalSchedules();
+      if (widget.facultyId != null) {
+        context.read<LevelSchedulesCubit>().fetchFinalSchedulesForFaculty(widget.facultyId!);
+      } else {
+        context.read<LevelSchedulesCubit>().fetchFinalSchedules();
+      }
     } else {
       context.read<LevelSchedulesCubit>().fetchFacultySchedules(facultyId);
     }
@@ -98,112 +120,113 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
           // ==================== PREMIUM HEADER ====================
-          SliverToBoxAdapter(
-            child: Container(
-              width: double.infinity,
-              padding: EdgeInsets.fromLTRB(40.w, 80.h, 40.w, 50.h),
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    Color(0xFF0F172A),
-                    Color(0xFF1E293B),
-                    Color(0xFF12527F),
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
+          if (!widget.hideHeader)
+            SliverToBoxAdapter(
+              child: Container(
+                width: double.infinity,
+                padding: EdgeInsets.fromLTRB(40.w, 80.h, 40.w, 50.h),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      Color(0xFF0F172A),
+                      Color(0xFF1E293B),
+                      Color(0xFF12527F),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
                 ),
-              ),
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Positioned(
-                    top: -60.h,
-                    right: -40.w,
-                    child: Container(
-                      width: 220.r,
-                      height: 220.r,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.white.withOpacity(0.04),
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned(
+                      top: -60.h,
+                      right: -40.w,
+                      child: Container(
+                        width: 220.r,
+                        height: 220.r,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withOpacity(0.04),
+                        ),
                       ),
                     ),
-                  ),
-                  Row(
-                    children: [
-                      Container(
-                        padding: EdgeInsets.all(18.r),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(24.r),
-                          border: Border.all(color: Colors.white24, width: 1.5),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.15),
-                              blurRadius: 20,
-                              offset: const Offset(0, 8),
+                    Row(
+                      children: [
+                        Container(
+                          padding: EdgeInsets.all(18.r),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(24.r),
+                            border: Border.all(color: Colors.white24, width: 1.5),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.15),
+                                blurRadius: 20,
+                                offset: const Offset(0, 8),
+                              ),
+                            ],
+                          ),
+                          child: Icon(
+                            Icons.grid_view_rounded,
+                            color: Colors.white,
+                            size: 32.sp,
+                          ),
+                        ),
+                        28.w.pw,
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              widget.title ?? l10n.levelSchedules,
+                              style: GoogleFonts.cairo(
+                                fontSize: 32.sp,
+                                fontWeight: FontWeight.w900,
+                                color: Colors.white,
+                                height: 1.1,
+                              ),
+                            ),
+                            4.h.ph,
+                            Text(
+                              l10n.browseLevelSchedulesSubtitle,
+                              style: GoogleFonts.cairo(
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w400,
+                                color: Colors.white.withOpacity(0.7),
+                              ),
                             ),
                           ],
                         ),
-                        child: Icon(
-                          Icons.grid_view_rounded,
-                          color: Colors.white,
-                          size: 32.sp,
-                        ),
-                      ),
-                      28.w.pw,
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            widget.title ?? l10n.levelSchedules,
-                            style: GoogleFonts.cairo(
-                              fontSize: 32.sp,
-                              fontWeight: FontWeight.w900,
-                              color: Colors.white,
-                              height: 1.1,
+                        const Spacer(),
+                        // Global Delete Button (Only for Academic Schedules)
+                        if (widget.reservationType == null && !widget.isReadOnly)
+                          ElevatedButton.icon(
+                            onPressed: () => _showDeleteAllFacultyConfirmDialog(),
+                            icon: const Icon(Icons.delete_forever_rounded, color: Colors.white, size: 24),
+                            label: Text(
+                              l10n.deleteAllSchedules,
+                              style: GoogleFonts.cairo(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 14.sp,
+                                color: Colors.white,
+                              ),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFFE11D48).withOpacity(0.9),
+                              padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16.r),
+                                side: const BorderSide(color: Colors.white24, width: 1.5),
+                              ),
+                              elevation: 8,
                             ),
                           ),
-                          4.h.ph,
-                          Text(
-                            l10n.browseLevelSchedulesSubtitle,
-                            style: GoogleFonts.cairo(
-                              fontSize: 16.sp,
-                              fontWeight: FontWeight.w400,
-                              color: Colors.white.withOpacity(0.7),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const Spacer(),
-                      // Global Delete Button (Only for Academic Schedules)
-                      if (widget.reservationType == null)
-                        ElevatedButton.icon(
-                          onPressed: () => _showDeleteAllFacultyConfirmDialog(),
-                          icon: const Icon(Icons.delete_forever_rounded, color: Colors.white, size: 24),
-                          label: Text(
-                            l10n.deleteAllSchedules,
-                            style: GoogleFonts.cairo(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 14.sp,
-                              color: Colors.white,
-                            ),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFE11D48).withOpacity(0.9),
-                            padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16.r),
-                              side: const BorderSide(color: Colors.white24, width: 1.5),
-                            ),
-                            elevation: 8,
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
 
           if (widget.reservationType != 3 && widget.reservationType != 4)
             SliverToBoxAdapter(child: _buildFilters(l10n)),
@@ -217,11 +240,13 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                   builder: (context, state) {
                     if (state.status == LevelSchedulesStatus.loading) {
                       return const SliverFillRemaining(
+                        hasScrollBody: false,
                         child: Center(child: CircularProgressIndicator(color: Color(0xFF12527F))),
                       );
                     }
                     if (state.status == LevelSchedulesStatus.failure) {
                       return SliverFillRemaining(
+                        hasScrollBody: false,
                         child: Center(child: Text(state.errorMessage ?? l10n.errorOccurred)),
                       );
                     }
@@ -239,6 +264,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
 
                       if (reservationsToShow.isEmpty) {
                         return SliverFillRemaining(
+                          hasScrollBody: false,
                           child: EmptyStateWidget(
                             title: l10n.noSchedulesFound,
                             description: widget.reservationType == 4 
@@ -270,6 +296,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
 
                     if (displayedReservations.isEmpty) {
                       return SliverFillRemaining(
+                        hasScrollBody: false,
                         child: EmptyStateWidget(
                           title: l10n.noSchedulesFound,
                           description: l10n.noSchedulesFound,
@@ -285,6 +312,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                           displayedReservations.where((r) => r.levelId == _selectedLevelId).toList();
                       if (filteredReservations.isEmpty) {
                         return SliverFillRemaining(
+                          hasScrollBody: false,
                           child: EmptyStateWidget(
                             title: l10n.noSchedulesFound,
                             description: l10n.noSchedulesFound,
@@ -385,7 +413,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
         ),
         Row(
           children: [
-            if (levelId != null && levelId != 0) ...[
+            if (levelId != null && levelId != 0 && !widget.isReadOnly) ...[
               ElevatedButton.icon(
                 onPressed: () => _showDeleteAllConfirmDialog(levelId, name),
                 icon: const Icon(Icons.delete_sweep_rounded, size: 20),
@@ -455,7 +483,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     );
 
     if (confirm == true && mounted) {
-      final facultyId = GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
+      final facultyId = widget.facultyId ?? GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
       await context.read<LevelSchedulesCubit>().deleteAllReservationsForLevel(levelId, facultyId);
       if (mounted) {
         AppSnackBar.success(context, 'تم مسح جميع حجوزات $levelName بنجاح');
@@ -499,7 +527,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     );
 
     if (confirm == true && mounted) {
-      final facultyId = GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
+      final facultyId = widget.facultyId ?? GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
       await context.read<LevelSchedulesCubit>().deleteAllFacultyReservations(facultyId);
       if (mounted) {
         AppSnackBar.success(context, 'تم مسح جميع جداول الكلية بنجاح');
@@ -550,7 +578,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                       isSelected: _selectedLevelId == null,
                       onSelected: (_) {
                         setState(() => _selectedLevelId = null);
-                        final facultyId = GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
+                        final facultyId = widget.facultyId ?? GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
                         context.read<LevelSchedulesCubit>().fetchFacultySchedules(facultyId);
                       },
                     ),
@@ -567,7 +595,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                               context.read<LevelSchedulesCubit>().fetchLevelSchedules(level.id);
                             } else {
                               setState(() => _selectedLevelId = null);
-                              final facultyId = GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
+                              final facultyId = widget.facultyId ?? GetStoragePrefs.read<int>(AppConstants.facultyId) ?? 0;
                               context.read<LevelSchedulesCubit>().fetchFacultySchedules(facultyId);
                             }
                           },

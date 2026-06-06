@@ -14,7 +14,14 @@ import 'package:whatsapp/core/helper/extensions.dart';
 
 class StaffSchedulesBody extends StatefulWidget {
   final String? initialSearchQuery;
-  const StaffSchedulesBody({super.key, this.initialSearchQuery});
+  final int? facultyId;
+  final bool hideHeader;
+  const StaffSchedulesBody({
+    super.key,
+    this.initialSearchQuery,
+    this.facultyId,
+    this.hideHeader = false,
+  });
 
   @override
   State<StaffSchedulesBody> createState() => _StaffSchedulesBodyState();
@@ -69,7 +76,10 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
     setState(() { _isLoading = true; _error = null; });
     try {
       final api = getIt<ApiService>();
-      final response = await api.get(ApiPaths.getAllGroupedByInstructor);
+      final response = await api.get(
+        ApiPaths.getAllGroupedByInstructor,
+        queryParameters: widget.facultyId != null ? {'facultyId': widget.facultyId} : null,
+      );
       final instructors = (response as List)
           .map((e) => InstructorScheduleModel.fromJson(e as Map<String, dynamic>))
           .toList();
@@ -116,88 +126,89 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
       body: CustomScrollView(
         slivers: [
           // ==================== PREMIUM HEADER ====================
-          SliverToBoxAdapter(
-            child: Container(
-              width: double.infinity,
-              padding: EdgeInsets.fromLTRB(40.w, 80.h, 40.w, 50.h),
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    Color(0xFF0F172A),
-                    Color(0xFF1E293B),
-                    Color(0xFF12527F),
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
+          if (!widget.hideHeader)
+            SliverToBoxAdapter(
+              child: Container(
+                width: double.infinity,
+                padding: EdgeInsets.fromLTRB(40.w, 80.h, 40.w, 50.h),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      Color(0xFF0F172A),
+                      Color(0xFF1E293B),
+                      Color(0xFF12527F),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
                 ),
-              ),
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Positioned(
-                    top: -60.h,
-                    right: -40.w,
-                    child: Container(
-                      width: 220.r,
-                      height: 220.r,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.white.withOpacity(0.04),
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned(
+                      top: -60.h,
+                      right: -40.w,
+                      child: Container(
+                        width: 220.r,
+                        height: 220.r,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withOpacity(0.04),
+                        ),
                       ),
                     ),
-                  ),
-                  Row(
-                    children: [
-                      Container(
-                        padding: EdgeInsets.all(18.r),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(24.r),
-                          border: Border.all(color: Colors.white24, width: 1.5),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.15),
-                              blurRadius: 20,
-                              offset: const Offset(0, 8),
+                    Row(
+                      children: [
+                        Container(
+                          padding: EdgeInsets.all(18.r),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(24.r),
+                            border: Border.all(color: Colors.white24, width: 1.5),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.15),
+                                blurRadius: 20,
+                                offset: const Offset(0, 8),
+                              ),
+                            ],
+                          ),
+                          child: Icon(
+                            Icons.people_alt_rounded,
+                            color: Colors.white,
+                            size: 32.sp,
+                          ),
+                        ),
+                        28.w.pw,
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.staffSchedules,
+                              style: GoogleFonts.cairo(
+                                fontSize: 32.sp,
+                                fontWeight: FontWeight.w900,
+                                color: Colors.white,
+                                height: 1.1,
+                              ),
+                            ),
+                            4.h.ph,
+                            Text(
+                              l10n.browseStaffSchedulesSubtitle,
+                              style: GoogleFonts.cairo(
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w400,
+                                color: Colors.white.withOpacity(0.7),
+                              ),
                             ),
                           ],
                         ),
-                        child: Icon(
-                          Icons.people_alt_rounded,
-                          color: Colors.white,
-                          size: 32.sp,
-                        ),
-                      ),
-                      28.w.pw,
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.staffSchedules,
-                            style: GoogleFonts.cairo(
-                              fontSize: 32.sp,
-                              fontWeight: FontWeight.w900,
-                              color: Colors.white,
-                              height: 1.1,
-                            ),
-                          ),
-                          4.h.ph,
-                          Text(
-                            l10n.browseStaffSchedulesSubtitle,
-                            style: GoogleFonts.cairo(
-                              fontSize: 16.sp,
-                              fontWeight: FontWeight.w400,
-                              color: Colors.white.withOpacity(0.7),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
 
           // ==================== SEARCH SECTION ====================
           SliverToBoxAdapter(
@@ -263,11 +274,18 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
           SliverPadding(
             padding: EdgeInsets.all(32.r),
             sliver: _isLoading
-                ? const SliverFillRemaining(child: Center(child: CircularProgressIndicator(color: Color(0xFF12527F))))
+                ? const SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(child: CircularProgressIndicator(color: Color(0xFF12527F))),
+                  )
                 : _error != null
-                    ? SliverFillRemaining(child: Center(child: Text(_error!, style: GoogleFonts.cairo(color: Colors.red))))
+                    ? SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Center(child: Text(_error!, style: GoogleFonts.cairo(color: Colors.red))),
+                      )
                     : _filteredInstructors.isEmpty
                         ? SliverFillRemaining(
+                            hasScrollBody: false,
                             child: EmptyStateWidget(
                               title: l10n.noSchedulesFound,
                               description: l10n.noFacultyMembersFound,

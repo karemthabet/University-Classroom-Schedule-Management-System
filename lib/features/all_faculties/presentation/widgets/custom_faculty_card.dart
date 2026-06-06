@@ -14,6 +14,7 @@ class CustomFacultyCard extends StatefulWidget {
   final int assignedHallsCount;
   final VoidCallback onViewPrimaryHalls;
   final VoidCallback onViewAssignedHalls;
+  final VoidCallback? onTap;
 
   const CustomFacultyCard({
     super.key,
@@ -24,11 +25,13 @@ class CustomFacultyCard extends StatefulWidget {
     required this.assignedHallsCount,
     required this.onViewPrimaryHalls,
     required this.onViewAssignedHalls,
+    this.onTap,
   });
 
   @override
   State<CustomFacultyCard> createState() => _CustomFacultyCardState();
 }
+
 
 class _CustomFacultyCardState extends State<CustomFacultyCard>
     with SingleTickerProviderStateMixin {
@@ -59,66 +62,73 @@ class _CustomFacultyCardState extends State<CustomFacultyCard>
           child: Column(
             children: [
               Expanded(
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 12.h),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            padding: EdgeInsets.all(12.h),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF12527F).withOpacity(0.08),
-                              borderRadius: BorderRadius.circular(16.r),
-                            ),
-                            child: SvgPicture.asset(
-                              'assets/icons/college.svg',
-                              height: 26.h,
-                              colorFilter: const ColorFilter.mode(
-                                Color(0xFF12527F),
-                                BlendMode.srcIn,
+                child: InkWell(
+                  onTap: widget.onTap,
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(24.r),
+                    topRight: Radius.circular(24.r),
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 12.h),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              padding: EdgeInsets.all(12.h),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF12527F).withOpacity(0.08),
+                                borderRadius: BorderRadius.circular(16.r),
+                              ),
+                              child: SvgPicture.asset(
+                                'assets/icons/college.svg',
+                                height: 26.h,
+                                colorFilter: const ColorFilter.mode(
+                                  Color(0xFF12527F),
+                                  BlendMode.srcIn,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                      12.h.ph,
-                      Text(
-                        widget.name,
-                        style: GoogleFonts.cairo(
-                          fontSize: 18.sp,
-                          fontWeight: FontWeight.bold,
-                          color: const Color(0xFF1E293B),
-                          height: 1.3,
+                          ],
                         ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      8.h.ph,
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.business_rounded,
-                            size: 16.sp,
-                            color: Colors.grey.shade500,
+                        12.h.ph,
+                        Text(
+                          widget.name,
+                          style: GoogleFonts.cairo(
+                            fontSize: 18.sp,
+                            fontWeight: FontWeight.bold,
+                            color: const Color(0xFF1E293B),
+                            height: 1.3,
                           ),
-                          8.w.pw,
-                          Expanded(
-                            child: Text(
-                              widget.buildingName,
-                              style: GoogleFonts.cairo(
-                                fontSize: 13.sp,
-                                color: Colors.grey.shade600,
-                                fontWeight: FontWeight.w500,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        8.h.ph,
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.business_rounded,
+                              size: 16.sp,
+                              color: Colors.grey.shade500,
                             ),
-                          ),
-                        ],
-                      ),
-                    ],
+                            8.w.pw,
+                            Expanded(
+                              child: Text(
+                                widget.buildingName,
+                                style: GoogleFonts.cairo(
+                                  fontSize: 13.sp,
+                                  color: Colors.grey.shade600,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

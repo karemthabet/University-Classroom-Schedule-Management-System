@@ -3,6 +3,7 @@ import 'package:whatsapp/core/widgets/header.dart';
 import 'package:whatsapp/core/widgets/sidebar.dart';
 import 'package:whatsapp/features/all_faculties/data/models/all_faculties_model/all_faculties_model.dart';
 import 'package:whatsapp/features/all_faculties/presentation/views/all_faculties_view.dart';
+import 'package:whatsapp/features/all_faculties/presentation/views/faculty_detail_view.dart';
 import 'package:whatsapp/features/all_halls/presentation/views/all_halls_views.dart';
 import 'package:whatsapp/features/college_halls/presentation/views/assigned_college_halls_view.dart';
 import 'package:whatsapp/features/college_halls/presentation/views/primary_college_halls_view.dart';
@@ -10,9 +11,7 @@ import 'package:whatsapp/features/dashboard/presentation/screens/dashboard_scree
 import 'package:whatsapp/features/dashboard/presentation/screens/hall_occupancy_by_time_screen.dart';
 import 'package:whatsapp/features/faculty_admin/presentation/views/widgets/faculty_admin_body.dart';
 import 'package:whatsapp/features/hall_details/presentation/views/hall_details_view.dart';
-import 'package:whatsapp/features/requests/presentation/views/widgets/requests_view_body.dart';
 import 'package:whatsapp/features/requests/presentation/views/widgets/university_requests_container.dart';
-
 
 import '../home/presentation/views/widgets/home_admin_view_body.dart';
 
@@ -66,6 +65,15 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutUniversityAdmin> {
                 }
               });
             },
+            onViewFacultyDetail: (AllFacultiesModel faculty) {
+              setState(() {
+                _currentBody = FacultyDetailView(
+                  facultyId: faculty.id ?? 1,
+                  facultyName: faculty.name ?? 'Unknown Faculty',
+                  onBack: () => _updateBodyFromIndex(1),
+                );
+              });
+            },
           );
           break;
 
@@ -86,7 +94,6 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutUniversityAdmin> {
         case 4:
           _currentBody = const UniversityRequestsContainer();
           break;
-
 
         case 5:
           _restoreDashboard();
@@ -171,23 +178,24 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutUniversityAdmin> {
   void _showExitDialog(BuildContext context) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Exit App'),
-        content: const Text('Do you want to exit the application?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+      builder:
+          (context) => AlertDialog(
+            title: const Text('Exit App'),
+            content: const Text('Do you want to exit the application?'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Cancel'),
+              ),
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  // Exit app
+                },
+                child: const Text('Exit'),
+              ),
+            ],
           ),
-          TextButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-              // Exit app
-            },
-            child: const Text('Exit'),
-          ),
-        ],
-      ),
     );
   }
 }

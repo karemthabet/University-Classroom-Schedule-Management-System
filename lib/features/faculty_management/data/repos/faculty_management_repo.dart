@@ -19,6 +19,8 @@ abstract class FacultyManagementRepo {
 
   Future<Either<Failure, List<LevelModel>>> getLevels();
 
+  Future<Either<Failure, List<LevelModel>>> getLevelsByFacultyId({required int facultyId});
+
   Future<Either<Failure, List<SubjectModel>>> getCoursesByLevel({
     required int levelId,
   });
@@ -59,6 +61,8 @@ abstract class FacultyManagementRepo {
 
   Future<Either<Failure, List<DoctorModel>>> getInstructors();
 
+  Future<Either<Failure, List<DoctorModel>>> getInstructorsByFacultyId({required int facultyId});
+
   Future<Either<Failure, DoctorModel>> createInstructor({
     required String name,
     required int facultyId,
@@ -75,6 +79,8 @@ abstract class FacultyManagementRepo {
   });
 
   Future<Either<Failure, List<DepartmentModel>>> getDepartments();
+
+  Future<Either<Failure, List<DepartmentModel>>> getDepartmentsByFacultyId({required int facultyId});
 
   Future<Either<Failure, DepartmentModel>> createDepartment({
     required String name,

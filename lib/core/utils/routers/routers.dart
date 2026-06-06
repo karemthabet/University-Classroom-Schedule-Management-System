@@ -31,6 +31,7 @@ class Routers {
           builder: (_) => LevelDetailsView(
             level: args['level'] as LevelModel,
             cubit: args['cubit'] as FacultyManagementCubit,
+            isReadOnly: args['isReadOnly'] ?? false,
           ),
         );
       

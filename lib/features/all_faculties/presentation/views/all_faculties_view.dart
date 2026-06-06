@@ -10,9 +10,14 @@ import 'package:whatsapp/features/all_faculties/presentation/widgets/custom_facu
 import 'package:whatsapp/l10n/app_localizations.dart';
 
 class AllFacultiesView extends StatefulWidget {
-  const AllFacultiesView({super.key, this.onViewFaculty});
+  const AllFacultiesView({
+    super.key,
+    this.onViewFaculty,
+    this.onViewFacultyDetail,
+  });
 
   final Function(AllFacultiesModel faculty, bool isPrimary)? onViewFaculty;
+  final Function(AllFacultiesModel faculty)? onViewFacultyDetail;
 
   @override
   State<AllFacultiesView> createState() => _AllFacultiesViewState();
@@ -269,6 +274,11 @@ class _AllFacultiesViewState extends State<AllFacultiesView> {
                   AppLocalizations.of(context)!.noBuilding,
               halls: faculty.halls?.length ?? 0,
               name: faculty.name ?? AppLocalizations.of(context)!.noName,
+              onTap: () {
+                if (widget.onViewFacultyDetail != null) {
+                  widget.onViewFacultyDetail!(faculty);
+                }
+              },
               onViewPrimaryHalls: () {
                 if (widget.onViewFaculty != null) {
                   widget.onViewFaculty!(faculty, true);

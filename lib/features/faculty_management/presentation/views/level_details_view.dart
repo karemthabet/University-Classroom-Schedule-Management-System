@@ -13,25 +13,28 @@ import 'package:whatsapp/core/widgets/empty_state_widget.dart';
 class LevelDetailsView extends StatelessWidget {
   final LevelModel level;
   final FacultyManagementCubit cubit;
+  final bool isReadOnly;
 
   const LevelDetailsView({
     super.key,
     required this.level,
     required this.cubit,
+    this.isReadOnly = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider.value(
       value: cubit,
-      child: LevelDetailsBody(levelId: level.id),
+      child: LevelDetailsBody(levelId: level.id, isReadOnly: isReadOnly),
     );
   }
 }
 
 class LevelDetailsBody extends StatefulWidget {
   final int levelId;
-  const LevelDetailsBody({super.key, required this.levelId});
+  final bool isReadOnly;
+  const LevelDetailsBody({super.key, required this.levelId, this.isReadOnly = false});
 
   @override
   State<LevelDetailsBody> createState() => _LevelDetailsBodyState();
@@ -177,30 +180,31 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
             VerticalDivider(color: Colors.white.withOpacity(0.2), indent: 8.h, endIndent: 8.h, width: 48.w),
             _buildStatItem(Icons.grid_view_rounded, level.groups.length.toString(), l10n.groups),
             const Spacer(),
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                ElevatedButton.icon(
-                  onPressed: () => _selectedTab == 0 
-                    ? _showAddSubjectDialog(context, widget.levelId) 
-                    : _showAddGroupDialog(context, widget.levelId, level.groups),
-                  icon: const Icon(Icons.add_rounded, size: 20),
-                  label: Text(_selectedTab == 0 ? l10n.addSubject : l10n.addGroups, 
-                    style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: AppColors.primaryBlue,
-                    padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 14.h),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
-                    elevation: 0,
+            if (!widget.isReadOnly)
+              Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  ElevatedButton.icon(
+                    onPressed: () => _selectedTab == 0 
+                      ? _showAddSubjectDialog(context, widget.levelId) 
+                      : _showAddGroupDialog(context, widget.levelId, level.groups),
+                    icon: const Icon(Icons.add_rounded, size: 20),
+                    label: Text(_selectedTab == 0 ? l10n.addSubject : l10n.addGroups, 
+                      style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: AppColors.primaryBlue,
+                      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 14.h),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+                      elevation: 0,
+                    ),
                   ),
-                ),
-                8.h.ph,
-                Text(l10n.latestAvailableResources, 
-                  style: GoogleFonts.cairo(color: Colors.white.withOpacity(0.7), fontSize: 11.sp)),
-              ],
-            ),
+                  8.h.ph,
+                  Text(l10n.latestAvailableResources, 
+                    style: GoogleFonts.cairo(color: Colors.white.withOpacity(0.7), fontSize: 11.sp)),
+                ],
+              ),
           ],
         ),
       ),
@@ -337,10 +341,11 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
                     ],
                   ),
                 ),
-                _buildQuickActions(
-                  onEdit: () => _showEditSubjectDialog(context, widget.levelId, subject),
-                  onDelete: () => _showDeleteSubjectConfirmation(context, subject),
-                ),
+                if (!widget.isReadOnly)
+                  _buildQuickActions(
+                    onEdit: () => _showEditSubjectDialog(context, widget.levelId, subject),
+                    onDelete: () => _showDeleteSubjectConfirmation(context, subject),
+                  ),
               ],
             ),
           ),
@@ -380,16 +385,17 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
           ),
           child: Stack(
             children: [
-              Positioned(
-                top: 5,
-                right: 5,
-                child: Row(
-                  children: [
-                    _buildSmallActionBtn(Icons.edit_outlined, Colors.blue[600]!, () => _showEditGroupDialog(context, widget.levelId, group)),
-                    _buildSmallActionBtn(Icons.delete_outline_rounded, Colors.red[400]!, () => _showDeleteGroupConfirmation(context, group)),
-                  ],
+              if (!widget.isReadOnly)
+                Positioned(
+                  top: 5,
+                  right: 5,
+                  child: Row(
+                    children: [
+                      _buildSmallActionBtn(Icons.edit_outlined, Colors.blue[600]!, () => _showEditGroupDialog(context, widget.levelId, group)),
+                      _buildSmallActionBtn(Icons.delete_outline_rounded, Colors.red[400]!, () => _showDeleteGroupConfirmation(context, group)),
+                    ],
+                  ),
                 ),
-              ),
               Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,

@@ -20,11 +20,13 @@ class CustomHallGridPrimaryCard extends StatefulWidget {
     required this.hallInfo,
     this.onTap,
     this.facultyId,
+    this.isReadOnly = false,
   });
 
   final HallInfo hallInfo;
   final VoidCallback? onTap;
   final int? facultyId;
+  final bool isReadOnly;
 
   @override
   State<CustomHallGridPrimaryCard> createState() => _CustomHallGridCardState();
@@ -428,27 +430,29 @@ class _CustomHallGridCardState extends State<CustomHallGridPrimaryCard> {
                       8.h.ph,
 
                       // Edit & Delete Row
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _buildActionButton(
-                              icon: Icons.edit_rounded,
-                              label: AppLocalizations.of(context)!.edit,
-                              color: const Color(0xFF3B82F6),
-                              onPressed: _showEditDialog,
+                      if (!widget.isReadOnly) ...[
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _buildActionButton(
+                                icon: Icons.edit_rounded,
+                                label: AppLocalizations.of(context)!.edit,
+                                color: const Color(0xFF3B82F6),
+                                onPressed: _showEditDialog,
+                              ),
                             ),
-                          ),
-                          8.w.pw,
-                          Expanded(
-                            child: _buildActionButton(
-                              icon: Icons.delete_rounded,
-                              label: AppLocalizations.of(context)!.delete,
-                              color: const Color(0xFFEF4444),
-                              onPressed: _showDeleteConfirmation,
+                            8.w.pw,
+                            Expanded(
+                              child: _buildActionButton(
+                                icon: Icons.delete_rounded,
+                                label: AppLocalizations.of(context)!.delete,
+                                color: const Color(0xFFEF4444),
+                                onPressed: _showDeleteConfirmation,
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 ),

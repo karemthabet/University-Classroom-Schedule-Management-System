@@ -79,6 +79,20 @@ class FacultyManagementRepoImpl implements FacultyManagementRepo {
   }
 
   @override
+  Future<Either<Failure, List<LevelModel>>> getLevelsByFacultyId({required int facultyId}) async {
+    try {
+      final response = await apiService.get(ApiPaths.getLevelsByFacultyId, queryParameters: {'facultyId': facultyId});
+      final List<LevelModel> levels = (response as List)
+          .map((e) => LevelModel.fromJson(e))
+          .toList();
+      return Right(levels);
+    } catch (e) {
+      if (e is Failure) return Left(e);
+      return Left(ServerFailure(errMessage: e.toString()));
+    }
+  }
+
+  @override
   Future<Either<Failure, List<SubjectModel>>> getCoursesByLevel({
     required int levelId,
   }) async {
@@ -241,6 +255,20 @@ class FacultyManagementRepoImpl implements FacultyManagementRepo {
   }
 
   @override
+  Future<Either<Failure, List<DoctorModel>>> getInstructorsByFacultyId({required int facultyId}) async {
+    try {
+      final response = await apiService.get(ApiPaths.getInstructorsByFaculty, queryParameters: {'facultyId': facultyId});
+      final List<DoctorModel> instructors = (response as List)
+          .map((e) => DoctorModel.fromJson(e))
+          .toList();
+      return Right(instructors);
+    } catch (e) {
+      if (e is Failure) return Left(e);
+      return Left(ServerFailure(errMessage: e.toString()));
+    }
+  }
+
+  @override
   Future<Either<Failure, DoctorModel>> createInstructor({
     required String name,
     required int facultyId,
@@ -300,6 +328,20 @@ class FacultyManagementRepoImpl implements FacultyManagementRepo {
   Future<Either<Failure, List<DepartmentModel>>> getDepartments() async {
     try {
       final response = await apiService.get(ApiPaths.getDepartmentsByFaculty);
+      final List<DepartmentModel> departments = (response as List)
+          .map((e) => DepartmentModel.fromJson(e))
+          .toList();
+      return Right(departments);
+    } catch (e) {
+      if (e is Failure) return Left(e);
+      return Left(ServerFailure(errMessage: e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<DepartmentModel>>> getDepartmentsByFacultyId({required int facultyId}) async {
+    try {
+      final response = await apiService.get(ApiPaths.getDepartmentsByFaculty, queryParameters: {'facultyId': facultyId});
       final List<DepartmentModel> departments = (response as List)
           .map((e) => DepartmentModel.fromJson(e))
           .toList();

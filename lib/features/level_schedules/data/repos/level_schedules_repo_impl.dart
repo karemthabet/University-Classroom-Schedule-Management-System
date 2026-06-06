@@ -70,9 +70,43 @@ class LevelSchedulesRepoImpl implements LevelSchedulesRepo {
   }
 
   @override
+  Future<Either<Failure, List<LevelReservationModel>>> getMidtermSchedulesByFacultyId(int facultyId) async {
+    try {
+      final response = await apiService.get('api/ExamSchedules/GetMidExamSchedule', queryParameters: {'facultyId': facultyId});
+      if (response is List) {
+        final List<LevelReservationModel> reservations = response
+            .map((e) => _mapExamToReservation(ExamScheduleModel.fromJson(e)))
+            .toList();
+        return Right(reservations);
+      }
+      return const Right([]);
+    } catch (e) {
+      if (e is Failure) return Left(e);
+      return Left(ServerFailure(errMessage: e.toString()));
+    }
+  }
+
+  @override
   Future<Either<Failure, List<LevelReservationModel>>> getFinalSchedules() async {
     try {
       final response = await apiService.get('api/ExamSchedules/GetFinalExamSchedule');
+      if (response is List) {
+        final List<LevelReservationModel> reservations = response
+            .map((e) => _mapExamToReservation(ExamScheduleModel.fromJson(e)))
+            .toList();
+        return Right(reservations);
+      }
+      return const Right([]);
+    } catch (e) {
+      if (e is Failure) return Left(e);
+      return Left(ServerFailure(errMessage: e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<LevelReservationModel>>> getFinalSchedulesByFacultyId(int facultyId) async {
+    try {
+      final response = await apiService.get('api/ExamSchedules/GetFinalExamSchedule', queryParameters: {'facultyId': facultyId});
       if (response is List) {
         final List<LevelReservationModel> reservations = response
             .map((e) => _mapExamToReservation(ExamScheduleModel.fromJson(e)))

@@ -3,10 +3,21 @@ import 'package:whatsapp/features/staff_schedules/presentation/views/widgets/sta
 
 class StaffSchedulesView extends StatelessWidget {
   final String? initialSearchQuery;
-  const StaffSchedulesView({super.key, this.initialSearchQuery});
+  final int? facultyId;
+  final bool hideHeader;
+  const StaffSchedulesView({
+    super.key,
+    this.initialSearchQuery,
+    this.facultyId,
+    this.hideHeader = false,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return StaffSchedulesBody(initialSearchQuery: initialSearchQuery);
+    return StaffSchedulesBody(
+      initialSearchQuery: initialSearchQuery,
+      facultyId: facultyId,
+      hideHeader: hideHeader,
+    );
   }
 }

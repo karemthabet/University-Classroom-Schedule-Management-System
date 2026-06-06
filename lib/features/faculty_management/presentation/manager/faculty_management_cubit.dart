@@ -15,9 +15,12 @@ class FacultyManagementCubit extends Cubit<FacultyManagementState> {
     emit(state.copyWith(isLoading: true, errorMessage: null, successMessage: null));
     final result = await facultyManagementRepo.getLevels();
 
-    result.fold(
-      (failure) => emit(state.copyWith(isLoading: false, errorMessage: failure.errMessage, levels: [])),
-      (levels) => emit(state.copyWith(isLoading: false, levels: levels)),
+    await result.fold(
+      (failure) async => emit(state.copyWith(isLoading: false, errorMessage: failure.errMessage, levels: [])),
+      (levels) async {
+        final hydratedLevels = await _attachSubjectsToLevels(levels);
+        emit(state.copyWith(isLoading: false, levels: hydratedLevels));
+      },
     );
   }
 
@@ -25,11 +28,26 @@ class FacultyManagementCubit extends Cubit<FacultyManagementState> {
     emit(state.copyWith(isLoading: true, errorMessage: null, successMessage: null));
     final result = await facultyManagementRepo.getLevelsByFacultyId(facultyId: facultyId);
 
-    result.fold(
-      (failure) => emit(state.copyWith(isLoading: false, errorMessage: failure.errMessage, levels: [])),
-      (levels) => emit(state.copyWith(isLoading: false, levels: levels)),
+    await result.fold(
+      (failure) async => emit(state.copyWith(isLoading: false, errorMessage: failure.errMessage, levels: [])),
+      (levels) async {
+        final hydratedLevels = await _attachSubjectsToLevels(levels);
+        emit(state.copyWith(isLoading: false, levels: hydratedLevels));
+      },
     );
   }
+
+  Future<List<LevelModel>> _attachSubjectsToLevels(List<LevelModel> levels) async {
+    final hydratedLevels = await Future.wait(levels.map((level) async {
+      final result = await facultyManagementRepo.getCoursesByLevel(levelId: level.id);
+      return result.fold(
+        (_) => level,
+        (subjects) => level.copyWith(subjects: subjects),
+      );
+    }));
+    return hydratedLevels;
+  }
+
   Future<void> addLevel(String name, int facultyId) async {
     emit(state.copyWith(isLoading: true));
     final result = await facultyManagementRepo.createLevel(

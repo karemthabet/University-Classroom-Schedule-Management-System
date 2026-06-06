@@ -44,9 +44,9 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
   static const double _dayColWidth = 70.0;
   static const double _groupColWidth = 80.0;
   static const double _hierarchyWidth = _dayColWidth + _groupColWidth;
-  static const double _slotWidth = 140.0;
+  static const double _slotWidth = 180.0;
   static const double _headerHeight = 50.0;
-  static const double _rowHeight = 70.0;
+  static const double _rowHeight = 112.0;
 
   final List<Map<String, dynamic>> _fixedTimeSlots = [
     {'id': 1, 'label': '1', 'time': '08:45 - 09:35', 'startTimeText': '08:45:00'},
@@ -930,103 +930,152 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     final primaryColor = isLecture ? const Color(0xFF10B981) : const Color(0xFF64748B);
     final bgColor = isLecture ? const Color(0xFFECFDF5) : const Color(0xFFF8FAFC);
 
-    return Container(
-      margin: EdgeInsets.all(3.r),
-      padding: EdgeInsets.symmetric(horizontal: 6.r, vertical: 4.r),
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(10.r),
-        border: Border.all(color: primaryColor.withOpacity(0.2), width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: primaryColor.withOpacity(0.06),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Stack(
-        children: [
-          Positioned(
-            top: 0,
-            right: 0,
-            child: Container(
-              width: 3.r,
-              height: 16.r,
-              decoration: BoxDecoration(
-                color: primaryColor,
-                borderRadius: BorderRadius.circular(2.r),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final contentWidth = (constraints.maxWidth - 24.r).clamp(0.0, double.infinity).toDouble();
+
+        return Container(
+          margin: EdgeInsets.all(4.r),
+          padding: EdgeInsets.symmetric(horizontal: 7.r, vertical: 5.r),
+          decoration: BoxDecoration(
+            color: bgColor,
+            borderRadius: BorderRadius.circular(8.r),
+            border: Border.all(color: primaryColor.withOpacity(0.35), width: 1.2),
+            boxShadow: [
+              BoxShadow(
+                color: primaryColor.withOpacity(0.07),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
               ),
-            ),
-          ),
-          Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                r.subjectName,
-                style: GoogleFonts.cairo(
-                  fontSize: 10.sp,
-                  fontWeight: FontWeight.w800,
-                  color: const Color(0xFF1E293B),
-                  height: 1.1,
-                ),
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              2.h.ph,
-              Text(
-                r.instName,
-                style: GoogleFonts.cairo(
-                  fontSize: 9.sp,
-                  fontWeight: FontWeight.w600,
-                  color: const Color(0xFF64748B),
-                  height: 1.1,
-                ),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              Divider(height: 6.h, color: primaryColor.withOpacity(0.1)),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.location_on_rounded, size: 9.sp, color: primaryColor),
-                    4.w.pw,
-                    Text(
-                      r.hallName,
-                      style: GoogleFonts.poppins(
-                        fontSize: 10.sp,
-                        fontWeight: FontWeight.w700,
-                        color: primaryColor,
-                        height: 1.1,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                ),
-              ),
-              if (r.groupNames.isNotEmpty) ...[
-                4.h.ph,
-                Text(
-                  r.groupNames.toSet().join(' / '),
-                  style: GoogleFonts.poppins(
-                    fontSize: 8.sp,
-                    fontWeight: FontWeight.w600,
-                    color: const Color(0xFF94A3B8),
-                    height: 1.1,
-                  ),
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
             ],
           ),
-        ],
-      ),
+          clipBehavior: Clip.antiAlias,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Positioned.directional(
+                textDirection: Directionality.of(context),
+                top: 0,
+                end: 0,
+                child: Container(
+                  width: 4.r,
+                  height: 18.r,
+                  decoration: BoxDecoration(
+                    color: primaryColor,
+                    borderRadius: BorderRadius.circular(2.r),
+                  ),
+                ),
+              ),
+              Positioned.fill(
+                child: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.center,
+                    child: SizedBox(
+                      width: contentWidth,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            r.subjectName,
+                            style: GoogleFonts.cairo(
+                              fontSize: 10.sp,
+                              fontWeight: FontWeight.w900,
+                              color: const Color(0xFF1E293B),
+                              height: 1.1,
+                            ),
+                            textAlign: TextAlign.center,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          2.h.ph,
+                          Text(
+                            r.instName,
+                            style: GoogleFonts.cairo(
+                              fontSize: 8.sp,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF64748B),
+                              height: 1.1,
+                            ),
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          Divider(height: 8.h, color: primaryColor.withOpacity(0.14)),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.location_on_rounded, size: 9.sp, color: primaryColor),
+                              3.w.pw,
+                              Flexible(
+                                child: Text(
+                                  r.hallName,
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 9.sp,
+                                    fontWeight: FontWeight.w800,
+                                    color: primaryColor,
+                                    height: 1.1,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (r.registeredStudentsCount != null && r.registeredStudentsCount! > 0) ...[
+                            3.h.ph,
+                            Container(
+                              padding: EdgeInsets.symmetric(horizontal: 6.r, vertical: 1.r),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF0F9FF),
+                                borderRadius: BorderRadius.circular(6.r),
+                                border: Border.all(color: const Color(0xFF0EA5E9).withOpacity(0.2), width: 0.8),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.people_alt_rounded, size: 9.sp, color: const Color(0xFF0EA5E9)),
+                                  3.w.pw,
+                                  Text(
+                                    '${r.registeredStudentsCount}',
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 8.sp,
+                                      fontWeight: FontWeight.w800,
+                                      color: const Color(0xFF0369A1),
+                                      height: 1.1,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                          if (r.groupNames.isNotEmpty) ...[
+                            3.h.ph,
+                            Text(
+                              r.groupNames.toSet().join(' / '),
+                              style: GoogleFonts.poppins(
+                                fontSize: 8.sp,
+                                fontWeight: FontWeight.w700,
+                                color: const Color(0xFF94A3B8),
+                                height: 1.1,
+                              ),
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 

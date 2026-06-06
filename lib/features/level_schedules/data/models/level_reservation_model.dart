@@ -93,7 +93,17 @@ class LevelReservationModel {
       customDate: json['customDate'] as String?,
       customStartTime: json['customStartTime'] as String?,
       customEndTime: json['customEndTime'] as String?,
-      registeredStudentsCount: json['registeredStudentsCount'] as int?,
+      registeredStudentsCount: _parseStudentCount(json),
     );
+  }
+
+  static int? _parseStudentCount(Map<String, dynamic> json) {
+    // API may return either 'registeredStudentsCount' or 'numberOfStudents'
+    // and the value can be int or String
+    final raw = json['registeredStudentsCount'] ?? json['numberOfStudents'];
+    if (raw == null) return null;
+    if (raw is int) return raw;
+    if (raw is String) return int.tryParse(raw);
+    return null;
   }
 }

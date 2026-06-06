@@ -255,7 +255,7 @@ class FacultyStructureBody extends StatelessWidget {
             crossAxisCount: crossAxisCount,
             crossAxisSpacing: 20.w,
             mainAxisSpacing: 20.h,
-            mainAxisExtent: 240.h,
+            mainAxisExtent: 280.h,
           ),
           itemCount: levels.length,
           itemBuilder: (context, index) {
@@ -407,70 +407,104 @@ class _LevelCardState extends State<LevelCard> {
                 Padding(
                   padding: EdgeInsets.all(20.w),
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Container(
-                        width: 55.w,
-                        height: 55.w,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [AppColors.primaryBlue.withOpacity(0.1), AppColors.primaryBlue.withOpacity(0.05)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          borderRadius: BorderRadius.circular(18.r),
+                      // Top Section - Icon and Title
+                      SizedBox(
+                        height: 100.h,
+                        child: Column(
+                          children: [
+                            Container(
+                              width: 55.w,
+                              height: 55.w,
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [AppColors.primaryBlue.withOpacity(0.1), AppColors.primaryBlue.withOpacity(0.05)],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
+                                borderRadius: BorderRadius.circular(18.r),
+                              ),
+                              child: Icon(Icons.school_rounded, color: AppColors.primaryBlue, size: 28.sp),
+                            ),
+                            14.h.ph,
+                            Expanded(
+                              child: Text(
+                                widget.level.name,
+                                style: GoogleFonts.cairo(
+                                  fontSize: 16.sp, 
+                                  fontWeight: FontWeight.w800, 
+                                  color: const Color(0xFF1E293B),
+                                  height: 1.3,
+                                ),
+                                textAlign: TextAlign.center,
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
                         ),
-                        child: Icon(Icons.school_rounded, color: AppColors.primaryBlue, size: 28.sp),
                       ),
-                      18.h.ph,
-                      Text(
-                        widget.level.name,
-                        style: GoogleFonts.cairo(
-                          fontSize: 18.sp, 
-                          fontWeight: FontWeight.bold, 
-                          color: const Color(0xFF1E293B),
-                          height: 1.2,
-                        ),
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const Spacer(),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      
+                      // Bottom Section - Stats and Actions
+                      Column(
                         children: [
+                          // Subjects Count
                           Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                            width: double.infinity,
+                            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
                             decoration: BoxDecoration(
-                              color: Colors.grey[100],
-                              borderRadius: BorderRadius.circular(10.r),
+                              color: AppColors.primaryBlue.withOpacity(0.06),
+                              borderRadius: BorderRadius.circular(12.r),
+                              border: Border.all(
+                                color: AppColors.primaryBlue.withOpacity(0.15),
+                                width: 1,
+                              ),
                             ),
                             child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(Icons.book_rounded, size: 12.sp, color: Colors.grey[600]),
-                                4.w.pw,
+                                Icon(Icons.book_rounded, size: 14.sp, color: AppColors.primaryBlue),
+                                6.w.pw,
                                 Text(
-                                  '${widget.level.subjects.length}',
-                                  style: GoogleFonts.poppins(fontSize: 12.sp, fontWeight: FontWeight.bold, color: Colors.grey[700]),
+                                  '${widget.level.subjects.length} ${l10n.subjects.toLowerCase()}',
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 12.sp, 
+                                    fontWeight: FontWeight.w600, 
+                                    color: AppColors.primaryBlue,
+                                  ),
+                                  textAlign: TextAlign.center,
                                 ),
                               ],
                             ),
                           ),
-                          if (!widget.isReadOnly)
+                          if (!widget.isReadOnly) ...[
+                            12.h.ph,
+                            // Action Buttons
                             Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                _buildActionBtn(
-                                  icon: Icons.edit_note_rounded,
-                                  color: Colors.blue[600]!,
-                                  onTap: () => _showEditLevelDialog(context),
+                                Expanded(
+                                  child: _buildActionBtn(
+                                    icon: Icons.edit_note_rounded,
+                                    label: l10n.edit,
+                                    color: Colors.blue[600]!,
+                                    onTap: () => _showEditLevelDialog(context),
+                                  ),
                                 ),
                                 8.w.pw,
-                                _buildActionBtn(
-                                  icon: Icons.delete_outline_rounded,
-                                  color: Colors.red[400]!,
-                                  onTap: () => _showDeleteConfirmation(context),
+                                Expanded(
+                                  child: _buildActionBtn(
+                                    icon: Icons.delete_outline_rounded,
+                                    label: l10n.delete,
+                                    color: Colors.red[400]!,
+                                    onTap: () => _showDeleteConfirmation(context),
+                                  ),
                                 ),
                               ],
                             ),
+                          ],
                         ],
                       ),
                     ],
@@ -484,17 +518,32 @@ class _LevelCardState extends State<LevelCard> {
     );
   }
 
-  Widget _buildActionBtn({required IconData icon, required Color color, required VoidCallback onTap}) {
+  Widget _buildActionBtn({required IconData icon, required String label, required Color color, required VoidCallback onTap}) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(10.r),
       child: Container(
-        padding: EdgeInsets.all(8.w),
+        padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
         decoration: BoxDecoration(
           color: color.withOpacity(0.08),
           borderRadius: BorderRadius.circular(10.r),
+          border: Border.all(color: color.withOpacity(0.2), width: 1),
         ),
-        child: Icon(icon, color: color, size: 20.sp),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: color, size: 16.sp),
+            4.w.pw,
+            Text(
+              label,
+              style: GoogleFonts.cairo(
+                color: color,
+                fontSize: 11.sp,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

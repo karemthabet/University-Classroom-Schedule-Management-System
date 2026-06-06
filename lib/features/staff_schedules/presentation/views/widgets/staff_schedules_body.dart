@@ -651,6 +651,36 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
                       ],
                     ),
                   ),
+                  if (res.registeredStudentsCount != null && res.registeredStudentsCount! > 0) ...[
+                    2.h.ph,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Container(
+                        padding: EdgeInsets.symmetric(horizontal: 6.r, vertical: 2.r),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF0F9FF),
+                          borderRadius: BorderRadius.circular(6.r),
+                          border: Border.all(color: const Color(0xFF0EA5E9).withOpacity(0.2), width: 0.8),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.people_alt_rounded, size: 9.sp, color: const Color(0xFF0EA5E9)),
+                            3.w.pw,
+                            Text(
+                              '${res.registeredStudentsCount}',
+                              style: GoogleFonts.poppins(
+                                fontSize: 8.sp,
+                                fontWeight: FontWeight.w700,
+                                color: const Color(0xFF0369A1),
+                                height: 1.1,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                   if (res.groupNames.isNotEmpty) ...[
                     2.h.ph,
                     FittedBox(

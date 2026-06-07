@@ -283,8 +283,6 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               _buildLevelHeader(widget.title ?? l10n.examScheduleTable, key, l10n, levelId: 0),
-                              16.h.ph,
-                              _buildScheduleTypeLegend(l10n, includeExams: true),
                               24.h.ph,
                               widget.reservationType == 4
                                   ? _buildFinalExamTableWithScroll(reservationsToShow, localizedDays, l10n, tableKey: key)
@@ -1253,8 +1251,17 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
       width: totalWidth + 5.0,
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(color: Colors.black, width: 2.5),
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(color: const Color(0xFFE2E8F0), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
           Row(
@@ -1265,7 +1272,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                 height: headerHeight,
                 decoration: BoxDecoration(
                   color: const Color(0xFF1E293B),
-                  border: Border.all(color: Colors.black, width: 1.5),
+                  border: Border.all(color: Colors.white.withOpacity(0.12), width: 0.8),
                 ),
                 alignment: Alignment.center,
                 child: Column(
@@ -1295,7 +1302,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                   height: rowHeight,
                   decoration: BoxDecoration(
                     color: const Color(0xFFF8FAFC),
-                    border: Border.all(color: Colors.black, width: 1.5),
+                    border: Border.all(color: const Color(0xFFE2E8F0), width: 0.8),
                   ),
                   child: Center(
                     child: Container(
@@ -1322,7 +1329,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                     height: rowHeight,
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      border: Border.all(color: Colors.black, width: 1.5),
+                      border: Border.all(color: const Color(0xFFE2E8F0), width: 0.8),
                     ),
                     alignment: Alignment.center,
                     child: resList.isEmpty ? null : _buildExamCardContent(resList),
@@ -1518,8 +1525,17 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
       width: totalWidth + 5.0,
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(color: Colors.black, width: 2.5),
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(color: const Color(0xFFE2E8F0), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
           // ================== HEADER ROW (RTL: Corner Header on Right) ==================
@@ -1534,7 +1550,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                 height: headerHeight,
                 decoration: BoxDecoration(
                   color: const Color(0xFF1E293B),
-                  border: Border.all(color: Colors.black, width: 1.5),
+                  border: Border.all(color: Colors.white.withOpacity(0.12), width: 0.8),
                 ),
                 alignment: Alignment.center,
                 child: Column(
@@ -1566,7 +1582,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                   height: rowHeight,
                   decoration: BoxDecoration(
                     color: const Color(0xFFF8FAFC),
-                    border: Border.all(color: Colors.black, width: 1.5),
+                    border: Border.all(color: const Color(0xFFE2E8F0), width: 0.8),
                   ),
                   child: Center(
                     child: Container(
@@ -1606,7 +1622,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                     height: rowHeight,
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      border: Border.all(color: Colors.black, width: 1.5),
+                      border: Border.all(color: const Color(0xFFE2E8F0), width: 0.8),
                     ),
                     alignment: Alignment.center,
                     child: resList.isEmpty ? null : _buildExamCardContent(resList),
@@ -1626,7 +1642,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
       height: h,
       decoration: BoxDecoration(
         color: const Color(0xFF1E293B),
-        border: Border.all(color: Colors.black, width: 1.5),
+        border: Border.all(color: Colors.white.withOpacity(0.12), width: 0.8),
       ),
       alignment: Alignment.center,
       child: Text(
@@ -1647,7 +1663,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
       height: h,
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(color: Colors.black, width: 1),
+        border: Border.all(color: const Color(0xFFE2E8F0), width: 0.8),
       ),
       alignment: Alignment.center,
       child: RotatedBox(

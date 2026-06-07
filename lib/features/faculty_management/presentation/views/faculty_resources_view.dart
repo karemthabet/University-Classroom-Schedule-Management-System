@@ -12,9 +12,10 @@ import 'package:whatsapp/features/faculty_management/presentation/manager/facult
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/l10n/app_localizations.dart';
 import 'package:whatsapp/core/widgets/empty_state_widget.dart';
+import 'package:whatsapp/features/staff_schedules/presentation/views/doctor_schedule_view.dart';
 
 class FacultyResourcesView extends StatelessWidget {
-  final Function(String)? onDoctorTap;
+  final Function(DoctorModel)? onDoctorTap;
   final int? facultyId;
   final bool isReadOnly;
   final bool hideHeader;
@@ -42,7 +43,7 @@ class FacultyResourcesView extends StatelessWidget {
 }
 
 class FacultyResourcesBody extends StatefulWidget {
-  final Function(String)? onDoctorTap;
+  final Function(DoctorModel)? onDoctorTap;
   final int? facultyId;
   final bool isReadOnly;
   final bool hideHeader;
@@ -444,7 +445,21 @@ class _FacultyResourcesBodyState extends State<FacultyResourcesBody> {
             return MemberCard(
               name: doctor.name,
               department: doctor.department,
-              onTap: () => widget.onDoctorTap?.call(doctor.name),
+              onTap: () {
+                if (widget.onDoctorTap != null) {
+                  widget.onDoctorTap!.call(doctor);
+                } else {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => DoctorScheduleView(
+                        instructorId: doctor.id,
+                        instructorName: doctor.name,
+                      ),
+                    ),
+                  );
+                }
+              },
               onEdit: () => _showEditDoctorDialog(context, doctor, state.departments),
               onDelete: () => _showDeleteMemberConfirmation(context, doctor),
               isReadOnly: widget.isReadOnly,

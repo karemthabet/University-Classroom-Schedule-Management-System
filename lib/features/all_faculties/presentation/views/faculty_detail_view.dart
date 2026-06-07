@@ -10,6 +10,8 @@ import 'package:whatsapp/features/faculty_management/presentation/views/faculty_
 import 'package:whatsapp/features/level_schedules/presentation/manager/level_schedules_cubit.dart';
 import 'package:whatsapp/features/level_schedules/presentation/views/widgets/level_schedules_body.dart';
 import 'package:whatsapp/features/staff_schedules/presentation/views/staff_schedules_view.dart';
+import 'package:whatsapp/features/faculty_management/data/models/faculty_structure_models.dart';
+import 'package:whatsapp/features/staff_schedules/presentation/views/doctor_schedule_view.dart';
 import 'package:whatsapp/l10n/app_localizations.dart';
 
 class FacultyDetailView extends StatefulWidget {
@@ -217,7 +219,7 @@ class _FacultyDetailViewState extends State<FacultyDetailView>
         tabAlignment: TabAlignment.start,
         tabs: [
           _buildTab(Icons.calendar_month_rounded, loc.levelSchedules),
-          _buildTab(Icons.person_rounded, loc.staffSchedules),
+          //_buildTab(Icons.person_rounded, loc.staffSchedules),
           _buildTab(Icons.quiz_rounded, loc.midtermSchedule),
           _buildTab(Icons.school_rounded, loc.finalSchedule),
           _buildTab(Icons.people_rounded, '${loc.doctors} & ${loc.departments}'),
@@ -248,7 +250,7 @@ class _FacultyDetailViewState extends State<FacultyDetailView>
         _buildLevelSchedulesTab(),
 
         // Tab 2: Staff Schedules
-        _buildStaffSchedulesTab(),
+       // _buildStaffSchedulesTab(),
 
         // Tab 3: Midterm Schedules
         _buildMidtermSchedulesTab(),
@@ -321,6 +323,17 @@ class _FacultyDetailViewState extends State<FacultyDetailView>
       facultyId: widget.facultyId,
       isReadOnly: true,
       hideHeader: true,
+      onDoctorTap: (doctor) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => DoctorScheduleView(
+              instructorId: doctor.id,
+              instructorName: doctor.name,
+            ),
+          ),
+        );
+      },
     );
   }
 

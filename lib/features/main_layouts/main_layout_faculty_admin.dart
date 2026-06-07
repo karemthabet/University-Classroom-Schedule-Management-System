@@ -23,6 +23,8 @@ import 'package:whatsapp/core/widgets/custom_language_switcher.dart';
 import 'package:whatsapp/l10n/app_localizations.dart';
 import 'package:whatsapp/features/faculty_management/presentation/views/faculty_structure_view.dart';
 import 'package:whatsapp/features/faculty_management/presentation/views/faculty_resources_view.dart';
+import 'package:whatsapp/features/faculty_management/data/models/faculty_structure_models.dart';
+import 'package:whatsapp/features/staff_schedules/presentation/views/doctor_schedule_view.dart';
 import 'package:whatsapp/features/level_schedules/presentation/views/level_schedules_view.dart';
 
 
@@ -66,11 +68,16 @@ class _MainLayoutUniversityAdminState extends State<MainLayoutFacultyAdmin> {
           case 7: _currentBody = const FacultyStructureView(); break;
           case 8:
             _currentBody = FacultyResourcesView(
-              onDoctorTap: (doctorName) {
-                setState(() {
-                  _initialStaffSearchQuery = doctorName;
-                  _updateBodyFromIndex(4);
-                });
+              onDoctorTap: (doctor) {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => DoctorScheduleView(
+                      instructorId: doctor.id,
+                      instructorName: doctor.name,
+                    ),
+                  ),
+                );
               },
             );
             break;

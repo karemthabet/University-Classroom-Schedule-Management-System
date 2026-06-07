@@ -41,6 +41,7 @@ class ApiPaths {
   static const String getReservationsByFacultyId = 'api/Reservation/GetReservationsByFacultyId';
   static const String getReservationsByLevelId = 'api/Reservation/GetReservationsByLevelId';
   static const String getAllGroupedByInstructor = 'api/Reservation/GetAllGroupedByInstructor';
+  static const String getReservationsByInstructorId = 'api/Reservation/GetReservationsByInstructorId';
 }
 
 class ApiEndpoints {

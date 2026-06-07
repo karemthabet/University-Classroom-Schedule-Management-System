@@ -488,14 +488,12 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
   }
 
   Widget _buildLegend() {
-    final types = _reservations.map((r) => r.reservationType).toSet().toList()
-      ..sort();
-    final visibleTypes = types.isEmpty ? [0, 1] : types;
+    final types = List.generate(7, (index) => index);
 
     return Wrap(
       spacing: 14.w,
       runSpacing: 10.h,
-      children: visibleTypes
+      children: types
           .map((type) => _legendItem(
                 _reservationTypeColor(type),
                 _reservationTypeLabel(type),
@@ -627,68 +625,97 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
         ? Colors.white
         : _reservationTypeBackground(reservation.reservationType);
 
+    final textDir = Directionality.of(context);
+
     return Container(
       width: width,
-      height: 180.h,
-      padding: EdgeInsets.all(8.r),
+      height: 195.h,
+      padding: EdgeInsets.all(5.r),
       decoration: const BoxDecoration(
         border: Border(right: BorderSide(color: Color(0xFFF1F5F9))),
       ),
       child: reservation != null
           ? Container(
-              padding: EdgeInsets.all(12.r),
+              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
               decoration: BoxDecoration(
                 color: typeBackground,
-                borderRadius: BorderRadius.circular(16.r),
+                borderRadius: BorderRadius.circular(14.r),
                 border: Border.all(
-                  color: typeColor.withOpacity(0.3),
-                  width: 1.5,
+                  color: typeColor.withOpacity(0.25),
+                  width: 1.2,
                 ),
+                boxShadow: [
+                  BoxShadow(
+                    color: typeColor.withOpacity(0.04),
+                    blurRadius: 4,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
+              child: Stack(
                 children: [
-                  Row(
+                  Positioned.directional(
+                    textDirection: textDir,
+                    top: 0,
+                    end: 0,
+                    child: Container(
+                      width: 3.r,
+                      height: 14.r,
+                      decoration: BoxDecoration(
+                        color: typeColor,
+                        borderRadius: BorderRadius.circular(2.r),
+                      ),
+                    ),
+                  ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Container(
-                        padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-                        decoration: BoxDecoration(
-                          color: typeColor,
-                          borderRadius: BorderRadius.circular(8.r),
-                        ),
-                        child: Text(
-                          _reservationTypeLabel(reservation.reservationType),
-                          style: GoogleFonts.cairo(
-                            fontSize: 10.sp,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
+                      Row(
+                        children: [
+                          Container(
+                            padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+                            decoration: BoxDecoration(
+                              color: typeColor.withOpacity(0.15),
+                              borderRadius: BorderRadius.circular(6.r),
+                            ),
+                            child: Text(
+                              _reservationTypeLabel(reservation.reservationType),
+                              style: GoogleFonts.cairo(
+                                fontSize: 9.sp,
+                                fontWeight: FontWeight.w800,
+                                color: typeColor,
+                                height: 1.1,
+                              ),
+                            ),
                           ),
+                          const Spacer(),
+                          if (reservation.status == 1)
+                            Icon(Icons.check_circle_rounded, color: const Color(0xFF10B981), size: 14.sp),
+                        ],
+                      ),
+                      4.h.ph,
+                      Flexible(
+                        child: Text(
+                          _reservationTitle(reservation),
+                          style: GoogleFonts.cairo(
+                            fontSize: 11.5.sp,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF1E293B),
+                            height: 1.15,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      const Spacer(),
-                      if (reservation.status == 1)
-                        const Icon(Icons.check_circle_rounded, color: Color(0xFF10B981), size: 16),
+                      4.h.ph,
+                      _cardInfoRow(Icons.person_rounded, reservation.instName),
+                      2.h.ph,
+                      _cardInfoRow(Icons.account_tree_rounded, reservation.departmentNames.join(', ')),
+                      2.h.ph,
+                      _cardInfoRow(Icons.groups_rounded, _reservationLevelGroupsText(reservation)),
                     ],
                   ),
-                  12.h.ph,
-                  Text(
-                    _reservationTitle(reservation),
-                    style: GoogleFonts.cairo(
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w800,
-                      color: const Color(0xFF1E293B),
-                      height: 1.2,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  8.h.ph,
-                  _cardInfoRow(Icons.person_rounded, reservation.instName),
-                  4.h.ph,
-                  _cardInfoRow(Icons.account_tree_rounded, reservation.departmentNames.join(', ')),
-                  4.h.ph,
-                  _cardInfoRow(Icons.groups_rounded, _reservationLevelGroupsText(reservation)),
                 ],
               ),
             )
@@ -709,15 +736,16 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
     if (text.isEmpty) return const SizedBox.shrink();
     return Row(
       children: [
-        Icon(icon, size: 12.sp, color: const Color(0xFF64748B)),
-        8.w.pw,
+        Icon(icon, size: 10.sp, color: const Color(0xFF64748B)),
+        6.w.pw,
         Expanded(
           child: Text(
             text,
             style: GoogleFonts.cairo(
-              fontSize: 11.sp,
+              fontSize: 9.5.sp,
               fontWeight: FontWeight.w600,
               color: const Color(0xFF475569),
+              height: 1.1,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -728,25 +756,24 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
   }
 
   String _reservationTypeLabel(int type) {
-    final l10n = AppLocalizations.of(context)!;
-    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
     switch (type) {
       case 0:
-        return l10n.lab;
+        return isAr ? 'معمل' : 'Lab';
       case 1:
-        return l10n.lecture;
+        return isAr ? 'محاضرة' : 'Lecture';
       case 2:
-        return isArabic ? 'إرشاد أكاديمي' : 'Academic Advising';
+        return isAr ? 'إرشاد أكاديمي' : 'Academic Advising';
       case 3:
-        return isArabic ? 'الجودة' : 'Quality';
+        return isAr ? 'جودة' : 'Quality';
       case 4:
-        return isArabic ? 'ساعات مكتبية' : 'Office Hours';
+        return isAr ? 'ساعات مكتبية' : 'Office Hours';
       case 5:
-        return isArabic ? 'حجز حر' : 'Free';
+        return isAr ? 'فارغ' : 'Free';
       case 6:
-        return isArabic ? 'أخرى' : 'Other';
+        return isAr ? 'آخر' : 'Other';
       default:
-        return l10n.type;
+        return isAr ? 'آخر' : 'Other';
     }
   }
 

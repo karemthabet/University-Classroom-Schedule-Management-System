@@ -39,7 +39,7 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
   static const double _dayColWidth = 80.0;
   static const double _slotWidth = 150.0;
   static const double _headerHeight = 60.0;
-  static const double _rowHeight = 100.0;
+  static const double _rowHeight = 125.0;
 
   GlobalKey _getOrTableKey(String name) {
     return _tableKeys.putIfAbsent(name, () => GlobalKey());
@@ -107,6 +107,28 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
               .where((i) => i.instructorName.toLowerCase().contains(q))
               .toList();
     });
+  }
+
+  String _getReservationTypeLabel(int? type, AppLocalizations l10n) {
+    final isAr = l10n.localeName == 'ar';
+    switch (type) {
+      case 0:
+        return isAr ? 'معمل' : 'Lab';
+      case 1:
+        return isAr ? 'محاضرة' : 'Lecture';
+      case 2:
+        return isAr ? 'إرشاد أكاديمي' : 'Academic Advising';
+      case 3:
+        return isAr ? 'جودة' : 'Quality';
+      case 4:
+        return isAr ? 'ساعات مكتبية' : 'Office Hours';
+      case 5:
+        return isAr ? 'فارغ' : 'Free';
+      case 6:
+        return isAr ? 'آخر' : 'Other';
+      default:
+        return isAr ? 'آخر' : 'Other';
+    }
   }
 
   @override
@@ -399,9 +421,15 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
   }
 
   Widget _buildScheduleTypeLegend(AppLocalizations l10n) {
+    final isAr = l10n.localeName == 'ar';
     final items = [
-      MapEntry(_reservationTypeColor(0), l10n.lecture),
-      MapEntry(_reservationTypeColor(1), l10n.section),
+      MapEntry(_reservationTypeColor(0), isAr ? 'معمل' : 'Lab'),
+      MapEntry(_reservationTypeColor(1), isAr ? 'محاضرة' : 'Lecture'),
+      MapEntry(_reservationTypeColor(2), isAr ? 'إرشاد أكاديمي' : 'Academic Advising'),
+      MapEntry(_reservationTypeColor(3), isAr ? 'جودة' : 'Quality'),
+      MapEntry(_reservationTypeColor(4), isAr ? 'ساعات مكتبية' : 'Office Hours'),
+      MapEntry(_reservationTypeColor(5), isAr ? 'فارغ' : 'Free'),
+      MapEntry(_reservationTypeColor(6), isAr ? 'آخر' : 'Other'),
     ];
 
     return Wrap(
@@ -577,6 +605,8 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
     final Map<int, LevelReservationModel> unique = {};
     for (final r in reservations) { unique[r.id] = r; }
 
+    final l10n = AppLocalizations.of(context)!;
+
     return unique.values.map((res) {
       int startIdx = 0;
       if (res.timeSlots.isNotEmpty) {
@@ -647,6 +677,23 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 6.r, vertical: 2.r),
+                    decoration: BoxDecoration(
+                      color: primaryColor.withOpacity(0.12),
+                      borderRadius: BorderRadius.circular(6.r),
+                    ),
+                    child: Text(
+                      _getReservationTypeLabel(res.reservationType, l10n),
+                      style: GoogleFonts.cairo(
+                        fontSize: 8.sp,
+                        fontWeight: FontWeight.w800,
+                        color: primaryColor,
+                        height: 1.1,
+                      ),
+                    ),
+                  ),
+                  4.h.ph,
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
@@ -753,13 +800,19 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
   Color _reservationTypeColor(int? type) {
     switch (type) {
       case 0:
-        return const Color(0xFF10B981);
+        return const Color(0xFF0D9488); // Lab
       case 1:
-        return const Color(0xFF64748B);
+        return const Color(0xFF2563EB); // Lecture
+      case 2:
+        return const Color(0xFFD97706); // AcademicAdvising
       case 3:
-        return const Color(0xFFF59E0B);
+        return const Color(0xFF9333EA); // Quality
       case 4:
-        return const Color(0xFFE11D48);
+        return const Color(0xFF059669); // OfficeHours
+      case 5:
+        return const Color(0xFF475569); // Free
+      case 6:
+        return const Color(0xFFDB2777); // Other
       default:
         return const Color(0xFF3B82F6);
     }
@@ -768,13 +821,19 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
   Color _reservationTypeBackground(int? type) {
     switch (type) {
       case 0:
-        return const Color(0xFFECFDF5);
+        return const Color(0xFFF0FDFA);
       case 1:
-        return const Color(0xFFF8FAFC);
-      case 3:
+        return const Color(0xFFEFF6FF);
+      case 2:
         return const Color(0xFFFFFBEB);
+      case 3:
+        return const Color(0xFFFAF5FF);
       case 4:
-        return const Color(0xFFFFF1F2);
+        return const Color(0xFFECFDF5);
+      case 5:
+        return const Color(0xFFF8FAFC);
+      case 6:
+        return const Color(0xFFFDF2F8);
       default:
         return const Color(0xFFEFF6FF);
     }

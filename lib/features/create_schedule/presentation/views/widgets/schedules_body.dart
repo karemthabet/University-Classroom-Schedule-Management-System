@@ -479,16 +479,16 @@ class _SchedulesBodyState extends State<SchedulesBody> {
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: reservations.map((reservation) {
+          final typeColor = _reservationTypeColor(reservation.reservationType);
+          final typeBg = _reservationTypeBackground(reservation.reservationType);
           return Padding(
             padding: const EdgeInsets.only(bottom: 6),
             child: Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: reservation.reservationType == 0
-                    ? const Color(0xFFA3E635) // Lecture
-                    : const Color(0xFFE2E8F0), // Section
+                color: typeBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.black12, width: 1),
+                border: Border.all(color: typeColor.withOpacity(0.3), width: 1.5),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -533,16 +533,15 @@ class _SchedulesBodyState extends State<SchedulesBody> {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.05),
+                          color: typeColor,
                           borderRadius: BorderRadius.circular(4),
-                          border: Border.all(color: Colors.black12),
                         ),
                         child: Text(
-                          reservation.reservationType == 0 ? 'Lec' : 'Sec',
+                          _reservationTypeLabel(context, reservation.reservationType),
                           style: GoogleFonts.inter(
                             fontSize: 9,
                             fontWeight: FontWeight.w900,
-                            color: Colors.black87,
+                            color: Colors.white,
                           ),
                         ),
                       ),
@@ -569,7 +568,7 @@ class _SchedulesBodyState extends State<SchedulesBody> {
                   if (reservation.instName.isNotEmpty) ...[
                     Row(
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.person_rounded,
                           color: Colors.black54,
                           size: 12,
@@ -597,7 +596,7 @@ class _SchedulesBodyState extends State<SchedulesBody> {
                       reservation.groupNames.isNotEmpty) ...[
                     Row(
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.groups_rounded,
                           color: Colors.black54,
                           size: 12,
@@ -624,7 +623,7 @@ class _SchedulesBodyState extends State<SchedulesBody> {
                   if (reservation.departmentNames.isNotEmpty) ...[
                     Row(
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.account_balance_rounded,
                           color: Colors.black54,
                           size: 12,
@@ -652,5 +651,70 @@ class _SchedulesBodyState extends State<SchedulesBody> {
         }).toList(),
       ),
     );
+  }
+
+  Color _reservationTypeColor(int type) {
+    switch (type) {
+      case 0:
+        return const Color(0xFF0D9488); // Lab (Teal)
+      case 1:
+        return const Color(0xFF2563EB); // Lecture (Blue)
+      case 2:
+        return const Color(0xFFEA580C); // AcademicAdvising (Orange)
+      case 3:
+        return const Color(0xFFC026D3); // Quality / Midterm (Fuchsia)
+      case 4:
+        return const Color(0xFF16A34A); // OfficeHours / Final (Green)
+      case 5:
+        return const Color(0xFF64748B); // Free (Slate/Gray)
+      case 6:
+        return const Color(0xFFBE123C); // Other (Rose)
+      default:
+        return const Color(0xFF3B82F6);
+    }
+  }
+
+  Color _reservationTypeBackground(int type) {
+    switch (type) {
+      case 0:
+        return const Color(0xFFF0FDFA);
+      case 1:
+        return const Color(0xFFEFF6FF);
+      case 2:
+        return const Color(0xFFFFF7ED);
+      case 3:
+        return const Color(0xFFFDF4FF);
+      case 4:
+        return const Color(0xFFF0FDF4);
+      case 5:
+        return const Color(0xFFF8FAFC);
+      case 6:
+        return const Color(0xFFFFF1F2);
+      default:
+        return const Color(0xFFEFF6FF);
+    }
+  }
+
+  String _reservationTypeLabel(BuildContext context, int type) {
+    final l10n = AppLocalizations.of(context)!;
+    final isAr = l10n.localeName == 'ar';
+    switch (type) {
+      case 0:
+        return isAr ? 'معمل' : 'Lab';
+      case 1:
+        return isAr ? 'محاضرة' : 'Lecture';
+      case 2:
+        return isAr ? 'إرشاد أكاديمي' : 'Academic Advising';
+      case 3:
+        return isAr ? 'جودة' : 'Quality';
+      case 4:
+        return isAr ? 'ساعات مكتبية' : 'Office Hours';
+      case 5:
+        return isAr ? 'فارغ' : 'Free';
+      case 6:
+        return isAr ? 'آخر' : 'Other';
+      default:
+        return isAr ? 'آخر' : 'Other';
+    }
   }
 }

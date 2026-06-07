@@ -800,19 +800,19 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
   Color _reservationTypeColor(int? type) {
     switch (type) {
       case 0:
-        return const Color(0xFF0D9488); // Lab
+        return const Color(0xFF0D9488); // Lab (Teal)
       case 1:
-        return const Color(0xFF2563EB); // Lecture
+        return const Color(0xFF2563EB); // Lecture (Blue)
       case 2:
-        return const Color(0xFFD97706); // AcademicAdvising
+        return const Color(0xFFEA580C); // AcademicAdvising (Orange)
       case 3:
-        return const Color(0xFF9333EA); // Quality
+        return const Color(0xFFC026D3); // Quality / Midterm (Fuchsia)
       case 4:
-        return const Color(0xFF059669); // OfficeHours
+        return const Color(0xFF16A34A); // OfficeHours / Final (Green)
       case 5:
-        return const Color(0xFF475569); // Free
+        return const Color(0xFF64748B); // Free (Slate/Gray)
       case 6:
-        return const Color(0xFFDB2777); // Other
+        return const Color(0xFFBE123C); // Other (Rose)
       default:
         return const Color(0xFF3B82F6);
     }
@@ -825,15 +825,15 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
       case 1:
         return const Color(0xFFEFF6FF);
       case 2:
-        return const Color(0xFFFFFBEB);
+        return const Color(0xFFFFF7ED);
       case 3:
-        return const Color(0xFFFAF5FF);
+        return const Color(0xFFFDF4FF);
       case 4:
-        return const Color(0xFFECFDF5);
+        return const Color(0xFFF0FDF4);
       case 5:
         return const Color(0xFFF8FAFC);
       case 6:
-        return const Color(0xFFFDF2F8);
+        return const Color(0xFFFFF1F2);
       default:
         return const Color(0xFFEFF6FF);
     }

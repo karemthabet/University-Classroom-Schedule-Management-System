@@ -257,7 +257,7 @@ class CreateScheduleCubit extends Cubit<CreateScheduleState> {
       reservationType == 0 || reservationType == 1;
 
   bool _requiresInstructorOnly(int reservationType) =>
-      reservationType == 2 || reservationType == 4;
+      reservationType == 2 || reservationType == 4 || reservationType == 3;
 
   String _getDayName(int id) {
     switch (id) {

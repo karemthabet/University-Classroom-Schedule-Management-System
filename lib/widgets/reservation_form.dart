@@ -45,15 +45,15 @@ class _ReservationFormState extends State<ReservationForm> {
     final t = reservationType;
     if (t == 0 || t == 1) {
       // Lab/Lecture -> keep academic fields
-    } else if (t == 2 || t == 4) {
-      // AcademicAdvising / OfficeHours
+    } else if (t == 2 || t == 4 || t == 3) {
+      // AcademicAdvising / OfficeHours / Quality
       courseId = null;
       levelId = null;
       groupIds = null;
       enrolledStudentsCount = null;
       // instructorId and departmentIds allowed
     } else {
-      // 3,5,6 -> Quality / Free / Other: clear all academic fields
+      // 5,6 -> Free / Other: clear all academic fields
       courseId = null;
       instructorId = null;
       levelId = null;
@@ -88,11 +88,11 @@ class _ReservationFormState extends State<ReservationForm> {
       payload['groupIds'] = normList(groupIds);
       payload['departmentIds'] = normList(departmentIds);
       payload['enrolledStudentsCount'] = normInt(enrolledStudentsCount);
-    } else if (reservationType == 2 || reservationType == 4) {
+    } else if (reservationType == 2 || reservationType == 4 || reservationType == 3) {
       payload['instructorId'] = normInt(instructorId);
       payload['departmentIds'] = normList(departmentIds);
     } else {
-      // 3,5,6 remain null for academic fields
+      // 5,6 remain null for academic fields
     }
 
     return payload;
@@ -218,7 +218,7 @@ class _ReservationFormState extends State<ReservationForm> {
                   keyboardType: TextInputType.number,
                   onSaved: (v) => enrolledStudentsCount = int.tryParse(v ?? ''),
                 ),
-              ] else if (reservationType == 2 || reservationType == 4) ...[
+              ] else if (reservationType == 2 || reservationType == 4 || reservationType == 3) ...[
                 TextFormField(
                   decoration:
                       const InputDecoration(labelText: 'instructorId (int)'),

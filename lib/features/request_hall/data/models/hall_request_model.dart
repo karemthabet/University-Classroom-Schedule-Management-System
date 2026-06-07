@@ -61,11 +61,11 @@ class HallRequestModel {
         addList('departmentIds', departmentIds);
         break;
       case 2:
+      case 3:
       case 4:
         addInt('instructorId', instructorId);
         addList('departmentIds', departmentIds);
         break;
-      case 3:
       case 5:
       case 6:
         break;

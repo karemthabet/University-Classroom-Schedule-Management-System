@@ -12,6 +12,7 @@ import 'package:whatsapp/features/hall_details/data/models/hall_info.dart';
 import 'package:whatsapp/features/request_hall/data/models/time_slot_model.dart';
 import 'package:whatsapp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
+import 'package:whatsapp/core/helper/pdf_helper.dart';
 
 class HallScheduleBody extends StatefulWidget {
   const HallScheduleBody({super.key, required this.hallInfo, this.isExamMode});
@@ -25,6 +26,7 @@ class HallScheduleBody extends StatefulWidget {
 
 class _HallScheduleBodyState extends State<HallScheduleBody> {
   late final ReservationService _reservationService;
+  final GlobalKey _tableKey = GlobalKey();
 
   List<ReservationModel> _reservations = [];
   List<ExamScheduleModel> _examSchedules = [];
@@ -239,6 +241,35 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
                                   ],
                                 ),
                                 const Spacer(),
+                                ElevatedButton.icon(
+                                  onPressed: () {
+                                    final caption = _isExamMode 
+                                        ? 'جدول امتحانات قاعة ${widget.hallInfo.hallNumber}' 
+                                        : 'جدول محاضرات قاعة ${widget.hallInfo.hallNumber}';
+                                    PdfHelper.generateAndOpenPdf(
+                                      context: context,
+                                      tableKey: _tableKey,
+                                      fileName: 'Schedule_Hall_${widget.hallInfo.hallNumber}.pdf',
+                                      tableCaption: caption,
+                                    );
+                                  },
+                                  icon: Icon(Icons.picture_as_pdf_rounded, size: 18.sp, color: Colors.white),
+                                  label: Text(
+                                    AppLocalizations.of(context)!.downloadPdf,
+                                    style: GoogleFonts.cairo(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 13.sp,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: const Color(0xFFE11D48),
+                                    padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+                                    elevation: 0,
+                                  ),
+                                ),
+                                12.w.pw,
                                 IconButton(
                                   onPressed: _loadData,
                                   icon: Icon(Icons.refresh_rounded, color: Colors.white, size: 28.sp),
@@ -304,7 +335,13 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: EdgeInsets.all(32.r),
-                    child: _isExamMode ? _buildExamScheduleList() : _buildScheduleTable(),
+                    child: RepaintBoundary(
+                      key: _tableKey,
+                      child: Container(
+                        color: const Color(0xFFF8FAFC),
+                        child: _isExamMode ? _buildExamScheduleList() : _buildScheduleTable(),
+                      ),
+                    ),
                   ),
                 ),
                 SliverToBoxAdapter(child: 40.h.ph),

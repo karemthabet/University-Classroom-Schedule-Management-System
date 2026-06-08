@@ -19,6 +19,8 @@ class PdfHelper {
   static Future<Uint8List?> _fetchNetworkImage(String url) async {
     try {
       final client = HttpClient();
+      // Bypass SSL certification checks for dynamic hosting subdomains
+      client.badCertificateCallback = (cert, host, port) => true;
       client.connectionTimeout = const Duration(seconds: 5);
       final request = await client.getUrl(Uri.parse(url));
       final response = await request.close();
@@ -167,17 +169,25 @@ class PdfHelper {
       final logoImage = pw.MemoryImage(logoBytes.buffer.asUint8List());
       final collegeName = GetStoragePrefs.read(AppConstants.facultyName) as String? ?? 'اسم الكلية';
 
-      // Load College Logo
-      final collegeLogoPath = GetStoragePrefs.read(AppConstants.facultyLogoUrl) as String? ?? '';
+      final role = GetStoragePrefs.getRole();
+      final isUniversityAdmin = role == 'UniversityAdmin';
+
+      // Load College Logo (Only if NOT University Admin)
       pw.MemoryImage? collegeLogoImage;
-      if (collegeLogoPath.isNotEmpty) {
-        String fullUrl = collegeLogoPath;
-        if (!fullUrl.startsWith('http')) {
-          fullUrl = 'https://hallsmanagmentsystem.runasp.net$collegeLogoPath';
-        }
-        final bytes = await _fetchNetworkImage(fullUrl);
-        if (bytes != null) {
-          collegeLogoImage = pw.MemoryImage(bytes);
+      if (!isUniversityAdmin) {
+        final collegeLogoPath = GetStoragePrefs.read(AppConstants.facultyLogoUrl) as String? ?? '';
+        if (collegeLogoPath.isNotEmpty) {
+          String fullUrl = collegeLogoPath;
+          if (!fullUrl.startsWith('http')) {
+            if (!fullUrl.startsWith('/')) {
+              fullUrl = '/$fullUrl';
+            }
+            fullUrl = 'https://hallsmanagmentsystem.runasp.net$fullUrl';
+          }
+          final bytes = await _fetchNetworkImage(fullUrl);
+          if (bytes != null) {
+            collegeLogoImage = pw.MemoryImage(bytes);
+          }
         }
       }
 
@@ -186,7 +196,7 @@ class PdfHelper {
       pdf.addPage(
         pw.Page(
           pageFormat: PdfPageFormat.a4.landscape,
-          margin: const pw.EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          margin: const pw.EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           build: (pw.Context context) {
             return pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.stretch,
@@ -197,8 +207,8 @@ class PdfHelper {
                   children: [
                     // Right side: University Logo
                     pw.Container(
-                      width: 55,
-                      height: 55,
+                      width: 50,
+                      height: 50,
                       child: pw.Image(logoImage, fit: pw.BoxFit.contain),
                     ),
                     
@@ -212,20 +222,20 @@ class PdfHelper {
                             collegeName,
                             style: pw.TextStyle(
                               font: arabicFont,
-                              fontSize: 16,
+                              fontSize: 15,
                               fontWeight: pw.FontWeight.bold,
                               color: PdfColors.black,
                             ),
                             textDirection: pw.TextDirection.rtl,
                             textAlign: pw.TextAlign.center,
                           ),
-                          pw.SizedBox(height: 4),
+                          pw.SizedBox(height: 2),
                           if (tableCaption != null && tableCaption.isNotEmpty)
                             pw.Text(
                               tableCaption,
                               style: pw.TextStyle(
                                 font: arabicFont,
-                                fontSize: 13,
+                                fontSize: 12,
                                 fontWeight: pw.FontWeight.bold,
                                 color: PdfColors.grey700,
                               ),
@@ -238,25 +248,23 @@ class PdfHelper {
 
                     // Left side: College Logo (Network Image)
                     pw.Container(
-                      width: 55,
-                      height: 55,
+                      width: 50,
+                      height: 50,
                       child: collegeLogoImage != null
                           ? pw.Image(collegeLogoImage, fit: pw.BoxFit.contain)
-                          : pw.SizedBox(width: 55, height: 55),
+                          : pw.SizedBox(width: 50, height: 50),
                     ),
                   ],
                 ),
-                pw.SizedBox(height: 8),
-                pw.Divider(color: PdfColors.grey400, thickness: 1.2),
-                pw.SizedBox(height: 8),
+                pw.SizedBox(height: 4),
+                pw.Divider(color: PdfColors.grey400, thickness: 1.0),
+                pw.SizedBox(height: 4),
                 pw.Expanded(
-                  child: pw.Center(
-                    child: pw.Image(imageProvider, fit: pw.BoxFit.contain),
-                  ),
+                  child: pw.Image(imageProvider, fit: pw.BoxFit.contain),
                 ),
-                pw.SizedBox(height: 12),
-                pw.Divider(color: PdfColors.grey400, thickness: 1.2),
-                pw.SizedBox(height: 12),
+                pw.SizedBox(height: 4),
+                pw.Divider(color: PdfColors.grey400, thickness: 1.0),
+                pw.SizedBox(height: 6),
                 pw.Row(
                   mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                   children: [

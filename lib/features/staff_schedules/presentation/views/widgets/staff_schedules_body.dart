@@ -385,7 +385,7 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
                   context: context,
                   tableKey: key,
                   fileName: 'Schedule_${inst.instructorName}.pdf',
-                  tableCaption: 'هذا جدول دكتور ${inst.instructorName}',
+                  tableCaption: 'جدول المحاضرات الدراسي - د. ${inst.instructorName}',
                 ),
                 icon: const Icon(Icons.picture_as_pdf_rounded, size: 20),
                 label: Text(l10n.downloadPdf, style: GoogleFonts.cairo(fontWeight: FontWeight.w700)),

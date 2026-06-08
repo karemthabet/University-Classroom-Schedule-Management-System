@@ -151,7 +151,7 @@ class _DoctorScheduleViewState extends State<DoctorScheduleView> {
                   context: context,
                   tableKey: _tableKey,
                   fileName: 'Schedule_${widget.instructorName}.pdf',
-                  tableCaption: 'هذا جدول دكتور ${widget.instructorName}',
+                  tableCaption: 'جدول المحاضرات الدراسي - د. ${widget.instructorName}',
                 ),
                 icon: const Icon(Icons.picture_as_pdf_rounded, size: 18),
                 label: Text(l10n.downloadPdf, style: GoogleFonts.cairo(fontWeight: FontWeight.w700, fontSize: 13.sp)),

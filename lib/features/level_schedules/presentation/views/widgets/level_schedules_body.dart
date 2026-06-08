@@ -468,7 +468,9 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                 context: context,
                 tableKey: key,
                 fileName: 'Schedule_$name.pdf',
-                tableCaption: 'هذا جدول مستوى $name',
+                tableCaption: name.toLowerCase().contains('جدول')
+                    ? name
+                    : 'جدول المحاضرات الدراسي - $name',
               ),
               icon: const Icon(Icons.picture_as_pdf_rounded, size: 20),
               label: Text(l10n.downloadPdf, style: GoogleFonts.cairo(fontWeight: FontWeight.w700)),

@@ -28,35 +28,6 @@ class Header extends StatelessWidget {
               color: const Color(0xFF12527F),
             ),
           ),
-          Padding(
-            padding: const EdgeInsetsDirectional.only(start: 20),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  AppLocalizations.of(context)!.university6October,
-                  style: GoogleFonts.cairo(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: const Color.fromARGB(255, 16, 78, 122),
-                    height: 1.2,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'OCTOBER 6 UNIVERSITY',
-                  style: GoogleFonts.poppins(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: const Color(0xFF12527F),
-                    height: 1.0,
-                    letterSpacing: 1.2,
-                  ),
-                ),
-              ],
-            ),
-          ),
           const Spacer(),
           Padding(
             padding: const EdgeInsetsDirectional.only(end: 20),

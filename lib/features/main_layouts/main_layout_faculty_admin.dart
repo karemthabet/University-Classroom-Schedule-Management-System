@@ -251,6 +251,95 @@ class _SidebarFacultyAdminState extends State<SidebarFacultyAdmin> {
     }
   }
 
+  void _showLogoPreview(BuildContext context, String imageUrl) {
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        backgroundColor: Colors.transparent,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Container(
+              constraints: BoxConstraints(
+                maxWidth: 400.w,
+                maxHeight: 450.h,
+              ),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(24.r),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.35),
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              padding: EdgeInsets.all(20.r),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'شعار الكلية',
+                        style: GoogleFonts.cairo(
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.bold,
+                          color: const Color(0xFF28658F),
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () => Navigator.pop(context),
+                        icon: Icon(Icons.close_rounded, color: Colors.grey[700], size: 24.sp),
+                      ),
+                    ],
+                  ),
+                  const Divider(),
+                  SizedBox(height: 12.h),
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(16.r),
+                      child: InteractiveViewer(
+                        clipBehavior: Clip.none,
+                        maxScale: 4.0,
+                        child: CachedNetworkImage(
+                          imageUrl: imageUrl,
+                          fit: BoxFit.contain,
+                          filterQuality: FilterQuality.high,
+                          placeholder: (context, url) => const Center(
+                            child: CircularProgressIndicator(
+                              color: Color(0xFF28658F),
+                            ),
+                          ),
+                          errorWidget: (context, url, error) => Icon(
+                            Icons.broken_image,
+                            size: 48.sp,
+                            color: Colors.grey,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 12.h),
+                  Text(
+                    'يمكنك تكبير الشعار (Zoom) لرؤية التفاصيل بوضوح',
+                    style: GoogleFonts.cairo(
+                      fontSize: 12.sp,
+                      color: Colors.grey[600],
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final String? rawLogoUrl =
@@ -310,41 +399,59 @@ class _SidebarFacultyAdminState extends State<SidebarFacultyAdmin> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Faculty logo (network) or placeholder
+                // Faculty logo — large enough for text inside to be readable
                 Container(
-                  width: 56.w,
-                  height: 56.w,
+                  width: 110.w,
+                  height: 110.w,
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(12.r),
-                    border: Border.all(
-                      color: Colors.white.withOpacity(0.25),
-                      width: 1.5,
-                    ),
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16.r),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.3),
+                        blurRadius: 14,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
                   ),
-                  clipBehavior: Clip.antiAlias,
-                  child: facultyLogoUrl != null
-                      ? CachedNetworkImage(
-                          imageUrl: facultyLogoUrl,
-                          fit: BoxFit.contain,
-                          placeholder: (context, url) => Padding(
-                            padding: EdgeInsets.all(12.r),
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white.withOpacity(0.7),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(16.r),
+                    child: facultyLogoUrl != null
+                        ? GestureDetector(
+                            onTap: () => _showLogoPreview(context, facultyLogoUrl),
+                            child: MouseRegion(
+                              cursor: SystemMouseCursors.click,
+                              child: Tooltip(
+                                message: 'اضغط لتكبير الشعار',
+                                child: CachedNetworkImage(
+                                  imageUrl: facultyLogoUrl,
+                                  fit: BoxFit.contain,
+                                  filterQuality: FilterQuality.high,
+                                  placeholder: (context, url) => Center(
+                                    child: SizedBox(
+                                      width: 22.r,
+                                      height: 22.r,
+                                      child: const CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Color(0xFF28658F),
+                                      ),
+                                    ),
+                                  ),
+                                  errorWidget: (context, url, error) => Icon(
+                                    Icons.school_rounded,
+                                    color: const Color(0xFF28658F),
+                                    size: 36.sp,
+                                  ),
+                                ),
+                              ),
                             ),
-                          ),
-                          errorWidget: (context, url, error) => Icon(
+                          )
+                        : Icon(
                             Icons.school_rounded,
-                            color: Colors.white.withOpacity(0.7),
-                            size: 28.sp,
+                            color: const Color(0xFF28658F),
+                            size: 36.sp,
                           ),
-                        )
-                      : Icon(
-                          Icons.school_rounded,
-                          color: Colors.white.withOpacity(0.7),
-                          size: 28.sp,
-                        ),
+                  ),
                 ),
                 8.h.ph,
                 if (storedFacultyName != null && storedFacultyName.isNotEmpty)

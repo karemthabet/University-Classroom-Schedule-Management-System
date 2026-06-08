@@ -87,49 +87,8 @@ class _HomeFacultyViewBodyState extends State<HomeFacultyViewBody> {
                       padding: EdgeInsets.symmetric(horizontal: 40.w, vertical: 40.h),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Row(
-                            children: [
-                              Container(
-                                padding: EdgeInsets.all(8.r),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(12.r),
-                                ),
-                                child: Image.asset(
-                                  'assets/images/logo.png',
-                                  width: 40.w,
-                                  height: 40.h,
-                                  fit: BoxFit.contain,
-                                ),
-                              ),
-                              16.w.pw,
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    AppLocalizations.of(context)!.university6October,
-                                    style: GoogleFonts.cairo(
-                                      fontSize: 18.sp,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.white,
-                                      height: 1.2,
-                                    ),
-                                  ),
-                                  Text(
-                                    AppLocalizations.of(context)!.october6University,
-                                    style: GoogleFonts.poppins(
-                                      fontSize: 11.sp,
-                                      fontWeight: FontWeight.w500,
-                                      color: Colors.white70,
-                                      letterSpacing: 1.1,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                          const Spacer(),
                           Text(
                             AppLocalizations.of(context)!.universityHallManagementSystem,
                             style: GoogleFonts.cairo(

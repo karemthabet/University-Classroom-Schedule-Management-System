@@ -229,8 +229,8 @@ class PdfHelper {
                   children: [
                     // Right side: University Logo
                     pw.Container(
-                      width: 55,
-                      height: 55,
+                      width: 80,
+                      height: 80,
                       child: pw.Image(logoImage, fit: pw.BoxFit.contain),
                     ),
 
@@ -244,14 +244,14 @@ class PdfHelper {
                             collegeName,
                             style: pw.TextStyle(
                               font: arabicFont,
-                              fontSize: 15,
+                              fontSize: 18,
                               fontWeight: pw.FontWeight.bold,
                               color: PdfColors.black,
                             ),
                             textDirection: pw.TextDirection.rtl,
                             textAlign: pw.TextAlign.center,
                           ),
-                          pw.SizedBox(height: 2),
+                          pw.SizedBox(height: 4),
                           if (tableCaption != null && tableCaption.isNotEmpty)
                             pw.Text(
                               tableCaption,
@@ -270,22 +270,22 @@ class PdfHelper {
 
                     // Left side: College Logo (Network Image)
                     pw.Container(
-                      width: 65,
-                      height: 65,
+                      width: 80,
+                      height: 80,
                       child: collegeLogoImage != null
                           ? pw.Image(collegeLogoImage, fit: pw.BoxFit.contain)
-                          : pw.SizedBox(width: 65, height: 65),
+                          : pw.SizedBox(width: 80, height: 80),
                     ),
                   ],
                 ),
-                pw.SizedBox(height: 8),
-                pw.Divider(color: PdfColors.grey400, thickness: 1.0),
                 pw.SizedBox(height: 10),
+                pw.Divider(color: PdfColors.blueGrey700, thickness: 1.5),
+                pw.SizedBox(height: 12),
                 pw.Expanded(
                   child: pw.Image(imageProvider, fit: pw.BoxFit.contain),
                 ),
-                pw.SizedBox(height: 10),
-                pw.Divider(color: PdfColors.grey400, thickness: 1.0),
+                pw.SizedBox(height: 12),
+                pw.Divider(color: PdfColors.blueGrey700, thickness: 1.5),
                 pw.SizedBox(height: 14),
                 pw.Row(
                   children: [

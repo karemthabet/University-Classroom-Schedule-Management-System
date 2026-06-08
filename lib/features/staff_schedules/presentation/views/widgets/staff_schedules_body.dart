@@ -36,10 +36,10 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
   String? _error;
   final Map<String, GlobalKey> _tableKeys = {};
 
-  static const double _dayColWidth = 80.0;
-  static const double _slotWidth = 150.0;
-  static const double _headerHeight = 60.0;
-  static const double _rowHeight = 125.0;
+  static const double _dayColWidth = 65.0;
+  static const double _slotWidth = 130.0;
+  static const double _headerHeight = 50.0;
+  static const double _rowHeight = 100.0;
 
   GlobalKey _getOrTableKey(String name) {
     return _tableKeys.putIfAbsent(name, () => GlobalKey());
@@ -561,7 +561,7 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
       textAlign: TextAlign.center,
       style: GoogleFonts.cairo(
         fontWeight: FontWeight.w800,
-        fontSize: 13.sp,
+        fontSize: 11.sp,
         color: textColor,
       ),
     );
@@ -592,7 +592,7 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
         textAlign: TextAlign.center,
         style: GoogleFonts.cairo(
           fontWeight: FontWeight.w900,
-          fontSize: 13.sp,
+          fontSize: 11.sp,
           color: const Color(0xFF1E293B),
         ),
       ),
@@ -645,8 +645,8 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
         width: w,
         height: rowH,
         child: Container(
-          margin: EdgeInsets.all(4.r),
-          padding: EdgeInsets.symmetric(horizontal: 8.r, vertical: 6.r),
+          margin: EdgeInsets.all(2.r),
+          padding: EdgeInsets.symmetric(horizontal: 5.r, vertical: 3.r),
           decoration: BoxDecoration(
             color: bgColor,
             borderRadius: BorderRadius.circular(12.r),
@@ -693,7 +693,7 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
                       ),
                     ),
                   ),
-                  4.h.ph,
+                  2.h.ph,
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
@@ -707,7 +707,7 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
                       textAlign: TextAlign.center,
                     ),
                   ),
-                  2.h.ph,
+                  1.h.ph,
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
@@ -721,7 +721,7 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
                       textAlign: TextAlign.center,
                     ),
                   ),
-                  Divider(height: 8.h, color: primaryColor.withOpacity(0.1)),
+                  Divider(height: 4.h, color: primaryColor.withOpacity(0.1)),
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Row(

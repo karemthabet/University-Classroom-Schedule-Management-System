@@ -42,12 +42,12 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
   }
 
   // تصغير عرض الأعمدة/الارتفاعات لتقليل حجم الجداول وظهورها أوضح
-  static const double _dayColWidth = 60.0;
-  static const double _groupColWidth = 70.0;
+  static const double _dayColWidth = 50.0;
+  static const double _groupColWidth = 65.0;
   static const double _hierarchyWidth = _dayColWidth + _groupColWidth;
-  static const double _slotWidth = 150.0;
-  static const double _headerHeight = 44.0;
-  static const double _rowHeight = 110.0;
+  static const double _slotWidth = 130.0;
+  static const double _headerHeight = 42.0;
+  static const double _rowHeight = 70.0;
 
 
   final List<Map<String, dynamic>> _fixedTimeSlots = [
@@ -827,8 +827,8 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
           child: Row(
             children: _fixedTimeSlots.map((s) => Column(
               children: [
-                _buildHeaderCell(s['time'], slotW, 35, color: const Color(0xFF0F172A), textColor: Colors.white.withOpacity(0.7), forceLtr: true),
-                _buildHeaderCell(s['label'], slotW, 25, color: const Color(0xFF1E293B), textColor: Colors.white),
+                _buildHeaderCell(s['time'], slotW, 24, color: const Color(0xFF0F172A), textColor: Colors.white.withOpacity(0.7), forceLtr: true),
+                _buildHeaderCell(s['label'], slotW, 18, color: const Color(0xFF1E293B), textColor: Colors.white),
               ],
             )).toList(),
           ),
@@ -839,8 +839,8 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
           start: 0,
           child: Row(
             children: [
-              _buildHeaderCell(l10n.day, dayW, 60, color: const Color(0xFF0F172A), textColor: Colors.white),
-              _buildHeaderCell(l10n.group, groupW, 60, color: const Color(0xFF0F172A), textColor: Colors.white),
+              _buildHeaderCell(l10n.day, dayW, 42, color: const Color(0xFF0F172A), textColor: Colors.white),
+              _buildHeaderCell(l10n.group, groupW, 42, color: const Color(0xFF0F172A), textColor: Colors.white),
             ],
           ),
         ),
@@ -877,12 +877,18 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
   double get hierarchyWidth => _hierarchyWidth;
 
   Widget _buildHeaderCell(String label, double width, double height, {Color color = Colors.white, Color textColor = Colors.black, bool forceLtr = false}) {
-    Widget textWidget = Text(
-      label,
-      style: GoogleFonts.cairo(
-        fontWeight: FontWeight.w800,
-        fontSize: 13.sp,
-        color: textColor,
+    Widget textWidget = FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 4.w),
+        child: Text(
+          label,
+          style: GoogleFonts.cairo(
+            fontWeight: FontWeight.w800,
+            fontSize: 11.sp,
+            color: textColor,
+          ),
+        ),
       ),
     );
     if (forceLtr) {
@@ -909,13 +915,19 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
         border: Border.all(color: const Color(0xFFF1F5F9), width: 1),
       ),
       alignment: Alignment.center,
-      child: Text(
-        label,
-        textAlign: TextAlign.center,
-        style: GoogleFonts.cairo(
-          fontWeight: isDay ? FontWeight.w900 : FontWeight.w700,
-          fontSize: 13.sp,
-          color: isDay ? const Color(0xFF1E293B) : const Color(0xFF475569),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 4.w),
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: GoogleFonts.cairo(
+              fontWeight: isDay ? FontWeight.w900 : FontWeight.w700,
+              fontSize: 11.sp,
+              color: isDay ? const Color(0xFF1E293B) : const Color(0xFF475569),
+            ),
+          ),
         ),
       ),
     );
@@ -1013,8 +1025,8 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
         final contentWidth = (constraints.maxWidth - 24.r).clamp(0.0, double.infinity).toDouble();
 
         return Container(
-          margin: EdgeInsets.all(4.r),
-          padding: EdgeInsets.symmetric(horizontal: 7.r, vertical: 5.r),
+          margin: EdgeInsets.all(2.r),
+          padding: EdgeInsets.symmetric(horizontal: 5.r, vertical: 3.r),
           decoration: BoxDecoration(
             color: bgColor,
             borderRadius: BorderRadius.circular(8.r),
@@ -1071,11 +1083,11 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                               ),
                             ),
                           ),
-                          4.h.ph,
+                          1.h.ph,
                           Text(
                             r.subjectName,
                             style: GoogleFonts.cairo(
-                              fontSize: 10.sp,
+                              fontSize: 9.5.sp,
                               fontWeight: FontWeight.w900,
                               color: const Color(0xFF1E293B),
                               height: 1.1,
@@ -1084,11 +1096,11 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          2.h.ph,
+                          0.5.h.ph,
                           Text(
                             r.instName,
                             style: GoogleFonts.cairo(
-                              fontSize: 8.sp,
+                              fontSize: 7.5.sp,
                               fontWeight: FontWeight.w600,
                               color: const Color(0xFF64748B),
                               height: 1.1,
@@ -1097,7 +1109,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          Divider(height: 8.h, color: primaryColor.withOpacity(0.14)),
+                          Divider(height: 2.h, thickness: 0.5, color: primaryColor.withOpacity(0.14)),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
@@ -1299,10 +1311,10 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     
     rowDefinitions.sort((a, b) => (a['sortValue'] as int).compareTo(b['sortValue'] as int));
 
-    const double sideHeaderWidth = 160.0;
-    const double dateColWidth = 220.0;
-    const double headerHeight = 90.0;
-    const double rowHeight = 180.0;
+    const double sideHeaderWidth = 115.0;
+    const double dateColWidth = 160.0;
+    const double headerHeight = 65.0;
+    const double rowHeight = 125.0;
 
     final double totalWidth = sideHeaderWidth + (dateColWidth * sortedDates.length);
 
@@ -1339,11 +1351,11 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                   children: [
                     Text(
                       _getDayName(date),
-                      style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 16.sp, color: Colors.white),
+                      style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 13.sp, color: Colors.white),
                     ),
                     Text(
                       _getDatePart(date),
-                      style: GoogleFonts.cairo(fontWeight: FontWeight.w700, fontSize: 14.sp, color: Colors.white.withOpacity(0.7)),
+                      style: GoogleFonts.cairo(fontWeight: FontWeight.w700, fontSize: 11.sp, color: Colors.white.withOpacity(0.7)),
                     ),
                   ],
                 ),
@@ -1365,14 +1377,14 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                   ),
                   child: Center(
                     child: Container(
-                      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
+                      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
                       decoration: BoxDecoration(
                         color: const Color(0xFF1E293B),
                         borderRadius: BorderRadius.circular(10.r),
                       ),
                       child: Text(
                         row['timeRange'],
-                        style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 14.sp, color: Colors.white),
+                        style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 11.sp, color: Colors.white),
                       ),
                     ),
                   ),
@@ -1452,14 +1464,14 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     if (reservations.isEmpty) return const SizedBox.shrink();
     
     return Padding(
-      padding: EdgeInsets.all(6.r),
+      padding: EdgeInsets.all(3.r),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: reservations.map((res) {
           final isLast = reservations.last == res;
           return Container(
-            margin: EdgeInsets.only(bottom: isLast ? 0 : 4.h),
-            padding: EdgeInsets.all(8.r),
+            margin: EdgeInsets.only(bottom: isLast ? 0 : 2.h),
+            padding: EdgeInsets.all(4.r),
             width: double.infinity,
             decoration: BoxDecoration(
               color: _getLevelColor(res.levelId),
@@ -1471,19 +1483,19 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                 Text(
                   res.levelName,
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 13.sp, color: Colors.black),
+                  style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 10.sp, color: Colors.black),
                 ),
-                2.h.ph,
+                1.h.ph,
                 Text(
                   res.subjectName,
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 12.sp, color: Colors.black),
+                  style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 9.sp, color: Colors.black),
                 ),
-                2.h.ph,
+                1.h.ph,
                 Text(
                   '(${res.registeredStudentsCount}) ${res.hallName}',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 11.sp, color: const Color(0xFF475569)),
+                  style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 8.5.sp, color: const Color(0xFF475569)),
                 ),
               ],
             ),
@@ -1573,10 +1585,10 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     
     rowDefinitions.sort((a, b) => (a['sortValue'] as int).compareTo(b['sortValue'] as int));
 
-    const double sideHeaderWidth = 160.0;
-    const double dateColWidth = 220.0;
-    const double headerHeight = 90.0;
-    const double rowHeight = 180.0;
+    const double sideHeaderWidth = 115.0;
+    const double dateColWidth = 160.0;
+    const double headerHeight = 65.0;
+    const double rowHeight = 125.0;
 
     final double totalWidth = sideHeaderWidth + (dateColWidth * sortedDates.length);
 
@@ -1617,11 +1629,11 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                   children: [
                     Text(
                       _getDayName(date),
-                      style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 16.sp, color: Colors.white),
+                      style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 13.sp, color: Colors.white),
                     ),
                     Text(
                       _getDatePart(date),
-                      style: GoogleFonts.cairo(fontWeight: FontWeight.w700, fontSize: 14.sp, color: Colors.white.withOpacity(0.7)),
+                      style: GoogleFonts.cairo(fontWeight: FontWeight.w700, fontSize: 11.sp, color: Colors.white.withOpacity(0.7)),
                     ),
                   ],
                 ),
@@ -1645,7 +1657,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                   ),
                   child: Center(
                     child: Container(
-                      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
+                      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
                       decoration: BoxDecoration(
                         color: const Color(0xFF1E293B),
                         borderRadius: BorderRadius.circular(10.r),
@@ -1661,7 +1673,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                         row['timeRange'],
                         style: GoogleFonts.cairo(
                           fontWeight: FontWeight.w900, 
-                          fontSize: 14.sp, 
+                          fontSize: 11.sp, 
                           color: Colors.white,
                         ),
                       ),
@@ -1708,7 +1720,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
         AppLocalizations.of(context)!.examTiming,
         style: GoogleFonts.cairo(
           fontWeight: FontWeight.w900, 
-          fontSize: 18.sp, 
+          fontSize: 14.sp, 
           color: Colors.white,
         ),
       ),

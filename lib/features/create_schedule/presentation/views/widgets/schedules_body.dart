@@ -403,8 +403,8 @@ class _SchedulesBodyState extends State<SchedulesBody> {
     bool isFirst = false,
   }) {
     return Container(
-      width: isSmallScreen ? 100 : 150,
-      padding: const EdgeInsets.all(16),
+      width: isSmallScreen ? 80 : 115,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
       decoration: BoxDecoration(
         border: Border(
           right: const BorderSide(color: Color(0xFFE2E8F0)),
@@ -415,7 +415,7 @@ class _SchedulesBodyState extends State<SchedulesBody> {
         text,
         textAlign: TextAlign.center,
         style: GoogleFonts.inter(
-          fontSize: isSmallScreen ? 12 : 14,
+          fontSize: isSmallScreen ? 11 : 12,
           fontWeight: FontWeight.w700,
           color: const Color(0xFF8B5CF6),
         ),
@@ -447,8 +447,8 @@ class _SchedulesBodyState extends State<SchedulesBody> {
 
   Widget _buildDayCell(String day, bool isSmallScreen) {
     return Container(
-      width: isSmallScreen ? 100 : 150,
-      padding: const EdgeInsets.all(16),
+      width: isSmallScreen ? 80 : 115,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
       decoration: const BoxDecoration(
         color: Color(0xFFF8FAFC),
         border: Border(right: BorderSide(color: Color(0xFFE2E8F0))),
@@ -457,7 +457,7 @@ class _SchedulesBodyState extends State<SchedulesBody> {
         day,
         textAlign: TextAlign.center,
         style: GoogleFonts.inter(
-          fontSize: isSmallScreen ? 13 : 15,
+          fontSize: isSmallScreen ? 11 : 12,
           fontWeight: FontWeight.w700,
           color: const Color(0xFF0F172A),
         ),
@@ -470,8 +470,8 @@ class _SchedulesBodyState extends State<SchedulesBody> {
     bool isSmallScreen,
   ) {
     return Container(
-      width: isSmallScreen ? 140 : 180,
-      padding: const EdgeInsets.all(8),
+      width: isSmallScreen ? 110 : 140,
+      padding: const EdgeInsets.all(4),
       decoration: const BoxDecoration(
         border: Border(right: BorderSide(color: Color(0xFFE2E8F0))),
       ),
@@ -482,13 +482,13 @@ class _SchedulesBodyState extends State<SchedulesBody> {
           final typeColor = _reservationTypeColor(reservation.reservationType);
           final typeBg = _reservationTypeBackground(reservation.reservationType);
           return Padding(
-            padding: const EdgeInsets.only(bottom: 6),
+            padding: const EdgeInsets.only(bottom: 4),
             child: Container(
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
                 color: typeBg,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: typeColor.withOpacity(0.3), width: 1.5),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: typeColor.withOpacity(0.3), width: 1.2),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -499,12 +499,12 @@ class _SchedulesBodyState extends State<SchedulesBody> {
                     children: [
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
+                          horizontal: 5,
+                          vertical: 2,
                         ),
                         decoration: BoxDecoration(
                           color: Colors.black.withOpacity(0.05),
-                          borderRadius: BorderRadius.circular(6),
+                          borderRadius: BorderRadius.circular(4),
                           border: Border.all(color: Colors.black12),
                         ),
                         child: Row(
@@ -513,13 +513,13 @@ class _SchedulesBodyState extends State<SchedulesBody> {
                             const Icon(
                               Icons.meeting_room_rounded,
                               color: Colors.black87,
-                              size: 12,
+                              size: 10,
                             ),
-                            const SizedBox(width: 4),
+                            const SizedBox(width: 3),
                             Text(
                               'Hall ${reservation.hallName}',
                               style: GoogleFonts.inter(
-                                fontSize: isSmallScreen ? 10 : 11,
+                                fontSize: isSmallScreen ? 8.5 : 9.5,
                                 fontWeight: FontWeight.w700,
                                 color: Colors.black87,
                               ),
@@ -529,17 +529,17 @@ class _SchedulesBodyState extends State<SchedulesBody> {
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
+                          horizontal: 4,
+                          vertical: 1.5,
                         ),
                         decoration: BoxDecoration(
                           color: typeColor,
-                          borderRadius: BorderRadius.circular(4),
+                          borderRadius: BorderRadius.circular(3),
                         ),
                         child: Text(
                           _reservationTypeLabel(context, reservation.reservationType),
                           style: GoogleFonts.inter(
-                            fontSize: 9,
+                            fontSize: 8,
                             fontWeight: FontWeight.w900,
                             color: Colors.white,
                           ),
@@ -547,7 +547,7 @@ class _SchedulesBodyState extends State<SchedulesBody> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 4),
 
                   // Subject Name
                   Text(
@@ -555,14 +555,14 @@ class _SchedulesBodyState extends State<SchedulesBody> {
                         ? reservation.subjectName
                         : reservation.userName,
                     style: GoogleFonts.inter(
-                      fontSize: isSmallScreen ? 11 : 13,
+                      fontSize: isSmallScreen ? 9.5 : 11.5,
                       fontWeight: FontWeight.w800,
                       color: Colors.black87,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 4),
 
                   // Instructor Name
                   if (reservation.instName.isNotEmpty) ...[
@@ -571,14 +571,14 @@ class _SchedulesBodyState extends State<SchedulesBody> {
                         const Icon(
                           Icons.person_rounded,
                           color: Colors.black54,
-                          size: 12,
+                          size: 10,
                         ),
-                        const SizedBox(width: 6),
+                        const SizedBox(width: 4),
                         Expanded(
                           child: Text(
                             reservation.instName,
                             style: GoogleFonts.inter(
-                              fontSize: isSmallScreen ? 10 : 12,
+                              fontSize: isSmallScreen ? 8.5 : 9.5,
                               fontWeight: FontWeight.w600,
                               color: Colors.black87,
                             ),
@@ -588,7 +588,7 @@ class _SchedulesBodyState extends State<SchedulesBody> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 2),
                   ],
 
                   // Level and Groups
@@ -599,14 +599,14 @@ class _SchedulesBodyState extends State<SchedulesBody> {
                         const Icon(
                           Icons.groups_rounded,
                           color: Colors.black54,
-                          size: 12,
+                          size: 10,
                         ),
-                        const SizedBox(width: 6),
+                        const SizedBox(width: 4),
                         Expanded(
                           child: Text(
                             '${reservation.levelName} (${reservation.groupNames.join(', ')})',
                             style: GoogleFonts.inter(
-                              fontSize: isSmallScreen ? 9 : 11,
+                              fontSize: isSmallScreen ? 8 : 9,
                               fontWeight: FontWeight.w500,
                               color: Colors.black87,
                             ),
@@ -616,7 +616,7 @@ class _SchedulesBodyState extends State<SchedulesBody> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 2),
                   ],
 
                   // Departments
@@ -626,14 +626,14 @@ class _SchedulesBodyState extends State<SchedulesBody> {
                         const Icon(
                           Icons.account_balance_rounded,
                           color: Colors.black54,
-                          size: 12,
+                          size: 10,
                         ),
-                        const SizedBox(width: 6),
+                        const SizedBox(width: 4),
                         Expanded(
                           child: Text(
                             reservation.departmentNames.join(' - '),
                             style: GoogleFonts.inter(
-                              fontSize: isSmallScreen ? 9 : 11,
+                              fontSize: isSmallScreen ? 8 : 9,
                               fontWeight: FontWeight.w500,
                               color: Colors.black87,
                             ),

@@ -465,8 +465,8 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final double availableWidth = constraints.maxWidth;
-        final double minDayWidth = 110.w;
-        final double minSlotWidth = 140.w;
+        final double minDayWidth = 80.w;
+        final double minSlotWidth = 110.w;
         final double totalMinWidth = minDayWidth + (minSlotWidth * _allSlots.length);
         final bool canFit = availableWidth >= totalMinWidth;
 
@@ -475,8 +475,8 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
         double slotWidth = canFit ? availableWidth / (_allSlots.length + 1) : minSlotWidth;
 
         // إذا كانت الشاشة كبيرة جدًا، نخلي الجدول مايزيدش بشكل مبالغ فيه
-        dayWidth = dayWidth.clamp(90.w, 135.w);
-        slotWidth = slotWidth.clamp(110.w, 170.w);
+        dayWidth = dayWidth.clamp(75.w, 95.w);
+        slotWidth = slotWidth.clamp(90.w, 120.w);
 
 
         return Column(
@@ -672,17 +672,17 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
 
     return Container(
       width: width,
-      height: 195.h,
-      padding: EdgeInsets.all(5.r),
+      height: 125.h,
+      padding: EdgeInsets.all(3.r),
       decoration: const BoxDecoration(
         border: Border(right: BorderSide(color: Color(0xFFF1F5F9))),
       ),
       child: reservation != null
           ? Container(
-              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
+              padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 4.h),
               decoration: BoxDecoration(
                 color: typeBackground,
-                borderRadius: BorderRadius.circular(14.r),
+                borderRadius: BorderRadius.circular(10.r),
                 border: Border.all(
                   color: typeColor.withOpacity(0.25),
                   width: 1.2,
@@ -702,11 +702,11 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
                     top: 0,
                     end: 0,
                     child: Container(
-                      width: 3.r,
-                      height: 14.r,
+                      width: 2.5.r,
+                      height: 12.r,
                       decoration: BoxDecoration(
                         color: typeColor,
-                        borderRadius: BorderRadius.circular(2.r),
+                        borderRadius: BorderRadius.circular(1.5.r),
                       ),
                     ),
                   ),
@@ -717,15 +717,15 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
                       Row(
                         children: [
                           Container(
-                            padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+                            padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.h),
                             decoration: BoxDecoration(
                               color: typeColor.withOpacity(0.15),
-                              borderRadius: BorderRadius.circular(6.r),
+                              borderRadius: BorderRadius.circular(4.r),
                             ),
                             child: Text(
                               _reservationTypeLabel(reservation.reservationType),
                               style: GoogleFonts.cairo(
-                                fontSize: 9.sp,
+                                fontSize: 8.sp,
                                 fontWeight: FontWeight.w800,
                                 color: typeColor,
                                 height: 1.1,
@@ -734,15 +734,15 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
                           ),
                           const Spacer(),
                           if (reservation.status == 1)
-                            Icon(Icons.check_circle_rounded, color: const Color(0xFF10B981), size: 14.sp),
+                            Icon(Icons.check_circle_rounded, color: const Color(0xFF10B981), size: 12.sp),
                         ],
                       ),
-                      4.h.ph,
+                      2.h.ph,
                       Flexible(
                         child: Text(
                           _reservationTitle(reservation),
                           style: GoogleFonts.cairo(
-                            fontSize: 11.5.sp,
+                            fontSize: 10.sp,
                             fontWeight: FontWeight.w800,
                             color: const Color(0xFF1E293B),
                             height: 1.15,
@@ -751,11 +751,11 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      4.h.ph,
+                      2.h.ph,
                       _cardInfoRow(Icons.person_rounded, reservation.instName),
-                      2.h.ph,
+                      1.h.ph,
                       _cardInfoRow(Icons.account_tree_rounded, reservation.departmentNames.join(', ')),
-                      2.h.ph,
+                      1.h.ph,
                       _cardInfoRow(Icons.groups_rounded, _reservationLevelGroupsText(reservation)),
                     ],
                   ),
@@ -779,13 +779,13 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
     if (text.isEmpty) return const SizedBox.shrink();
     return Row(
       children: [
-        Icon(icon, size: 10.sp, color: const Color(0xFF64748B)),
-        6.w.pw,
+        Icon(icon, size: 8.5.sp, color: const Color(0xFF64748B)),
+        4.w.pw,
         Expanded(
           child: Text(
             text,
             style: GoogleFonts.cairo(
-              fontSize: 9.5.sp,
+              fontSize: 8.5.sp,
               fontWeight: FontWeight.w600,
               color: const Color(0xFF475569),
               height: 1.1,
@@ -930,19 +930,19 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
     final examBackground = _examTypeBackground(exam.examType);
 
     return Container(
-      margin: EdgeInsets.only(bottom: 24.h),
-      padding: EdgeInsets.all(24.r),
+      margin: EdgeInsets.only(bottom: 12.h),
+      padding: EdgeInsets.all(14.r),
       decoration: BoxDecoration(
         color: examBackground,
-        borderRadius: BorderRadius.circular(24.r),
+        borderRadius: BorderRadius.circular(16.r),
         boxShadow: [
           BoxShadow(
-            color: examColor.withOpacity(0.07),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
+            color: examColor.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
           ),
         ],
-        border: Border.all(color: examColor.withOpacity(0.28), width: 1.2),
+        border: Border.all(color: examColor.withOpacity(0.24), width: 1.0),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -950,15 +950,15 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
           Row(
             children: [
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
+                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
                 decoration: BoxDecoration(
                   color: examColor,
-                  borderRadius: BorderRadius.circular(12.r),
+                  borderRadius: BorderRadius.circular(8.r),
                 ),
                 child: Text(
                   exam.examType == 0 ? AppLocalizations.of(context)!.midterm : AppLocalizations.of(context)!.finalExam,
                   style: GoogleFonts.cairo(
-                    fontSize: 12.sp,
+                    fontSize: 11.sp,
                     fontWeight: FontWeight.w800,
                     color: Colors.white,
                   ),
@@ -968,33 +968,33 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
               Text(
                 examDate != null ? DateFormat('yyyy/MM/dd').format(examDate) : exam.examDate,
                 style: GoogleFonts.cairo(
-                  fontSize: 14.sp,
+                  fontSize: 12.sp,
                   fontWeight: FontWeight.w700,
                   color: const Color(0xFF64748B),
                 ),
               ),
             ],
           ),
-          24.h.ph,
+          12.h.ph,
           Text(
             exam.courseName,
             style: GoogleFonts.cairo(
-              fontSize: 22.sp,
+              fontSize: 16.sp,
               fontWeight: FontWeight.w800,
               color: const Color(0xFF1E293B),
             ),
           ),
-          12.h.ph,
+          8.h.ph,
           Row(
             children: [
               _infoIconText(Icons.layers_rounded, '${AppLocalizations.of(context)!.level} ${exam.levelName}'),
-              24.w.pw,
+              16.w.pw,
               _infoIconText(Icons.access_time_rounded, '${exam.startTime.substring(0, 5)} - ${exam.endTime.substring(0, 5)}'),
             ],
           ),
-          20.h.ph,
+          10.h.ph,
           const Divider(color: Color(0xFFF1F5F9)),
-          20.h.ph,
+          10.h.ph,
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -1004,7 +1004,7 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
                   Text(
                     AppLocalizations.of(context)!.students,
                     style: GoogleFonts.cairo(
-                      fontSize: 12.sp,
+                      fontSize: 11.sp,
                       color: const Color(0xFF94A3B8),
                       fontWeight: FontWeight.w600,
                     ),
@@ -1012,7 +1012,7 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
                   Text(
                     '${exam.registeredStudentsCount}',
                     style: GoogleFonts.cairo(
-                      fontSize: 18.sp,
+                      fontSize: 15.sp,
                       fontWeight: FontWeight.w800,
                       color: const Color(0xFF1E293B),
                     ),
@@ -1020,19 +1020,19 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
                 ],
               ),
               Container(
-                padding: EdgeInsets.all(12.r),
+                padding: EdgeInsets.all(8.r),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(16.r),
+                  borderRadius: BorderRadius.circular(12.r),
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.person_outline_rounded, size: 20.sp, color: const Color(0xFF64748B)),
-                    10.w.pw,
+                    Icon(Icons.person_outline_rounded, size: 16.sp, color: const Color(0xFF64748B)),
+                    6.w.pw,
                     Text(
                       exam.userName,
                       style: GoogleFonts.cairo(
-                        fontSize: 14.sp,
+                        fontSize: 12.sp,
                         fontWeight: FontWeight.w700,
                         color: const Color(0xFF475569),
                       ),
@@ -1050,12 +1050,12 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
   Widget _infoIconText(IconData icon, String text) {
     return Row(
       children: [
-        Icon(icon, size: 18.sp, color: const Color(0xFF94A3B8)),
-        10.w.pw,
+        Icon(icon, size: 15.sp, color: const Color(0xFF94A3B8)),
+        6.w.pw,
         Text(
           text,
           style: GoogleFonts.cairo(
-            fontSize: 14.sp,
+            fontSize: 12.sp,
             fontWeight: FontWeight.w600,
             color: const Color(0xFF64748B),
           ),

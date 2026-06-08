@@ -47,12 +47,12 @@ class HallDetailsTable extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         child: Table(
           border: TableBorder.all(color: const Color(0xffDEDEDE)),
-          defaultColumnWidth: FixedColumnWidth(155.w),
+          defaultColumnWidth: FixedColumnWidth(115.w),
           children: [
             TableRow(
               children: [
                 Container(
-                  padding: EdgeInsets.all(30.h),
+                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 12.h),
                   child: const Text(
                     '',
                     style: TextStyle(fontWeight: FontWeight.bold),
@@ -60,11 +60,11 @@ class HallDetailsTable extends StatelessWidget {
                 ),
                 ...periods.map(
                   (p) => Container(
-                    padding: EdgeInsets.all(30.h),
+                    padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 12.h),
                     child: Text(
                       p,
                       textAlign: TextAlign.center,
-                      style: AppTextStyles.bodyMedium(context),
+                      style: AppTextStyles.bodySmall(context),
                     ),
                   ),
                 ),
@@ -74,13 +74,13 @@ class HallDetailsTable extends StatelessWidget {
               return TableRow(
                 children: [
                   Container(
-                    padding: EdgeInsets.all(24.h),
-                    child: Text(day, style: AppTextStyles.titleLarge(context)),
+                    padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 12.h),
+                    child: Text(day, style: AppTextStyles.titleMedium(context)),
                   ),
                   ...List.generate(periods.length, (index) {
                     final cellText = getSchedule(context)[day]?[index] ?? '';
                     return Padding(
-                      padding: EdgeInsets.all(12.h),
+                      padding: EdgeInsets.all(4.h),
                       child: Container(
                         decoration: BoxDecoration(
                           color: cellText.isEmpty
@@ -88,7 +88,7 @@ class HallDetailsTable extends StatelessWidget {
                               : AppColors.primaryBlue,
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        padding: EdgeInsets.all(16.h),
+                        padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 8.h),
                         child: Text(
                           cellText,
                           textAlign: TextAlign.center,
@@ -96,6 +96,7 @@ class HallDetailsTable extends StatelessWidget {
                             color: cellText.isEmpty
                                 ? Colors.black
                                 : Colors.white,
+                            fontSize: 11.sp,
                           ),
                         ),
                       ),

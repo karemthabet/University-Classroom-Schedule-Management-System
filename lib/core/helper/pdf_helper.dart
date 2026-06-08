@@ -157,6 +157,8 @@ class PdfHelper {
     String? tableCaption,
   }) async {
     _showLoadingDialog(context);
+    // Allow the UI to render the loading dialog before starting heavy work
+    await Future.delayed(const Duration(milliseconds: 200));
 
     try {
       // Load Arabic font

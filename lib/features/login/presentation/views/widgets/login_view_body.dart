@@ -95,6 +95,7 @@ class _LoginViewBodyState extends State<LoginViewBody> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
+                            _buildFacultyLogo(),
                             Text(
                               AppLocalizations.of(
                                 context,
@@ -226,6 +227,41 @@ class _LoginViewBodyState extends State<LoginViewBody> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFacultyLogo() {
+    final logoPath = GetStoragePrefs.read<String>(AppConstants.facultyLogoUrl);
+    if (logoPath == null || logoPath.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    String fullUrl = logoPath;
+    if (!fullUrl.startsWith('http')) {
+      fullUrl = 'https://hallsmanagmentsystem.runasp.net$logoPath';
+    }
+    return Container(
+      margin: const EdgeInsets.only(bottom: 20),
+      width: 80,
+      height: 80,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.white,
+        border: Border.all(color: const Color(0xFF174F77).withOpacity(0.2), width: 2),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: ClipOval(
+        child: Image.network(
+          fullUrl,
+          fit: BoxFit.contain,
+          errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
         ),
       ),
     );

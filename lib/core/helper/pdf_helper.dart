@@ -1,5 +1,7 @@
+import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -13,6 +15,22 @@ import 'package:whatsapp/l10n/app_localizations.dart';
 
 class PdfHelper {
   static pw.Font? _cachedArabicFont;
+
+  static Future<Uint8List?> _fetchNetworkImage(String url) async {
+    try {
+      final client = HttpClient();
+      client.connectionTimeout = const Duration(seconds: 5);
+      final request = await client.getUrl(Uri.parse(url));
+      final response = await request.close();
+      if (response.statusCode == 200) {
+        final bytes = await consolidateHttpClientResponseBytes(response);
+        return bytes;
+      }
+    } catch (e) {
+      debugPrint('Error fetching network image from $url: $e');
+    }
+    return null;
+  }
 
   static Future<pw.Font> _loadArabicFont() async {
     if (_cachedArabicFont != null) {
@@ -149,6 +167,20 @@ class PdfHelper {
       final logoImage = pw.MemoryImage(logoBytes.buffer.asUint8List());
       final collegeName = GetStoragePrefs.read(AppConstants.facultyName) as String? ?? 'اسم الكلية';
 
+      // Load College Logo
+      final collegeLogoPath = GetStoragePrefs.read(AppConstants.facultyLogoUrl) as String? ?? '';
+      pw.MemoryImage? collegeLogoImage;
+      if (collegeLogoPath.isNotEmpty) {
+        String fullUrl = collegeLogoPath;
+        if (!fullUrl.startsWith('http')) {
+          fullUrl = 'https://hallsmanagmentsystem.runasp.net$collegeLogoPath';
+        }
+        final bytes = await _fetchNetworkImage(fullUrl);
+        if (bytes != null) {
+          collegeLogoImage = pw.MemoryImage(bytes);
+        }
+      }
+
       // 2. Create PDF
       final pdf = pw.Document();
       pdf.addPage(
@@ -160,79 +192,113 @@ class PdfHelper {
               crossAxisAlignment: pw.CrossAxisAlignment.stretch,
               children: [
                 pw.Row(
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: pw.CrossAxisAlignment.center,
-                  mainAxisAlignment: pw.MainAxisAlignment.start,
                   children: [
+                    // Right side: University Logo
                     pw.Container(
-                      width: 72,
-                      height: 72,
-                      decoration: const pw.BoxDecoration(shape: pw.BoxShape.rectangle),
+                      width: 55,
+                      height: 55,
                       child: pw.Image(logoImage, fit: pw.BoxFit.contain),
                     ),
-                    pw.SizedBox(width: 24),
-                    pw.Column(
-                      crossAxisAlignment: pw.CrossAxisAlignment.start,
-                      children: [
-                        pw.Text(
-                          collegeName,
-                          style: pw.TextStyle(
-                            font: arabicFont,
-                            fontSize: 16,
-                            fontWeight: pw.FontWeight.bold,
-                            color: PdfColors.black,
+                    
+                    // Center: College Name and Table Caption
+                    pw.Expanded(
+                      child: pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.center,
+                        mainAxisAlignment: pw.MainAxisAlignment.center,
+                        children: [
+                          pw.Text(
+                            collegeName,
+                            style: pw.TextStyle(
+                              font: arabicFont,
+                              fontSize: 16,
+                              fontWeight: pw.FontWeight.bold,
+                              color: PdfColors.black,
+                            ),
+                            textDirection: pw.TextDirection.rtl,
+                            textAlign: pw.TextAlign.center,
                           ),
-                          textDirection: pw.TextDirection.rtl,
-                        ),
-                      ],
+                          pw.SizedBox(height: 4),
+                          if (tableCaption != null && tableCaption.isNotEmpty)
+                            pw.Text(
+                              tableCaption,
+                              style: pw.TextStyle(
+                                font: arabicFont,
+                                fontSize: 13,
+                                fontWeight: pw.FontWeight.bold,
+                                color: PdfColors.grey700,
+                              ),
+                              textDirection: pw.TextDirection.rtl,
+                              textAlign: pw.TextAlign.center,
+                            ),
+                        ],
+                      ),
+                    ),
+
+                    // Left side: College Logo (Network Image)
+                    pw.Container(
+                      width: 55,
+                      height: 55,
+                      child: collegeLogoImage != null
+                          ? pw.Image(collegeLogoImage, fit: pw.BoxFit.contain)
+                          : pw.SizedBox(width: 55, height: 55),
                     ),
                   ],
                 ),
-                pw.SizedBox(height: 20),
-                if (tableCaption != null && tableCaption.isNotEmpty) ...[
-                  pw.Text(
-                    tableCaption,
-                    style: pw.TextStyle(
-                      font: arabicFont,
-                      fontSize: 16,
-                      fontWeight: pw.FontWeight.bold,
-                      color: PdfColors.black,
-                    ),
-                    textDirection: pw.TextDirection.rtl,
-                  ),
-                  pw.SizedBox(height: 12),
-                ],
-                pw.Divider(color: PdfColors.grey600, thickness: 1.5),
-                pw.SizedBox(height: 12),
+                pw.SizedBox(height: 8),
+                pw.Divider(color: PdfColors.grey400, thickness: 1.2),
+                pw.SizedBox(height: 8),
                 pw.Expanded(
                   child: pw.Center(
                     child: pw.Image(imageProvider, fit: pw.BoxFit.contain),
                   ),
                 ),
-                pw.SizedBox(height: 20),
-                pw.Divider(color: PdfColors.grey600, thickness: 1.5),
-                pw.SizedBox(height: 20),
+                pw.SizedBox(height: 12),
+                pw.Divider(color: PdfColors.grey400, thickness: 1.2),
+                pw.SizedBox(height: 12),
                 pw.Row(
-                  crossAxisAlignment: pw.CrossAxisAlignment.start,
-                  mainAxisAlignment: pw.MainAxisAlignment.end,
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                   children: [
                     pw.Column(
-                      crossAxisAlignment: pw.CrossAxisAlignment.start,
+                      crossAxisAlignment: pw.CrossAxisAlignment.center,
                       children: [
                         pw.Text(
-                          'توقيع عميد الكلية',
+                          'توقيع عضو هيئة التدريس',
                           style: pw.TextStyle(
                             font: arabicFont,
-                            fontSize: 14,
+                            fontSize: 12,
                             fontWeight: pw.FontWeight.bold,
                             color: PdfColors.black,
                           ),
                           textDirection: pw.TextDirection.rtl,
                         ),
-                        pw.SizedBox(height: 40),
+                        pw.SizedBox(height: 35),
                         pw.Container(
-                          width: 200,
-                          height: 2,
-                          color: PdfColors.black,
+                          width: 150,
+                          height: 1,
+                          color: PdfColors.grey400,
+                        ),
+                      ],
+                    ),
+                    pw.Column(
+                      crossAxisAlignment: pw.CrossAxisAlignment.center,
+                      children: [
+                        pw.Text(
+                          'توقيع عميد الكلية',
+                          style: pw.TextStyle(
+                            font: arabicFont,
+                            fontSize: 12,
+                            fontWeight: pw.FontWeight.bold,
+                            color: PdfColors.black,
+                          ),
+                          textDirection: pw.TextDirection.rtl,
+                        ),
+                        pw.SizedBox(height: 35),
+                        pw.Container(
+                          width: 150,
+                          height: 1,
+                          color: PdfColors.grey400,
                         ),
                       ],
                     ),

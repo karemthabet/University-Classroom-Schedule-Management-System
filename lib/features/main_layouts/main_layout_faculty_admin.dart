@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -252,49 +253,123 @@ class _SidebarFacultyAdminState extends State<SidebarFacultyAdmin> {
 
   @override
   Widget build(BuildContext context) {
+    final String? rawLogoUrl =
+        GetStoragePrefs.read<String>(AppConstants.facultyLogoUrl);
+    final String? storedFacultyName =
+        GetStoragePrefs.read<String>(AppConstants.facultyName);
+    final String? facultyLogoUrl = (rawLogoUrl != null && rawLogoUrl.isNotEmpty)
+        ? 'https://hallsmanagmentsystem.runasp.net$rawLogoUrl'
+        : null;
+
     return Container(
       width: 180.w,
       height: MediaQuery.of(context).size.height,
       color: const Color(0xFF28658F),
       child: Column(
         children: [
+          // ── University branding ──
           Container(
-            width: 140.w,
-            height: 140.h,
-            margin: EdgeInsets.only(top: 48.h),
+            width: 160.w,
+            margin: EdgeInsets.only(top: 36.h, bottom: 12.h),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Image.asset(
                   'assets/images/logo.png',
-                  height: 50.h,
-                  width: 50.h,
+                  height: 38.h,
+                  width: 38.h,
                   fit: BoxFit.contain,
                 ),
-                8.h.ph,
+                4.h.ph,
                 Text(
                   AppLocalizations.of(context)!.university6October,
                   style: GoogleFonts.cairo(
-                    fontWeight: FontWeight.w500,
-                    fontSize: 14.sp,
-                    color: const Color(0xFFF5F6F7),
+                    fontWeight: FontWeight.w600,
+                    fontSize: 11.sp,
+                    color: const Color(0xFFE8F1F8),
                   ),
                   textAlign: TextAlign.center,
-                ),
-                Text(
-                  'OCTOBER 6 UNIVERSITY',
-                  style: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w500,
-                    fontSize: 10.sp,
-                    color: const Color(0xFFF5F6F7),
-                  ),
-                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
           ),
-          80.h.ph,
+
+          // ── Divider ──
+          Container(
+            width: 140.w,
+            height: 1,
+            color: Colors.white.withOpacity(0.2),
+          ),
+
+          // ── Faculty branding ──
+          Container(
+            width: 160.w,
+            margin: EdgeInsets.symmetric(vertical: 12.h),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Faculty logo (network) or placeholder
+                Container(
+                  width: 56.w,
+                  height: 56.w,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(12.r),
+                    border: Border.all(
+                      color: Colors.white.withOpacity(0.25),
+                      width: 1.5,
+                    ),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: facultyLogoUrl != null
+                      ? CachedNetworkImage(
+                          imageUrl: facultyLogoUrl,
+                          fit: BoxFit.contain,
+                          placeholder: (context, url) => Padding(
+                            padding: EdgeInsets.all(12.r),
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white.withOpacity(0.7),
+                            ),
+                          ),
+                          errorWidget: (context, url, error) => Icon(
+                            Icons.school_rounded,
+                            color: Colors.white.withOpacity(0.7),
+                            size: 28.sp,
+                          ),
+                        )
+                      : Icon(
+                          Icons.school_rounded,
+                          color: Colors.white.withOpacity(0.7),
+                          size: 28.sp,
+                        ),
+                ),
+                8.h.ph,
+                if (storedFacultyName != null && storedFacultyName.isNotEmpty)
+                  Text(
+                    storedFacultyName,
+                    style: GoogleFonts.cairo(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 11.sp,
+                      color: const Color(0xFFFFFFFF),
+                    ),
+                    textAlign: TextAlign.center,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+              ],
+            ),
+          ),
+
+          // ── Divider ──
+          Container(
+            width: 140.w,
+            height: 1,
+            margin: EdgeInsets.only(bottom: 16.h),
+            color: Colors.white.withOpacity(0.15),
+          ),
           Expanded(
             child: SizedBox(
               width: 160.w,

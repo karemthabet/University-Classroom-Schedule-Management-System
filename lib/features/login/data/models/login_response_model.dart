@@ -39,6 +39,7 @@ class Profile {
   final String? facultyName;
   final bool? isActive;
   final int? facultyId;
+  final String? imageUrl;
 
   Profile({
     this.userId,
@@ -46,6 +47,7 @@ class Profile {
     this.facultyName,
     this.isActive,
     this.facultyId,
+    this.imageUrl,
   });
 
   factory Profile.fromJson(Map<String, dynamic> json) => Profile(
@@ -54,6 +56,7 @@ class Profile {
     facultyName: json['facultyName'],
     isActive: json['isActive'],
     facultyId: json['facultyId'],
+    imageUrl: json['imageUrl'],
   );
 
   Map<String, dynamic> toJson() => {
@@ -62,5 +65,6 @@ class Profile {
     'facultyName': facultyName,
     'isActive': isActive,
     'facultyId': facultyId,
+    'imageUrl': imageUrl,
   };
 }

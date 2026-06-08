@@ -13,4 +13,5 @@ class AppConstants {
   static const String facultyMode = 'facultyMode';
   static const String studyMode = 'study';
   static const String examMode = 'exams';
+  static const String facultyLogoUrl = 'facultyLogoUrl';
 }

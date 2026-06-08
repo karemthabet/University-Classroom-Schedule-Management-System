@@ -77,6 +77,10 @@ class LoginRepoImpl extends BaseRepo implements LoginRepo {
         AppConstants.facultyName,
         loginResponse.profile?.facultyName,
       );
+      await GetStoragePrefs.write(
+        AppConstants.facultyLogoUrl,
+        loginResponse.profile?.imageUrl,
+      );
 
       AppLogger.success(
         'Login Success: token="$token" role="${loginResponse.role}"',

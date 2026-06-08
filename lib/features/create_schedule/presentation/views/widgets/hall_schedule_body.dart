@@ -465,13 +465,19 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final double availableWidth = constraints.maxWidth;
-        final double minDayWidth = 120.w;
-        final double minSlotWidth = 160.w;
+        final double minDayWidth = 110.w;
+        final double minSlotWidth = 140.w;
         final double totalMinWidth = minDayWidth + (minSlotWidth * _allSlots.length);
         final bool canFit = availableWidth >= totalMinWidth;
 
+        // تصغير عرض الجدول لتقليل حجمه العام
         double dayWidth = canFit ? availableWidth / (_allSlots.length + 1) : minDayWidth;
         double slotWidth = canFit ? availableWidth / (_allSlots.length + 1) : minSlotWidth;
+
+        // إذا كانت الشاشة كبيرة جدًا، نخلي الجدول مايزيدش بشكل مبالغ فيه
+        dayWidth = dayWidth.clamp(90.w, 135.w);
+        slotWidth = slotWidth.clamp(110.w, 170.w);
+
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,

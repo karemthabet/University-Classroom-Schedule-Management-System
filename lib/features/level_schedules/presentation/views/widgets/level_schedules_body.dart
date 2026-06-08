@@ -41,12 +41,14 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     return _tableKeys.putIfAbsent(id, () => GlobalKey());
   }
 
-  static const double _dayColWidth = 70.0;
-  static const double _groupColWidth = 80.0;
+  // تصغير عرض الأعمدة/الارتفاعات لتقليل حجم الجداول وظهورها أوضح
+  static const double _dayColWidth = 60.0;
+  static const double _groupColWidth = 70.0;
   static const double _hierarchyWidth = _dayColWidth + _groupColWidth;
-  static const double _slotWidth = 180.0;
-  static const double _headerHeight = 50.0;
-  static const double _rowHeight = 125.0;
+  static const double _slotWidth = 150.0;
+  static const double _headerHeight = 44.0;
+  static const double _rowHeight = 110.0;
+
 
   final List<Map<String, dynamic>> _fixedTimeSlots = [
     {'id': 1, 'label': '1', 'time': '08:45 - 09:35', 'startTimeText': '08:45:00'},

@@ -437,6 +437,10 @@ class _SidebarFacultyAdminState extends State<SidebarFacultyAdmin> {
               onPressed: () async {
                 await SecureStorageService.deleteAccessToken();
                 await GetStoragePrefs.deleteRole();
+                await GetStoragePrefs.remove(AppConstants.facultyLogoUrl);
+                await GetStoragePrefs.remove(AppConstants.facultyName);
+                await GetStoragePrefs.remove(AppConstants.facultyId);
+                await GetStoragePrefs.remove(AppConstants.userName);
                 Navigator.pushReplacementNamed(context, Routes.login);
               },
               style: TextButton.styleFrom(

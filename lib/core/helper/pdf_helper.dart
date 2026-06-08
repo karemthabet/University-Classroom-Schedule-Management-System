@@ -218,7 +218,7 @@ class PdfHelper {
       pdf.addPage(
         pw.Page(
           pageFormat: PdfPageFormat.a4.landscape,
-          margin: const pw.EdgeInsets.fromLTRB(30, 24, 30, 24),
+          margin: const pw.EdgeInsets.fromLTRB(24, 24, 50, 24),
           build: (pw.Context context) {
             return pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.stretch,
@@ -316,26 +316,29 @@ class PdfHelper {
                     ),
                     pw.Spacer(),
                     // Right: Faculty member signature
-                    pw.Column(
-                      crossAxisAlignment: pw.CrossAxisAlignment.center,
-                      children: [
-                        pw.Text(
-                          'توقيع عضو هيئة التدريس',
-                          style: pw.TextStyle(
-                            font: arabicFont,
-                            fontSize: 12,
-                            fontWeight: pw.FontWeight.bold,
-                            color: PdfColors.black,
+                    pw.Padding(
+                      padding: const pw.EdgeInsets.only(right: 40),
+                      child: pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.center,
+                        children: [
+                          pw.Text(
+                            'توقيع عضو هيئة التدريس',
+                            style: pw.TextStyle(
+                              font: arabicFont,
+                              fontSize: 12,
+                              fontWeight: pw.FontWeight.bold,
+                              color: PdfColors.black,
+                            ),
+                            textDirection: pw.TextDirection.rtl,
                           ),
-                          textDirection: pw.TextDirection.rtl,
-                        ),
-                        pw.SizedBox(height: 35),
-                        pw.Container(
-                          width: 150,
-                          height: 1,
-                          color: PdfColors.grey400,
-                        ),
-                      ],
+                          pw.SizedBox(height: 35),
+                          pw.Container(
+                            width: 150,
+                            height: 1,
+                            color: PdfColors.grey400,
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),

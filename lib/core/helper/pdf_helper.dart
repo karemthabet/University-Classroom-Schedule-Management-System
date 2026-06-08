@@ -1,6 +1,5 @@
-import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -16,48 +15,63 @@ import 'package:whatsapp/l10n/app_localizations.dart';
 class PdfHelper {
   static pw.Font? _cachedArabicFont;
 
+  /// Fetches image bytes from a URL using Dio (works on Web + Mobile + Desktop).
   static Future<Uint8List?> _fetchNetworkImage(String url) async {
     try {
-      final client = HttpClient();
-      // Bypass SSL certification checks for dynamic hosting subdomains
-      client.badCertificateCallback = (cert, host, port) => true;
-      client.connectionTimeout = const Duration(seconds: 5);
-      final request = await client.getUrl(Uri.parse(url));
-      final response = await request.close();
-      if (response.statusCode == 200) {
-        final bytes = await consolidateHttpClientResponseBytes(response);
+      debugPrint('[PDF] Fetching image from URL: $url');
+      final dio = Dio(BaseOptions(
+        connectTimeout: const Duration(seconds: 15),
+        receiveTimeout: const Duration(seconds: 15),
+        headers: {'Accept': 'image/jpeg,image/png,image/*,*/*'},
+      ));
+
+      final response = await dio.get<List<int>>(
+        url,
+        options: Options(responseType: ResponseType.bytes),
+      );
+
+      debugPrint('[PDF] Image fetch response status: ${response.statusCode}');
+      if (response.statusCode == 200 && response.data != null) {
+        final bytes = Uint8List.fromList(response.data!);
+        debugPrint('[PDF] Image fetched successfully, size: ${bytes.length} bytes');
         return bytes;
+      } else {
+        debugPrint('[PDF] Failed to fetch image, status: ${response.statusCode}');
       }
     } catch (e) {
-      debugPrint('Error fetching network image from $url: $e');
+      debugPrint('[PDF] Error fetching network image from $url: $e');
     }
     return null;
   }
 
+  /// Loads Arabic (Cairo) font from local assets defined in pubspec.yaml.
   static Future<pw.Font> _loadArabicFont() async {
     if (_cachedArabicFont != null) {
       return _cachedArabicFont!;
     }
 
     try {
-      // Try loading Cairo font from Google Fonts package
-      final fontData = await rootBundle.load('packages/google_fonts/fonts/Cairo-Regular.ttf');
+      // Primary: load Cairo-Regular from local assets (defined in pubspec.yaml)
+      final fontData = await rootBundle.load('assets/fonts/Cairo-Regular.ttf');
       _cachedArabicFont = pw.Font.ttf(fontData);
+      debugPrint('[PDF] Cairo font loaded from assets/fonts/Cairo-Regular.ttf');
       return _cachedArabicFont!;
     } catch (e) {
-      debugPrint('Error loading Cairo font from google_fonts package: $e');
+      debugPrint('[PDF] Error loading Cairo font from assets: $e');
     }
 
     try {
-      // Fallback: Try loading from assets if added
-      final fontData = await rootBundle.load('assets/fonts/Cairo-Regular.ttf');
+      // Fallback: try google_fonts package path
+      final fontData = await rootBundle.load('packages/google_fonts/fonts/Cairo-Regular.ttf');
       _cachedArabicFont = pw.Font.ttf(fontData);
+      debugPrint('[PDF] Cairo font loaded from google_fonts package');
       return _cachedArabicFont!;
     } catch (e) {
-      debugPrint('Error loading Cairo font from assets: $e');
+      debugPrint('[PDF] Error loading Cairo font from google_fonts package: $e');
     }
 
-    // Use Helvetica as final fallback (supports basic Arabic)
+    // Final fallback
+    debugPrint('[PDF] Using Helvetica fallback font');
     return pw.Font.helvetica();
   }
 
@@ -75,12 +89,12 @@ class PdfHelper {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A).withOpacity(0.95),
+                color: const Color(0xFF0F172A).withValues(alpha: 0.95),
                 borderRadius: BorderRadius.circular(24),
                 border: Border.all(color: Colors.white10, width: 1.5),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.3),
+                    color: Colors.black.withValues(alpha: 0.3),
                     blurRadius: 24,
                     offset: const Offset(0, 10),
                   ),
@@ -102,7 +116,7 @@ class PdfHelper {
                       ),
                       Icon(
                         Icons.picture_as_pdf_rounded,
-                        color: Colors.white.withOpacity(0.9),
+                        color: Colors.white.withValues(alpha: 0.9),
                         size: 26,
                       ),
                     ],
@@ -176,18 +190,26 @@ class PdfHelper {
       pw.MemoryImage? collegeLogoImage;
       if (!isUniversityAdmin) {
         final collegeLogoPath = GetStoragePrefs.read(AppConstants.facultyLogoUrl) as String? ?? '';
+        debugPrint('[PDF] College logo raw path from storage: "$collegeLogoPath"');
         if (collegeLogoPath.isNotEmpty) {
-          String fullUrl = collegeLogoPath;
-          if (!fullUrl.startsWith('http')) {
+          String fullUrl = collegeLogoPath.trim();
+          // Normalize URL
+          if (!fullUrl.startsWith('http://') && !fullUrl.startsWith('https://')) {
             if (!fullUrl.startsWith('/')) {
               fullUrl = '/$fullUrl';
             }
             fullUrl = 'https://hallsmanagmentsystem.runasp.net$fullUrl';
           }
+          debugPrint('[PDF] Fetching college logo from: $fullUrl');
           final bytes = await _fetchNetworkImage(fullUrl);
           if (bytes != null) {
             collegeLogoImage = pw.MemoryImage(bytes);
+            debugPrint('[PDF] College logo loaded successfully');
+          } else {
+            debugPrint('[PDF] College logo fetch returned null, will use placeholder');
           }
+        } else {
+          debugPrint('[PDF] College logo URL is empty in storage');
         }
       }
 
@@ -196,7 +218,7 @@ class PdfHelper {
       pdf.addPage(
         pw.Page(
           pageFormat: PdfPageFormat.a4.landscape,
-          margin: const pw.EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          margin: const pw.EdgeInsets.fromLTRB(30, 24, 30, 24),
           build: (pw.Context context) {
             return pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.stretch,
@@ -207,11 +229,11 @@ class PdfHelper {
                   children: [
                     // Right side: University Logo
                     pw.Container(
-                      width: 50,
-                      height: 50,
+                      width: 55,
+                      height: 55,
                       child: pw.Image(logoImage, fit: pw.BoxFit.contain),
                     ),
-                    
+
                     // Center: College Name and Table Caption
                     pw.Expanded(
                       child: pw.Column(
@@ -248,52 +270,57 @@ class PdfHelper {
 
                     // Left side: College Logo (Network Image)
                     pw.Container(
-                      width: 50,
-                      height: 50,
+                      width: 65,
+                      height: 65,
                       child: collegeLogoImage != null
                           ? pw.Image(collegeLogoImage, fit: pw.BoxFit.contain)
-                          : pw.SizedBox(width: 50, height: 50),
+                          : pw.SizedBox(width: 65, height: 65),
                     ),
                   ],
                 ),
-                pw.SizedBox(height: 4),
+                pw.SizedBox(height: 8),
                 pw.Divider(color: PdfColors.grey400, thickness: 1.0),
-                pw.SizedBox(height: 4),
+                pw.SizedBox(height: 10),
                 pw.Expanded(
                   child: pw.Image(imageProvider, fit: pw.BoxFit.contain),
                 ),
-                pw.SizedBox(height: 4),
+                pw.SizedBox(height: 10),
                 pw.Divider(color: PdfColors.grey400, thickness: 1.0),
-                pw.SizedBox(height: 6),
+                pw.SizedBox(height: 14),
                 pw.Row(
-                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                   children: [
+                    // Left: Dean signature
+                    pw.Padding(
+                      padding: const pw.EdgeInsets.only(left: 40),
+                      child: pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.center,
+                        children: [
+                          pw.Text(
+                            'توقيع عميد الكلية',
+                            style: pw.TextStyle(
+                              font: arabicFont,
+                              fontSize: 12,
+                              fontWeight: pw.FontWeight.bold,
+                              color: PdfColors.black,
+                            ),
+                            textDirection: pw.TextDirection.rtl,
+                          ),
+                          pw.SizedBox(height: 35),
+                          pw.Container(
+                            width: 150,
+                            height: 1,
+                            color: PdfColors.grey400,
+                          ),
+                        ],
+                      ),
+                    ),
+                    pw.Spacer(),
+                    // Right: Faculty member signature
                     pw.Column(
                       crossAxisAlignment: pw.CrossAxisAlignment.center,
                       children: [
                         pw.Text(
                           'توقيع عضو هيئة التدريس',
-                          style: pw.TextStyle(
-                            font: arabicFont,
-                            fontSize: 12,
-                            fontWeight: pw.FontWeight.bold,
-                            color: PdfColors.black,
-                          ),
-                          textDirection: pw.TextDirection.rtl,
-                        ),
-                        pw.SizedBox(height: 35),
-                        pw.Container(
-                          width: 150,
-                          height: 1,
-                          color: PdfColors.grey400,
-                        ),
-                      ],
-                    ),
-                    pw.Column(
-                      crossAxisAlignment: pw.CrossAxisAlignment.center,
-                      children: [
-                        pw.Text(
-                          'توقيع عميد الكلية',
                           style: pw.TextStyle(
                             font: arabicFont,
                             fontSize: 12,
@@ -329,7 +356,7 @@ class PdfHelper {
         name: fileName,
       );
     } catch (e) {
-      debugPrint('Error generating PDF: $e');
+      debugPrint('[PDF] Error generating PDF: $e');
       if (context.mounted) {
         Navigator.pop(context);
       }

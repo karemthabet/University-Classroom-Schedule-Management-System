@@ -10,6 +10,9 @@ import 'package:whatsapp/l10n/app_localizations.dart';
 import 'package:whatsapp/core/helper/pdf_helper.dart';
 import 'package:whatsapp/core/widgets/empty_state_widget.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
+import 'package:whatsapp/core/Cached/get_storage.dart';
+import 'package:whatsapp/core/utils/constants/app_constants.dart';
+import 'package:whatsapp/core/helper/app_snack_bar.dart';
 
 
 class StaffSchedulesBody extends StatefulWidget {
@@ -380,6 +383,27 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
                   ],
                 ),
               ),
+              if (GetStoragePrefs.read<String>(AppConstants.role)?.startsWith('Faculty_Admin') ?? false) ...[
+                ElevatedButton.icon(
+                  onPressed: () => _showDeleteInstructorReservationsDialog(inst.instructorId, inst.instructorName),
+                  icon: const Icon(Icons.delete_forever_rounded, size: 20),
+                  label: Text(
+                    l10n.localeName == 'ar' ? 'حذف الجدول' : 'Delete Schedule',
+                    style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: const Color(0xFFE11D48),
+                    padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                      side: const BorderSide(color: Color(0xFFE11D48), width: 1),
+                    ),
+                    elevation: 0,
+                  ),
+                ),
+                16.w.pw,
+              ],
               ElevatedButton.icon(
                 onPressed: () => PdfHelper.generateAndOpenPdf(
                   context: context,
@@ -836,6 +860,73 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
         return const Color(0xFFFFF1F2);
       default:
         return const Color(0xFFEFF6FF);
+    }
+  }
+
+  Future<void> _showDeleteInstructorReservationsDialog(int instructorId, String instructorName) async {
+    final l10n = AppLocalizations.of(context)!;
+    final isAr = l10n.localeName == 'ar';
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
+        title: Text(
+          isAr ? 'تأكيد الحذف النهائي' : 'Confirm Permanent Deletion',
+          style: GoogleFonts.cairo(fontWeight: FontWeight.w900, color: const Color(0xFFE11D48)),
+        ),
+        content: Text(
+          isAr
+              ? 'هل أنت متأكد من مسح جميع حجوزات د. ($instructorName)؟\nهذا الإجراء لا يمكن التراجع عنه.'
+              : 'Are you sure you want to delete all reservations for Dr. ($instructorName)?\nThis action cannot be undone.',
+          style: GoogleFonts.cairo(fontWeight: FontWeight.w600, fontSize: 16.sp),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel, style: GoogleFonts.cairo(fontWeight: FontWeight.bold, color: const Color(0xFF64748B))),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFE11D48),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+            ),
+            child: Text(
+              isAr ? 'حذف الكل' : 'Delete All',
+              style: GoogleFonts.cairo(fontWeight: FontWeight.bold, color: Colors.white),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true && mounted) {
+      setState(() {
+        _isLoading = true;
+      });
+      try {
+        final api = getIt<ApiService>();
+        await api.delete(
+          'api/Reservation/DeleteReservationForSpecificInstructor?instructorId=$instructorId',
+        );
+        if (mounted) {
+          AppSnackBar.success(
+            context,
+            isAr ? 'تم مسح جميع حجوزات المحاضر بنجاح' : 'All reservations for the instructor deleted successfully',
+          );
+          _loadData();
+        }
+      } catch (e) {
+        if (mounted) {
+          setState(() {
+            _isLoading = false;
+          });
+          AppSnackBar.error(
+            context,
+            isAr ? 'حدث خطأ أثناء الحذف' : 'An error occurred while deleting',
+          );
+        }
+      }
     }
   }
 }

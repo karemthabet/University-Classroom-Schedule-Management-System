@@ -417,9 +417,12 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
       scrollDirection: Axis.horizontal,
       child: ConstrainedBox(
         constraints: BoxConstraints(minWidth: MediaQuery.of(context).size.width - 48),
-        child: RepaintBoundary(
-          key: tableKey,
-          child: _buildTimetable(reservations, days, l10n),
+        child: Align(
+          alignment: Alignment.center,
+          child: RepaintBoundary(
+            key: tableKey,
+            child: _buildTimetable(reservations, days, l10n),
+          ),
         ),
       ),
     );
@@ -1349,9 +1352,12 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
       scrollDirection: Axis.horizontal,
       child: ConstrainedBox(
         constraints: BoxConstraints(minWidth: MediaQuery.of(context).size.width - 48),
-        child: RepaintBoundary(
-          key: tableKey,
-          child: _buildExamTable(reservations, days, l10n),
+        child: Align(
+          alignment: Alignment.center,
+          child: RepaintBoundary(
+            key: tableKey,
+            child: _buildExamTable(reservations, days, l10n),
+          ),
         ),
       ),
     );
@@ -1599,9 +1605,12 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
       scrollDirection: Axis.horizontal,
       child: ConstrainedBox(
         constraints: BoxConstraints(minWidth: MediaQuery.of(context).size.width - 48),
-        child: RepaintBoundary(
-          key: tableKey,
-          child: _buildFinalExamTable(reservations, days, l10n),
+        child: Align(
+          alignment: Alignment.center,
+          child: RepaintBoundary(
+            key: tableKey,
+            child: _buildFinalExamTable(reservations, days, l10n),
+          ),
         ),
       ),
     );

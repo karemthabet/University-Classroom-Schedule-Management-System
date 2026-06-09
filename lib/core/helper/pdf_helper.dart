@@ -197,7 +197,8 @@ class PdfHelper {
       await WidgetsBinding.instance.endOfFrame;
       await Future.delayed(const Duration(milliseconds: 100));
 
-      final image = await boundary.toImage(pixelRatio: kIsWeb ? 1.5 : 3.0);
+      final double ratio = kIsWeb ? 1.5 : 3.0;
+      final image = await boundary.toImage(pixelRatio: ratio);
       final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
       if (byteData == null) {
         if (context.mounted) Navigator.pop(context);
@@ -205,6 +206,9 @@ class PdfHelper {
       }
       final pngBytes = byteData.buffer.asUint8List();
       final imageProvider = pw.MemoryImage(pngBytes);
+
+      final double logicalWidth = image.width.toDouble() / ratio;
+      final double logicalHeight = image.height.toDouble() / ratio;
 
       final logoBytes = await rootBundle.load('assets/images/logo.png');
       final logoImage = pw.MemoryImage(logoBytes.buffer.asUint8List());
@@ -244,12 +248,16 @@ class PdfHelper {
         debugPrint('[PDF] College logo URL is empty');
       }
 
+      // Ensure a minimum page width of 750 to fit headers and signatures nicely
+      final double pageWidth = (logicalWidth + 60).clamp(750.0, double.infinity);
+      final double pageHeight = logicalHeight + 252;
+      final pageFormat = PdfPageFormat(pageWidth, pageHeight, marginAll: 30);
+
       // 2. Create PDF
       final pdf = pw.Document();
       pdf.addPage(
         pw.Page(
-          pageFormat: PdfPageFormat.a4.landscape,
-          margin: const pw.EdgeInsets.fromLTRB(24, 24, 50, 24),
+          pageFormat: pageFormat,
           build: (pw.Context context) {
             return pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.stretch,
@@ -313,7 +321,13 @@ class PdfHelper {
                 pw.Divider(color: PdfColors.blueGrey700, thickness: 1.5),
                 pw.SizedBox(height: 12),
                 pw.Expanded(
-                  child: pw.Image(imageProvider, fit: pw.BoxFit.contain),
+                  child: pw.Center(
+                    child: pw.Container(
+                      width: logicalWidth,
+                      height: logicalHeight,
+                      child: pw.Image(imageProvider, fit: pw.BoxFit.contain),
+                    ),
+                  ),
                 ),
                 pw.SizedBox(height: 12),
                 pw.Divider(color: PdfColors.blueGrey700, thickness: 1.5),

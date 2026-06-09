@@ -87,7 +87,7 @@ class DevelopersView extends StatelessWidget {
         bioAr:
             'مهندسة برمجيات خلفية متخصصة في كتابة منطق النظام البرمجي، وإدارة قواعد البيانات واختبار تكامل النظم.',
         linkedinUrl: 'https://www.linkedin.com/in/seham-elmaghraby/',
-        imagePath: 'assets/images/seham.jpeg',
+        imagePath: '',
         themeColor: const Color(0xFF0D9488), // Teal
       ),
       DeveloperInfo(
@@ -296,8 +296,8 @@ class DevelopersView extends StatelessWidget {
                               ).createShader(bounds),
                           child: Text(
                             isAr
-                                ? 'عقول صنعت التغيير'
-                                : 'Minds behind the System',
+                                ? 'فريق الإبداع والتطوير'
+                                : 'Creative & Development Team',
                             style: GoogleFonts.cairo(
                               color: Colors.white,
                               fontSize: screenWidth > 600 ? 38 : 28,
@@ -306,19 +306,39 @@ class DevelopersView extends StatelessWidget {
                             textAlign: TextAlign.center,
                           ),
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 16),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 24.0),
                           child: Text(
                             isAr
-                                ? 'مشروع إدارة قاعات ومدرجات جامعة 6 أكتوبر بذكاء وكفاءة رقمية متطورة'
-                                : 'University Hall & Lecture Theatre Management System - October 6 University',
+                                ? 'النخبة الهندسية والتصميمية المسؤولة عن بناء وتأمين النظام الذكي لإدارة وحجز القاعات والمدرجات بجامعة 6 أكتوبر.'
+                                : 'The engineering & design team responsible for building, optimizing, and securing the Smart Hall & Lecture Theatre Management System at October 6 University.',
                             style: GoogleFonts.cairo(
-                              color: Colors.white.withOpacity(0.6),
-                              fontSize: 15,
+                              color: Colors.white.withOpacity(0.65),
+                              fontSize: 14.5,
                               fontWeight: FontWeight.w600,
+                              height: 1.6,
                             ),
                             textAlign: TextAlign.center,
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                        // Decorative glowing line separator
+                        Container(
+                          width: 80,
+                          height: 3,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(10),
+                            gradient: const LinearGradient(
+                              colors: [Color(0xFF818CF8), Color(0xFF34D399)],
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFF818CF8).withOpacity(0.5),
+                                blurRadius: 10,
+                                spreadRadius: 1,
+                              ),
+                            ],
                           ),
                         ),
                       ],
@@ -528,8 +548,8 @@ class _DeveloperCardState extends State<_DeveloperCard> {
             Matrix4.identity()
               ..translate(0.0, _isHovered ? -10.0 : 0.0)
               ..scale(_isHovered ? 1.025 : 1.0),
-        width: 290,
-        height: 440,
+        width: 300,
+        height: 460,
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
@@ -583,26 +603,26 @@ class _DeveloperCardState extends State<_DeveloperCard> {
                 ),
               ),
             ),
-            // Background Light Radial Glow Behind Photo on hover
-            if (_isHovered)
-              Positioned(
-                top: 20,
-                left: 70,
-                right: 70,
-                child: Container(
-                  height: 120,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: dev.themeColor.withOpacity(0.18),
-                        blurRadius: 40,
-                        spreadRadius: 10,
-                      ),
-                    ],
-                  ),
+            // Background Light Radial Glow Behind Photo (always on, brighter on hover)
+            Positioned(
+              top: 15,
+              left: 65,
+              right: 65,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 250),
+                height: 140,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: dev.themeColor.withOpacity(_isHovered ? 0.22 : 0.08),
+                      blurRadius: 35,
+                      spreadRadius: 8,
+                    ),
+                  ],
                 ),
               ),
+            ),
             // Card Content
             Padding(
               padding: const EdgeInsets.symmetric(
@@ -613,11 +633,11 @@ class _DeveloperCardState extends State<_DeveloperCard> {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   const SizedBox(height: 8),
-                  // Glowing Profile Image Ring
+                  // Double-Ring Glowing Profile Image Frame
                   AnimatedContainer(
                     duration: const Duration(milliseconds: 250),
-                    width: 108,
-                    height: 108,
+                    width: 124,
+                    height: 124,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
@@ -630,58 +650,87 @@ class _DeveloperCardState extends State<_DeveloperCard> {
                       boxShadow: [
                         BoxShadow(
                           color: dev.themeColor.withOpacity(
-                            _isHovered ? 0.35 : 0.08,
+                            _isHovered ? 0.35 : 0.1,
                           ),
-                          blurRadius: 15,
-                          spreadRadius: _isHovered ? 3 : 1,
+                          blurRadius: 16,
+                          spreadRadius: _isHovered ? 4 : 1,
                         ),
                       ],
                     ),
-                    padding: const EdgeInsets.all(
-                      4.0,
-                    ), // Padding between outer border and image
+                    padding: const EdgeInsets.all(4.5), // Elegant inner margin
                     child: Container(
                       decoration: const BoxDecoration(
                         shape: BoxShape.circle,
                         color: Color(0xFF0F172A),
                       ),
                       child: ClipOval(
-                        child: Image.asset(
-                          dev.imagePath,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) {
-                            return Container(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [
-                                    dev.themeColor.withOpacity(0.4),
-                                    Colors.black,
-                                  ],
-                                ),
-                              ),
-                              child: Center(
-                                child: Text(
-                                  dev.name.trim().isNotEmpty
-                                      ? dev.name
-                                          .trim()
-                                          .split(' ')
-                                          .map((e) => e[0])
-                                          .take(2)
-                                          .join()
-                                          .toUpperCase()
-                                      : 'DEV',
-                                  style: GoogleFonts.poppins(
-                                    color: Colors.white.withOpacity(0.9),
-                                    fontSize: 26,
-                                    fontWeight: FontWeight.w800,
+                        child: dev.imagePath.trim().isEmpty
+                            ? Container(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    colors: [
+                                      dev.themeColor.withOpacity(0.4),
+                                      Colors.black,
+                                    ],
                                   ),
                                 ),
+                                child: Center(
+                                  child: Text(
+                                    dev.name.trim().isNotEmpty
+                                        ? dev.name
+                                            .trim()
+                                            .split(' ')
+                                            .map((e) => e[0])
+                                            .take(2)
+                                            .join()
+                                            .toUpperCase()
+                                        : 'DEV',
+                                    style: GoogleFonts.poppins(
+                                      color: Colors.white.withOpacity(0.9),
+                                      fontSize: 26,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ),
+                              )
+                            : Image.asset(
+                                dev.imagePath,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) {
+                                  return Container(
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
+                                        colors: [
+                                          dev.themeColor.withOpacity(0.4),
+                                          Colors.black,
+                                        ],
+                                      ),
+                                    ),
+                                    child: Center(
+                                      child: Text(
+                                        dev.name.trim().isNotEmpty
+                                            ? dev.name
+                                                .trim()
+                                                .split(' ')
+                                                .map((e) => e[0])
+                                                .take(2)
+                                                .join()
+                                                .toUpperCase()
+                                            : 'DEV',
+                                        style: GoogleFonts.poppins(
+                                          color: Colors.white.withOpacity(0.9),
+                                          fontSize: 26,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                },
                               ),
-                            );
-                          },
-                        ),
                       ),
                     ),
                   ),

@@ -8,22 +8,26 @@ class LevelSchedulesState {
   final LevelSchedulesStatus status;
   final List<LevelReservationModel> reservations;
   final String? errorMessage;
+  final String? facultyImageUrl;
 
   LevelSchedulesState({
     this.status = LevelSchedulesStatus.initial,
     this.reservations = const [],
     this.errorMessage,
+    this.facultyImageUrl,
   });
 
   LevelSchedulesState copyWith({
     LevelSchedulesStatus? status,
     List<LevelReservationModel>? reservations,
     String? errorMessage,
+    String? facultyImageUrl,
   }) {
     return LevelSchedulesState(
       status: status ?? this.status,
       reservations: reservations ?? this.reservations,
       errorMessage: errorMessage ?? this.errorMessage,
+      facultyImageUrl: facultyImageUrl ?? this.facultyImageUrl,
     );
   }
 }
@@ -38,7 +42,20 @@ class LevelSchedulesCubit extends Cubit<LevelSchedulesState> {
     final result = await levelSchedulesRepo.getReservationsByFacultyId(facultyId);
     result.fold(
       (failure) => emit(state.copyWith(status: LevelSchedulesStatus.failure, errorMessage: failure.errMessage)),
-      (reservations) => emit(state.copyWith(status: LevelSchedulesStatus.success, reservations: reservations)),
+      (reservations) {
+        String? logoUrl;
+        for (final r in reservations) {
+          if (r.imageUrl != null && r.imageUrl!.isNotEmpty) {
+            logoUrl = r.imageUrl;
+            break;
+          }
+        }
+        emit(state.copyWith(
+          status: LevelSchedulesStatus.success,
+          reservations: reservations,
+          facultyImageUrl: logoUrl,
+        ));
+      },
     );
   }
 

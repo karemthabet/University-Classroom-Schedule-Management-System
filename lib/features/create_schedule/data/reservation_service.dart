@@ -233,6 +233,7 @@ class ReservationModel {
   final String levelName;
   final List<int> groupIds;
   final List<String> groupNames;
+  final String? imageUrl;
 
   ReservationModel({
     required this.id,
@@ -256,6 +257,7 @@ class ReservationModel {
     required this.levelName,
     required this.groupIds,
     required this.groupNames,
+    this.imageUrl,
   });
 
   factory ReservationModel.fromJson(Map<String, dynamic> json) {
@@ -284,6 +286,7 @@ class ReservationModel {
       levelName: json['levelName'] ?? '',
       groupIds: List<int>.from(json['groupIds'] ?? []),
       groupNames: List<String>.from(json['groupNames'] ?? []),
+      imageUrl: json['imageUrl'] as String?,
     );
   }
 

@@ -27,6 +27,7 @@ class LevelReservationModel {
   final String? customStartTime;
   final String? customEndTime;
   final int? registeredStudentsCount;
+  final String? imageUrl;
 
   LevelReservationModel({
     required this.id,
@@ -55,6 +56,7 @@ class LevelReservationModel {
     this.customStartTime,
     this.customEndTime,
     this.registeredStudentsCount,
+    this.imageUrl,
   });
 
   factory LevelReservationModel.fromJson(Map<String, dynamic> json) {
@@ -94,6 +96,7 @@ class LevelReservationModel {
       customStartTime: json['customStartTime'] as String?,
       customEndTime: json['customEndTime'] as String?,
       registeredStudentsCount: _parseStudentCount(json),
+      imageUrl: json['imageUrl'] as String?,
     );
   }
 

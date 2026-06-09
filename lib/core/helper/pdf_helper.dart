@@ -155,6 +155,8 @@ class PdfHelper {
     required GlobalKey tableKey,
     required String fileName,
     String? tableCaption,
+    String? facultyName,
+    String? facultyLogoUrl,
   }) async {
     _showLoadingDialog(context);
     // Allow the UI to render the loading dialog before starting heavy work
@@ -183,36 +185,40 @@ class PdfHelper {
 
       final logoBytes = await rootBundle.load('assets/images/logo.png');
       final logoImage = pw.MemoryImage(logoBytes.buffer.asUint8List());
-      final collegeName = GetStoragePrefs.read(AppConstants.facultyName) as String? ?? 'اسم الكلية';
 
       final role = GetStoragePrefs.getRole();
       final isUniversityAdmin = role == 'UniversityAdmin';
 
-      // Load College Logo (Only if NOT University Admin)
+      final String collegeName = facultyName ??
+          (GetStoragePrefs.read(AppConstants.facultyName) as String? ?? 'اسم الكلية');
+
+      // Load College Logo
       pw.MemoryImage? collegeLogoImage;
-      if (!isUniversityAdmin) {
-        final collegeLogoPath = GetStoragePrefs.read(AppConstants.facultyLogoUrl) as String? ?? '';
-        debugPrint('[PDF] College logo raw path from storage: "$collegeLogoPath"');
-        if (collegeLogoPath.isNotEmpty) {
-          String fullUrl = collegeLogoPath.trim();
-          // Normalize URL
-          if (!fullUrl.startsWith('http://') && !fullUrl.startsWith('https://')) {
-            if (!fullUrl.startsWith('/')) {
-              fullUrl = '/$fullUrl';
-            }
-            fullUrl = 'https://hallsmanagmentsystem.runasp.net$fullUrl';
+      String collegeLogoPath = facultyLogoUrl ?? '';
+      if (collegeLogoPath.isEmpty && !isUniversityAdmin) {
+        collegeLogoPath = GetStoragePrefs.read(AppConstants.facultyLogoUrl) as String? ?? '';
+      }
+
+      debugPrint('[PDF] College logo raw path: "$collegeLogoPath"');
+      if (collegeLogoPath.isNotEmpty) {
+        String fullUrl = collegeLogoPath.trim();
+        // Normalize URL
+        if (!fullUrl.startsWith('http://') && !fullUrl.startsWith('https://')) {
+          if (!fullUrl.startsWith('/')) {
+            fullUrl = '/$fullUrl';
           }
-          debugPrint('[PDF] Fetching college logo from: $fullUrl');
-          final bytes = await _fetchNetworkImage(fullUrl);
-          if (bytes != null) {
-            collegeLogoImage = pw.MemoryImage(bytes);
-            debugPrint('[PDF] College logo loaded successfully');
-          } else {
-            debugPrint('[PDF] College logo fetch returned null, will use placeholder');
-          }
-        } else {
-          debugPrint('[PDF] College logo URL is empty in storage');
+          fullUrl = 'https://hallsmanagmentsystem.runasp.net$fullUrl';
         }
+        debugPrint('[PDF] Fetching college logo from: $fullUrl');
+        final bytes = await _fetchNetworkImage(fullUrl);
+        if (bytes != null) {
+          collegeLogoImage = pw.MemoryImage(bytes);
+          debugPrint('[PDF] College logo loaded successfully');
+        } else {
+          debugPrint('[PDF] College logo fetch returned null, will use placeholder');
+        }
+      } else {
+        debugPrint('[PDF] College logo URL is empty');
       }
 
       // 2. Create PDF

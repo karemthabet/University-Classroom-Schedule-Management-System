@@ -20,6 +20,8 @@ class LevelSchedulesBody extends StatefulWidget {
   final int? facultyId;
   final bool isReadOnly;
   final bool hideHeader;
+  final String? facultyName;
+  final String? facultyLogoUrl;
   const LevelSchedulesBody({
     super.key,
     this.reservationType,
@@ -27,6 +29,8 @@ class LevelSchedulesBody extends StatefulWidget {
     this.facultyId,
     this.isReadOnly = false,
     this.hideHeader = false,
+    this.facultyName,
+    this.facultyLogoUrl,
   });
 
   @override
@@ -464,14 +468,20 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
               16.w.pw,
             ],
             ElevatedButton.icon(
-              onPressed: () => PdfHelper.generateAndOpenPdf(
-                context: context,
-                tableKey: key,
-                fileName: 'Schedule_$name.pdf',
-                tableCaption: name.toLowerCase().contains('جدول')
-                    ? name
-                    : 'جدول المحاضرات الدراسي - $name',
-              ),
+              onPressed: () {
+                final logoUrl = widget.facultyLogoUrl ?? 
+                    context.read<LevelSchedulesCubit>().state.facultyImageUrl;
+                PdfHelper.generateAndOpenPdf(
+                  context: context,
+                  tableKey: key,
+                  fileName: 'Schedule_$name.pdf',
+                  tableCaption: name.toLowerCase().contains('جدول')
+                      ? name
+                      : 'جدول المحاضرات الدراسي - $name',
+                  facultyName: widget.facultyName,
+                  facultyLogoUrl: logoUrl,
+                );
+              },
               icon: const Icon(Icons.picture_as_pdf_rounded, size: 20),
               label: Text(l10n.downloadPdf, style: GoogleFonts.cairo(fontWeight: FontWeight.w700)),
               style: ElevatedButton.styleFrom(

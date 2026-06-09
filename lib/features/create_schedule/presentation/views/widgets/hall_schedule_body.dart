@@ -34,6 +34,15 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
   bool _isLoading = true;
   late bool _isExamMode;
 
+  String? get _extractedFacultyLogoUrl {
+    for (final r in _reservations) {
+      if (r.imageUrl != null && r.imageUrl!.isNotEmpty) {
+        return r.imageUrl;
+      }
+    }
+    return null;
+  }
+
   List<String> get _days => [
     AppLocalizations.of(context)!.saturday,
     AppLocalizations.of(context)!.sunday,
@@ -251,6 +260,8 @@ class _HallScheduleBodyState extends State<HallScheduleBody> {
                                       tableKey: _tableKey,
                                       fileName: 'Schedule_Hall_${widget.hallInfo.hallNumber}.pdf',
                                       tableCaption: caption,
+                                      facultyName: widget.hallInfo.faculty,
+                                      facultyLogoUrl: _extractedFacultyLogoUrl,
                                     );
                                   },
                                   icon: Icon(Icons.picture_as_pdf_rounded, size: 18.sp, color: Colors.white),

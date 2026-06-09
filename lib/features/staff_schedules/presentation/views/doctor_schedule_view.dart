@@ -13,11 +13,15 @@ import 'package:whatsapp/core/helper/extensions.dart';
 class DoctorScheduleView extends StatefulWidget {
   final int instructorId;
   final String instructorName;
+  final String? facultyName;
+  final String? facultyLogoUrl;
 
   const DoctorScheduleView({
     super.key,
     required this.instructorId,
     required this.instructorName,
+    this.facultyName,
+    this.facultyLogoUrl,
   });
 
   @override
@@ -29,6 +33,15 @@ class _DoctorScheduleViewState extends State<DoctorScheduleView> {
   List<LevelReservationModel> _reservations = [];
   bool _isLoading = true;
   String? _error;
+
+  String? get _extractedFacultyLogoUrl {
+    for (final r in _reservations) {
+      if (r.imageUrl != null && r.imageUrl!.isNotEmpty) {
+        return r.imageUrl;
+      }
+    }
+    return null;
+  }
 
   static const double _dayColWidth = 80.0;
   static const double _slotWidth = 150.0;
@@ -152,6 +165,8 @@ class _DoctorScheduleViewState extends State<DoctorScheduleView> {
                   tableKey: _tableKey,
                   fileName: 'Schedule_${widget.instructorName}.pdf',
                   tableCaption: 'جدول المحاضرات الدراسي - د. ${widget.instructorName}',
+                  facultyName: widget.facultyName,
+                  facultyLogoUrl: widget.facultyLogoUrl ?? _extractedFacultyLogoUrl,
                 ),
                 icon: const Icon(Icons.picture_as_pdf_rounded, size: 18),
                 label: Text(l10n.downloadPdf, style: GoogleFonts.cairo(fontWeight: FontWeight.w700, fontSize: 13.sp)),

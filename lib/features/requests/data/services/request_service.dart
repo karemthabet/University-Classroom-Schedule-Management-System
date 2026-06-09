@@ -38,6 +38,29 @@ class RequestsService {
               result['status'] as int? ?? result['statusCode'] as int? ?? 400,
         );
       }
+
+      // ✅ Also check if 'data' field itself contains an error string
+      _validateStringResponse(result['data']);
+    }
+
+    // ✅ Handle plain string responses that indicate errors
+    _validateStringResponse(result);
+  }
+
+  /// ✅ Check if a plain string response indicates a backend error
+  void _validateStringResponse(dynamic value) {
+    if (value is String) {
+      final lower = value.toLowerCase();
+      if (lower.contains('invalid') ||
+          lower.contains('error') ||
+          lower.contains('failed') ||
+          lower.contains('not found') ||
+          lower.contains('unauthorized')) {
+        throw CustomException(
+          message: value,
+          statusCode: 400,
+        );
+      }
     }
   }
 
@@ -384,11 +407,12 @@ class RequestsService {
     final token = await SecureStorageService.getAccessToken();
 
     try {
-      await _apiService.delete(
+      final result = await _apiService.delete(
         'api/ExamRequests/DeleteAllRequests',
         headers: {'Authorization': 'Bearer $token'},
       );
 
+      _validateResponse(result); // ✅ Validate response for string errors
       return true;
     } catch (e) {
       throw Exception(_extractErrorMessage(e));
@@ -405,7 +429,7 @@ class RequestsService {
     final token = await SecureStorageService.getAccessToken();
 
     try {
-      final result = await _apiService.put(
+      await _apiService.put(
         'api/ExamRequests/UpdateRequest?id=$requestId',
         data: request.toJson(),
         headers: {'Authorization': 'Bearer $token'},
@@ -721,7 +745,7 @@ class RequestsService {
         headers: headers,
       );
 
-      _validateResponse(result); // ✅ Validate response
+      _validateResponse(result); // ✅ Validate response (catches string errors like 'Invalid faculty ID')
 
       return true;
     } catch (e) {

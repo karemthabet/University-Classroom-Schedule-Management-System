@@ -146,6 +146,19 @@ class LevelSchedulesRepoImpl implements LevelSchedulesRepo {
     }
   }
 
+  @override
+  Future<Either<Failure, bool>> deleteExamSchedulesByType(int examType) async {
+    try {
+      await apiService.delete(
+        'api/ExamSchedules/DeleteExamSchedulesByType?examType=$examType',
+      );
+      return const Right(true);
+    } catch (e) {
+      if (e is Failure) return Left(e);
+      return Left(ServerFailure(errMessage: e.toString()));
+    }
+  }
+
   LevelReservationModel _mapExamToReservation(ExamScheduleModel exam) {
     // Map day name to ID
     int dayId = 1;

@@ -121,4 +121,27 @@ class LevelSchedulesCubit extends Cubit<LevelSchedulesState> {
       (success) => fetchFacultySchedules(facultyId),
     );
   }
+
+  Future<void> deleteExamSchedulesByType(int examType, {int? facultyId}) async {
+    emit(state.copyWith(status: LevelSchedulesStatus.loading));
+    final result = await levelSchedulesRepo.deleteExamSchedulesByType(examType);
+    result.fold(
+      (failure) => emit(state.copyWith(status: LevelSchedulesStatus.failure, errorMessage: failure.errMessage)),
+      (success) {
+        if (examType == 0) {
+          if (facultyId != null) {
+            fetchMidtermSchedulesForFaculty(facultyId);
+          } else {
+            fetchMidtermSchedules();
+          }
+        } else {
+          if (facultyId != null) {
+            fetchFinalSchedulesForFaculty(facultyId);
+          } else {
+            fetchFinalSchedules();
+          }
+        }
+      },
+    );
+  }
 }

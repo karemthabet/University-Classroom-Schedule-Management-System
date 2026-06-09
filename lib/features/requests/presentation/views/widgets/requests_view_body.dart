@@ -914,25 +914,14 @@ class _RequestsViewBodyState extends State<RequestsViewBody>
 
     if (request.isPending) {
       return PendingRequestCard(
-        faculty: request.facultyName,
-        date: request.purpose, // The previous design used purpose as the main title/faculty? Wait.
-        // Actually, looking at the old code: request.facultyName was in the header.
-        capacity: request.capacity,
-        type: request.hallTypeName,
-        time: request.formattedTime,
-        day: request.dayName,
+        request: request,
         onAssign: () => _showAssignDialog(request),
         onCancel: () => _rejectRequest(request.id),
         isSmallScreen: isSmallScreen,
       );
     } else if (request.isAssigned) {
       return AssignedRequestCard(
-        faculty: request.facultyName,
-        date: request.purpose,
-        capacity: request.capacity,
-        type: request.hallTypeName,
-        time: request.formattedTime,
-        day: request.dayName,
+        request: request,
         assignedHall: 'Hall ${request.assignedHallNumber ?? 'N/A'}',
         isSmallScreen: isSmallScreen,
       );

@@ -370,10 +370,17 @@ class PdfHelper {
       }
 
       // 3. Save and Open
-      await Printing.layoutPdf(
-        onLayout: (PdfPageFormat format) async => pdf.save(),
-        name: fileName,
-      );
+      if (kIsWeb) {
+        await Printing.sharePdf(
+          bytes: await pdf.save(),
+          filename: fileName,
+        );
+      } else {
+        await Printing.layoutPdf(
+          onLayout: (PdfPageFormat format) async => pdf.save(),
+          name: fileName,
+        );
+      }
     } catch (e) {
       debugPrint('[PDF] Error generating PDF: $e');
       if (context.mounted) {

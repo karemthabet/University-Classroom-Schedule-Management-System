@@ -423,7 +423,7 @@ void _updateRequestCount() {
     if (_mode == AppConstants.examMode) {
       return _allRequests.where((req) => req.reservationType == 3 || req.reservationType == 4).toList();
     } else {
-      return _allRequests.where((req) => req.reservationType == 0 || req.reservationType == 1).toList();
+      return _allRequests;
     }
   }
 

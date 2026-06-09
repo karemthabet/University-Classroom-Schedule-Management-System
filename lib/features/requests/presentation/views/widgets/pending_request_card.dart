@@ -1,40 +1,83 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:whatsapp/features/requests/data/models/requeste_model.dart';
 import 'package:whatsapp/l10n/app_localizations.dart';
 
 class PendingRequestCard extends StatelessWidget {
-  final String faculty;
-  final String date;
-  final int capacity;
-  final String type;
-  final String time;
-  final String day;
+  final RequestModel request;
   final VoidCallback onAssign;
   final VoidCallback onCancel;
   final bool isSmallScreen;
 
   const PendingRequestCard({
     super.key,
-    required this.faculty,
-    required this.date,
-    required this.capacity,
-    required this.type,
-    required this.time,
-    required this.day,
+    required this.request,
     required this.onAssign,
     required this.onCancel,
     this.isSmallScreen = false,
   });
 
+  String _getReservationTypeLabel(int type, AppLocalizations l10n) {
+    switch (type) {
+      case 0:
+        return l10n.localeName == 'ar' ? 'معمل' : 'Lab';
+      case 1:
+        return l10n.localeName == 'ar' ? 'محاضرة' : 'Lecture';
+      case 2:
+        return l10n.localeName == 'ar' ? 'إرشاد أكاديمي' : 'Academic Advising';
+      case 3:
+        return l10n.localeName == 'ar' ? 'جودة' : 'Quality';
+      case 4:
+        return l10n.localeName == 'ar' ? 'ساعات مكتبية' : 'Office Hours';
+      case 5:
+        return l10n.localeName == 'ar' ? 'حجز حر' : 'Free';
+      case 6:
+        return l10n.localeName == 'ar' ? 'أخرى' : 'Other';
+      default:
+        return l10n.localeName == 'ar' ? 'أخرى' : 'Other';
+    }
+  }
+
+  Color _getReservationTypeColor(int type) {
+    switch (type) {
+      case 0:
+        return const Color(0xFF0D9488);
+      case 1:
+        return const Color(0xFF2563EB);
+      case 2:
+        return const Color(0xFFEA580C);
+      case 3:
+        return const Color(0xFFC026D3);
+      case 4:
+        return const Color(0xFF16A34A);
+      case 5:
+        return const Color(0xFF64748B);
+      case 6:
+        return const Color(0xFFBE123C);
+      default:
+        return const Color(0xFF3B82F6);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final primaryColor = _getReservationTypeColor(request.reservationType);
+    final typeLabel = _getReservationTypeLabel(request.reservationType, l10n);
+
     return Container(
       margin: const EdgeInsets.only(bottom: 24),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: const Color(0xFFE2E8F0)),
-        boxShadow: [BoxShadow(color: const Color(0xFFF59E0B).withOpacity(0.05), blurRadius: 20, offset: const Offset(0, 10))],
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFFF59E0B).withOpacity(0.05),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          )
+        ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
@@ -57,15 +100,40 @@ class PendingRequestCard extends StatelessWidget {
                             children: [
                               Container(
                                 padding: const EdgeInsets.all(10),
-                                decoration: BoxDecoration(color: const Color(0xFFF1F5F9), borderRadius: BorderRadius.circular(12)),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF1F5F9),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
                                 child: const Icon(Icons.school_rounded, color: Color(0xFF12527F), size: 20),
                               ),
                               const SizedBox(width: 16),
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(faculty, style: GoogleFonts.cairo(fontSize: 18, fontWeight: FontWeight.w800, color: const Color(0xFF0F172A))),
-                                  Text(AppLocalizations.of(context)!.academicLectureRequest, style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
+                                  Text(
+                                    request.facultyName,
+                                    style: GoogleFonts.cairo(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w800,
+                                      color: const Color(0xFF0F172A),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: primaryColor.withOpacity(0.1),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Text(
+                                      typeLabel,
+                                      style: GoogleFonts.cairo(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w800,
+                                        color: primaryColor,
+                                      ),
+                                    ),
+                                  ),
                                 ],
                               ),
                             ],
@@ -74,21 +142,81 @@ class PendingRequestCard extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 24),
-                      
-                      // Info Grid
+
+                      // Course and Doctor info (if available)
+                      if (request.subjectName.isNotEmpty || request.instName.isNotEmpty) ...[
+                        Row(
+                          children: [
+                            if (request.subjectName.isNotEmpty)
+                              Expanded(
+                                child: _buildDetailItem(
+                                  Icons.book_rounded,
+                                  l10n.courseName,
+                                  request.subjectName,
+                                ),
+                              ),
+                            if (request.instName.isNotEmpty)
+                              Expanded(
+                                child: _buildDetailItem(
+                                  Icons.person_rounded,
+                                  l10n.doctorName,
+                                  request.instName,
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+
+                      // Info Grid: Day, Time, Capacity, Hall Type
                       Wrap(
                         spacing: 40,
                         runSpacing: 16,
                         children: [
-                          _buildDetailItem(Icons.calendar_month_rounded, AppLocalizations.of(context)!.day, '$day - $date'),
-                          _buildDetailItem(Icons.access_time_filled_rounded, AppLocalizations.of(context)!.time, time),
-                          _buildDetailItem(Icons.people_rounded, AppLocalizations.of(context)!.capacity1, AppLocalizations.of(context)!.studentsWithCount(capacity)),
-                          _buildDetailItem(Icons.category_rounded, AppLocalizations.of(context)!.type, type),
+                          _buildDetailItem(Icons.calendar_month_rounded, l10n.day, request.dayName),
+                          _buildTimeDetailItem(Icons.access_time_filled_rounded, l10n.time, request.formattedTime),
+                          _buildDetailItem(Icons.people_rounded, l10n.capacity1, l10n.studentsWithCount(request.capacity)),
+                          _buildDetailItem(Icons.category_rounded, l10n.type, request.hallTypeName),
                         ],
                       ),
 
+                      // Departments and Groups (if available)
+                      if (request.departmentNames.isNotEmpty || request.groupNames.isNotEmpty) ...[
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            if (request.departmentNames.isNotEmpty)
+                              Expanded(
+                                child: _buildDetailItem(
+                                  Icons.lan_rounded,
+                                  l10n.localeName == 'ar' ? 'الأقسام' : 'Departments',
+                                  request.departmentNames.join(' / '),
+                                ),
+                              ),
+                            if (request.groupNames.isNotEmpty)
+                              Expanded(
+                                child: _buildDetailItem(
+                                  Icons.groups_rounded,
+                                  l10n.groups,
+                                  request.groupNames.join(' / '),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+
+                      // Purpose / Notes
+                      if (request.purpose.isNotEmpty) ...[
+                        const SizedBox(height: 16),
+                        _buildDetailItem(
+                          Icons.info_outline_rounded,
+                          l10n.localeName == 'ar' ? 'الغرض / ملاحظات' : 'Purpose / Notes',
+                          request.purpose,
+                        ),
+                      ],
+
                       const SizedBox(height: 32),
-                      
+
                       // Actions
                       Row(
                         children: [
@@ -97,7 +225,7 @@ class PendingRequestCard extends StatelessWidget {
                             child: ElevatedButton.icon(
                               onPressed: onAssign,
                               icon: const Icon(Icons.check_circle_rounded, size: 18),
-                              label: Text(AppLocalizations.of(context)!.assignHall, style: GoogleFonts.cairo(fontWeight: FontWeight.w800)),
+                              label: Text(l10n.assignHall, style: GoogleFonts.cairo(fontWeight: FontWeight.w800)),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: const Color(0xFF12527F),
                                 foregroundColor: Colors.white,
@@ -117,7 +245,7 @@ class PendingRequestCard extends StatelessWidget {
                                 padding: const EdgeInsets.symmetric(vertical: 14),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                               ),
-                              child: Text(AppLocalizations.of(context)!.cancel, style: GoogleFonts.cairo(color: const Color(0xFF64748B), fontWeight: FontWeight.w800)),
+                              child: Text(l10n.cancel, style: GoogleFonts.cairo(color: const Color(0xFF64748B), fontWeight: FontWeight.w800)),
                             ),
                           ),
                         ],
@@ -136,13 +264,24 @@ class PendingRequestCard extends StatelessWidget {
   Widget _buildStatusBadge(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(color: const Color(0xFFF59E0B).withOpacity(0.1), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFF59E0B).withOpacity(0.2))),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF59E0B).withOpacity(0.1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFF59E0B).withOpacity(0.2)),
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           const Icon(Icons.schedule_rounded, color: Color(0xFFF59E0B), size: 16),
           const SizedBox(width: 8),
-          Text(AppLocalizations.of(context)!.pending, style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.w800, color: const Color(0xFFD97706))),
+          Text(
+            AppLocalizations.of(context)!.pending,
+            style: GoogleFonts.cairo(
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              color: const Color(0xFFD97706),
+            ),
+          ),
         ],
       ),
     );
@@ -151,19 +290,49 @@ class PendingRequestCard extends StatelessWidget {
   Widget _buildDetailItem(IconData icon, String label, String value) {
     return Row(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(padding: const EdgeInsets.all(8), decoration: BoxDecoration(color: const Color(0xFFF8FAFC), borderRadius: BorderRadius.circular(10)), child: Icon(icon, size: 16, color: const Color(0xFF94A3B8))),
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(color: const Color(0xFFF8FAFC), borderRadius: BorderRadius.circular(10)),
+          child: Icon(icon, size: 16, color: const Color(0xFF94A3B8)),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.w600, color: const Color(0xFF94A3B8))),
+              Text(value, style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.w700, color: const Color(0xFF1E293B))),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTimeDetailItem(IconData icon, String label, String value) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(color: const Color(0xFFF8FAFC), borderRadius: BorderRadius.circular(10)),
+          child: Icon(icon, size: 16, color: const Color(0xFF94A3B8)),
+        ),
         const SizedBox(width: 12),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(label, style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.w600, color: const Color(0xFF94A3B8))),
-            Text(value, style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.w700, color: const Color(0xFF1E293B))),
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: Text(value, style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.w700, color: const Color(0xFF1E293B))),
+            ),
           ],
         ),
       ],
     );
   }
 }
-
-

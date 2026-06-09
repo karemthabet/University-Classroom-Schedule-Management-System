@@ -319,16 +319,14 @@ class _StaffSchedulesBodyState extends State<StaffSchedulesBody> {
                               retryText: l10n.retry,
                             ),
                           )
-                        : SliverList(
-                            delegate: SliverChildBuilderDelegate(
-                              (context, index) {
-                                final inst = _filteredInstructors[index];
+                        : SliverToBoxAdapter(
+                            child: Column(
+                              children: _filteredInstructors.map((inst) {
                                 return Padding(
                                   padding: EdgeInsets.only(bottom: 48.h),
                                   child: _buildInstructorSection(inst, localizedDays, l10n),
                                 );
-                              },
-                              childCount: _filteredInstructors.length,
+                              }).toList(),
                             ),
                           ),
           ),

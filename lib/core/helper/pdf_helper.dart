@@ -174,6 +174,14 @@ class PdfHelper {
       }
 
       // Ensure the boundary is fully painted
+      if (boundary.debugNeedsPaint) {
+        await Future.delayed(const Duration(milliseconds: 50));
+      }
+
+      // Wait for the current frame to fully complete (prevents toImage() null errors on web)
+      await WidgetsBinding.instance.endOfFrame;
+      await Future.delayed(const Duration(milliseconds: 100));
+
       final image = await boundary.toImage(pixelRatio: 3.0);
       final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
       if (byteData == null) {
@@ -370,6 +378,18 @@ class PdfHelper {
       debugPrint('[PDF] Error generating PDF: $e');
       if (context.mounted) {
         Navigator.pop(context);
+        
+        String friendlyMessage = 'حدث خطأ أثناء تصدير ملف PDF';
+        if (kIsWeb) {
+          friendlyMessage = 'تصدير PDF غير مدعوم في متصفح الويب الحالي مع HTML Renderer. يرجى تشغيل المشروع بـ CanvasKit:\nflutter run -d chrome --web-renderer canvaskit';
+        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(friendlyMessage),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 7),
+          ),
+        );
       }
     }
   }

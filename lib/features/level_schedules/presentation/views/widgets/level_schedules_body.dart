@@ -358,7 +358,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             _buildLevelHeader(
-                                facultyState.levels.firstWhere((l) => l.id == _selectedLevelId).name, key, l10n, levelId: _selectedLevelId),
+                                facultyState.levels.firstWhere((l) => l.id == _selectedLevelId).name, key, l10n, levelId: _selectedLevelId, hasData: filteredReservations.isNotEmpty),
                             16.h.ph,
                             _buildScheduleTypeLegend(l10n),
                             24.h.ph,
@@ -368,10 +368,9 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                       );
                     }
 
-                    return SliverList(
-                      delegate: SliverChildBuilderDelegate(
-                        (context, index) {
-                          final level = facultyState.levels[index];
+                    return SliverToBoxAdapter(
+                      child: Column(
+                        children: facultyState.levels.map((level) {
                           final levelReservations = displayedReservations.where((r) => r.levelId == level.id).toList();
                           final key = _getOrTableKey(level.id);
                           return Padding(
@@ -379,7 +378,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                _buildLevelHeader(level.name, key, l10n, levelId: level.id),
+                                _buildLevelHeader(level.name, key, l10n, levelId: level.id, hasData: levelReservations.isNotEmpty),
                                 16.h.ph,
                                 _buildScheduleTypeLegend(l10n),
                                 24.h.ph,
@@ -393,8 +392,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
                               ],
                             ),
                           );
-                        },
-                        childCount: facultyState.levels.length,
+                        }).toList(),
                       ),
                     );
                   },
@@ -427,7 +425,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     );
   }
 
-  Widget _buildLevelHeader(String name, GlobalKey key, AppLocalizations l10n, {int? levelId}) {
+  Widget _buildLevelHeader(String name, GlobalKey key, AppLocalizations l10n, {int? levelId, bool hasData = true}) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -490,31 +488,32 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
               ),
               16.w.pw,
             ],
-            ElevatedButton.icon(
-              onPressed: () {
-                final logoUrl = widget.facultyLogoUrl ?? 
-                    context.read<LevelSchedulesCubit>().state.facultyImageUrl;
-                PdfHelper.generateAndOpenPdf(
-                  context: context,
-                  tableKey: key,
-                  fileName: 'Schedule_$name.pdf',
-                  tableCaption: name.toLowerCase().contains('جدول')
-                      ? name
-                      : 'جدول المحاضرات الدراسي - $name',
-                  facultyName: widget.facultyName,
-                  facultyLogoUrl: logoUrl,
-                );
-              },
-              icon: const Icon(Icons.picture_as_pdf_rounded, size: 20),
-              label: Text(l10n.downloadPdf, style: GoogleFonts.cairo(fontWeight: FontWeight.w700)),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFE11D48),
-                foregroundColor: Colors.white,
-                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
-                elevation: 0,
+            if (hasData)
+              ElevatedButton.icon(
+                onPressed: () {
+                  final logoUrl = widget.facultyLogoUrl ?? 
+                      context.read<LevelSchedulesCubit>().state.facultyImageUrl;
+                  PdfHelper.generateAndOpenPdf(
+                    context: context,
+                    tableKey: key,
+                    fileName: 'Schedule_$name.pdf',
+                    tableCaption: name.toLowerCase().contains('جدول')
+                        ? name
+                        : 'جدول المحاضرات الدراسي - $name',
+                    facultyName: widget.facultyName,
+                    facultyLogoUrl: logoUrl,
+                  );
+                },
+                icon: const Icon(Icons.picture_as_pdf_rounded, size: 20),
+                label: Text(l10n.downloadPdf, style: GoogleFonts.cairo(fontWeight: FontWeight.w700)),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFE11D48),
+                  foregroundColor: Colors.white,
+                  padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+                  elevation: 0,
+                ),
               ),
-            ),
           ],
         ),
       ],
@@ -1406,9 +1405,11 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     const double rowHeight = 125.0;
 
     final double totalWidth = sideHeaderWidth + (dateColWidth * sortedDates.length);
+    final double totalHeight = headerHeight + (rowDefinitions.length * rowHeight);
 
     return Container(
       width: totalWidth + 5.0,
+      height: totalHeight,
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16.r),
@@ -1451,10 +1452,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
               )),
             ],
           ),
-          ...rowDefinitions.asMap().entries.map((entry) {
-            final rowIndex = entry.key;
-            final row = entry.value;
-
+          ...rowDefinitions.map((row) {
             return Row(
               children: [
                 Container(
@@ -1595,26 +1593,6 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
   }
 
 
-  Widget _buildTableCell(
-    String text, 
-    double width, {
-    bool isBold = false, 
-    Color color = const Color(0xFF1E293B),
-    bool isLtr = false,
-    bool center = false,
-    IconData? icon,
-    Color? iconColor,
-    bool badge = false,
-    Color? badgeColor,
-    Color? badgeTextColor,
-  }) {
-    // This is no longer used by _buildExamTable but kept for other potential usages
-    return SizedBox(
-      width: width,
-      child: Text(text),
-    );
-  }
-
 
   Widget _buildFinalExamTableWithScroll(List<LevelReservationModel> reservations, List<Map<String, dynamic>> days, AppLocalizations l10n, {GlobalKey? tableKey}) {
     return SingleChildScrollView(
@@ -1680,9 +1658,11 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
     const double rowHeight = 125.0;
 
     final double totalWidth = sideHeaderWidth + (dateColWidth * sortedDates.length);
+    final double totalHeight = headerHeight + (rowDefinitions.length * rowHeight);
 
     return Container(
       width: totalWidth + 5.0,
+      height: totalHeight,
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16.r),
@@ -1730,10 +1710,7 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
             ],
           ),
           // ================== DATA ROWS ==================
-          ...rowDefinitions.asMap().entries.map((entry) {
-            final rowIndex = entry.key;
-            final row = entry.value;
-
+          ...rowDefinitions.map((row) {
             return Row(
               children: [
                 // Side Header (Time Only)
@@ -1817,25 +1794,6 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
   }
 
 
-  Widget _buildExamVerticalHeader(String label, double w, double h) {
-    return Container(
-      width: w,
-      height: h,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: const Color(0xFFE2E8F0), width: 0.8),
-      ),
-      alignment: Alignment.center,
-      child: RotatedBox(
-        quarterTurns: 0,
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: GoogleFonts.cairo(fontWeight: FontWeight.w900, fontSize: 14.sp),
-        ),
-      ),
-    );
-  }
 }
 
 class DiagonalLinePainter extends CustomPainter {

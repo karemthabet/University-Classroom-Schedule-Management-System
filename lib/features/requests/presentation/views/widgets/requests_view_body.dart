@@ -603,12 +603,6 @@ class _RequestsViewBodyState extends State<RequestsViewBody>
                           ],
                         ),
                         const Spacer(),
-                        if (_allRequests.isNotEmpty)
-                          IconButton(
-                            icon: const Icon(Icons.delete_sweep_rounded, color: Color(0xFFFCA5A5)),
-                            tooltip: AppLocalizations.of(context)!.deleteAllRequests,
-                            onPressed: _isLoading ? null : _showDeleteAllConfirmDialog,
-                          ),
                         IconButton(
                           icon: const Icon(Icons.refresh_rounded, color: Colors.white),
                           onPressed: _isLoading ? null : _loadRequests,

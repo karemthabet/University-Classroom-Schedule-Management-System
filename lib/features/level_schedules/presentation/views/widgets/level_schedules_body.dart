@@ -1409,7 +1409,6 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
 
     return Container(
       width: totalWidth + 5.0,
-      height: totalHeight,
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16.r),
@@ -1662,7 +1661,6 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
 
     return Container(
       width: totalWidth + 5.0,
-      height: totalHeight,
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16.r),

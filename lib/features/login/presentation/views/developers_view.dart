@@ -79,7 +79,7 @@ class DevelopersView extends StatelessWidget {
       ),
       DeveloperInfo(
         name: 'Seham Elmaghraby',
-        nameAr: 'سهام المغربي',
+        nameAr: 'سهام المغربى ',
         role: 'Backend Engineer',
         roleAr: 'مهندسة برمجيات خلفية',
         bio:
@@ -87,7 +87,7 @@ class DevelopersView extends StatelessWidget {
         bioAr:
             'مهندسة برمجيات خلفية متخصصة في كتابة منطق النظام البرمجي، وإدارة قواعد البيانات واختبار تكامل النظم.',
         linkedinUrl: 'https://www.linkedin.com/in/seham-elmaghraby/',
-        imagePath: '',
+        imagePath: 'assets/images/seham.jpeg',
         themeColor: const Color(0xFF0D9488), // Teal
       ),
       DeveloperInfo(
@@ -615,7 +615,9 @@ class _DeveloperCardState extends State<_DeveloperCard> {
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: dev.themeColor.withOpacity(_isHovered ? 0.22 : 0.08),
+                      color: dev.themeColor.withOpacity(
+                        _isHovered ? 0.22 : 0.08,
+                      ),
                       blurRadius: 35,
                       spreadRadius: 8,
                     ),
@@ -664,73 +666,76 @@ class _DeveloperCardState extends State<_DeveloperCard> {
                         color: Color(0xFF0F172A),
                       ),
                       child: ClipOval(
-                        child: dev.imagePath.trim().isEmpty
-                            ? Container(
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                    colors: [
-                                      dev.themeColor.withOpacity(0.4),
-                                      Colors.black,
-                                    ],
-                                  ),
-                                ),
-                                child: Center(
-                                  child: Text(
-                                    dev.name.trim().isNotEmpty
-                                        ? dev.name
-                                            .trim()
-                                            .split(' ')
-                                            .map((e) => e[0])
-                                            .take(2)
-                                            .join()
-                                            .toUpperCase()
-                                        : 'DEV',
-                                    style: GoogleFonts.poppins(
-                                      color: Colors.white.withOpacity(0.9),
-                                      fontSize: 26,
-                                      fontWeight: FontWeight.w800,
+                        child:
+                            dev.imagePath.trim().isEmpty
+                                ? Container(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                      colors: [
+                                        dev.themeColor.withOpacity(0.4),
+                                        Colors.black,
+                                      ],
                                     ),
                                   ),
-                                ),
-                              )
-                            : Image.asset(
-                                dev.imagePath,
-                                fit: BoxFit.cover,
-                                errorBuilder: (context, error, stackTrace) {
-                                  return Container(
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        begin: Alignment.topLeft,
-                                        end: Alignment.bottomRight,
-                                        colors: [
-                                          dev.themeColor.withOpacity(0.4),
-                                          Colors.black,
-                                        ],
+                                  child: Center(
+                                    child: Text(
+                                      dev.name.trim().isNotEmpty
+                                          ? dev.name
+                                              .trim()
+                                              .split(' ')
+                                              .map((e) => e[0])
+                                              .take(2)
+                                              .join()
+                                              .toUpperCase()
+                                          : 'DEV',
+                                      style: GoogleFonts.poppins(
+                                        color: Colors.white.withOpacity(0.9),
+                                        fontSize: 26,
+                                        fontWeight: FontWeight.w800,
                                       ),
                                     ),
-                                    child: Center(
-                                      child: Text(
-                                        dev.name.trim().isNotEmpty
-                                            ? dev.name
-                                                .trim()
-                                                .split(' ')
-                                                .map((e) => e[0])
-                                                .take(2)
-                                                .join()
-                                                .toUpperCase()
-                                            : 'DEV',
-                                        style: GoogleFonts.poppins(
-                                          color: Colors.white.withOpacity(0.9),
-                                          fontSize: 26,
-                                          fontWeight: FontWeight.w800,
+                                  ),
+                                )
+                                : Image.asset(
+                                  dev.imagePath,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stackTrace) {
+                                    return Container(
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                          colors: [
+                                            dev.themeColor.withOpacity(0.4),
+                                            Colors.black,
+                                          ],
                                         ),
                                       ),
-                                    ),
-                                  );
-                                },
-                              ),
+                                      child: Center(
+                                        child: Text(
+                                          dev.name.trim().isNotEmpty
+                                              ? dev.name
+                                                  .trim()
+                                                  .split(' ')
+                                                  .map((e) => e[0])
+                                                  .take(2)
+                                                  .join()
+                                                  .toUpperCase()
+                                              : 'DEV',
+                                          style: GoogleFonts.poppins(
+                                            color: Colors.white.withOpacity(
+                                              0.9,
+                                            ),
+                                            fontSize: 26,
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
                       ),
                     ),
                   ),

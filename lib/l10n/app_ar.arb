@@ -830,5 +830,9 @@
   "pleaseWaitPreparingSchedule": "يرجى الانتظار لحين تجهيز الجدول وتحميله",
   "errorRetrievingBuildingOccupancyData": "تعذّر تحميل بيانات الإشغال لهذا اليوم. واجه السيرفر خطأً داخلياً. يرجى التواصل مع مسؤول النظام.",
   "studyCapacity": "سعة الدراسة",
-  "examCapacity": "سعة الامتحانات"
+  "examCapacity": "سعة الامتحانات",
+  "deleteAllRequests": "حذف جميع الطلبات",
+  "areYouSureYouWantToDeleteAllRequests": "هل أنت متأكد من رغبتك في حذف جميع الطلبات؟ هذا الإجراء دائم ولا يمكن التراجع عنه.",
+  "allRequestsDeletedSuccessfully": "تم حذف جميع الطلبات بنجاح!",
+  "failedToDeleteAllRequests": "فشل حذف جميع الطلبات"
 }

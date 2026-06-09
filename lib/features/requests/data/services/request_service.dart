@@ -378,6 +378,24 @@ class RequestsService {
   }
 
   // ==========================================
+  // DELETE ALL EXAM REQUESTS
+  // ==========================================
+  Future<bool> deleteAllExamRequests() async {
+    final token = await SecureStorageService.getAccessToken();
+
+    try {
+      await _apiService.delete(
+        'api/ExamRequests/DeleteAllRequests',
+        headers: {'Authorization': 'Bearer $token'},
+      );
+
+      return true;
+    } catch (e) {
+      throw Exception(_extractErrorMessage(e));
+    }
+  }
+
+  // ==========================================
   // UPDATE EXAM REQUEST
   // ==========================================
   Future<bool> updateExamRequest({
@@ -681,6 +699,25 @@ class RequestsService {
       final headers = await _getAuthHeaders();
       final result = await _apiService.delete(
         'api/Requests/DeleteRequest?requestId=$requestId',
+        headers: headers,
+      );
+
+      _validateResponse(result); // ✅ Validate response
+
+      return true;
+    } catch (e) {
+      throw Exception(_extractErrorMessage(e));
+    }
+  }
+
+  // ==========================================
+  // DELETE ALL STUDY REQUESTS
+  // ==========================================
+  Future<bool> deleteAllRequests() async {
+    try {
+      final headers = await _getAuthHeaders();
+      final result = await _apiService.delete(
+        'api/Requests/DeleteAllRequests',
         headers: headers,
       );
 

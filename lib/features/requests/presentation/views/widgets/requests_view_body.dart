@@ -223,6 +223,113 @@ class _RequestsViewBodyState extends State<RequestsViewBody>
     }
   }
 
+  Future<void> _showDeleteAllConfirmDialog() async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        contentPadding: const EdgeInsets.all(24),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: const Color(0xFFEF4444).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(
+                Icons.warning_amber_rounded,
+                color: Color(0xFFEF4444),
+                size: 24,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                l10n.deleteAllRequests,
+                style: GoogleFonts.cairo(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 18,
+                  color: const Color(0xFF0F172A),
+                ),
+              ),
+            ),
+          ],
+        ),
+        content: Text(
+          l10n.areYouSureYouWantToDeleteAllRequests,
+          style: GoogleFonts.cairo(
+            fontSize: 14,
+            color: const Color(0xFF64748B),
+            height: 1.5,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            ),
+            child: Text(
+              l10n.cancel,
+              style: GoogleFonts.cairo(
+                color: const Color(0xFF64748B),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFEF4444),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              elevation: 0,
+            ),
+            child: Text(
+              l10n.delete,
+              style: GoogleFonts.cairo(fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true) {
+      await _deleteAllRequests();
+    }
+  }
+
+  Future<void> _deleteAllRequests() async {
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      _showLoadingDialog();
+      final success = await _requestsService.deleteAllRequests();
+      if (mounted) Navigator.of(context).pop();
+
+      if (success && mounted) {
+        AppSnackBar.success(
+          context,
+          l10n.allRequestsDeletedSuccessfully,
+        );
+        await _loadRequests();
+      }
+    } catch (e) {
+      if (mounted) Navigator.of(context).pop();
+      String errorMessage = e.toString();
+      if (errorMessage.startsWith('Exception: ')) {
+        errorMessage = errorMessage.substring('Exception: '.length);
+      }
+      if (mounted) {
+        AppSnackBar.error(context, errorMessage);
+      }
+    }
+  }
+
   Future<String?> _showRejectionReasonDialog() {
     final TextEditingController reasonController = TextEditingController();
 
@@ -496,6 +603,12 @@ class _RequestsViewBodyState extends State<RequestsViewBody>
                           ],
                         ),
                         const Spacer(),
+                        if (_allRequests.isNotEmpty)
+                          IconButton(
+                            icon: const Icon(Icons.delete_sweep_rounded, color: Color(0xFFFCA5A5)),
+                            tooltip: AppLocalizations.of(context)!.deleteAllRequests,
+                            onPressed: _isLoading ? null : _showDeleteAllConfirmDialog,
+                          ),
                         IconButton(
                           icon: const Icon(Icons.refresh_rounded, color: Colors.white),
                           onPressed: _isLoading ? null : _loadRequests,

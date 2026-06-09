@@ -1833,4 +1833,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get examCapacity => 'Exam Capacity';
+
+  @override
+  String get deleteAllRequests => 'Delete All Requests';
+
+  @override
+  String get areYouSureYouWantToDeleteAllRequests => 'Are you sure you want to delete all requests? This action is permanent and cannot be undone.';
+
+  @override
+  String get allRequestsDeletedSuccessfully => 'All requests deleted successfully!';
+
+  @override
+  String get failedToDeleteAllRequests => 'Failed to delete all requests';
 }

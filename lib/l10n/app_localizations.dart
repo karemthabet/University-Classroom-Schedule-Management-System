@@ -3730,6 +3730,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Exam Capacity'**
   String get examCapacity;
+
+  /// No description provided for @deleteAllRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete All Requests'**
+  String get deleteAllRequests;
+
+  /// No description provided for @areYouSureYouWantToDeleteAllRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete all requests? This action is permanent and cannot be undone.'**
+  String get areYouSureYouWantToDeleteAllRequests;
+
+  /// No description provided for @allRequestsDeletedSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'All requests deleted successfully!'**
+  String get allRequestsDeletedSuccessfully;
+
+  /// No description provided for @failedToDeleteAllRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to delete all requests'**
+  String get failedToDeleteAllRequests;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

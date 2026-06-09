@@ -1833,4 +1833,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get examCapacity => 'سعة الامتحانات';
+
+  @override
+  String get deleteAllRequests => 'حذف جميع الطلبات';
+
+  @override
+  String get areYouSureYouWantToDeleteAllRequests => 'هل أنت متأكد من رغبتك في حذف جميع الطلبات؟ هذا الإجراء دائم ولا يمكن التراجع عنه.';
+
+  @override
+  String get allRequestsDeletedSuccessfully => 'تم حذف جميع الطلبات بنجاح!';
+
+  @override
+  String get failedToDeleteAllRequests => 'فشل حذف جميع الطلبات';
 }

@@ -638,6 +638,10 @@
   "pleaseWaitPreparingSchedule": "Please wait while the schedule is being prepared and loaded",
   "errorRetrievingBuildingOccupancyData": "Unable to load occupancy data for this day. The server encountered an error. Please contact the system administrator.",
   "studyCapacity": "Study Capacity",
-  "examCapacity": "Exam Capacity"
+  "examCapacity": "Exam Capacity",
+  "deleteAllRequests": "Delete All Requests",
+  "areYouSureYouWantToDeleteAllRequests": "Are you sure you want to delete all requests? This action is permanent and cannot be undone.",
+  "allRequestsDeletedSuccessfully": "All requests deleted successfully!",
+  "failedToDeleteAllRequests": "Failed to delete all requests"
 }
 

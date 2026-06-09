@@ -65,6 +65,155 @@ class _UniversityExamRequestsViewBodyState extends State<UniversityExamRequestsV
     }
   }
 
+  void _showLoadingDialog() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      barrierColor: Colors.black45,
+      builder: (context) => Center(
+        child: Container(
+          padding: const EdgeInsets.all(32),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: [
+              BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 30, offset: const Offset(0, 10)),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(
+                width: 45,
+                height: 45,
+                child: CircularProgressIndicator(
+                  strokeWidth: 4,
+                  valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF12527F)),
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                AppLocalizations.of(context)!.processing,
+                style: GoogleFonts.cairo(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: const Color(0xFF1E293B),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showDeleteAllConfirmDialog() async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        contentPadding: const EdgeInsets.all(24),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: const Color(0xFFEF4444).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(
+                Icons.warning_amber_rounded,
+                color: Color(0xFFEF4444),
+                size: 24,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                l10n.deleteAllRequests,
+                style: GoogleFonts.cairo(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 18,
+                  color: const Color(0xFF0F172A),
+                ),
+              ),
+            ),
+          ],
+        ),
+        content: Text(
+          l10n.areYouSureYouWantToDeleteAllRequests,
+          style: GoogleFonts.cairo(
+            fontSize: 14,
+            color: const Color(0xFF64748B),
+            height: 1.5,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            ),
+            child: Text(
+              l10n.cancel,
+              style: GoogleFonts.cairo(
+                color: const Color(0xFF64748B),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFEF4444),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              elevation: 0,
+            ),
+            child: Text(
+              l10n.delete,
+              style: GoogleFonts.cairo(fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true) {
+      await _deleteAllRequests();
+    }
+  }
+
+  Future<void> _deleteAllRequests() async {
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      _showLoadingDialog();
+      final success = await _requestsService.deleteAllExamRequests();
+      if (mounted) Navigator.of(context).pop();
+
+      if (success && mounted) {
+        AppSnackBar.success(
+          context,
+          l10n.allRequestsDeletedSuccessfully,
+        );
+        await _loadRequests();
+      }
+    } catch (e) {
+      if (mounted) Navigator.of(context).pop();
+      String errorMessage = e.toString();
+      if (errorMessage.startsWith('Exception: ')) {
+        errorMessage = errorMessage.substring('Exception: '.length);
+      }
+      if (mounted) {
+        AppSnackBar.error(context, errorMessage);
+      }
+    }
+  }
+
   int get totalRequests => _allExamRequests.length;
   int get pendingRequests => _allExamRequests.where((req) => req.status == 0).length;
   int get assignedRequests => _allExamRequests.where((req) => req.status == 1).length;
@@ -142,6 +291,12 @@ class _UniversityExamRequestsViewBodyState extends State<UniversityExamRequestsV
                           ],
                         ),
                         const Spacer(),
+                        if (_allExamRequests.isNotEmpty)
+                          IconButton(
+                            icon: const Icon(Icons.delete_sweep_rounded, color: Color(0xFFFCA5A5)),
+                            tooltip: AppLocalizations.of(context)!.deleteAllRequests,
+                            onPressed: _isLoading ? null : _showDeleteAllConfirmDialog,
+                          ),
                         IconButton(
                           icon: const Icon(Icons.refresh_rounded, color: Colors.white),
                           onPressed: _isLoading ? null : _loadRequests,

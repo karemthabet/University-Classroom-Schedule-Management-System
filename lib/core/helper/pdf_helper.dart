@@ -189,7 +189,7 @@ class PdfHelper {
       }
 
       // Ensure the boundary is fully painted
-      if (boundary.debugNeedsPaint) {
+      if (kDebugMode && boundary.debugNeedsPaint) {
         await Future.delayed(const Duration(milliseconds: 50));
       }
 

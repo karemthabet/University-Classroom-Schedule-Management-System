@@ -167,6 +167,21 @@ class PdfHelper {
       final arabicFont = await _loadArabicFont();
 
       // 1. Capture the widget as an image
+      final currentCtx = tableKey.currentContext;
+      if (currentCtx != null) {
+        try {
+          await Scrollable.ensureVisible(
+            currentCtx,
+            duration: const Duration(milliseconds: 100),
+            alignment: 0.5,
+          );
+          // Allow layout and repaint to settle after scroll
+          await Future.delayed(const Duration(milliseconds: 150));
+        } catch (e) {
+          debugPrint('[PDF] Scrollable.ensureVisible failed: $e');
+        }
+      }
+
       final boundary = tableKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
       if (boundary == null) {
         if (context.mounted) Navigator.pop(context);
@@ -182,7 +197,7 @@ class PdfHelper {
       await WidgetsBinding.instance.endOfFrame;
       await Future.delayed(const Duration(milliseconds: 100));
 
-      final image = await boundary.toImage(pixelRatio: 3.0);
+      final image = await boundary.toImage(pixelRatio: kIsWeb ? 1.5 : 3.0);
       final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
       if (byteData == null) {
         if (context.mounted) Navigator.pop(context);
@@ -386,10 +401,7 @@ class PdfHelper {
       if (context.mounted) {
         Navigator.pop(context);
         
-        String friendlyMessage = 'حدث خطأ أثناء تصدير ملف PDF';
-        if (kIsWeb) {
-          friendlyMessage = 'تصدير PDF غير مدعوم في متصفح الويب الحالي مع HTML Renderer. يرجى تشغيل المشروع بـ CanvasKit:\nflutter run -d chrome --web-renderer canvaskit';
-        }
+        String friendlyMessage = 'حدث خطأ أثناء تصدير ملف PDF: $e';
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(friendlyMessage),

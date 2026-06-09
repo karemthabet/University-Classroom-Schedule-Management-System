@@ -1028,7 +1028,9 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
       uniqueRes[r.id] = r;
     }
 
-    return uniqueRes.values.map((res) {
+    final List<Widget> cards = [];
+
+    for (final res in uniqueRes.values) {
       int startIdx = 0;
       if (res.timeSlots.isNotEmpty) {
         final sortedSlots = res.timeSlots.toList()..sort((a, b) => a.id.compareTo(b.id));
@@ -1061,28 +1063,27 @@ class _LevelSchedulesBodyState extends State<LevelSchedulesBody> {
         }
       }
 
-      if (matchingRowIndices.isEmpty) return const SizedBox.shrink();
+      if (matchingRowIndices.isEmpty) continue;
 
       final List<List<int>> blocks = _groupIndicesIntoBlocks(matchingRowIndices);
 
-      return Stack(
-        children: blocks.map((block) {
-          final int topIdx = block.first;
-          final int count = block.length;
-          final double y = headH + (topIdx * rowH);
-          final double height = count * rowH;
+      for (final block in blocks) {
+        final int topIdx = block.first;
+        final int count = block.length;
+        final double y = headH + (topIdx * rowH);
+        final double height = count * rowH;
 
-          return Positioned.directional(
-            textDirection: textDir,
-            top: y,
-            start: x,
-            width: width,
-            height: height,
-            child: _buildReservationCard(res),
-          );
-        }).toList(),
-      );
-    }).toList();
+        cards.add(Positioned.directional(
+          textDirection: textDir,
+          top: y,
+          start: x,
+          width: width,
+          height: height,
+          child: _buildReservationCard(res),
+        ));
+      }
+    }
+    return cards;
   }
 
   List<List<int>> _groupIndicesIntoBlocks(List<int> indices) {

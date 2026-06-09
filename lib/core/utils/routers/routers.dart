@@ -8,6 +8,7 @@ import 'package:whatsapp/features/faculty_management/presentation/views/level_de
 import 'package:whatsapp/features/faculty_management/data/models/faculty_structure_models.dart';
 import 'package:whatsapp/features/faculty_management/presentation/manager/faculty_management_cubit.dart';
 import 'package:whatsapp/features/faculty_admin_role/presentation/views/faculty_mode_selection_view.dart';
+import 'package:whatsapp/features/login/presentation/views/developers_view.dart';
 
 class Routers {
   static Route<dynamic> generateRoute(RouteSettings settings) {
@@ -38,6 +39,11 @@ class Routers {
       case Routes.facultyModeSelection:
         return MaterialPageRoute(
           builder: (_) => const FacultyModeSelectionView(),
+        );
+
+      case Routes.developers:
+        return MaterialPageRoute(
+          builder: (_) => const DevelopersView(),
         );
 
       default:

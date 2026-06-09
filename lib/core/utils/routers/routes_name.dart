@@ -11,4 +11,5 @@ class Routes {
   static const facultyAdminViewBody = '/facultyAdminViewBody';
   static const levelDetails = '/levelDetails';
   static const facultyModeSelection = '/facultyModeSelection';
+  static const developers = '/developers';
 }

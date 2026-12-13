@@ -1,11 +1,27 @@
 class ApiBase {
   static const String baseURL = 'https://hall.o6uelearning.com/';
+
+  /// Resolves a relative or absolute path against [baseURL].
+  static String resolveUrl(String path) {
+    final trimmed = path.trim();
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+      return trimmed;
+    }
+    final cleanPath = trimmed.startsWith('/') ? trimmed.substring(1) : trimmed;
+    return '$baseURL$cleanPath';
+  }
 }
 
 class ApiPaths {
   // Auth
   static const String login = 'api/Identity/Login';
   static const String createAccount = 'api/Identity/CreateUser';
+
+  // Users
+  static const String getAllUsers = 'api/User/GetAllUsers';
+  static const String updateUser = 'api/User/UpdateUser';
+  static const String deleteUser = 'api/User/DeleteUser';
+  static const String lockAccount = 'api/User/LockedAccount';
 
   // Dashboard
   static const String getDashboardData = 'api/Dashboard/GetDashboardData';
@@ -49,6 +65,12 @@ class ApiEndpoints {
   static String get login => '${ApiBase.baseURL}${ApiPaths.login}';
   static String get createAccount =>
       '${ApiBase.baseURL}${ApiPaths.createAccount}';
+
+  // Users
+  static String get getAllUsers => '${ApiBase.baseURL}${ApiPaths.getAllUsers}';
+  static String get updateUser => '${ApiBase.baseURL}${ApiPaths.updateUser}';
+  static String get deleteUser => '${ApiBase.baseURL}${ApiPaths.deleteUser}';
+  static String get lockAccount => '${ApiBase.baseURL}${ApiPaths.lockAccount}';
 
   // Dashboard
   static String get getDashboardData =>

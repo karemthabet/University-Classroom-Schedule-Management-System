@@ -16,9 +16,6 @@ class FacultyAdminsRepoImpl extends BaseRepo implements FacultyAdminsRepo {
 
   FacultyAdminsRepoImpl({required this.apiService});
 
-  static const String _baseUrl =
-      'https://hallsmanagmentsystem.runasp.net/api/User';
-
   @override
   Future<Either<ServerFailure, void>> createAccount({
     required CreateAccountRequestModel createAccount,
@@ -43,7 +40,7 @@ class FacultyAdminsRepoImpl extends BaseRepo implements FacultyAdminsRepo {
       final token = await _getToken();
 
       final result = await apiService.get(
-        '$_baseUrl/GetAllUsers',
+        ApiEndpoints.getAllUsers,
         headers: {'Authorization': 'Bearer $token'},
       );
 
@@ -60,7 +57,7 @@ class FacultyAdminsRepoImpl extends BaseRepo implements FacultyAdminsRepo {
       final token = await _getToken();
 
       final result = await apiService.put(
-        '$_baseUrl/UpdateUser?userId=$userId',
+        '${ApiEndpoints.updateUser}?userId=$userId',
         headers: {'Authorization': 'Bearer $token'},
         data: updateUser.toJson(),
       );
@@ -76,7 +73,7 @@ class FacultyAdminsRepoImpl extends BaseRepo implements FacultyAdminsRepo {
       final token = await _getToken();
 
       final result = await apiService.delete(
-        '$_baseUrl/DeleteUser?UserId=$userId',
+        '${ApiEndpoints.deleteUser}?UserId=$userId',
         headers: {'Authorization': 'Bearer $token'},
       );
 
@@ -92,7 +89,7 @@ class FacultyAdminsRepoImpl extends BaseRepo implements FacultyAdminsRepo {
 
       final result = await apiService.patch(
         data: {},
-        '$_baseUrl/LockedAccount?UserId=$userId',
+        '${ApiEndpoints.lockAccount}?UserId=$userId',
         headers: {'Authorization': 'Bearer $token'},
       );
 

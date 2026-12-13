@@ -9,6 +9,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/core/Cached/get_storage.dart';
+import 'package:whatsapp/core/utils/constants/api_constants.dart';
 import 'package:whatsapp/core/utils/constants/app_constants.dart';
 import 'package:whatsapp/l10n/app_localizations.dart';
 
@@ -228,14 +229,7 @@ class PdfHelper {
 
       debugPrint('[PDF] College logo raw path: "$collegeLogoPath"');
       if (collegeLogoPath.isNotEmpty) {
-        String fullUrl = collegeLogoPath.trim();
-        // Normalize URL
-        if (!fullUrl.startsWith('http://') && !fullUrl.startsWith('https://')) {
-          if (!fullUrl.startsWith('/')) {
-            fullUrl = '/$fullUrl';
-          }
-          fullUrl = 'https://hallsmanagmentsystem.runasp.net$fullUrl';
-        }
+        final String fullUrl = ApiBase.resolveUrl(collegeLogoPath);
         debugPrint('[PDF] Fetching college logo from: $fullUrl');
         final bytes = await _fetchNetworkImage(fullUrl);
         if (bytes != null) {

@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/core/Cached/get_storage.dart';
 import 'package:whatsapp/core/Cached/secure_storage.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
+import 'package:whatsapp/core/utils/constants/api_constants.dart';
 import 'package:whatsapp/core/utils/constants/app_constants.dart';
 import 'package:whatsapp/core/utils/routers/routes_name.dart';
 import 'package:whatsapp/features/all_halls_faculty_admin/presentation/views/widgets/all_halls_faculty_admin_body.dart';
@@ -347,7 +348,7 @@ class _SidebarFacultyAdminState extends State<SidebarFacultyAdmin> {
     final String? storedFacultyName =
         GetStoragePrefs.read<String>(AppConstants.facultyName);
     final String? facultyLogoUrl = (rawLogoUrl != null && rawLogoUrl.isNotEmpty)
-        ? 'https://hallsmanagmentsystem.runasp.net$rawLogoUrl'
+        ? ApiBase.resolveUrl(rawLogoUrl)
         : null;
 
     return Container(

@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:whatsapp/core/helper/extensions.dart';
 import 'package:whatsapp/core/services/setup_service_locator.dart';
+import 'package:whatsapp/core/utils/constants/api_constants.dart';
 import 'package:whatsapp/features/faculty_management/presentation/manager/faculty_management_cubit.dart';
 import 'package:whatsapp/features/faculty_management/presentation/views/faculty_resources_view.dart';
 import 'package:whatsapp/features/faculty_management/presentation/views/faculty_structure_view.dart';
@@ -154,7 +155,7 @@ class _FacultyDetailViewState extends State<FacultyDetailView>
                   builder: (context, state) {
                     final rawLogoUrl = _loadedFacultyLogoUrl ?? state.facultyImageUrl;
                     final String? facultyLogoUrl = (rawLogoUrl != null && rawLogoUrl.isNotEmpty)
-                        ? 'https://hallsmanagmentsystem.runasp.net$rawLogoUrl'
+                        ? ApiBase.resolveUrl(rawLogoUrl)
                         : null;
 
                     return Container(

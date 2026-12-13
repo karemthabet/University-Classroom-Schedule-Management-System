@@ -1,5 +1,5 @@
 class ApiBase {
-  static const String baseURL = 'https://hallsmanagmentsystem.runasp.net/';
+  static const String baseURL = 'https://hall.o6uelearning.com/';
 }
 
 class ApiPaths {

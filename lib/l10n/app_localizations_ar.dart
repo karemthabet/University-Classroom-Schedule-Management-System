@@ -1471,7 +1471,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get group => 'المجموعة';
 
   @override
-  String get canSelectMultipleLetters => 'يمكنك اختيار أكثر من حرف للمجموعات الجديدة';
+  String get canSelectMultipleLetters => 'يمكنك اختيار سكشن أو أكثر لإضافتهم (حتى 30 سكشن)';
 
   @override
   String get addNewSubject => 'إضافة مادة جديدة';

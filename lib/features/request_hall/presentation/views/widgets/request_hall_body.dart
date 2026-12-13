@@ -1739,7 +1739,7 @@ class _RequestHallBodyState extends State<RequestHallBody> {
             ),
             content: TextField(
               controller: ctrl,
-              decoration: InputDecoration(hintText: l10n.groupName),
+              decoration: InputDecoration(hintText: '${l10n.groupName} (${l10n.section} 1)'),
               autofocus: true,
             ),
             actions: [

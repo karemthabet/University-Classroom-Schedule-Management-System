@@ -1471,7 +1471,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get group => 'Group';
 
   @override
-  String get canSelectMultipleLetters => 'You can select more than one letter for new groups';
+  String get canSelectMultipleLetters => 'You can select one or more sections to add (up to 30 sections)';
 
   @override
   String get addNewSubject => 'Add New Subject';

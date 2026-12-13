@@ -3014,7 +3014,7 @@ abstract class AppLocalizations {
   /// No description provided for @canSelectMultipleLetters.
   ///
   /// In en, this message translates to:
-  /// **'You can select more than one letter for new groups'**
+  /// **'You can select one or more sections to add (up to 30 sections)'**
   String get canSelectMultipleLetters;
 
   /// No description provided for @addNewSubject.

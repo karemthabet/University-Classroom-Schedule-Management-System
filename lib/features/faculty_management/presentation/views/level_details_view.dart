@@ -408,15 +408,29 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
                         shape: BoxShape.circle,
                       ),
                       child: Center(
-                        child: Text(
-                          group.name,
-                          style: GoogleFonts.poppins(fontSize: 22.sp, fontWeight: FontWeight.bold, color: AppColors.primaryBlue),
+                        child: Padding(
+                          padding: EdgeInsets.all(6.w),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              _getGroupBadgeText(group.name),
+                              style: GoogleFonts.poppins(fontSize: 22.sp, fontWeight: FontWeight.bold, color: AppColors.primaryBlue),
+                            ),
+                          ),
                         ),
                       ),
                     ),
                     12.h.ph,
-                    Text('${l10n.group} ${group.name}', 
-                      style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 14.sp, color: const Color(0xFF1E293B))),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 8.w),
+                      child: Text(
+                        _getGroupDisplayName(l10n, group.name),
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 14.sp, color: const Color(0xFF1E293B)),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -549,104 +563,194 @@ class _LevelDetailsBodyState extends State<LevelDetailsBody> {
     );
   }
 
+  String _getGroupBadgeText(String name) {
+    final trimmed = name.trim();
+    final match = RegExp(r'\d+').firstMatch(trimmed);
+    if (match != null) return match.group(0)!;
+    return trimmed;
+  }
+
+  String _getGroupDisplayName(AppLocalizations l10n, String name) {
+    final trimmed = name.trim();
+    if (trimmed.length > 2) return trimmed;
+    return '${l10n.group} $trimmed';
+  }
+
   void _showAddGroupDialog(BuildContext context, int levelId, List<GroupModel> existingGroups) {
     final l10n = AppLocalizations.of(context)!;
     final cubit = context.read<FacultyManagementCubit>();
-    final List<String> availableLetters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'];
-    final existingNames = existingGroups.map((g) => g.name).toList();
-    
-    final List<String> selectedLetters = [];
+    const int maxSections = 30;
+    final List<int> availableSections = List.generate(maxSections, (index) => index + 1);
+    final existingNames = existingGroups.map((g) => g.name.trim().toLowerCase()).toSet();
+
+    bool isSectionExisting(int number) {
+      final candidates = [
+        '${l10n.section} $number',
+        'سكشن $number',
+        'section $number',
+        '$number',
+      ];
+      return candidates.any((c) => existingNames.contains(c.toLowerCase()));
+    }
+
+    final List<int> selectedSections = [];
 
     showDialog(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setState) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.r)),
-          title: Text(l10n.selectGroup, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
-          content: SizedBox(
-            width: 400.w,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  l10n.canSelectMultipleLetters,
-                  style: GoogleFonts.cairo(color: Colors.grey[600], fontSize: 14.sp),
-                ),
-                24.h.ph,
-                Wrap(
-                  spacing: 12.w,
-                  runSpacing: 12.h,
-                  children: availableLetters.map((letter) {
-                    final isExisting = existingNames.contains(letter);
-                    final isSelected = selectedLetters.contains(letter);
-                    
-                    return InkWell(
-                      onTap: isExisting ? null : () {
-                        setState(() {
-                          if (isSelected) {
-                            selectedLetters.remove(letter);
-                          } else {
-                            selectedLetters.add(letter);
-                          }
-                        });
-                      },
-                      borderRadius: BorderRadius.circular(12.r),
-                      child: Container(
-                        width: 50.w,
-                        height: 50.w,
-                        decoration: BoxDecoration(
-                          color: isSelected 
-                            ? AppColors.primaryBlue 
-                            : (isExisting ? Colors.grey[100] : Colors.white),
-                          borderRadius: BorderRadius.circular(12.r),
-                          border: Border.all(
-                            color: isSelected 
-                              ? AppColors.primaryBlue 
-                              : (isExisting ? Colors.grey[200]! : Colors.grey[300]!),
-                          ),
-                          boxShadow: isSelected ? [BoxShadow(color: AppColors.primaryBlue.withOpacity(0.3), blurRadius: 8, offset: const Offset(0, 4))] : [],
-                        ),
-                        child: Center(
-                          child: Text(
-                            letter,
+        builder: (context, setState) {
+          void selectRange(int count) {
+            setState(() {
+              selectedSections
+                ..clear()
+                ..addAll(
+                  availableSections.where((n) => n <= count && !isSectionExisting(n)),
+                );
+            });
+          }
+
+          return AlertDialog(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.r)),
+            title: Text(l10n.addGroups, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+            content: SizedBox(
+              width: 480.w,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.canSelectMultipleLetters,
+                    style: GoogleFonts.cairo(color: Colors.grey[600], fontSize: 13.sp),
+                  ),
+                  12.h.ph,
+                  Wrap(
+                    spacing: 8.w,
+                    runSpacing: 8.h,
+                    children: [
+                      for (final count in [10, 20, 30])
+                        ActionChip(
+                          label: Text(
+                            '1 - $count',
                             style: GoogleFonts.poppins(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 18.sp,
-                              color: isSelected 
-                                ? Colors.white 
-                                : (isExisting ? Colors.grey[400] : Colors.black87),
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.primaryBlue,
                             ),
                           ),
+                          backgroundColor: AppColors.primaryBlue.withOpacity(0.08),
+                          side: BorderSide(color: AppColors.primaryBlue.withOpacity(0.25)),
+                          onPressed: () => selectRange(count),
                         ),
+                      if (selectedSections.isNotEmpty)
+                        ActionChip(
+                          label: Text(
+                            l10n.cancel,
+                            style: GoogleFonts.cairo(
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.red[600],
+                            ),
+                          ),
+                          backgroundColor: Colors.red.withOpacity(0.06),
+                          side: BorderSide(color: Colors.red.withOpacity(0.2)),
+                          onPressed: () => setState(() => selectedSections.clear()),
+                        ),
+                    ],
+                  ),
+                  16.h.ph,
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxHeight: 320.h),
+                    child: SingleChildScrollView(
+                      child: Wrap(
+                        spacing: 10.w,
+                        runSpacing: 10.h,
+                        children: availableSections.map((sectionNum) {
+                          final isExisting = isSectionExisting(sectionNum);
+                          final isSelected = selectedSections.contains(sectionNum);
+                          final sectionLabel = '${l10n.section} $sectionNum';
+
+                          return InkWell(
+                            onTap: isExisting ? null : () {
+                              setState(() {
+                                if (isSelected) {
+                                  selectedSections.remove(sectionNum);
+                                } else {
+                                  selectedSections.add(sectionNum);
+                                }
+                              });
+                            },
+                            borderRadius: BorderRadius.circular(12.r),
+                            child: Container(
+                              width: 106.w,
+                              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? AppColors.primaryBlue
+                                    : (isExisting ? Colors.grey[100] : Colors.white),
+                                borderRadius: BorderRadius.circular(12.r),
+                                border: Border.all(
+                                  color: isSelected
+                                      ? AppColors.primaryBlue
+                                      : (isExisting ? Colors.grey[200]! : Colors.grey[300]!),
+                                ),
+                                boxShadow: isSelected
+                                    ? [
+                                        BoxShadow(
+                                          color: AppColors.primaryBlue.withOpacity(0.25),
+                                          blurRadius: 8,
+                                          offset: const Offset(0, 4),
+                                        ),
+                                      ]
+                                    : [],
+                              ),
+                              child: Center(
+                                child: Text(
+                                  sectionLabel,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.cairo(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13.sp,
+                                    color: isSelected
+                                        ? Colors.white
+                                        : (isExisting ? Colors.grey[400] : Colors.black87),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        }).toList(),
                       ),
-                    );
-                  }).toList(),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(l10n.cancel, style: GoogleFonts.cairo(color: Colors.grey)),
+              ),
+              ElevatedButton(
+                onPressed: selectedSections.isEmpty ? null : () {
+                  final sorted = List<int>.from(selectedSections)..sort();
+                  final names = sorted.map((n) => '${l10n.section} $n').toList();
+                  cubit.addGroups(levelId, names);
+                  Navigator.pop(context);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primaryBlue,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+                  padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
                 ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(l10n.cancel, style: GoogleFonts.cairo(color: Colors.grey)),
-            ),
-            ElevatedButton(
-              onPressed: selectedLetters.isEmpty ? null : () {
-                cubit.addGroups(levelId, selectedLetters);
-                Navigator.pop(context);
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryBlue,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
-                padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
+                child: Text(
+                  selectedSections.length > 1 ? '${l10n.add} (${selectedSections.length})' : l10n.add,
+                  style: GoogleFonts.cairo(fontWeight: FontWeight.bold, color: Colors.white),
+                ),
               ),
-              child: Text(
-                selectedLetters.length > 1 ? '${l10n.add} (${selectedLetters.length})' : l10n.add,
-                style: GoogleFonts.cairo(fontWeight: FontWeight.bold, color: Colors.white),
-              ),
-            ),
-          ],
-        ),
+            ],
+          );
+        },
       ),
     );
   }

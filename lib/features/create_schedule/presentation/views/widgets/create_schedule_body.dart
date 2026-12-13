@@ -2027,7 +2027,7 @@ class _CreateScheduleBodyState extends State<CreateScheduleBody> {
             ),
             content: TextField(
               controller: nameController,
-              decoration: InputDecoration(hintText: l10n.groupName),
+              decoration: InputDecoration(hintText: '${l10n.groupName} (${l10n.section} 1)'),
             ),
             actions: [
               TextButton(

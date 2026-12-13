@@ -496,7 +496,7 @@
   "facultyStaff": "Faculty Staff Member",
   "certifiedDepartment": "Certified Department",
   "group": "Group",
-  "canSelectMultipleLetters": "You can select more than one letter for new groups",
+  "canSelectMultipleLetters": "You can select one or more sections to add (up to 30 sections)",
   "addNewSubject": "Add New Subject",
   "editSubject": "Edit Subject",
   "clickToOpenSubjectsGroups": "Click to open subjects and groups",
